@@ -3711,6 +3711,10 @@ msgid "Exported {file}"
 msgstr "Dışa aktarıldı: {file}"
 
 #: src/studio/file_dialog.rs
+msgid "Exported {file}, with {files}"
+msgstr "Dışa aktarıldı: {file} ({files} ile)"
+
+#: src/studio/file_dialog.rs
 msgid "Couldn't export {file}: {error}"
 msgstr "{file} dışa aktarılamadı: {error}"
 
@@ -5665,6 +5669,18 @@ msgstr "Dosya biçimi"
 #: src/studio/settings.rs
 msgid "The file this machine reads: Export offers it first"
 msgstr "Bu makinenin okuduğu dosya: Dışa Aktar önce onu sunar"
+
+#: src/studio/settings.rs
+msgid "With the EXP"
+msgstr "EXP ile"
+
+#: src/studio/settings.rs
+msgid "Thread colors (.inf)"
+msgstr "İplik renkleri (.inf)"
+
+#: src/studio/settings.rs
+msgid "Preview (.bmp)"
+msgstr "Önizleme (.bmp)"
 
 #: src/studio/settings.rs
 msgid "By file"

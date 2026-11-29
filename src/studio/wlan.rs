@@ -916,7 +916,11 @@ impl Studio {
         )
         .map_err(|e| couldnt_write(shown, &e))?;
         let mut v = vec![(ext, bytes)];
-        v.extend(zigzag::formats::companions(&self.design, ext));
+        v.extend(zigzag::formats::companions(
+            &self.design,
+            ext,
+            &self.doc.settings.export_options(),
+        ));
         Ok(v)
     }
 

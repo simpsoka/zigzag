@@ -3708,6 +3708,10 @@ msgid "Exported {file}"
 msgstr ""
 
 #: src/studio/file_dialog.rs
+msgid "Exported {file}, with {files}"
+msgstr ""
+
+#: src/studio/file_dialog.rs
 msgid "Couldn't export {file}: {error}"
 msgstr ""
 
@@ -5661,6 +5665,18 @@ msgstr ""
 
 #: src/studio/settings.rs
 msgid "The file this machine reads: Export offers it first"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "With the EXP"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Thread colors (.inf)"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Preview (.bmp)"
 msgstr ""
 
 #: src/studio/settings.rs

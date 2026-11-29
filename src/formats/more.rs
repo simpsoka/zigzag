@@ -70,6 +70,21 @@ pub fn write_inf(d: &Design) -> Vec<u8> {
     f
 }
 
+/// The thread colors in an `.inf`, in order: what a machine will show
+/// (`None` if it isn't one).
+pub fn read_inf_colors(f: &[u8]) -> Option<Vec<[u8; 3]>> {
+    let count = u32::from_be_bytes(f.get(12..16)?.try_into().ok()?) as usize;
+    let mut at = 16;
+    let mut out = Vec::with_capacity(count.min(1024));
+    for _ in 0..count {
+        let len = u16::from_be_bytes(f.get(at..at + 2)?.try_into().ok()?) as usize;
+        let rec = f.get(at..at + len)?;
+        out.push([*rec.get(4)?, *rec.get(5)?, *rec.get(6)?]);
+        at += len;
+    }
+    Some(out)
+}
+
 /// Whether an `.inf` is one [`write_inf`] wrote: every thread named
 /// "Color N" in the "Unknown" chart, which says nothing another design's
 /// file from ZigZag wouldn't. (Anything else has names someone gave it.)
@@ -393,7 +408,9 @@ mod tests {
         assert!(!is_own_inf(&named));
         assert!(!is_own_inf(b"[autorun]"));
         // Written beside an EXP, and nothing else's.
-        assert_eq!(crate::formats::companions(&d, "EXP")[0].0, "inf");
-        assert!(crate::formats::companions(&d, "pes").is_empty());
+        let opt = crate::formats::ExportOptions::default();
+        assert_eq!(crate::formats::companions(&d, "EXP", &opt)[0].0, "inf");
+        assert!(crate::formats::companions(&d, "pes", &opt).is_empty());
+        assert_eq!(read_inf_colors(&f).unwrap(), [[10, 20, 30], [200, 100, 0]]);
     }
 }

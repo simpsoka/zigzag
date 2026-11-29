@@ -1159,6 +1159,24 @@ impl Studio {
                 value(ui, &format_name(p.format)).labelled_by(lid);
             }
         });
+        // What goes beside an EXP: the colors a BERNINA, bernette or
+        // Melco (EXP+) reads, the picture a BERNINA or bernette shows.
+        // (ZigZag's own machines say; yours are yours to say.)
+        if p.format == Some("exp") {
+            row(ui, tr("With the EXP"), |ui, lid| {
+                ui.vertical(|ui| {
+                    ui.add_enabled(
+                        e_about,
+                        egui::Checkbox::new(&mut p.exp_files.inf, tr("Thread colors (.inf)")),
+                    )
+                    .labelled_by(lid);
+                    ui.add_enabled(
+                        e_about,
+                        egui::Checkbox::new(&mut p.exp_files.bmp, tr("Preview (.bmp)")),
+                    );
+                });
+            });
+        }
         // How a design gets to it: by a file, or straight from ZigZag
         // (which is what puts Send in the toolbar and the File menu).
         let link_name = |l: Option<&'static str>| {

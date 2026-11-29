@@ -3682,6 +3682,10 @@ msgid "Exported {file}"
 msgstr "{file} を書き出しました"
 
 #: src/studio/file_dialog.rs
+msgid "Exported {file}, with {files}"
+msgstr "{file} を {files} と一緒に書き出しました"
+
+#: src/studio/file_dialog.rs
 msgid "Couldn't export {file}: {error}"
 msgstr "{file} を書き出せませんでした：{error}"
 
@@ -5594,6 +5598,18 @@ msgstr "ファイル形式"
 #: src/studio/settings.rs
 msgid "The file this machine reads: Export offers it first"
 msgstr "このミシンが読み込むファイル：書き出し時に最初に表示されます"
+
+#: src/studio/settings.rs
+msgid "With the EXP"
+msgstr "EXP と一緒に"
+
+#: src/studio/settings.rs
+msgid "Thread colors (.inf)"
+msgstr "糸の色 (.inf)"
+
+#: src/studio/settings.rs
+msgid "Preview (.bmp)"
+msgstr "プレビュー (.bmp)"
 
 #: src/studio/settings.rs
 msgid "By file"

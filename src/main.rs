@@ -441,7 +441,8 @@ fn write_output(doc: &Document, d: &Design, path: &Path, hoop: (f64, f64)) -> Re
     std::fs::write(path, bytes)?;
     eprintln!("wrote {}", path.display());
     // (And what goes beside it: BERNINA's thread colors beside an EXP.)
-    let (written, kept) = zigzag::formats::write_companions(d, &ext, path)?;
+    let (written, kept) =
+        zigzag::formats::write_companions(d, &ext, path, &doc.settings.export_options())?;
     for p in written {
         eprintln!("wrote {}", p.display());
     }
@@ -599,7 +600,11 @@ fn usb(cmd: UsbCmd) -> Result<()> {
                     fmt,
                     zigzag::formats::write_format_with(&d, fmt, &doc.settings.export_options())?,
                 )];
-                v.extend(zigzag::formats::companions(&d, fmt));
+                v.extend(zigzag::formats::companions(
+                    &d,
+                    fmt,
+                    &doc.settings.export_options(),
+                ));
                 v
             } else if let Some(fmt) = zigzag::machine::profile::machine_format(&ext) {
                 vec![(fmt, std::fs::read(&input)?)]

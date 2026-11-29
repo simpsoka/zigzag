@@ -1444,20 +1444,24 @@ impl Studio {
             .map(Path::to_path_buf)
     }
 
-    pub fn export_to(&mut self, ext: &str, path: &Path) -> anyhow::Result<()> {
+    /// Write the design as a file of format `ext` at `path`, with the files
+    /// that go beside it (a BERNINA's colors and preview beside an EXP).
+    /// Returns those it wrote beside it.
+    pub fn export_to(&mut self, ext: &str, path: &Path) -> anyhow::Result<Vec<std::path::PathBuf>> {
         self.plan_now();
         if ext == "html" {
             std::fs::write(path, self.worksheet_html()?)?;
-        } else {
-            // (With the files that go beside it: BERNINA's colors for EXP.)
-            zigzag::formats::write_file_with(
-                &self.design,
-                ext,
-                &self.doc.settings.export_options(),
-                path,
-            )?;
+            return Ok(Vec::new());
         }
-        Ok(())
+        let mut written = zigzag::formats::write_file_with(
+            &self.design,
+            ext,
+            &self.doc.settings.export_options(),
+            path,
+        )?;
+        // (The first is the file itself.)
+        written.retain(|p| p != path);
+        Ok(written)
     }
 
     /// File › Print Worksheet: write the worksheet where temporary files go

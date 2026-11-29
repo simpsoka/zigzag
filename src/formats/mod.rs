@@ -1,6 +1,7 @@
 //! Output formats. PES/PEC/DST share a flat command stream (like pyembroidery's);
 //! the Brother Skitch's PEN format is encoded straight from the [`Design`].
 
+pub mod bmp;
 pub mod charts;
 pub mod dst;
 pub mod jef_data;
@@ -44,14 +45,87 @@ const COORD_LIMIT: f64 = 10_000.0;
 /// hundreds of steps; this only guards against a bad one.
 const MAX_SPLIT_STEPS: usize = 1 << 18;
 
-/// Files that go beside a machine file of format `ext`, as (extension,
-/// bytes): the thread colors (`.inf`) a BERNINA machine reads beside an
-/// `.exp`, since EXP has none. (Other machines that read EXP ignore it.)
-pub fn companions(d: &Design, ext: &str) -> Vec<(&'static str, Vec<u8>)> {
-    match ext.to_ascii_lowercase().as_str() {
-        "exp" => vec![("inf", more::write_inf(d))],
-        _ => Vec::new(),
+/// The files that go beside an EXP: the thread colors (`.inf`), which a
+/// BERNINA or bernette machine reads (others ignore it), and the preview
+/// picture (`.bmp`) a BERNINA or bernette shows for it. The machine says
+/// which: the colors unless it says not, the picture where it shows one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ExpFiles {
+    pub inf: bool,
+    pub bmp: bool,
+}
+
+impl Default for ExpFiles {
+    /// The colors, as every EXP has had them.
+    fn default() -> Self {
+        ExpFiles {
+            inf: true,
+            bmp: false,
+        }
     }
+}
+
+impl ExpFiles {
+    /// From the names of the files (`inf`, `bmp`); none named, none.
+    /// (Others are left out.)
+    pub fn from_names<'a>(names: impl IntoIterator<Item = &'a str>) -> ExpFiles {
+        let mut f = ExpFiles {
+            inf: false,
+            bmp: false,
+        };
+        for n in names {
+            match n.trim().to_ascii_lowercase().as_str() {
+                "inf" => f.inf = true,
+                "bmp" => f.bmp = true,
+                _ => {}
+            }
+        }
+        f
+    }
+
+    /// The names of the files, as settings and machines write them.
+    pub fn names(&self) -> Vec<&'static str> {
+        [(self.inf, "inf"), (self.bmp, "bmp")]
+            .into_iter()
+            .filter(|f| f.0)
+            .map(|f| f.1)
+            .collect()
+    }
+}
+
+/// Files that go beside a machine file of format `ext`, as (extension,
+/// bytes): beside an `.exp`, the thread colors (`.inf`) a BERNINA machine
+/// reads, since EXP has none, and the preview (`.bmp`) it shows, as
+/// `opt.exp_files` has them. (Other machines that read EXP ignore them.)
+pub fn companions(d: &Design, ext: &str, opt: &ExportOptions) -> Vec<(&'static str, Vec<u8>)> {
+    if !ext.eq_ignore_ascii_case("exp") {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    if opt.exp_files.inf {
+        out.push(("inf", more::write_inf(d)));
+    }
+    if opt.exp_files.bmp
+        && d.stitch_count() > 0
+        && let Some(b) = preview_bmp(d)
+    {
+        out.push(("bmp", b));
+    }
+    out
+}
+
+/// The preview a BERNINA shows for an EXP: the stitches on white, fitted
+/// into a [`bmp::PREVIEW_PX`] square (see `bmp` for why that size).
+fn preview_bmp(d: &Design) -> Option<Vec<u8>> {
+    let look = preview::PreviewOptions {
+        background: [255, 255, 255],
+        ..Default::default()
+    };
+    // (Drawn larger, then fitted.)
+    let (w, h, rgba) = preview::render_rgba(d, &look, 2 * bmp::PREVIEW_PX).ok()?;
+    let side = bmp::PREVIEW_PX;
+    let square = bmp::fit_square(w, h, &rgba, side, look.background);
+    Some(bmp::write_bmp(side, side, &square, look.background))
 }
 
 /// Write a machine file and its [`companions`] beside it (`design.exp`,
@@ -65,26 +139,35 @@ pub fn write_file_with(
     let bytes = write_format_with(d, ext, opt)?;
     std::fs::write(path, bytes)?;
     let mut out = vec![path.to_path_buf()];
-    out.extend(write_companions(d, ext, path)?.0);
+    out.extend(write_companions(d, ext, path, opt)?.0);
     Ok(out)
 }
 
 /// Write the [`companions`] of the machine file at `path` beside it: the
 /// paths written, and those left as they were. One that's there already
 /// and isn't ZigZag's own (BERNINA's software's `.inf`, with the real
-/// thread names) is left: only the machine file was asked to be replaced.
+/// thread names, and the `.bmp` it wrote with it) is left: only the
+/// machine file was asked to be replaced.
 pub fn write_companions(
     d: &Design,
     ext: &str,
     path: &std::path::Path,
+    opt: &ExportOptions,
 ) -> anyhow::Result<(Vec<std::path::PathBuf>, Vec<std::path::PathBuf>)> {
     let (mut written, mut kept) = (Vec::new(), Vec::new());
-    for (e, b) in companions(d, ext) {
+    // Whose the files beside it are: a picture says nothing of who drew it,
+    // so it goes with the colors written beside it.
+    let own_inf = |p: &std::path::Path| match std::fs::read(p) {
+        Ok(there) => more::is_own_inf(&there),
+        Err(_) => true,
+    };
+    for (e, b) in companions(d, ext, opt) {
         let p = path.with_extension(e);
-        let theirs = match std::fs::read(&p) {
-            Ok(there) => !(e == "inf" && more::is_own_inf(&there)),
-            Err(_) => false,
-        };
+        let theirs = p.exists()
+            && match e {
+                "inf" => !own_inf(&p),
+                _ => !own_inf(&path.with_extension("inf")),
+            };
         if theirs {
             kept.push(p);
         } else {
@@ -248,6 +331,8 @@ impl Lock {
 /// What a document says about the machine file, whatever its format.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ExportOptions {
+    /// The files that go beside an EXP (see [`companions`]).
+    pub exp_files: ExpFiles,
     pub lock: Lock,
     /// No stitch in the file is shorter than this, units (0: any length).
     /// The plan already keeps to it; rounding to the file's whole units can
@@ -1014,5 +1099,117 @@ mod mac_document_types {
             );
         }
         assert!(plist.contains("<string>public.svg-image</string>"));
+    }
+}
+
+#[cfg(test)]
+mod exp_files_tests {
+    use super::*;
+    use crate::design::{Block, Run};
+    use crate::geom::P;
+
+    fn design() -> Design {
+        let run = |y: f64| Run {
+            pts: (0..20).map(|k| P::new(k as f64 * 20.0, y)).collect(),
+            trim_before: true,
+        };
+        Design {
+            blocks: vec![
+                Block {
+                    color: [245, 236, 30],
+                    runs: vec![run(0.0)],
+                },
+                Block {
+                    color: [31, 111, 209],
+                    runs: vec![run(100.0)],
+                },
+            ],
+            ..Design::default()
+        }
+    }
+
+    fn with(inf: bool, bmp: bool) -> ExportOptions {
+        ExportOptions {
+            exp_files: ExpFiles { inf, bmp },
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn an_exp_has_its_colors_and_the_picture_where_the_machine_shows_one() {
+        let d = design();
+        let names = |o: &ExportOptions| {
+            companions(&d, "exp", o)
+                .iter()
+                .map(|c| c.0)
+                .collect::<Vec<_>>()
+        };
+        // As every EXP has had them: the colors alone.
+        assert_eq!(names(&ExportOptions::default()), ["inf"]);
+        assert_eq!(names(&with(true, true)), ["inf", "bmp"]);
+        assert_eq!(names(&with(false, true)), ["bmp"]);
+        assert!(names(&with(false, false)).is_empty());
+        for ext in ["pes", "dst", "jef", "vp3"] {
+            assert!(companions(&d, ext, &with(true, true)).is_empty(), "{ext}");
+        }
+        // The picture: 120 x 120, 24-bit, bottom row first, the one a
+        // BERNINA shows.
+        let bmp = &companions(&d, "exp", &with(true, true))[1].1;
+        assert_eq!(&bmp[0..2], b"BM");
+        assert_eq!(i32::from_le_bytes(bmp[18..22].try_into().unwrap()), 120);
+        assert_eq!(i32::from_le_bytes(bmp[22..26].try_into().unwrap()), 120);
+        assert_eq!(u16::from_le_bytes([bmp[28], bmp[29]]), 24);
+    }
+
+    #[test]
+    fn a_bernina_softwares_files_beside_it_are_left_as_they_were() {
+        let dir = std::env::temp_dir().join(format!("zigzag-exp-files-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("rose.exp");
+        let d = design();
+        // Written fresh, and written again over ZigZag's own.
+        for _ in 0..2 {
+            let (written, kept) = write_companions(&d, "exp", &path, &with(true, true)).unwrap();
+            assert_eq!(written, [dir.join("rose.inf"), dir.join("rose.bmp")]);
+            assert!(kept.is_empty());
+        }
+        // BERNINA's software's: the colors with real thread names, and the
+        // picture it drew with them.
+        let mut theirs = more::write_inf(&d);
+        let at = theirs.windows(7).position(|w| w == b"Color 1").unwrap();
+        theirs[at..at + 7].copy_from_slice(b"Isa 641");
+        std::fs::write(dir.join("rose.inf"), &theirs).unwrap();
+        std::fs::write(dir.join("rose.bmp"), b"BM theirs").unwrap();
+        let (written, kept) = write_companions(&d, "exp", &path, &with(true, true)).unwrap();
+        assert!(written.is_empty());
+        assert_eq!(kept, [dir.join("rose.inf"), dir.join("rose.bmp")]);
+        assert_eq!(std::fs::read(dir.join("rose.bmp")).unwrap(), b"BM theirs");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_files_are_named_as_settings_and_machines_write_them() {
+        assert_eq!(
+            ExpFiles::from_names(["bmp", "INF", "pdf"]),
+            ExpFiles {
+                inf: true,
+                bmp: true
+            }
+        );
+        assert_eq!(
+            ExpFiles {
+                inf: true,
+                bmp: true
+            }
+            .names(),
+            ["inf", "bmp"]
+        );
+        assert_eq!(
+            ExpFiles::from_names([]),
+            ExpFiles {
+                inf: false,
+                bmp: false
+            }
+        );
     }
 }

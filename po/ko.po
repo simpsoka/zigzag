@@ -3682,6 +3682,10 @@ msgid "Exported {file}"
 msgstr "내보냄: {file}"
 
 #: src/studio/file_dialog.rs
+msgid "Exported {file}, with {files}"
+msgstr "내보냄: {file} ({files} 포함)"
+
+#: src/studio/file_dialog.rs
 msgid "Couldn't export {file}: {error}"
 msgstr "{file}을(를) 내보낼 수 없습니다: {error}"
 
@@ -5594,6 +5598,18 @@ msgstr "파일 형식"
 #: src/studio/settings.rs
 msgid "The file this machine reads: Export offers it first"
 msgstr "이 자수기가 읽는 파일: 내보내기에서 먼저 제안됩니다"
+
+#: src/studio/settings.rs
+msgid "With the EXP"
+msgstr "EXP와 함께"
+
+#: src/studio/settings.rs
+msgid "Thread colors (.inf)"
+msgstr "실 색상 (.inf)"
+
+#: src/studio/settings.rs
+msgid "Preview (.bmp)"
+msgstr "미리보기 (.bmp)"
 
 #: src/studio/settings.rs
 msgid "By file"

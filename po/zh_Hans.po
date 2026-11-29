@@ -3682,6 +3682,10 @@ msgid "Exported {file}"
 msgstr "已导出 {file}"
 
 #: src/studio/file_dialog.rs
+msgid "Exported {file}, with {files}"
+msgstr "已导出 {file}，以及 {files}"
+
+#: src/studio/file_dialog.rs
 msgid "Couldn't export {file}: {error}"
 msgstr "无法导出 {file}：{error}"
 
@@ -5594,6 +5598,18 @@ msgstr "文件格式"
 #: src/studio/settings.rs
 msgid "The file this machine reads: Export offers it first"
 msgstr "这台机器读取的文件：“导出”会优先提供它"
+
+#: src/studio/settings.rs
+msgid "With the EXP"
+msgstr "随 EXP 一起"
+
+#: src/studio/settings.rs
+msgid "Thread colors (.inf)"
+msgstr "绣线颜色 (.inf)"
+
+#: src/studio/settings.rs
+msgid "Preview (.bmp)"
+msgstr "预览 (.bmp)"
 
 #: src/studio/settings.rs
 msgid "By file"

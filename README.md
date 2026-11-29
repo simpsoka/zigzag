@@ -433,7 +433,11 @@ keep it. **Eject** before unplugging the cable. On the command line:
 `zigzag usb list` and `zigzag usb send design.svg [--to NAME] [--eject]`.
 
 A BERNINA design on a USB stick is an `.exp` with an `.inf` beside it
-holding its thread colors: ZigZag's Export writes both.
+holding its thread colors, and a `.bmp` with the picture the machine shows
+for it: ZigZag's Export writes all three for a BERNINA or bernette (the
+picture 120 × 120, the size a BERNINA shows; larger ones show black). A
+machine of your own that reads EXP says which go beside it (Settings ›
+Machines › With the EXP).
 
 ### Wi-Fi (Brother and Baby Lock Wireless LAN)
 

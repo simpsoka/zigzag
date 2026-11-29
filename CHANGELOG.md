@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- An EXP for a BERNINA or bernette comes with the `.bmp` preview the
+  machine shows for it, beside its `.inf` colors. Tried on a BERNINA: the
+  picture is 120 × 120, the size it shows.
+- Settings › Machines › With the EXP: which of the colors and the
+  preview a machine of your own gets beside an EXP.
+- Export says which files it wrote beside the design.
+
 ## 0.1.14 — 2026-11-28
 
 - macOS: menu commands and keyboard shortcuts keep working after changing

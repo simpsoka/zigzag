@@ -83,6 +83,9 @@ pub struct Settings {
     pub min_stitch_mm: f64,
     /// The lock stitches where sewing starts and before the thread is cut.
     pub lock: Lock,
+    /// The files that go beside an EXP for the machine: its thread colors
+    /// (`.inf`) and the preview a BERNINA shows (`.bmp`).
+    pub exp_files: crate::formats::ExpFiles,
     /// Satins narrower than this on average (mm) get a warning. How narrow
     /// a column still sews cleanly depends on the fabric and the thread.
     pub narrow_satin_mm: f64,
@@ -158,6 +161,7 @@ impl Default for Settings {
             machine: None,
             min_stitch_mm: DEFAULT_MIN_STITCH_MM,
             lock: Lock::default(),
+            exp_files: Default::default(),
             narrow_satin_mm: DEFAULT_NARROW_SATIN_MM,
             chats: None,
         }
@@ -194,6 +198,7 @@ impl Settings {
                     }
                 }
                 "lock" => s.lock = Lock::parse(v).unwrap_or_default(),
+                "expfiles" => s.exp_files = crate::formats::ExpFiles::from_names(v.split('+')),
                 "chats" if is_chats_id(v) => s.chats = Some(v.into()),
                 "narrowsatin" => {
                     if let Some(m) = v.parse::<f64>().ok().filter(|m| m.is_finite()) {
@@ -246,6 +251,17 @@ impl Settings {
         if self.lock != Lock::default() {
             s.push_str(&format!(" lock={}", self.lock.format()));
         }
+        if self.exp_files != crate::formats::ExpFiles::default() {
+            let names = self.exp_files.names();
+            s.push_str(&format!(
+                " expfiles={}",
+                if names.is_empty() {
+                    "none".to_string()
+                } else {
+                    names.join("+")
+                }
+            ));
+        }
         if self.narrow_satin_mm != DEFAULT_NARROW_SATIN_MM {
             s.push_str(&format!(
                 " narrowsatin={}",
@@ -263,6 +279,7 @@ impl Settings {
     /// What the machine file is written with.
     pub fn export_options(&self) -> crate::formats::ExportOptions {
         crate::formats::ExportOptions {
+            exp_files: self.exp_files,
             lock: self.lock,
             // (The usual shortest stitch is what a file's whole units give
             // anyway: nothing more to merge.)
@@ -2590,6 +2607,52 @@ mod tests {
         d.sync().unwrap();
         assert_eq!(d.to_svg().unwrap(), before);
         assert!(before.contains(r#"width="100mm" height="100mm" viewBox="-50 -50 100 100""#));
+    }
+
+    #[test]
+    fn the_files_beside_an_exp_are_saved_with_the_design() {
+        let mut d = Document::empty();
+        let saved = d.to_svg().unwrap();
+        assert!(
+            !saved.contains("expfiles"),
+            "the usual (the colors) isn't written"
+        );
+        let bernina = crate::machine::profile::builtin_named("bernina-7-series").expect("built in");
+        bernina.apply(&mut d.settings, false);
+        let both = crate::formats::ExpFiles {
+            inf: true,
+            bmp: true,
+        };
+        assert_eq!(d.settings.exp_files, both);
+        assert_eq!(d.settings.export_options().exp_files, both);
+        let saved = d.to_svg().unwrap();
+        assert!(saved.contains("expfiles=inf+bmp"), "{saved}");
+        assert_eq!(
+            Document::from_svg(&saved, "t", None)
+                .unwrap()
+                .settings
+                .exp_files,
+            both
+        );
+        // None at all is said so (it isn't the usual).
+        d.settings.exp_files = crate::formats::ExpFiles {
+            inf: false,
+            bmp: false,
+        };
+        let saved = d.to_svg().unwrap();
+        assert!(saved.contains("expfiles=none"), "{saved}");
+        assert_eq!(
+            Document::from_svg(&saved, "t", None)
+                .unwrap()
+                .settings
+                .exp_files,
+            d.settings.exp_files
+        );
+        // Another machine has its own.
+        crate::machine::profile::builtin_named("melco-summit")
+            .unwrap()
+            .apply(&mut d.settings, false);
+        assert_eq!(d.settings.exp_files, crate::formats::ExpFiles::default());
     }
 
     #[test]

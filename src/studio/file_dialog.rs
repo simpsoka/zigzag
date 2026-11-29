@@ -188,7 +188,20 @@ impl Studio {
             }
             Then::Export(ext) => {
                 self.status = match self.export_to(ext, &path) {
-                    Ok(()) => tr!("Exported {file}", file = path.display()),
+                    Ok(beside) if beside.is_empty() => {
+                        tr!("Exported {file}", file = path.display())
+                    }
+                    // (And what the machine reads beside it.)
+                    Ok(beside) => tr!(
+                        "Exported {file}, with {files}",
+                        file = path.display(),
+                        files = beside
+                            .iter()
+                            .filter_map(|p| p.file_name())
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ),
                     Err(e) => tr!("Couldn't export {file}: {error}", file = path.display(), error = e),
                 };
             }

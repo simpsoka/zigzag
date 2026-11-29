@@ -36,6 +36,9 @@ pub struct Profile {
     /// How ZigZag sends a design straight to it (one of [`LINKS`]), if it
     /// does: the rest take a file.
     pub link: Option<&'static str>,
+    /// The files that go beside an EXP for it: its thread colors (`.inf`)
+    /// unless it says not, and the preview a BERNINA shows (`.bmp`).
+    pub exp_files: crate::formats::ExpFiles,
     /// Where the values come from.
     pub source: String,
     /// Someone has sewn on this machine from ZigZag with these values.
@@ -116,6 +119,7 @@ impl Profile {
             min_stitch_mm: None,
             lock: None,
             link: None,
+            exp_files: Default::default(),
             source: String::new(),
             tested: false,
             based_on: None,
@@ -157,6 +161,10 @@ impl Profile {
                 .filter(|m| MIN_STITCH_MM.contains(m)),
             lock: lock_from_json(&v["lock"]),
             link: v["link"].as_str().and_then(machine_link),
+            // (Listed by name; a machine that doesn't say has the colors.)
+            exp_files: v["exp_files"].as_array().map_or_else(Default::default, |a| {
+                crate::formats::ExpFiles::from_names(a.iter().filter_map(Value::as_str))
+            }),
             source: v["source"].as_str().unwrap_or("").to_string(),
             tested: v["tested"].as_bool().unwrap_or(false),
             based_on: v["based_on"].as_str().filter(|s| is_id(s)).map(str::to_string),
@@ -185,6 +193,9 @@ impl Profile {
         }
         if let Some(l) = self.link {
             v["link"] = json!(l);
+        }
+        if self.exp_files != crate::formats::ExpFiles::default() {
+            v["exp_files"] = json!(self.exp_files.names());
         }
         if !self.source.is_empty() {
             v["source"] = json!(self.source);
@@ -231,6 +242,7 @@ impl Profile {
         }
         s.min_stitch_mm = self.min_stitch_mm.unwrap_or(DEFAULT_MIN_STITCH_MM);
         s.lock = self.lock.unwrap_or_default();
+        s.exp_files = self.exp_files;
     }
 }
 
@@ -334,6 +346,8 @@ mod tests {
             );
             // A format that's named is one ZigZag writes.
             assert_eq!(v["format"].as_str(), p.format, "{}", p.id);
+            // Files beside the machine file: only for one that reads EXP.
+            assert!(v.get("exp_files").is_none() || p.format == Some("exp"), "{}", p.id);
             assert!(
                 !p.source.is_empty(),
                 "{} says where its values come from",
@@ -350,6 +364,29 @@ mod tests {
     }
 
     #[test]
+    fn berninas_and_bernettes_have_their_colors_and_preview_beside_an_exp() {
+        let theirs: Vec<&Profile> = builtin()
+            .iter()
+            .filter(|p| {
+                p.brand.eq_ignore_ascii_case("bernina") || p.brand.eq_ignore_ascii_case("bernette")
+            })
+            .collect();
+        assert!(theirs.len() >= 5);
+        for p in theirs {
+            assert_eq!(p.format, Some("exp"), "{}", p.id);
+            assert_eq!(
+                p.exp_files,
+                crate::formats::ExpFiles { inf: true, bmp: true },
+                "{}",
+                p.id
+            );
+        }
+        // The rest that read EXP have the colors alone.
+        let melco = builtin_named("melco-summit").unwrap();
+        assert_eq!(melco.exp_files, crate::formats::ExpFiles::default());
+    }
+
+    #[test]
     fn a_machine_round_trips_and_bad_ones_are_left_out() {
         let mut p = Profile::new(slug("Shop's Melco #2"), " Shop's Melco #2 ", (300.0, 210.5));
         assert_eq!(p.id, "shop-s-melco-2");
@@ -362,6 +399,13 @@ mod tests {
         p.lock = Some(Lock::new(LockStyle::Triangle, 0.5, 3));
         assert_eq!(Profile::from_json(&p.to_json()), Some(p.clone()));
         p.lock = Some(Lock::new(LockStyle::None, 0.4, 4));
+        assert_eq!(Profile::from_json(&p.to_json()), Some(p.clone()));
+        // The files beside an EXP: by name, and only when not the usual.
+        assert!(p.to_json().get("exp_files").is_none());
+        p.exp_files = crate::formats::ExpFiles { inf: true, bmp: true };
+        assert_eq!(p.to_json()["exp_files"], json!(["inf", "bmp"]));
+        assert_eq!(Profile::from_json(&p.to_json()), Some(p.clone()));
+        p.exp_files = crate::formats::ExpFiles { inf: false, bmp: false };
         assert_eq!(Profile::from_json(&p.to_json()), Some(p.clone()));
         // A shortest stitch out of range is none.
         let mut v = p.to_json();

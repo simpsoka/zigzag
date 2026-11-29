@@ -3711,6 +3711,10 @@ msgid "Exported {file}"
 msgstr "{file} geëxporteerd"
 
 #: src/studio/file_dialog.rs
+msgid "Exported {file}, with {files}"
+msgstr "{file} geëxporteerd, met {files}"
+
+#: src/studio/file_dialog.rs
 msgid "Couldn't export {file}: {error}"
 msgstr "Kan {file} niet exporteren: {error}"
 
@@ -5665,6 +5669,18 @@ msgstr "Bestandsformaat"
 #: src/studio/settings.rs
 msgid "The file this machine reads: Export offers it first"
 msgstr "Het bestand dat deze machine leest: Exporteer biedt het als eerste aan"
+
+#: src/studio/settings.rs
+msgid "With the EXP"
+msgstr "Bij de EXP"
+
+#: src/studio/settings.rs
+msgid "Thread colors (.inf)"
+msgstr "Garenkleuren (.inf)"
+
+#: src/studio/settings.rs
+msgid "Preview (.bmp)"
+msgstr "Voorvertoning (.bmp)"
 
 #: src/studio/settings.rs
 msgid "By file"
