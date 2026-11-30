@@ -6,7 +6,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod about;
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", test))]
 mod android_window;
 mod account;
 mod agent;

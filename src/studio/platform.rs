@@ -32,7 +32,11 @@ pub const COMPACT_FIRST: bool = cfg!(any(target_os = "ios", target_os = "android
 /// The interface size it starts at, in percent, before Settings says
 /// otherwise: 100% under a pointer; a size up under a finger, which wants
 /// more to land on.
-pub const FIRST_UI_SIZE: u32 = if cfg!(any(target_os = "ios", target_os = "android")) { 125 } else { 100 };
+pub const FIRST_UI_SIZE: u32 = if cfg!(any(target_os = "ios", target_os = "android")) {
+    125
+} else {
+    100
+};
 
 /// App-private settings root, supplied by the Android activity before Studio starts.
 #[cfg(target_os = "android")]
@@ -41,3 +45,15 @@ pub(crate) static ANDROID_DATA: std::sync::OnceLock<std::path::PathBuf> =
 
 /// Android has no local agent process integration. Keep existing layouts on other platforms.
 pub const AGENT_PANEL: bool = !cfg!(target_os = "android");
+
+#[cfg(all(test, not(any(target_os = "android", target_os = "ios"))))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn desktop_capabilities_and_defaults_are_preserved() {
+        assert!(PROGRAMS && UPDATES && QUITS && STITCH_RENDERER_CHOICE && AGENT_PANEL);
+        assert!(!COMPACT_FIRST);
+        assert_eq!(FIRST_UI_SIZE, 100);
+    }
+}
