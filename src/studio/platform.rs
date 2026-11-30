@@ -10,26 +10,31 @@
 /// Whether other programs can be run and reach ZigZag: agents beside it
 /// (Claude Code, Codex) and the MCP server they call. Not on an iPad,
 /// which runs apps and nothing else.
-pub const PROGRAMS: bool = !cfg!(target_os = "ios");
+pub const PROGRAMS: bool = !cfg!(any(target_os = "ios", target_os = "android"));
 
 /// Whether ZigZag looks for its own updates and says how to get them. (An
 /// iPad's come from the App Store.)
-pub const UPDATES: bool = !cfg!(target_os = "ios");
+pub const UPDATES: bool = !cfg!(any(target_os = "ios", target_os = "android"));
 
 /// Whether the app is quit, and keeps crash logs in a folder that can be
 /// shown. (An iPad's app is left, not quit, and has no folder window.)
-pub const QUITS: bool = !cfg!(target_os = "ios");
+pub const QUITS: bool = !cfg!(any(target_os = "ios", target_os = "android"));
 
 /// Whether there's a choice of how stitches are drawn (the GPU or the
 /// CPU). An iPad draws them one way for now.
-pub const STITCH_RENDERER_CHOICE: bool = !cfg!(target_os = "ios");
+pub const STITCH_RENDERER_CHOICE: bool = !cfg!(any(target_os = "ios", target_os = "android"));
 
 /// Whether the window starts in the Compact layout, before Settings says
 /// otherwise: under a finger on a small screen, where the canvas wants the
 /// room.
-pub const COMPACT_FIRST: bool = cfg!(target_os = "ios");
+pub const COMPACT_FIRST: bool = cfg!(any(target_os = "ios", target_os = "android"));
 
 /// The interface size it starts at, in percent, before Settings says
 /// otherwise: 100% under a pointer; a size up under a finger, which wants
 /// more to land on.
-pub const FIRST_UI_SIZE: u32 = if cfg!(target_os = "ios") { 125 } else { 100 };
+pub const FIRST_UI_SIZE: u32 = if cfg!(any(target_os = "ios", target_os = "android")) { 125 } else { 100 };
+
+/// App-private settings root, supplied by the Android activity before Studio starts.
+#[cfg(target_os = "android")]
+pub(crate) static ANDROID_DATA: std::sync::OnceLock<std::path::PathBuf> =
+    std::sync::OnceLock::new();
