@@ -61,7 +61,14 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/lib/arm64-v8a"
 cp "$lib" "$tmp/lib/arm64-v8a/libzigzag_android.so"
 "$(dirname "$CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER")/llvm-strip" --strip-unneeded "$tmp/lib/arm64-v8a/libzigzag_android.so"
-"$tools/aapt2" link -I "$platform" --manifest packaging/android/AndroidManifest.xml -o "$tmp/unsigned.apk"
+# Reuse the same artwork as the desktop packaging. No image conversion
+# dependency or duplicate generated PNGs in the repository.
+cp -R packaging/android/res "$tmp/res"
+mkdir -p "$tmp/res/drawable-nodpi"
+cp packaging/macos/AppIcon.png "$tmp/res/drawable-nodpi/zigzag_icon.png"
+"$tools/aapt2" compile --dir "$tmp/res" -o "$tmp/resources.zip"
+"$tools/aapt2" link -I "$platform" --manifest packaging/android/AndroidManifest.xml \
+    -R "$tmp/resources.zip" -o "$tmp/unsigned.apk"
 mkdir -p "$tmp/classes" "$tmp/dex"
 javac --release 8 -classpath "$platform" -d "$tmp/classes" packaging/android/java/org/zigzag/experimental/StudioActivity.java
 "$tools/d8" --min-api 26 --lib "$platform" --output "$tmp/dex" "$tmp/classes/org/zigzag/experimental/StudioActivity.class"
@@ -80,5 +87,9 @@ ZIP
     --out "$tmp/signed.apk" "$tmp/aligned.apk"
 "$tools/apksigner" verify --verbose "$tmp/signed.apk"
 "$tools/zipalign" -c -P 16 4 "$tmp/signed.apk"
+# A successful link alone does not prove that the launcher references our icon.
+"$tools/aapt2" dump badging "$tmp/signed.apk" > "$tmp/badging"
+grep -Fq "icon='res/mipmap-anydpi-v26/ic_launcher.xml'" "$tmp/badging" \
+    || fail "APK is missing its adaptive launcher icon."
 mv "$tmp/signed.apk" "$out/zigzag-android-debug.apk"
 echo "APK: $out/zigzag-android-debug.apk"

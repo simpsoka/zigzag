@@ -4,7 +4,8 @@
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <application android:label="ZigZag Experimental" android:hasCode="true"
-        android:extractNativeLibs="true" android:allowBackup="false">
+        android:extractNativeLibs="true" android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher">
         <activity android:name=".StudioActivity" android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density"
             android:theme="@android:style/Theme.Material.NoActionBar">
