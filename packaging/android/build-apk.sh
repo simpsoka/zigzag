@@ -42,18 +42,7 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
 mkdir -p "$CARGO_TARGET_DIR"
 CARGO_TARGET_DIR="$(cd "$CARGO_TARGET_DIR" && pwd)"
 export CARGO_PROFILE_DEV_DEBUG="${CARGO_PROFILE_DEV_DEBUG:-0}"
-python3 - <<'VERSION'
-import tomllib
-import xml.etree.ElementTree as ET
-with open("Cargo.toml", "rb") as f:
-    studio = tomllib.load(f)["package"]["version"]
-with open("packaging/android/Cargo.toml", "rb") as f:
-    android = tomllib.load(f)["package"]["version"]
-manifest = ET.parse("packaging/android/AndroidManifest.xml").getroot()
-apk = manifest.get("{http://schemas.android.com/apk/res/android}versionName")
-if not studio == android == apk:
-    raise SystemExit("Update the Android package and APK version to match ZigZag.")
-VERSION
+python3 packaging/android/check-manifest.py
 key="${ANDROID_DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}"
 if [[ ! -f "$key" ]]; then
     mkdir -p "$(dirname "$key")"

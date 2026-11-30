@@ -23,7 +23,7 @@ ttf-parser = "0.25"
 eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "__screenshot", "system_fonts", "android-native-activity"] }
 sys-locale = "0.3"
 i_overlay = { version = "9", default-features = false }
-roxmltree = "0.21"
+roxmltree = { version = "0.21", default-features = false }
 miniz_oxide = "0.8"
 resvg = { version = "0.50", default-features = false }
 serde_json = "1.0.154"
