@@ -38,3 +38,6 @@ pub const FIRST_UI_SIZE: u32 = if cfg!(any(target_os = "ios", target_os = "andro
 #[cfg(target_os = "android")]
 pub(crate) static ANDROID_DATA: std::sync::OnceLock<std::path::PathBuf> =
     std::sync::OnceLock::new();
+
+/// Android has no local agent process integration. Keep existing layouts on other platforms.
+pub const AGENT_PANEL: bool = !cfg!(target_os = "android");

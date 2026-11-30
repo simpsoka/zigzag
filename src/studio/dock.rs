@@ -933,7 +933,7 @@ impl DockState {
 
 impl DockState {
     pub fn visible(&self, p: PanelId) -> bool {
-        !self.hidden[p.index()]
+        (p != PanelId::Agent || crate::platform::AGENT_PANEL) && !self.hidden[p.index()]
     }
     pub fn toggle(&mut self, p: PanelId) {
         let i = p.index();
