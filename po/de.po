@@ -99,6 +99,10 @@ msgstr "Arbeitsblatt drucken …"
 msgid "Send to Machine…"
 msgstr "An Maschine senden …"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag beenden"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -146,6 +150,10 @@ msgstr "Auswahl aufheben"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Gleiche Stichart auswählen"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Einstellungen …"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Hilfe"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Nach Updates suchen …"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Neu in ZigZag"
 
@@ -650,18 +662,6 @@ msgstr "Absturzberichte"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Über ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Nach Updates suchen …"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Einstellungen …"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag beenden"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "System"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Modell"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Speicher"
@@ -1679,6 +1675,10 @@ msgstr "Bildschirmskalierung"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Stiche gezeichnet mit"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Sprache"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3911,6 +3911,10 @@ msgstr[0] "Pipette: {n} Objekt hat den Faden und die Sticheinstellungen bekommen
 msgstr[1] "Pipette: {n} Objekte haben den Faden und die Sticheinstellungen bekommen."
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "Die Android-Dateiauswahl ist in diesem experimentellen Build nicht verfügbar."
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "{file} exportiert"
 
@@ -5975,10 +5979,6 @@ msgid "Connections"
 msgstr "Verbindungen"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Sprache"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Wie System ({language})"
 
@@ -6129,6 +6129,10 @@ msgstr "Der Agent, mit dem das Agent-Bedienfeld spricht. Ein Wechsel beginnt ein
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Standard"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Modell"
 
 #: src/studio/settings.rs
 msgid "Effort"

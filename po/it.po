@@ -99,6 +99,10 @@ msgstr "Stampa scheda…"
 msgid "Send to Machine…"
 msgstr "Invia alla macchina…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Esci da ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Modifica"
@@ -146,6 +150,10 @@ msgstr "Deseleziona tutto"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Seleziona stesso tipo di punto"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Impostazioni…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Aiuto"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Verifica aggiornamenti…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Novità di ZigZag"
 
@@ -650,18 +662,6 @@ msgstr "Mostra log degli arresti anomali"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Informazioni su ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Verifica aggiornamenti…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Impostazioni…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Esci da ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "Sistema"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Modello"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Memoria"
@@ -1679,6 +1675,10 @@ msgstr "Scala schermo"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Punti disegnati da"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Lingua"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3911,6 +3911,10 @@ msgstr[0] "Contagocce: {n} oggetto ha ricevuto il filo e le impostazioni del pun
 msgstr[1] "Contagocce: {n} oggetti hanno ricevuto il filo e le impostazioni del punto."
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "Il selettore di file Android non è disponibile in questa versione sperimentale."
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "Esportato {file}"
 
@@ -5975,10 +5979,6 @@ msgid "Connections"
 msgstr "Connessioni"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Lingua"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Come il sistema ({language})"
 
@@ -6129,6 +6129,10 @@ msgstr "L'agente con cui parla il pannello Agente. Cambiarlo avvia una nuova cha
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Predefinito"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Modello"
 
 #: src/studio/settings.rs
 msgid "Effort"

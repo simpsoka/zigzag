@@ -153,7 +153,7 @@ impl Studio {
         #[cfg(target_os = "android")]
         let answer = {
             let _ = req;
-            self.status = "Android file picker is not available in this experimental build.".into();
+            self.status = zigzag::i18n::tr("Android file picker is not available in this experimental build.").into();
             Answer::Ready(None)
         };
         self.file_dialog = Some(Pending { then, answer });

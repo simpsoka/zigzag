@@ -99,6 +99,10 @@ msgstr "Drukuj kartę…"
 msgid "Send to Machine…"
 msgstr "Wyślij do maszyny…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Zakończ ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Edycja"
@@ -146,6 +150,10 @@ msgstr "Odznacz wszystko"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Zaznacz ten sam rodzaj ściegu"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Ustawienia…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Pomoc"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Sprawdź uaktualnienia…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Co nowego w ZigZag"
 
@@ -650,18 +662,6 @@ msgstr "Pokaż raporty awarii"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag – informacje"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Sprawdź uaktualnienia…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Ustawienia…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Zakończ ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "System"
 msgid "Chip"
 msgstr "Układ"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Pamięć"
@@ -1679,6 +1675,10 @@ msgstr "Skala ekranu"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Ściegi rysuje"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Język"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3942,6 +3942,10 @@ msgstr[1] "Kroplomierz: {n} obiekty dostały nić i ustawienia ściegu."
 msgstr[2] "Kroplomierz: {n} obiektów dostało nić i ustawienia ściegu."
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "W tej eksperymentalnej wersji selektor plików Androida nie jest dostępny."
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "Wyeksportowano {file}"
 
@@ -6048,10 +6052,6 @@ msgid "Connections"
 msgstr "Połączenia"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Język"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Jak w systemie ({language})"
 
@@ -6202,6 +6202,10 @@ msgstr "Agent, z którym rozmawia panel Agent. Zmiana rozpoczyna nowy czat."
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Domyślny"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"
