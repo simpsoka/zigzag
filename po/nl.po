@@ -99,6 +99,10 @@ msgstr "Druk werkblad af…"
 msgid "Send to Machine…"
 msgstr "Stuur naar machine…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Stop ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Wijzig"
@@ -146,6 +150,10 @@ msgstr "Deselecteer alles"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Selecteer zelfde steeksoort"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Instellingen…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Help"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Zoek naar updates…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Nieuw in ZigZag"
 
@@ -650,18 +662,6 @@ msgstr "Toon crashlogs"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Over ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Zoek naar updates…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Instellingen…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Stop ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "Systeem"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Geheugen"
@@ -1679,6 +1675,10 @@ msgstr "Schermschaal"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Steken getekend door"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Taal"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3911,6 +3911,10 @@ msgstr[0] "Pipet: {n} object kreeg de draad en steekinstellingen."
 msgstr[1] "Pipet: {n} objecten kregen de draad en steekinstellingen."
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "De Android-bestandskiezer is niet beschikbaar in deze experimentele versie."
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "{file} geëxporteerd"
 
@@ -5975,10 +5979,6 @@ msgid "Connections"
 msgstr "Verbindingen"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Taal"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Zoals systeem ({language})"
 
@@ -6129,6 +6129,10 @@ msgstr "De agent waarmee het agentpaneel praat. Wijzigen begint een nieuwe chat.
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Standaard"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"

@@ -72,7 +72,7 @@ impl Request {
     }
 
     /// The blocking dialog (not on macOS: see the module notes).
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "android")))]
     fn run(self) -> Option<PathBuf> {
         let mut d = rfd::FileDialog::new();
         for (name, exts) in &self.filters {
@@ -148,8 +148,14 @@ impl Studio {
         }
         #[cfg(target_os = "macos")]
         let answer = Answer::Waiting(req.begin());
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", target_os = "android")))]
         let answer = Answer::Ready(req.run());
+        #[cfg(target_os = "android")]
+        let answer = {
+            let _ = req;
+            self.status = zigzag::i18n::tr("Android file picker is not available in this experimental build.").into();
+            Answer::Ready(None)
+        };
         self.file_dialog = Some(Pending { then, answer });
         self.poll_file_dialog();
     }

@@ -2030,6 +2030,8 @@ impl eframe::App for Studio {
     }
 
     fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        #[cfg(target_os = "android")]
+        crate::android_window::apply(_ctx, raw_input);
         immediate_scrolling(&mut raw_input.events);
     }
 
@@ -2066,6 +2068,18 @@ impl eframe::App for Studio {
             b.tick(self, ui.ctx(), frame.info().cpu_usage);
             self.render_bench = Some(b);
         }
+        // egui's root Ui spans the entire viewport, even when RawInput
+        // supplies safe-area insets. Lay out the Studio in the safe rect;
+        // the full surface still paints the background behind system UI.
+        #[cfg(target_os = "android")]
+        {
+            let rect = ui.ctx().content_rect().intersect(ui.max_rect());
+            let mut content = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(*ui.layout()));
+            content.set_clip_rect(rect.intersect(ui.clip_rect()));
+            self.frame(&mut content);
+            ui.advance_cursor_after_rect(rect);
+        }
+        #[cfg(not(target_os = "android"))]
         self.frame(ui);
         // A copy from a panel button, this frame.
         self.flush_system_clipboard(ui.ctx());

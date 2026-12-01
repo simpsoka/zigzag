@@ -400,6 +400,7 @@ impl Studio {
                 }
             }
             // At the bottom, apart from the tools: the agent's panel.
+            if !crate::platform::AGENT_PANEL { return; }
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
                 ui.add_space(10.0);
                 let on = self.agent_showing();

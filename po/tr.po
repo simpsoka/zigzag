@@ -99,6 +99,10 @@ msgstr "Föyü Yazdır…"
 msgid "Send to Machine…"
 msgstr "Makineye Gönder…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag’dan Çık"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Düzen"
@@ -146,6 +150,10 @@ msgstr "Seçimi Kaldır"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Aynı Dikiş Türünü Seç"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Ayarlar…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Yardım"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Güncellemeleri Denetle…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag’deki Yenilikler"
 
@@ -650,18 +662,6 @@ msgstr "Çökme Kayıtlarını Göster"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag Hakkında"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Güncellemeleri Denetle…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Ayarlar…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag’dan Çık"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "Sistem"
 msgid "Chip"
 msgstr "Yonga"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Bellek"
@@ -1679,6 +1675,10 @@ msgstr "Ekran ölçeği"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Dikişleri çizen"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Dil"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3911,6 +3911,10 @@ msgstr[0] "Damlalık: {n} nesneye iplik ve dikiş ayarları verildi."
 msgstr[1] "Damlalık: {n} nesneye iplik ve dikiş ayarları verildi."
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "Android dosya seçici bu deneysel sürümde kullanılamıyor."
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "Dışa aktarıldı: {file}"
 
@@ -5975,10 +5979,6 @@ msgid "Connections"
 msgstr "Bağlantılar"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Dil"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Sistemle Eşle ({language})"
 
@@ -6129,6 +6129,10 @@ msgstr "Ajan panelinin konuştuğu ajan. Değiştirmek yeni bir sohbet başlatı
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Varsayılan"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"

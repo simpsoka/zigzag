@@ -99,6 +99,10 @@ msgstr "作業指示書をプリント…"
 msgid "Send to Machine…"
 msgstr "ミシンに送信…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag を終了"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "編集"
@@ -146,6 +150,10 @@ msgstr "選択を解除"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "同じステッチの種類を選択"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "設定…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "ヘルプ"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "アップデートを確認…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag の新機能"
 
@@ -650,18 +662,6 @@ msgstr "クラッシュログを表示"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag について"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "アップデートを確認…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "設定…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag を終了"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "システム"
 msgid "Chip"
 msgstr "チップ"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "モデル"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "メモリ"
@@ -1679,6 +1675,10 @@ msgstr "画面の拡大率"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "ステッチの描画"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "言語"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3880,6 +3880,10 @@ msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "スポイト：{n} 個のオブジェクトに糸とステッチ設定を適用しました。"
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "この試験版では Android のファイル選択機能は利用できません。"
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "{file} を書き出しました"
 
@@ -5902,10 +5906,6 @@ msgid "Connections"
 msgstr "接続"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "言語"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "システムに合わせる（{language}）"
 
@@ -6056,6 +6056,10 @@ msgstr "エージェントパネルが話す相手のエージェント。変更
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "デフォルト"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "モデル"
 
 #: src/studio/settings.rs
 msgid "Effort"

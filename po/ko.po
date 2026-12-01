@@ -99,6 +99,10 @@ msgstr "작업 지시서 프린트…"
 msgid "Send to Machine…"
 msgstr "자수기로 보내기…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag 종료"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "편집"
@@ -146,6 +150,10 @@ msgstr "선택 해제"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "같은 스티치 유형 선택"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "설정…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "도움말"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "업데이트 확인…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag의 새로운 기능"
 
@@ -650,18 +662,6 @@ msgstr "충돌 로그 보기"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag에 관하여"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "업데이트 확인…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "설정…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag 종료"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "시스템"
 msgid "Chip"
 msgstr "칩"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "모델"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "메모리"
@@ -1679,6 +1675,10 @@ msgstr "화면 배율"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "스티치 렌더링"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "언어"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3880,6 +3880,10 @@ msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "스포이드: 오브젝트 {n}개에 실과 스티치 설정을 적용했습니다."
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "이 실험용 빌드에서는 Android 파일 선택기를 사용할 수 없습니다."
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "내보냄: {file}"
 
@@ -5902,10 +5906,6 @@ msgid "Connections"
 msgstr "연결"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "언어"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "시스템 설정에 맞춤({language})"
 
@@ -6056,6 +6056,10 @@ msgstr "에이전트 패널이 대화하는 에이전트입니다. 변경하면 
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "기본값"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "모델"
 
 #: src/studio/settings.rs
 msgid "Effort"

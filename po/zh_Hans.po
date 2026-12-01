@@ -99,6 +99,10 @@ msgstr "打印工单…"
 msgid "Send to Machine…"
 msgstr "发送到机器…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "退出 ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "编辑"
@@ -146,6 +150,10 @@ msgstr "取消全选"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "选择相同针迹类型"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "设置…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "帮助"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "检查更新…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag 的新功能"
 
@@ -650,18 +662,6 @@ msgstr "显示崩溃日志"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "关于 ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "检查更新…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "设置…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "退出 ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "系统"
 msgid "Chip"
 msgstr "芯片"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "型号"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "内存"
@@ -1679,6 +1675,10 @@ msgstr "屏幕缩放"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "针迹绘制方式"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "语言"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3880,6 +3880,10 @@ msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "吸管：已将线和针迹设置赋予 {n} 个对象。"
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "此实验版本不支持 Android 文件选择器。"
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "已导出 {file}"
 
@@ -5902,10 +5906,6 @@ msgid "Connections"
 msgstr "连接"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "语言"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "跟随系统（{language}）"
 
@@ -6056,6 +6056,10 @@ msgstr "“智能体”面板所对话的智能体。更改它会开始新对话
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "默认"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "型号"
 
 #: src/studio/settings.rs
 msgid "Effort"

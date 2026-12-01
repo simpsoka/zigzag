@@ -6,6 +6,8 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod about;
+#[cfg(any(target_os = "android", test))]
+mod android_window;
 mod account;
 mod agent;
 mod agent_setup;
@@ -133,6 +135,7 @@ const USAGE: &str = "usage: zigzag-studio [design.svg | zigzag://open?url=… ..
 
 With ZigZag running already, the files open as tabs in its window instead.";
 
+#[cfg(not(target_os = "android"))]
 fn main() -> eframe::Result {
     // An updater asking whether this copy runs at all, before it's put in
     // the place of one that does (see `update::self_check`). Before
@@ -390,3 +393,33 @@ mod renderer_tests {
         assert_eq!(gpu::resolve(RendererChoice::Wgpu), has(gpu::Renderer::Wgpu));
     }
 }
+
+// The same Studio and canvas as desktop; no separate editor implementation.
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+fn android_main(activity: android_activity::AndroidApp) {
+    if let Some(path) = activity.internal_data_path() {
+        let _ = platform::ANDROID_DATA.set(path);
+    }
+    let prefs = settings::Prefs::load();
+    language::apply(prefs.language.as_deref());
+    let options = eframe::NativeOptions {
+        android_app: Some(activity),
+        renderer: gpu::launch_renderer(prefs.renderer).eframe(),
+        ..Default::default()
+    };
+    if let Err(err) = eframe::run_native(
+        "ZigZag",
+        options,
+        Box::new(|cc| {
+            android_window::attach(&cc.egui_ctx);
+            Ok(Box::new(app::Studio::new(cc, Vec::new(), None, None, None)))
+        }),
+    ) {
+        eprintln!("ZigZag Android: {err}");
+    }
+}
+
+// Cargo's binary target can also be checked normally; the APK uses android_main.
+#[cfg(target_os = "android")]
+fn main() {}

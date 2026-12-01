@@ -692,6 +692,10 @@ pub(crate) fn config_file(name: &str) -> Option<std::path::PathBuf> {
 fn config_dir() -> Option<std::path::PathBuf> {
     use std::sync::OnceLock;
     static DIR: OnceLock<Option<std::path::PathBuf>> = OnceLock::new();
+    #[cfg(target_os = "android")]
+    if let Some(root) = crate::platform::ANDROID_DATA.get() {
+        return Some(root.join("zigzag"));
+    }
     DIR.get_or_init(|| {
         let os = if cfg!(target_os = "macos") {
             Os::Mac
@@ -929,7 +933,7 @@ impl DockState {
 
 impl DockState {
     pub fn visible(&self, p: PanelId) -> bool {
-        !self.hidden[p.index()]
+        (p != PanelId::Agent || crate::platform::AGENT_PANEL) && !self.hidden[p.index()]
     }
     pub fn toggle(&mut self, p: PanelId) {
         let i = p.index();

@@ -99,6 +99,10 @@ msgstr "Imprimir ficha…"
 msgid "Send to Machine…"
 msgstr "Enviar para a máquina…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Encerrar ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Editar"
@@ -146,6 +150,10 @@ msgstr "Desmarcar tudo"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Selecionar mesmo tipo de ponto"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Ajustes…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Ajuda"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Buscar atualizações…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Novidades do ZigZag"
 
@@ -650,18 +662,6 @@ msgstr "Relatórios de falhas"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Sobre o ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Buscar atualizações…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Ajustes…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Encerrar ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1660,6 @@ msgstr "Sistema"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Modelo"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Memória"
@@ -1679,6 +1675,10 @@ msgstr "Escala da tela"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Pontos desenhados por"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Idioma"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -3911,6 +3911,10 @@ msgstr[0] "Conta-gotas: {n} objeto recebeu a linha e as configurações de ponto
 msgstr[1] "Conta-gotas: {n} objetos receberam a linha e as configurações de ponto."
 
 #: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "O seletor de arquivos do Android não está disponível nesta versão experimental."
+
+#: src/studio/file_dialog.rs
 msgid "Exported {file}"
 msgstr "{file} exportado"
 
@@ -5975,10 +5979,6 @@ msgid "Connections"
 msgstr "Conexões"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Idioma"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Igual ao sistema ({language})"
 
@@ -6129,6 +6129,10 @@ msgstr "O agente com que o painel Agente conversa. Trocá-lo começa um novo cha
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Padrão"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Modelo"
 
 #: src/studio/settings.rs
 msgid "Effort"

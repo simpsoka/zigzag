@@ -1,0 +1,50 @@
+# Standalone Android application. Cargo patches apply only to this package's
+# resolution, never to the desktop/CLI Cargo.toml at the repository root.
+[package]
+name = "zigzag-android"
+version = "0.1.15"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "zigzag_android"
+path = "../../src/studio/main.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+zigzag = { path = "../.." }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+usvg = "0.50"
+svgtypes = "0.15"
+ttf-parser = "0.25"
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "__screenshot", "system_fonts", "android-native-activity"] }
+sys-locale = "0.3"
+i_overlay = { version = "9", default-features = false }
+roxmltree = { version = "0.21", default-features = false }
+miniz_oxide = "0.8"
+resvg = { version = "0.50", default-features = false }
+serde_json = "1.0.154"
+base64 = "0.23.1"
+vectorcraft-trace = { path = "../../vendor/vectorcraft-trace" }
+kurbo = "0.13"
+tiny_http = "0.12"
+android-activity = { version = "0.6", features = ["native-activity"] }
+jni-sys = "0.4"
+
+[features]
+default = []
+# Shared studio code has these optional integrations. The Android package
+# intentionally builds only OpenGL, without BLE/native desktop menus.
+wgpu = ["eframe/wgpu"]
+ble = []
+menu-check = []
+
+[profile.dev.package.vectorcraft-trace]
+opt-level = 3
+[profile.dev.package.vectorcraft-geom]
+opt-level = 3
+[profile.dev.package.kurbo]
+opt-level = 3
