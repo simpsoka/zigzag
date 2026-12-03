@@ -1600,8 +1600,14 @@ impl Studio {
         ui.scope(|ui| {
             ui.visuals_mut().button_frame = false;
             ui.spacing_mut().item_spacing.x = 12.0;
+            let bar_bottom = ui.cursor().top() + ui.spacing().interact_size.y;
+            let max_h = (ctx.content_rect().bottom() - bar_bottom - 2.0 * crate::theme::space::M)
+                .min(submenu_max_height(&ctx))
+                .max(40.0);
             for (title, entries) in self.menus() {
-                ui.menu_button(tr(title), |ui| self.menu_entries(ui, &ctx, &entries));
+                ui.menu_button(tr(title), |ui| {
+                    menu_scrolled(ui, max_h, |ui| self.menu_entries(ui, &ctx, &entries));
+                });
             }
         });
     }
@@ -1653,30 +1659,37 @@ impl Studio {
                 }
                 Sub(title, v) => {
                     ui.menu_button(row(false, tr(*title)), |ui| {
-                        self.menu_entries_with(ui, ctx, v, ms)
+                        menu_scrolled(ui, submenu_max_height(ctx), |ui| {
+                            self.menu_entries_with(ui, ctx, v, ms);
+                        });
                     });
                 }
                 RecentMenu => {
                     ui.menu_button(row(false, tr(RECENT_TITLE)), |ui| {
-                        ui.set_min_width(220.0);
-                        for (i, label) in self.recent.labels().into_iter().enumerate() {
-                            let full = self.recent.files()[i].display().to_string();
-                            if ui.button(label).on_hover_text(full).clicked() {
-                                self.run_action(Action::OpenRecent(i));
+                        menu_scrolled(ui, submenu_max_height(ctx), |ui| {
+                            ui.set_min_width(220.0);
+                            for (i, label) in self.recent.labels().into_iter().enumerate() {
+                                let full = self.recent.files()[i].display().to_string();
+                                if ui.button(label).on_hover_text(full).clicked() {
+                                    self.run_action(Action::OpenRecent(i));
+                                    ui.close();
+                                }
+                            }
+                            if !self.recent.files().is_empty() {
+                                ui.separator();
+                            }
+                            let clear = egui::Button::new(tr(CLEAR_RECENT));
+                            if ui
+                                .add_enabled(
+                                    self.action_enabled_with(Action::ClearRecent, ms),
+                                    clear,
+                                )
+                                .clicked()
+                            {
+                                self.run_action(Action::ClearRecent);
                                 ui.close();
                             }
-                        }
-                        if !self.recent.files().is_empty() {
-                            ui.separator();
-                        }
-                        let clear = egui::Button::new(tr(CLEAR_RECENT));
-                        if ui
-                            .add_enabled(self.action_enabled_with(Action::ClearRecent, ms), clear)
-                            .clicked()
-                        {
-                            self.run_action(Action::ClearRecent);
-                            ui.close();
-                        }
+                        });
                     });
                 }
                 Item(a, label, sc) => {
@@ -1711,6 +1724,17 @@ impl Studio {
 
 /// The width of the check-mark column in an in-window menu.
 const MENU_CHECK: f32 = 12.0;
+
+fn submenu_max_height(ctx: &egui::Context) -> f32 {
+    (ctx.content_rect().height() - 4.0 * crate::theme::space::M).max(40.0)
+}
+
+fn menu_scrolled(ui: &mut egui::Ui, max_h: f32, add: impl FnOnce(&mut egui::Ui)) {
+    egui::ScrollArea::vertical()
+        .max_height(max_h)
+        .min_scrolled_height(max_h)
+        .show(ui, add);
+}
 
 #[cfg(test)]
 mod tests {
@@ -1870,5 +1894,47 @@ mod tests {
         );
         assert!(body.contains(&format!("ZigZag%20{}%20on", env!("CARGO_PKG_VERSION"))));
         assert!(body.starts_with("%2A%2AWhat%20happened%2A%2A%0A"));
+    }
+
+    #[test]
+    fn tall_menu_scrolls_inside_short_window() {
+        use egui_kittest::kittest::Queryable;
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(egui::Vec2::new(600.0, 300.0))
+            .build_ui_state(
+                |ui, s: &mut crate::app::Studio| s.menu_bar(ui),
+                crate::app::Studio::with_file(None, None),
+            );
+        let object_bottom = h.get_by_label("Object").rect().bottom() as f32;
+        h.get_by_label("Object").click();
+        h.run_steps(4);
+        let first_top = h.get_by_label("Stitch Type").rect().top() as f32;
+        assert!(
+            first_top >= object_bottom,
+            "menu should open below menu bar: first_top={first_top}, object_bottom={object_bottom}"
+        );
+        let last_before = h.get_by_label("Simplify Design...").rect().bottom() as f32;
+        assert!(
+            last_before > 300.0,
+            "expected last item to start below the 300px viewport: {last_before}"
+        );
+        let hover = h.get_by_label("Stitch Type").rect().center();
+        h.ctx.input_mut(|i| {
+            i.events.push(egui::Event::PointerMoved(egui::pos2(
+                hover.x as f32,
+                hover.y as f32,
+            )));
+            i.events.push(egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Point,
+                delta: egui::vec2(0.0, -500.0),
+                modifiers: egui::Modifiers::NONE,
+            });
+        });
+        h.run_steps(4);
+        let last_after = h.get_by_label("Simplify Design...").rect().bottom() as f32;
+        assert!(
+            last_after <= 300.0,
+            "expected last item to scroll into the 300px viewport: {last_after}"
+        );
     }
 }
