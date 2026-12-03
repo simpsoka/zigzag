@@ -3907,6 +3907,14 @@ msgstr "모양 따르기"
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr "모양 가운데에 선을 놓습니다. 줄이 모양이 가는 방향대로, 굽은 곳도 따라갑니다"
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr "원호"
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr "선을 원호로 놓아 모양의 한쪽에서 다른 쪽까지 가운데를 지나게 합니다. 줄이 호를 그리며 갑니다. 다시 누르면 반대쪽으로 휩니다"
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr "간격"
@@ -4738,6 +4746,15 @@ msgstr[0] "채우기 {n}개의 줄이 이제 모양을 따릅니다. 선은 패�
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
 msgstr "모양을 따를 수 없습니다: {error}"
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] "채우기 {n}개의 줄이 이제 호를 그립니다. 원호를 다시 누르면 반대쪽으로 휩니다. 선은 패스입니다. 채우기 각도 도구(G)와 패스 도구로 편집합니다."
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
+msgstr "원호를 놓을 수 없습니다: {error}"
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."

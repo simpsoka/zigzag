@@ -3936,6 +3936,14 @@ msgstr "Vorm volgen"
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr "Legt de lijn door het midden van de vorm: de rijen lopen zoals de vorm loopt, ook door de bochten"
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr "Boog"
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr "Legt de lijn als cirkelboog over de vorm, van kant tot kant door het midden: de rijen lopen in bogen. Klik nog eens om hem naar de andere kant te buigen"
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr "Afstand"
@@ -4780,6 +4788,16 @@ msgstr[1] "De rijen van {n} vullingen volgen nu hun vormen. Elke lijn is een pad
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
 msgstr "Kon de vorm niet volgen: {error}"
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] "De rijen van {n} vulling lopen nu in een boog. Nog eens Boog buigt hem naar de andere kant; de lijn is een pad: het gereedschap Vulhoek (G) en de padgereedschappen bewerken hem."
+msgstr[1] "De rijen van {n} vullingen lopen nu in bogen. Nog eens Boog buigt ze naar de andere kant; elke lijn is een pad: het gereedschap Vulhoek (G) en de padgereedschappen bewerken hem."
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
+msgstr "Kon geen boog leggen: {error}"
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."

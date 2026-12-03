@@ -3936,6 +3936,14 @@ msgstr "Suivre la forme"
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr "Pose la ligne au milieu de la forme : ses rangs vont comme la forme, jusque dans ses courbes"
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr "Arc"
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr "Pose la ligne sur la forme en arc de cercle, d’un côté à l’autre par son milieu : ses rangs vont en arcs. Cliquer à nouveau le courbe de l’autre côté"
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr "Espacement"
@@ -4780,6 +4788,16 @@ msgstr[1] "Les rangs de {n} remplissages suivent maintenant leurs formes. Chaque
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
 msgstr "Impossible de suivre la forme : {error}"
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] "Les rangs de {n} remplissage vont maintenant en arc. Arc à nouveau le courbe de l’autre côté ; sa ligne est un tracé : l’outil Angle de remplissage (G) et les outils de tracé la modifient."
+msgstr[1] "Les rangs de {n} remplissages vont maintenant en arcs. Arc à nouveau les courbe de l’autre côté ; chaque ligne est un tracé : l’outil Angle de remplissage (G) et les outils de tracé la modifient."
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
+msgstr "Impossible de poser un arc : {error}"
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."

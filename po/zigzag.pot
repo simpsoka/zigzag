@@ -3933,6 +3933,14 @@ msgstr ""
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr ""
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr ""
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr ""
@@ -4776,6 +4784,16 @@ msgstr[1] ""
 
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
+msgstr ""
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
 msgstr ""
 
 #: src/studio/layout.rs

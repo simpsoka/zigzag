@@ -542,7 +542,7 @@ struct Bend {
 const BEND_STEP: f64 = 10.0;
 /// And leans from its way no more than this (rise over run: 60°): its
 /// rows lie closer together the more it leans.
-const BEND_STEEPEST: f64 = 1.73;
+pub const BEND_STEEPEST: f64 = 1.73;
 /// A shape's outline is cut into pieces no longer than this before it's
 /// bent, units: a straight side comes out curved.
 const BEND_PIECE: f64 = 5.0;
@@ -1052,6 +1052,28 @@ impl Level {
         let (lo, hi) = self.at(q.x);
         P::new(q.x, lo + (q.y - self.low_at) / (self.high_at - self.low_at) * (hi - lo))
     }
+}
+
+/// Whether a fill of `rings` whose rows follow `line` has each row a
+/// parallel of the line as it's laid (see [`guided`]): not of the line
+/// eased flatter, nor the line moved across the shape (which a line
+/// leaning no more than [`BEND_STEEPEST`] is, where this isn't so).
+pub fn parallel_rows(rings: &[Polyline], line: &[P]) -> bool {
+    Along::new(line, ALONG_EASE[0])
+        .and_then(|by| {
+            let straight = by.straightened(rings)?;
+            // (Its stitches no longer on the outside of its tightest
+            // bend, shortened as they are for it, than `guided_at` keeps
+            // them.)
+            let longer = straight
+                .iter()
+                .flatten()
+                .map(|q| -by.turn_at(q.x) * q.y)
+                .fold(0.0, f64::max);
+            let most = (1.0 + longer) / (1.0 + ALONG_SHORTER * longer.min(ALONG_TIGHT));
+            (most <= (1.0 + ALONG_TIGHT) * 1.02).then_some(())
+        })
+        .is_some()
 }
 
 /// [`tatami`] with rows that follow `line`, laid across the shape,

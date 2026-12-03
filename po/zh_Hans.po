@@ -3907,6 +3907,14 @@ msgstr "跟随形状"
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr "将线条铺在形状中间：行顺着形状的走向，绕过弯处"
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr "圆弧"
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr "将线条作为圆弧铺过形状，从一侧穿过中间到另一侧：行沿弧线走。再次点击可向另一侧弯曲"
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr "间距"
@@ -4738,6 +4746,15 @@ msgstr[0] "{n} 个填充的行现在跟随其形状。其线条是一条路径�
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
 msgstr "无法跟随形状：{error}"
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] "{n} 个填充的行现在沿圆弧走。再次点击“圆弧”可向另一侧弯曲；其线条是一条路径：可用填充角度工具 (G) 和路径工具编辑。"
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
+msgstr "无法铺设圆弧：{error}"
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."

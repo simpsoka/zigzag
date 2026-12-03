@@ -3965,6 +3965,14 @@ msgstr "Wzdłuż kształtu"
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr "Kładzie linię środkiem kształtu: rzędy biegną tak jak kształt, także na zakrętach"
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr "Łuk"
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr "Kładzie linię na kształcie jako łuk okręgu, od boku do boku przez środek: rzędy biegną łukami. Kliknij ponownie, aby wygiąć go w drugą stronę"
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr "Odstęp"
@@ -4822,6 +4830,17 @@ msgstr[2] "Rzędy {n} wypełnień biegną teraz wzdłuż ich kształtów. Każda
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
 msgstr "Nie udało się poprowadzić wzdłuż kształtu: {error}"
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] "Rzędy {n} wypełnienia biegną teraz łukiem. Kliknij Łuk ponownie, aby wygiąć go w drugą stronę; jego linia jest ścieżką: edytują ją narzędzie Kąt wypełnienia (G) i narzędzia ścieżek."
+msgstr[1] "Rzędy {n} wypełnień biegną teraz łukami. Kliknij Łuk ponownie, aby wygiąć je w drugą stronę; każda linia jest ścieżką: edytują ją narzędzie Kąt wypełnienia (G) i narzędzia ścieżek."
+msgstr[2] "Rzędy {n} wypełnień biegną teraz łukami. Kliknij Łuk ponownie, aby wygiąć je w drugą stronę; każda linia jest ścieżką: edytują ją narzędzie Kąt wypełnienia (G) i narzędzia ścieżek."
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
+msgstr "Nie udało się położyć łuku: {error}"
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."
