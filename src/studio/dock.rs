@@ -6315,6 +6315,7 @@ impl Studio {
         let of = (self.active_tab(), uids, current);
         let mut to_angle_tool = false;
         let mut follow_shape = false;
+        let mut arc = false;
         let color_now = self.doc.shapes[i].color;
         // (As it was, to tell what's changed for the rest of the selection.)
         let was = (count > 1).then(|| self.doc.shapes[i].params.clone());
@@ -6395,6 +6396,15 @@ impl Studio {
                                 .clicked()
                             {
                                 follow_shape = true;
+                            }
+                            if ui
+                                .add(egui::Button::new(tr("Arc")).small())
+                                .on_hover_text(tr(
+                                    "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way",
+                                ))
+                                .clicked()
+                            {
+                                arc = true;
                             }
                         });
                     });
@@ -7165,6 +7175,9 @@ impl Studio {
         }
         if follow_shape {
             self.follow_shape_selected();
+        }
+        if arc {
+            self.arc_selected();
         }
         // (Where one object starts and ends, and what its thread does after
         // it, are that object's: not shown for several.)
@@ -10486,6 +10499,41 @@ mod tests {
         h.run_steps(5);
         assert_eq!(h.state().doc.shapes[0].params.guide, None);
         assert!(h.query_by_label("Sew Straight").is_none());
+    }
+
+    #[test]
+    fn arc_lays_a_fills_line_as_an_arc_and_again_bends_it_the_other_way() {
+        use egui_kittest::kittest::Queryable;
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">
+            <rect id="banner" x="20" y="40" width="60" height="20" fill="#c00000"/></svg>"##;
+        let mut doc = zigzag::document::Document::from_svg(svg, "t", None).unwrap();
+        doc.shapes[0].params.angle = Some(0.0);
+        let mut h = compact_harness(PanelId::Stitch, doc);
+        h.state_mut().prefs.compact = false;
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(5);
+        // Its middle above its ends, up the canvas; then below them.
+        let bulge = |s: &Studio| {
+            let p = zigzag::design::fill_line_path(&s.doc.shapes[0]).expect("a line");
+            let [a, m, b] = [0, 1, 2].map(|k| p.anchors[k].p);
+            zigzag::geom::cross(b - a, m - a).signum()
+        };
+        h.get_by_label("Arc").click();
+        h.run_steps(5);
+        let s = h.state();
+        assert_eq!(s.undo.len(), 1, "one step to undo");
+        assert_eq!(s.doc.shapes[0].params.guide.as_ref().unwrap().len(), 3);
+        assert_eq!(s.doc.shapes[0].params.angle, Some(0.0));
+        assert_eq!(bulge(s), -1.0);
+        assert!(s.status.contains("arc"), "{}", s.status);
+        h.get_by_label("Arc").click();
+        h.run_steps(5);
+        assert_eq!(h.state().undo.len(), 2);
+        assert_eq!(bulge(h.state()), 1.0);
+        // Sew Straight takes it away, as any line.
+        h.get_by_label("Sew Straight").click();
+        h.run_steps(5);
+        assert_eq!(h.state().doc.shapes[0].params.guide, None);
     }
 
     fn three_squares() -> zigzag::document::Document {

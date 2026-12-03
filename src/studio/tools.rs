@@ -1353,7 +1353,7 @@ fn with_more_props(mut tool: Value) -> Value {
         "motif": { "description": "A motif, drawn by you: a few open lines, repeated over the shape on a tile grid. On a fill it's a patterned fill (Program Split): the rows stay a solid fill and the needle also goes down wherever a row crosses a motif line, so the motif shows as a texture; lines running along the rows (the fill's angle) don't show. On kind motif, copies are sewn as rows of open running stitch, each copy's last point joined straight to the next copy's first, one tile to the right: draw it from its left edge to its right at the same height to chain cleanly (a wave, a zigzag, a loop). Give the lines in mm, [[[x, y], …], …], y down, laid out from their top-left corner; or SVG path data in mm (\"M0 2 C1 0 2 0 3 2\"); or the name of an object whose path becomes the motif (draw it first with add_svg, then delete it); null removes it. The result's motif_problems says what won't sew as drawn. Look at it with render_preview.", "oneOf": [{ "type": "array", "items": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "minItems": 2 }, "maxItems": 40 }, { "type": "string" }, { "type": "integer" }, { "type": "null" }] },
         "tile_mm": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "The motif's tile [width, height] in mm: how far apart its copies are (2 to 50). Null: the motif's own size, so copies touch." },
         "layout": { "type": ["string", "null"], "enum": ["grid", "brick", "brickcol", "hex", "hexcol", null], "description": "How the motif's tiles are laid out: grid, brick (every other row shifted half a tile; the default), brickcol (columns shifted), hex or hexcol." },
-        "direction_mm": { "description": "Fill: a direction line its rows follow instead of one angle (along a leaf, round a bend, in waves): the points [[x, y], …] (mm from the hoop center) of a line laid across or along the fill, two to 64 of them; a point it curves through is [x, y, in_x, in_y, out_x, out_y], its two handles each from the point. The rows lie along the line where it passes and turn with it. Two plain points are just an angle. \"follow\": the line is laid down the middle of the shape, end to end, so the rows run the way the shape does (Follow Shape; not for a ring, which has no ends). [] or null: no line, rows straight at the fill's angle (Sew Straight). get_design gives a fill's line back as `direction_mm`.", "oneOf": [{ "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 6 }, "maxItems": 64 }, { "type": "string", "enum": ["follow"] }, { "type": "null" }] },
+        "direction_mm": { "description": "Fill: a direction line its rows follow instead of one angle (along a leaf, round a bend, in waves): the points [[x, y], …] (mm from the hoop center) of a line laid across or along the fill, two to 64 of them; a point it curves through is [x, y, in_x, in_y, out_x, out_y], its two handles each from the point. The rows lie along the line where it passes and turn with it. Two plain points are just an angle. \"follow\": the line is laid down the middle of the shape, end to end, so the rows run the way the shape does (Follow Shape; not for a ring, which has no ends). \"arc\": an arc of a circle laid across the fill at its angle, from side to side through its middle, as far round as its rows follow (up to half a circle), so they run in arcs; again on the same fill, it bends the other way (Arc). [] or null: no line, rows straight at the fill's angle (Sew Straight). get_design gives a fill's line back as `direction_mm`.", "oneOf": [{ "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 6 }, "maxItems": 64 }, { "type": "string", "enum": ["follow", "arc"] }, { "type": "null" }] },
     });
     if let (Some(props), Value::Object(extra)) =
         (tool["inputSchema"]["properties"].as_object_mut(), extra)
@@ -4542,6 +4542,7 @@ impl Studio {
             Keep,
             None,
             Follow,
+            Arc,
             Along(zigzag::bezier::SubPath),
         }
         let line = match args.get("direction_mm") {
@@ -4549,6 +4550,7 @@ impl Studio {
             Some(Value::Null) => Line::None,
             Some(Value::Array(a)) if a.is_empty() => Line::None,
             Some(Value::String(w)) if w == "follow" => Line::Follow,
+            Some(Value::String(w)) if w == "arc" => Line::Arc,
             Some(Value::Array(a)) if (2..=zigzag::params::MAX_LINE).contains(&a.len()) => {
                 let anchors: Option<Vec<zigzag::bezier::Anchor>> = a
                     .iter()
@@ -4573,7 +4575,7 @@ impl Studio {
             }
             Some(_) => {
                 return Err(
-                    "direction_mm must be 2 to 64 points [[x, y], …], \"follow\", [] or null".into(),
+                    "direction_mm must be 2 to 64 points [[x, y], …], \"follow\", \"arc\", [] or null".into(),
                 );
             }
         };
@@ -4794,6 +4796,9 @@ impl Studio {
                 Line::Along(path) => zigzag::design::set_fill_line(&mut d.shapes[i], Some(path)),
                 Line::Follow => {
                     d.follow_shape(&[i])?;
+                }
+                Line::Arc => {
+                    d.arc_rows(&[i])?;
                 }
                 Line::Keep | Line::None => {}
             }
@@ -10545,13 +10550,33 @@ mod tests {
         // Follow Shape: down the middle of a straight bar is an angle too.
         let o = ok(s.run_tool("set_object", &json!({ "object": "leaf", "direction_mm": "follow" })));
         assert_eq!(o["settings"]["angle"], 0.0);
+        // Arc: an arc across it, its ends and its middle.
+        let o = ok(s.run_tool(
+            "set_object",
+            &json!({ "object": "leaf", "direction_mm": "arc" }),
+        ));
+        let arc = o["settings"]["direction_mm"].as_array().unwrap();
+        assert_eq!(arc.len(), 3);
+        assert_eq!(o["settings"]["angle"], 0.0);
+        let middle_y = |o: &Value| o["settings"]["direction_mm"][1][1].as_f64().unwrap();
+        let ends_y = arc[0][1].as_f64().unwrap();
+        assert!(middle_y(&o) < ends_y, "up the canvas: {o}");
+        // Again, the other way.
+        let o = ok(s.run_tool(
+            "set_object",
+            &json!({ "object": "leaf", "direction_mm": "arc" }),
+        ));
+        assert!(
+            middle_y(&o) > o["settings"]["direction_mm"][0][1].as_f64().unwrap(),
+            "down: {o}"
+        );
         // And none: straight rows again.
         ok(s.run_tool("set_object", &json!({ "object": "leaf", "direction_mm": bent })));
         let o = ok(s.run_tool("set_object", &json!({ "object": "leaf", "direction_mm": [] })));
         assert!(o["settings"].get("direction_mm").is_none());
         assert!(!rows_bend(&mut s));
         // Only a fill has rows to lead.
-        for bad in [json!("follow"), bent.clone()] {
+        for bad in [json!("follow"), json!("arc"), bent.clone()] {
             let r = s.run_tool("set_object", &json!({ "object": "band", "direction_mm": bad }));
             assert!(r.is_error && text(&r).contains("fill"), "{}", text(&r));
         }

@@ -3936,6 +3936,14 @@ msgstr "Seguir forma"
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr "Põe a linha pelo meio da forma: as fileiras vão como a forma, inclusive nas curvas"
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr "Arco"
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr "Põe a linha sobre a forma como um arco de círculo, de um lado ao outro pelo meio: as fileiras vão em arcos. Clique de novo para curvá-lo para o outro lado"
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr "Espaçamento"
@@ -4780,6 +4788,16 @@ msgstr[1] "As fileiras de {n} preenchimentos agora seguem as formas. Cada linha 
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
 msgstr "Não foi possível seguir a forma: {error}"
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] "As fileiras de {n} preenchimento agora vão em arco. Clique em Arco de novo para curvá-lo para o outro lado; a linha dele é um demarcador: a ferramenta Ângulo do preenchimento (G) e as ferramentas de demarcador a editam."
+msgstr[1] "As fileiras de {n} preenchimentos agora vão em arcos. Clique em Arco de novo para curvá-los para o outro lado; cada linha é um demarcador: a ferramenta Ângulo do preenchimento (G) e as ferramentas de demarcador a editam."
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
+msgstr "Não foi possível pôr um arco: {error}"
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."

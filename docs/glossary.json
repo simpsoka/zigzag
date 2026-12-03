@@ -365,7 +365,7 @@
       "how": [
         "Select a fill, then drag across it in the direction you want the stitches to go.",
         "Its line has a point at each end and one in its middle. Drag an end to turn the line, or the middle to bend it: the rows follow it, along a leaf, round a bend, in waves. Click the line for another point.",
-        "The line is a path. Direct Selection and the Pen's tools edit it too, and Follow Shape in the Stitch panel lays it down the middle of the shape.",
+        "The line is a path. Direct Selection and the Pen's tools edit it too. In the Stitch panel, Follow Shape lays it down the middle of the shape, and Arc lays it as an arc of a circle from side to side.",
         "{Shift} keeps the drag to 15° steps. {Esc} when you're done.",
         "Stitches that follow the shape's direction, like the length of a leaf, catch the light better."
       ],

@@ -3936,6 +3936,14 @@ msgstr "Şekli İzle"
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr "Çizgiyi şeklin ortasından geçirir: sıralar şeklin gittiği yönde, kıvrımlarında da ilerler"
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr "Yay"
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr "Çizgiyi şeklin üzerine bir çember yayı olarak, ortasından geçerek bir yandan öbür yana koyar: sıralar yaylar çizerek ilerler. Diğer yöne bükmek için yeniden tıklayın"
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr "Aralık"
@@ -4780,6 +4788,16 @@ msgstr[1] "{n} dolgunun sıraları artık şekillerini izliyor. Her çizgi bir y
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
 msgstr "Şekil izlenemedi: {error}"
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] "{n} dolgunun sıraları artık yay çiziyor. Diğer yöne bükmek için Yay’a yeniden tıklayın; çizgisi bir yoldur: Dolgu Açısı aracı (G) ve yol araçları onu düzenler."
+msgstr[1] "{n} dolgunun sıraları artık yaylar çiziyor. Diğer yöne bükmek için Yay’a yeniden tıklayın; her çizgi bir yoldur: Dolgu Açısı aracı (G) ve yol araçları onu düzenler."
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
+msgstr "Yay konulamadı: {error}"
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."

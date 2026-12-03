@@ -1365,6 +1365,30 @@ impl Studio {
         }
     }
 
+    /// The Stitch panel's Arc: each selected fill's rows in arcs, along
+    /// an arc of a circle laid across it (see `Document::arc_rows`).
+    pub fn arc_selected(&mut self) {
+        let idx: Vec<usize> = self
+            .subjects()
+            .into_iter()
+            .filter(|&i| self.is_fill(i))
+            .collect();
+        let mut n = 0;
+        match self.structural(|d| {
+            n = d.arc_rows(&idx)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                self.status = trn!(
+                    "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it.",
+                    "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it.",
+                    n = n
+                );
+            }
+            Err(e) => self.status = tr!("Couldn't lay an arc: {error}", error = format!("{e:#}")),
+        }
+    }
+
     pub fn outline_stroke_selected(&mut self) {
         let idx = self.sel_indices();
         let mut new = Vec::new();

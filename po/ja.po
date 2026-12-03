@@ -3907,6 +3907,14 @@ msgstr "シェイプに沿う"
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
 msgstr "シェイプの中央に線を引きます。列はシェイプの向きに、曲がりにも沿って進みます"
 
+#: src/studio/dock.rs
+msgid "Arc"
+msgstr "円弧"
+
+#: src/studio/dock.rs
+msgid "Lay the line across the shape as an arc of a circle, from side to side through its middle: its rows run in arcs. Click again to bend it the other way"
+msgstr "線を円弧として、シェイプの端から端まで中央を通して引きます。列は弧を描いて進みます。もう一度クリックすると反対側に曲がります"
+
 #: src/studio/dock.rs src/studio/swatches.rs
 msgid "Spacing"
 msgstr "間隔"
@@ -4738,6 +4746,15 @@ msgstr[0] "{n}個のフィルの列がシェイプに沿うようになりまし
 #: src/studio/layout.rs
 msgid "Couldn't follow the shape: {error}"
 msgstr "シェイプに沿えませんでした：{error}"
+
+#: src/studio/layout.rs
+msgid "{n} fill's rows run in an arc now. Arc again bends it the other way; its line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgid_plural "{n} fills' rows run in arcs now. Arc again bends them the other way; each line is a path: the Fill Angle tool (G) and the path tools edit it."
+msgstr[0] "{n}個のフィルの列が円弧を描くようになりました。もう一度「円弧」を押すと反対側に曲がります。線はパスです。フィル角度ツール (G) とパスツールで編集できます。"
+
+#: src/studio/layout.rs
+msgid "Couldn't lay an arc: {error}"
+msgstr "円弧を引けませんでした：{error}"
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."
