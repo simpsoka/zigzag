@@ -96,8 +96,13 @@ impl Studio {
             // Only while there's a panel in the left dock to show: the
             // Agent floating, it's empty (the tool strip's Agent button
             // shows and hides the floating chat).
+            let left_icon = if self.dock.left {
+                Icon::LeftPanelShown
+            } else {
+                Icon::LeftPanel
+            };
             if !self.panels_in(crate::dock::Place::Left).is_empty()
-                && icon_button(ui, Icon::LeftPanel, tr("Show or Hide Layers"), false, 28.0).clicked()
+                && icon_button(ui, left_icon, tr("Show or Hide Layers"), false, 28.0).clicked()
             {
                 self.run_action(Action::ToggleLeftDock);
             }
@@ -105,7 +110,12 @@ impl Studio {
             // and the window's own title, for the Window menu and Mission
             // Control, is kept by `update_title`.)
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if icon_button(ui, Icon::RightPanel, tr("Show or Hide Panels"), false, 28.0).clicked() {
+                let right_icon = if self.dock.right {
+                    Icon::RightPanelShown
+                } else {
+                    Icon::RightPanel
+                };
+                if icon_button(ui, right_icon, tr("Show or Hide Panels"), false, 28.0).clicked() {
                     self.run_action(Action::ToggleRightDock);
                 }
                 ui.add_space(6.0);

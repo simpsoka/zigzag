@@ -1596,14 +1596,81 @@ impl Studio {
     /// In-window menus (Linux, Windows). macOS uses the real menu bar.
     pub fn menu_bar(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        let p = crate::theme::pal_ui(ui);
+        let open_bg = if p.dark {
+            egui::Color32::from_rgb(70, 70, 74)
+        } else {
+            egui::Color32::from_rgb(222, 222, 224)
+        };
+        let bar_id = ui.make_persistent_id("in-window-menu-bar");
+        let prev_open_id: Option<egui::Id> = ctx.data(|d| d.get_temp(bar_id)).flatten();
+        let mut now_open_id: Option<egui::Id> = None;
+
         // Plain menu buttons (not a MenuBar, which claims the whole row).
         ui.scope(|ui| {
-            ui.visuals_mut().button_frame = false;
-            ui.spacing_mut().item_spacing.x = 12.0;
+            let v = ui.visuals_mut();
+            v.widgets.inactive.weak_bg_fill = egui::Color32::TRANSPARENT;
+            v.widgets.inactive.bg_fill = egui::Color32::TRANSPARENT;
+            v.widgets.inactive.bg_stroke = egui::Stroke::NONE;
+            v.widgets.hovered.weak_bg_fill = p.hover;
+            v.widgets.hovered.bg_fill = p.hover;
+            v.widgets.hovered.bg_stroke = egui::Stroke::NONE;
+            v.widgets.hovered.corner_radius = egui::CornerRadius::same(4);
+            v.widgets.active.weak_bg_fill = open_bg;
+            v.widgets.active.bg_fill = open_bg;
+            v.widgets.active.bg_stroke = egui::Stroke::NONE;
+            ui.spacing_mut().item_spacing.x = 4.0;
+            ui.spacing_mut().button_padding = egui::Vec2::new(8.0, 4.0);
+
             for (title, entries) in self.menus() {
-                ui.menu_button(tr(title), |ui| self.menu_entries(ui, &ctx, &entries));
+                let id = ui.make_persistent_id(("menu-bar", title));
+                let popup_id = id.with("popup");
+                let was_open = prev_open_id == Some(popup_id);
+                let mut btn = egui::Button::new(tr(title));
+                if was_open {
+                    btn = btn.fill(open_bg).corner_radius(egui::CornerRadius {
+                        nw: 4,
+                        ne: 4,
+                        sw: 0,
+                        se: 0,
+                    });
+                }
+                let resp = ui.push_id(id, |ui| ui.add(btn)).inner;
+
+                if let Some(prev_id) = prev_open_id
+                    && prev_id != popup_id
+                    && resp.hovered()
+                    && !resp.clicked()
+                {
+                    egui::Popup::close_id(&ctx, prev_id);
+                    egui::Popup::open_id(&ctx, popup_id);
+                }
+
+                let max_h = (ctx.content_rect().bottom() - resp.rect.bottom() - 24.0).max(40.0);
+                let prev_default_h = ctx.global_style().spacing.default_area_size.y;
+                ctx.global_style_mut(|s| s.spacing.default_area_size.y = max_h);
+                egui::Popup::menu(&resp)
+                    .id(popup_id)
+                    .anchor(egui::PopupAnchor::Position(egui::Pos2::new(
+                        resp.rect.left() - 8.0,
+                        resp.rect.bottom(),
+                    )))
+                    .align(egui::RectAlign::BOTTOM_START)
+                    .align_alternatives(&[])
+                    .show(|ui| {
+                        egui::ScrollArea::vertical()
+                            .max_height(max_h)
+                            .show(ui, |ui| self.menu_entries(ui, &ctx, &entries));
+                    });
+                ctx.global_style_mut(|s| s.spacing.default_area_size.y = prev_default_h);
+
+                if egui::Popup::is_id_open(&ctx, popup_id) {
+                    now_open_id = Some(popup_id);
+                }
             }
         });
+
+        ctx.data_mut(|d| d.insert_temp(bar_id, now_open_id));
     }
 
     fn menu_entries(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, entries: &[Entry]) {
@@ -1649,7 +1716,7 @@ impl Studio {
         for e in entries {
             match e {
                 Sep => {
-                    ui.separator();
+                    ui.add(egui::Separator::default().spacing(1.0));
                 }
                 Sub(title, v) => {
                     ui.menu_button(row(false, tr(*title)), |ui| {

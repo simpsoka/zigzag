@@ -52,7 +52,9 @@ pub enum Icon {
     PaperPlane,
     Target,
     LeftPanel,
+    LeftPanelShown,
     RightPanel,
+    RightPanelShown,
     ZoomFit,
     Duplicate,
     /// Three lines: a panel's menu.
@@ -998,15 +1000,23 @@ pub fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32) {
             line(&[(0.0, 0.5), (0.3, 0.5)]);
             line(&[(0.7, 0.5), (1.0, 0.5)]);
         }
-        Icon::LeftPanel | Icon::RightPanel => {
+        Icon::LeftPanel | Icon::LeftPanelShown | Icon::RightPanel | Icon::RightPanelShown => {
             p.rect_stroke(
                 Rect::from_min_max(at(0.04, 0.16), at(0.96, 0.84)),
                 side * 0.12,
                 s,
                 eframe::egui::StrokeKind::Middle,
             );
-            let x = if icon == Icon::LeftPanel { 0.38 } else { 0.62 };
+            let is_left = matches!(icon, Icon::LeftPanel | Icon::LeftPanelShown);
+            let is_shown = matches!(icon, Icon::LeftPanelShown | Icon::RightPanelShown);
+            let x = if is_left { 0.38 } else { 0.62 };
             line(&[(x, 0.16), (x, 0.84)]);
+            if is_shown {
+                let dot_x = if is_left { 0.21 } else { 0.79 };
+                for y in [0.34, 0.50, 0.66] {
+                    p.circle_filled(at(dot_x, y), side * 0.045, c);
+                }
+            }
         }
         Icon::ZoomFit => {
             for (a, b, c2) in [
