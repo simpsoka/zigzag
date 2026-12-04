@@ -94,6 +94,10 @@ pub struct Settings {
     /// Satins narrower than this on average (mm) get a warning. How narrow
     /// a column still sews cleanly depends on the fabric and the thread.
     pub narrow_satin_mm: f64,
+    /// The letter link new texts get ([`crate::params::Params::link`]):
+    /// None and Some(None) are no linking (the usual: turned on, it starts
+    /// at [`crate::params::DEFAULT_LINK`]). Texts already in the design keep theirs.
+    pub text_link: Option<Option<(f64, crate::params::Join)>>,
     /// Which chats with the studio's agent are this design's: a random id,
     /// given the first time it has one (the chats themselves are kept on
     /// the computer, not in the file). Says nothing about anyone.
@@ -168,6 +172,7 @@ impl Default for Settings {
             min_stitch_mm: DEFAULT_MIN_STITCH_MM,
             lock: Lock::default(),
             narrow_satin_mm: DEFAULT_NARROW_SATIN_MM,
+            text_link: None,
             chats: None,
         }
     }
@@ -205,6 +210,11 @@ impl Settings {
                 }
                 "lock" => s.lock = Lock::parse(v).unwrap_or_default(),
                 "chats" if is_chats_id(v) => s.chats = Some(v.into()),
+                "textlink" => {
+                    // (The same words a text's own link has in its id.)
+                    let link = crate::params::Params::parse(&format!("t_link={v}")).link;
+                    s.text_link = if v == "off" { Some(None) } else { link.map(Some) };
+                }
                 "narrowsatin" => {
                     if let Some(m) = v.parse::<f64>().ok().filter(|m| m.is_finite()) {
                         s.narrow_satin_mm =
@@ -265,6 +275,14 @@ impl Settings {
                 crate::params::fmt_num(self.narrow_satin_mm)
             ));
         }
+        match self.text_link {
+            None => {}
+            Some(None) => s.push_str(" textlink=off"),
+            Some(Some((mm, how))) => {
+                let c = if how == crate::params::Join::Run { 'r' } else { 'j' };
+                s.push_str(&format!(" textlink={}{c}", crate::params::fmt_num(mm)));
+            }
+        }
         if let Some(id) = self.chats.as_deref().filter(|v| is_chats_id(v)) {
             s.push_str(&format!(" chats={id}"));
         }
@@ -272,6 +290,10 @@ impl Settings {
     }
     pub fn fabric(&self) -> Fabric {
         *Fabric::by_id(&self.fabric).unwrap_or(Fabric::standard())
+    }
+    /// The letter link a new text gets.
+    pub fn new_text_link(&self) -> Option<(f64, crate::params::Join)> {
+        self.text_link.flatten()
     }
     /// What the machine file is written with.
     pub fn export_options(&self) -> crate::formats::ExportOptions {
@@ -1399,14 +1421,18 @@ impl Document {
     /// The texts whose letters say what the thread does after them, with
     /// where each glyph is: for the planner (see
     /// [`crate::design::PlanOptions::letters`]). Laid out only for those
-    /// texts: most documents have none.
+    /// texts: those with letters set by hand, or with a `link`, and no
+    /// others.
     pub fn letter_marks(&self) -> Vec<(usize, Vec<crate::design::LetterMark>)> {
         self.shapes
             .iter()
             .enumerate()
             .filter_map(|(i, s)| {
-                let said = s.params.letters.as_ref().filter(|l| !l.is_empty())?;
-                let marks = self.letter_places(i, said);
+                let said = s.params.letters.as_ref().filter(|l| !l.is_empty());
+                if said.is_none() && s.params.link.is_none() {
+                    return None;
+                }
+                let marks = self.letter_places(i, said.map_or(&[], |v| v.as_slice()));
                 (!marks.is_empty()).then_some((i, marks))
             })
             .collect()

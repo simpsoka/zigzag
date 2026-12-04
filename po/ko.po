@@ -179,7 +179,7 @@ msgstr "채우기"
 msgid "Satin"
 msgstr "새틴"
 
-#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/machines.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "런"
 
@@ -1095,7 +1095,7 @@ msgstr "모티프"
 msgid "Manual"
 msgstr "수동"
 
-#: src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/machines.rs src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "끔"
 
@@ -2960,6 +2960,18 @@ msgid "Sew it on your Skitch"
 msgstr "Skitch로 수놓기"
 
 #: src/studio/chrome.rs
+msgid "Link the letters of texts you add from now on, or stop linking them"
+msgstr "앞으로 추가하는 텍스트의 글자를 연결하거나 연결을 멈춥니다"
+
+#: src/studio/chrome.rs
+msgid "Link the letters of the selected texts, or unlink them: near letters are joined, far ones cut"
+msgstr "선택한 텍스트의 글자를 연결하거나 연결을 해제합니다. 가까운 글자는 연결하고 먼 글자는 자릅니다"
+
+#: src/studio/chrome.rs
+msgid "Letter Links"
+msgstr "글자 연결 켜기/끄기"
+
+#: src/studio/chrome.rs
 msgctxt "tool"
 msgid "Rotate"
 msgstr "회전"
@@ -4293,7 +4305,7 @@ msgstr "연결"
 msgid "As Planned"
 msgstr "계획대로"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/machines.rs
 msgid "Jump"
 msgstr "점프"
 
@@ -4302,12 +4314,28 @@ msgid "ZigZag decides: sewn across a short gap or one that's hidden, cut otherwi
 msgstr "ZigZag가 결정: 짧거나 가려진 간격은 이어서 놓고, 그 외에는 자릅니다"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the needle is carried to the next one, leaving a loose thread (tied at both ends) to snip by hand"
-msgstr "이 오브젝트 뒤에서 절대 자르지 않음: 바늘이 다음 오브젝트로 이동하며 (양 끝을 매듭지은) 느슨한 실을 남기므로 손으로 잘라 냅니다"
+msgid "Never cut after this object: the needle is carried to the next one, from the nearest points, leaving a loose thread (tied at both ends) to snip by hand"
+msgstr "이 오브젝트 뒤에서 절대 자르지 않음: 바늘이 가장 가까운 점에서 다음 오브젝트로 이동하며 (양 끝을 매듭지은) 느슨한 실을 남기므로 손으로 잘라 냅니다"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the thread is sewn straight to the next one. It shows unless something sewn later covers it"
-msgstr "이 오브젝트 뒤에서 절대 자르지 않음: 실을 다음 오브젝트까지 곧게 놓습니다. 나중에 놓는 자수가 덮지 않으면 보입니다"
+msgid "Never cut after this object: the thread is sewn straight to the next one, from the nearest points. It shows unless something sewn later covers it"
+msgstr "이 오브젝트 뒤에서 절대 자르지 않음: 실을 가장 가까운 점에서 다음 오브젝트까지 곧게 놓습니다. 나중에 놓는 자수가 덮지 않으면 보입니다"
+
+#: src/studio/dock.rs
+msgid "Link Letters"
+msgstr "글자 연결"
+
+#: src/studio/dock.rs
+msgid "Each letter is left to the planner: cut, unless a hidden way is found"
+msgstr "각 글자는 플래너에 맡깁니다: 숨은 경로를 찾지 못하면 자릅니다"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a jump from the nearest points; farther ones are cut"
+msgstr "이 거리까지 떨어진 글자는 가장 가까운 점에서 점프로 연결하고, 더 먼 글자는 자릅니다"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a run sewn straight across from the nearest points; farther ones are cut"
+msgstr "이 거리까지 떨어진 글자는 가장 가까운 점에서 곧게 놓는 런으로 연결하고, 더 먼 글자는 자릅니다"
 
 #: src/studio/dock.rs
 msgid "Click on the object's outline where it should start sewing. Esc cancels."
@@ -5576,6 +5604,14 @@ msgstr "좁은 새틴"
 #: src/studio/machines.rs
 msgid "Satins narrower than this on average get a warning suggesting Run. How narrow a column still sews cleanly depends on your fabric and thread: set it to what does for you (0 never warns). It doesn't change the stitches."
 msgstr "평균 폭이 이보다 좁은 새틴에는 런을 제안하는 경고가 표시됩니다. 열이 얼마나 좁아도 깔끔하게 수놓이는지는 원단과 실에 따라 다르므로, 잘 되는 값으로 설정하십시오(0이면 경고 안 함). 스티치는 바뀌지 않습니다."
+
+#: src/studio/machines.rs
+msgid "New Links"
+msgstr "새 연결"
+
+#: src/studio/machines.rs
+msgid "How the letters of a text you add from now on are linked: Off, or joined by a Jump or a Run when they are no farther apart than the limit, cut past it. Texts already in the design keep theirs (see Link Letters in the Stitch panel). Saved with the design."
+msgstr "지금부터 추가하는 텍스트의 글자를 연결하는 방법입니다. 끄기, 또는 글자 사이가 한계 이내이면 점프나 런으로 잇고 그보다 멀면 자릅니다. 이미 디자인에 있는 텍스트는 그대로 유지됩니다(스티치 패널의 '글자 연결' 참조). 디자인과 함께 저장됩니다."
 
 #: src/studio/mcp_chip.rs
 msgid "{s} s ago"

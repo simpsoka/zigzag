@@ -1,5 +1,5 @@
-//! Stitch previews: an SVG drawing of the plan (thread-colored stitches, dashed
-//! jumps, hoop outline) and a PNG rendering of it. Units are millimetres.
+//! Stitch previews: an SVG drawing of the plan (thread-colored stitches, cuts
+//! and jumps marked, hoop outline) and a PNG rendering of it. Units are millimetres.
 
 use crate::design::Design;
 use crate::geom::{Bounds, FillRule, P, Polyline};
@@ -155,23 +155,19 @@ pub fn write_svg(d: &Design, opt: &PreviewOptions) -> String {
         return s;
     }
     let mut last: Option<crate::geom::P> = None;
+    // The moves between runs, drawn over the stitches (see `write_move`).
+    let mut moves = String::new();
     for blk in &d.blocks {
         let color = format!(
             "#{:02x}{:02x}{:02x}",
             blk.color[0], blk.color[1], blk.color[2]
         );
-        for run in &blk.runs {
+        for (ri, run) in blk.runs.iter().enumerate() {
             if opt.show_jumps
                 && let (Some(a), Some(&b)) = (last, run.pts.first())
             {
-                let _ = write!(
-                    s,
-                    r##"<line x1="{:.2}" y1="{:.2}" x2="{:.2}" y2="{:.2}" stroke="#888" stroke-width="0.08" stroke-dasharray="0.4 0.4"/>"##,
-                    a.x / 10.0,
-                    a.y / 10.0,
-                    b.x / 10.0,
-                    b.y / 10.0
-                );
+                // (A move into a new color block is always a cut.)
+                write_move(&mut moves, a, b, run.trim_before || ri == 0, &color, opt, k);
             }
             let _ = write!(
                 s,
@@ -185,9 +181,77 @@ pub fn write_svg(d: &Design, opt: &PreviewOptions) -> String {
             last = run.pts.last().copied();
         }
     }
+    s.push_str(&moves);
     write_marks(&mut s, &opt.marks, k);
     s.push_str("</svg>\n");
     s
+}
+
+/// Whether marks on this fabric are drawn dark (on light fabric) rather than
+/// light. One rule for the picture and the canvas, so mid-grey fabric gets the
+/// same mark colour in both.
+pub fn ink_is_dark(background: [u8; 3]) -> bool {
+    let lin = |v: u8| {
+        let v = v as f64 / 255.0;
+        if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * lin(background[0]) + 0.7152 * lin(background[1]) + 0.0722 * lin(background[2]) > 0.4
+}
+
+/// The move from `a` to `b` between two runs. A cut: today's dashed gray
+/// line, and scissors where the thread is cut (at `a`). A jump: the thread
+/// itself, a solid line in its color, from a red dot to a green one. `k`
+/// sizes the marks to the picture, as the pins are.
+fn write_move(s: &mut String, a: P, b: P, cut: bool, color: &str, opt: &PreviewOptions, k: f64) {
+    let (x0, y0, x1, y1) = (a.x / 10.0, a.y / 10.0, b.x / 10.0, b.y / 10.0);
+    let ink = if ink_is_dark(opt.background) { "#3c3c3c" } else { "#e1e1e1" };
+    if cut {
+        let _ = write!(
+            s,
+            r##"<line x1="{x0:.2}" y1="{y0:.2}" x2="{x1:.2}" y2="{y1:.2}" stroke="#888" stroke-width="0.08" stroke-dasharray="0.4 0.4"/>"##
+        );
+        // The Sequence panel's scissors, `u` mm a side, centered on `a`.
+        let u = 4.0 * k;
+        let p = |x: f64, y: f64| (x0 + (x - 0.5) * u, y0 + (y - 0.5) * u);
+        let _ = write!(
+            s,
+            r#"<g fill="none" stroke="{ink}" stroke-width="{:.2}" stroke-linecap="round">"#,
+            0.1 * u
+        );
+        for (f, t) in [((0.3, 0.62), (0.82, 0.08)), ((0.7, 0.62), (0.18, 0.08))] {
+            let (f, t) = (p(f.0, f.1), p(t.0, t.1));
+            let _ = write!(
+                s,
+                r#"<line x1="{:.2}" y1="{:.2}" x2="{:.2}" y2="{:.2}"/>"#,
+                f.0, f.1, t.0, t.1
+            );
+        }
+        for cx in [0.22, 0.78] {
+            let c = p(cx, 0.8);
+            let _ = write!(
+                s,
+                r#"<circle cx="{:.2}" cy="{:.2}" r="{:.2}"/>"#,
+                c.0,
+                c.1,
+                u / 6.0
+            );
+        }
+        s.push_str("</g>");
+    } else {
+        let _ = write!(
+            s,
+            r#"<line x1="{x0:.2}" y1="{y0:.2}" x2="{x1:.2}" y2="{y1:.2}" stroke="{color}" stroke-width="{:.2}" stroke-linecap="round"/>"#,
+            0.15 * k
+        );
+        for ((x, y), c) in [((x0, y0), "#dc2828"), ((x1, y1), "#28b446")] {
+            let _ = write!(
+                s,
+                r#"<circle cx="{x:.2}" cy="{y:.2}" r="{:.2}" fill="{c}" stroke="{ink}" stroke-width="{:.2}"/>"#,
+                0.45 * k,
+                0.08 * k
+            );
+        }
+    }
 }
 
 /// Draw the artwork as drawn: fills in their color, strokes at their width.
@@ -390,5 +454,61 @@ mod tests {
             assert!(view[1] <= top + 0.5 * k, "{hoop:?}: {view:?} {top}");
             assert!(!svg.contains("<text"));
         }
+    }
+
+    #[test]
+    fn a_jump_has_a_red_start_and_a_green_end_and_a_cut_has_scissors() {
+        use crate::design::{Block, Run};
+        let run = |x: f64, trim: bool| Run {
+            pts: vec![P::new(x, 0.0), P::new(x + 20.0, 0.0)],
+            trim_before: trim,
+        };
+        // Stitches end at -280, -80; the jump runs -280..-100; the cut is at -80.
+        let d = Design {
+            blocks: vec![Block {
+                color: [0, 0, 255],
+                runs: vec![run(-300.0, true), run(-100.0, false), run(200.0, true)],
+            }],
+            ..Default::default()
+        };
+        let opt = PreviewOptions {
+            hoop_mm: None,
+            ..Default::default()
+        };
+        let (w, h, px) = render_rgba(&d, &opt, 1000).unwrap();
+        let svg = write_svg(&d, &opt);
+        let vb: Vec<f64> = svg
+            .split("viewBox=\"")
+            .nth(1)
+            .and_then(|s| s.split('"').next())
+            .unwrap()
+            .split(' ')
+            .map(|v| v.parse().unwrap())
+            .collect();
+        let at = |x: f64| {
+            (
+                ((x / 10.0 - vb[0]) / vb[2] * w as f64) as i32,
+                ((0.0 - vb[1]) / vb[3] * h as f64) as i32,
+            )
+        };
+        // Whether a pixel near the spot is one `want` accepts.
+        let near = |(cx, cy): (i32, i32), want: &dyn Fn([u8; 3]) -> bool| {
+            (cy - 8..=cy + 8).any(|y| {
+                (cx - 8..=cx + 8).any(|x| {
+                    let i = (y as usize * w as usize + x as usize) * 4;
+                    want([px[i], px[i + 1], px[i + 2]])
+                })
+            })
+        };
+        assert!(near(at(-280.0), &|c| c[0] > 180 && c[1] < 90 && c[2] < 90), "red start");
+        assert!(near(at(-100.0), &|c| c[1] > 140 && c[0] < 90 && c[2] < 110), "green end");
+        // Scissors: dark ink where the thread is cut (the stitches are blue).
+        assert!(near(at(-80.0), &|c| c[0] < 90 && c[1] < 90 && c[2] < 90 && c[0].abs_diff(c[2]) < 20), "scissors");
+        let off = PreviewOptions {
+            show_jumps: false,
+            ..opt
+        };
+        let (_, _, px) = render_rgba(&d, &off, 1000).unwrap();
+        assert!(px.chunks(4).all(|c| !(c[0] > 180 && c[1] < 90 && c[2] < 90)), "no marks");
     }
 }

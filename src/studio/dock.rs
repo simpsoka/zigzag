@@ -7292,6 +7292,7 @@ impl Studio {
         // (What's said of the thread about it, as it is: to tell a change.)
         let said = |q: &Params| (q.trim, q.trim_before, q.stop, q.join);
         let was = self.doc.shapes[i].params.clone();
+        let is_text = self.doc.is_lettering(i);
         let (routed, kept) = (self.routed_next(i).is_some(), self.route_to_take_off(i));
         // (A route's taken off with what it's changed for.)
         let mut unroute = None;
@@ -7302,7 +7303,9 @@ impl Studio {
             || pr.trim.is_some()
             || pr.join.is_some()
             || pr.trim_before.is_some()
-            || pr.stop.is_some();
+            || pr.stop.is_some()
+            // (A text's link counts: the row is the way to change it.)
+            || (is_text && pr.link.is_some());
         if !advanced && !set {
             return 1;
         }
@@ -7426,10 +7429,10 @@ impl Studio {
                             "ZigZag decides: sewn across a short gap or one that's hidden, cut otherwise",
                         ));
                         ui.selectable_value(&mut now, Some(Join::Jump), tr("Jump")).on_hover_text(tr(
-                            "Never cut after this object: the needle is carried to the next one, leaving a loose thread (tied at both ends) to snip by hand",
+                            "Never cut after this object: the needle is carried to the next one, from the nearest points, leaving a loose thread (tied at both ends) to snip by hand",
                         ));
                         ui.selectable_value(&mut now, Some(Join::Run), tr("Run")).on_hover_text(tr(
-                            "Never cut after this object: the thread is sewn straight to the next one. It shows unless something sewn later covers it",
+                            "Never cut after this object: the thread is sewn straight to the next one, from the nearest points. It shows unless something sewn later covers it",
                         ));
                     })
                     .response
@@ -7445,6 +7448,51 @@ impl Studio {
                     }
                 }
             });
+            // A text's letters, linked the same way: near ones joined at
+            // their nearest points, far ones cut.
+            if is_text {
+                fm.row(tr("Link Letters"), |ui, lid| {
+                    let was = pr.link;
+                    let mode = |l: Option<(f64, Join)>| match l {
+                        None => tr("Off"),
+                        Some((_, Join::Jump)) => tr("Jump"),
+                        Some((_, Join::Run)) => tr("Run"),
+                    };
+                    let mut pick = was;
+                    let gap = was.map_or(zigzag::params::DEFAULT_LINK.0, |l| l.0);
+                    egui::ComboBox::from_id_salt("link-letters")
+                        .selected_text(theme::value_text(ui, mode(was)))
+                        // (Room left beside it for the limit.)
+                        .width((ui.available_width() - 64.0).clamp(40.0, ui.spacing().combo_width))
+                        .truncate()
+                        .show_value(ui, |ui| {
+                            ui.selectable_value(&mut pick, None, tr("Off")).on_hover_text(tr(
+                                "Each letter is left to the planner: cut, unless a hidden way is found",
+                            ));
+                            ui.selectable_value(&mut pick, Some((gap, Join::Jump)), tr("Jump")).on_hover_text(tr(
+                                "Letters up to this far apart are joined by a jump from the nearest points; farther ones are cut",
+                            ));
+                            ui.selectable_value(&mut pick, Some((gap, Join::Run)), tr("Run")).on_hover_text(tr(
+                                "Letters up to this far apart are joined by a run sewn straight across from the nearest points; farther ones are cut",
+                            ));
+                        })
+                        .response
+                        .labelled_by(lid);
+                    if let Some((mut mm, j)) = pick {
+                        // (The agent sets 0 to 100 mm; number_of leaves what is there
+                        // unclamped, or showing the row would rewrite it.)
+                        let mm_unit = theme::unit(ui, " mm");
+                        theme::number_of(ui, &mut mm, false, mm_unit, |d| {
+                            d.range(0.0..=100.0).speed(0.1)
+                        });
+                        pick = Some((mm, j));
+                    }
+                    if pick != was {
+                        pr.link = pick;
+                        pr.agent_set = None;
+                    }
+                });
+            }
         });
         if let Some(m) = clear {
             match m {
@@ -7627,6 +7675,9 @@ impl Studio {
                     }
                 });
             }
+            if fm.basic() {
+                self.new_text_link_row(fm);
+            }
             if fm.advanced(self.doc.settings.narrow_satin_mm != usual.narrow_satin_mm) {
                 self.narrow_satin_row(fm);
             }
@@ -7795,10 +7846,9 @@ pub(crate) fn paint_mark(painter: &egui::Painter, r: Rect, mark: Mark, c: Color3
     let s = Stroke::new(1.2, c);
     match mark {
         Mark::Trim => {
-            painter.line_segment([at(0.3, 0.62), at(0.82, 0.08)], s);
-            painter.line_segment([at(0.7, 0.62), at(0.18, 0.08)], s);
-            painter.circle_stroke(at(0.22, 0.8), 2.0, s);
-            painter.circle_stroke(at(0.78, 0.8), 2.0, s);
+            let mut shapes = Vec::new();
+            icons::scissors(&mut shapes, b.center(), b.width(), c);
+            painter.extend(shapes);
         }
         Mark::Stop => {
             painter.rect_filled(Rect::from_center_size(b.center(), Vec2::splat(7.0)), 1.5, c);
@@ -9200,6 +9250,123 @@ mod tests {
         s.doc.shapes[text].params.letters = Some(vec![(0, Link::Run), (2, Link::Trim)]);
         let again = zigzag::document::Document::from_svg(&s.doc.to_svg().unwrap(), "t", None).unwrap();
         assert_eq!(again.shapes[text].params.letters, Some(vec![(0, Link::Run), (2, Link::Trim)]));
+    }
+
+    #[test]
+    fn a_texts_letter_link_is_set_in_the_stitch_panel() {
+        use egui_kittest::kittest::Queryable;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 2000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        let spec = zigzag::document::TextSpec { text: "Elisa".into(), ..Default::default() };
+        // (add_lettering selects the new text; the Stitch panel is its own.)
+        let text = h.state_mut().add_lettering(&spec, (0.0, 0.0)).unwrap();
+        h.state_mut().replan();
+        h.run_steps(4);
+        assert_eq!(h.state().doc.shapes[text].params.link, None);
+        fn choose(h: &mut Harness<'_, Studio>, place: &str, what: &str) {
+            use egui_kittest::kittest::NodeT;
+            // The text's Stitch panel runs past the screen: scroll the row in
+            // (it glides, so a few frames), then a pointer click, which the
+            // box answers and the accessibility click doesn't.
+            h.query_all_by_label(place).next().unwrap().scroll_to_me();
+            h.run_steps(30);
+            let at = h.query_all_by_label(place).next().unwrap().rect().center();
+            h.hover_at(at);
+            h.run_steps(1);
+            h.drag_at(at);
+            h.run_steps(1);
+            h.drop_at(at);
+            h.run_steps(3);
+            h.query_all_by_label(what)
+                // (The one in the list that opened, not the stitch type "Run" above.)
+                .find(|n| n.accesskit_node().role() == egui::accesskit::Role::Button && n.rect().top() > at.y)
+                .unwrap()
+                .click();
+            h.run_steps(4);
+        }
+        choose(&mut h, "Link Letters", "Jump");
+        assert_eq!(h.state().doc.shapes[text].params.link, Some(zigzag::params::DEFAULT_LINK));
+        choose(&mut h, "Link Letters", "Off");
+        assert_eq!(h.state().doc.shapes[text].params.link, None);
+        choose(&mut h, "Link Letters", "Run");
+        assert_eq!(h.state().doc.shapes[text].params.link.map(|l| l.1), Some(zigzag::params::Join::Run));
+    }
+
+    #[test]
+    fn showing_the_stitch_panel_keeps_a_texts_link_limit_and_adds_no_undo_step() {
+        // The agent can set 0 to 100 mm; the panel's drag value mustn't clamp
+        // what it shows to a narrower range of its own.
+        for mm in [0.0, 25.0] {
+            let mut h = Harness::builder()
+                .with_size(Vec2::new(1400.0, 2000.0))
+                .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+            let spec = zigzag::document::TextSpec { text: "Elisa".into(), ..Default::default() };
+            let text = h.state_mut().add_lettering(&spec, (0.0, 0.0)).unwrap();
+            h.state_mut().doc.shapes[text].params.link = Some((mm, zigzag::params::Join::Run));
+            h.state_mut().stable = h.state().doc.clone();
+            let undo = h.state().undo.len();
+            h.state_mut().replan();
+            h.run_steps(6);
+            assert_eq!(h.state().doc.shapes[text].params.link, Some((mm, zigzag::params::Join::Run)));
+            assert_eq!(h.state().undo.len(), undo, "{mm} mm");
+        }
+    }
+
+    #[test]
+    fn a_linked_texts_link_row_shows_in_basic_mode() {
+        use egui_kittest::kittest::Queryable;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 2000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.state_mut().prefs.advanced = false;
+        h.state_mut().doc.settings.text_link = Some(Some(zigzag::params::DEFAULT_LINK));
+        let spec = zigzag::document::TextSpec { text: "Elisa".into(), ..Default::default() };
+        h.state_mut().add_lettering(&spec, (0.0, 0.0)).unwrap();
+        h.state_mut().replan();
+        h.run_steps(6);
+        assert!(h.query_all_by_label("Link Letters").count() > 0);
+    }
+
+    #[test]
+    fn the_tool_strip_button_links_and_unlinks_the_selected_texts_or_new_ones() {
+        use egui_kittest::kittest::Queryable;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1400.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        let click = |h: &mut Harness<'_, Studio>| {
+            h.get_by_role_and_label(egui::accesskit::Role::Button, "Letter Links").click();
+            h.run_steps(3);
+        };
+        // Nothing selected: what texts added from now on get.
+        h.run_steps(3);
+        click(&mut h);
+        assert_eq!(h.state().doc.settings.new_text_link(), Some(zigzag::params::DEFAULT_LINK));
+        click(&mut h);
+        assert_eq!(h.state().doc.settings.new_text_link(), None);
+        // A text selected (add_lettering selects it): its letters, one undo step each way.
+        let spec = zigzag::document::TextSpec { text: "Oswald".into(), font: "Oswald".into(), ..Default::default() };
+        let text = h.state_mut().add_lettering(&spec, (0.0, 0.0)).unwrap();
+        h.run_steps(3);
+        let undo = h.state().undo.len();
+        click(&mut h);
+        assert_eq!(h.state().doc.shapes[text].params.link, Some(zigzag::params::DEFAULT_LINK));
+        assert_eq!(h.state().undo.len(), undo + 1);
+        assert_eq!(h.state().doc.settings.new_text_link(), None, "new texts are left as they were");
+        click(&mut h);
+        assert_eq!(h.state().doc.shapes[text].params.link, None);
+        assert_eq!(h.state().undo.len(), undo + 2);
+    }
+
+    #[test]
+    fn the_new_text_links_row_shows_in_the_document_section_in_basic_mode() {
+        use egui_kittest::kittest::Queryable;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 2000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.state_mut().prefs.advanced = false;
+        h.run_steps(6);
+        assert!(h.query_all_by_label("New Links").count() > 0);
     }
 
     #[test]

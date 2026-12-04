@@ -89,6 +89,11 @@ pub fn crowded(d: &Design) -> usize {
         .flat_map(|b| &b.runs)
         .flat_map(|r| r.pts.iter().copied())
         .collect();
+    crowded_among(&pts)
+}
+
+/// How many of `pts` have [`CROWD`] others or more within [`CROWDED`].
+pub(crate) fn crowded_among(pts: &[P]) -> usize {
     let cell = |p: P| {
         (
             (p.x / CROWDED).floor() as i64,
@@ -430,16 +435,103 @@ pub fn measured(shapes: &[Shape], within: &[Shape], opt: &PlanOptions) -> Letter
             .count()
     };
     l.crowded = crowded(&d);
-    // The stitches stamped onto a grid of 0.1 mm cells, 0.2 mm either
-    // side of each; and the cells well inside the shapes that none
-    // reached.
-    let bounds = outline_bounds(shapes, within);
-    if counted(shapes, within).1 {
+    l.bare = bare_spots(shapes, within, &d, None).len();
+    l
+}
+
+/// The cells (0.1 mm, centres) well inside the shapes that no stitch of `d` reaches:
+/// the stitches stamped onto a grid, 0.2 mm either side of each. Empty where the
+/// shapes are too big to go over cell by cell ([`counted`]). Of `area` only, if
+/// it's given.
+pub(crate) fn bare_spots(shapes: &[Shape], within: &[Shape], d: &Design, area: Option<Bounds>) -> Vec<P> {
+    BareCells::of(shapes, within, area).map_or_else(Vec::new, |cells| cells.bare(d))
+}
+
+/// What [`bare_spots`] looks over, from the shapes alone (so it's worked out once
+/// for many designs of them): the grid, and its cells well inside the shapes, in
+/// the order they're looked at.
+pub(crate) struct BareCells {
+    bounds: Bounds,
+    w: usize,
+    h: usize,
+    /// Each such cell's place in the grid, and its centre.
+    deep: Vec<(usize, P)>,
+    /// The cells each run's stitches reach, by the run (a hash of its points): the
+    /// designs looked at are mostly the same runs.
+    reached: std::cell::RefCell<std::collections::HashMap<u64, std::rc::Rc<Vec<u32>>>>,
+}
+
+impl BareCells {
+    /// None where [`bare_spots`] finds nothing whatever the stitches.
+    pub(crate) fn of(shapes: &[Shape], within: &[Shape], area: Option<Bounds>) -> Option<BareCells> {
+        let held = outlines(shapes, within);
+        let mut bounds = outline_bounds(shapes, within);
+        if !counted(shapes, within).1 {
+            return None;
+        }
+        // (Only the cells in `area`, if it's given.)
+        if let Some(a) = area {
+            bounds.min = P::new(bounds.min.x.max(a.min.x), bounds.min.y.max(a.min.y));
+            bounds.max = P::new(bounds.max.x.min(a.max.x), bounds.max.y.min(a.max.y));
+            if bounds.min.x > bounds.max.x || bounds.min.y > bounds.max.y {
+                return None;
+            }
+        }
         let (w, h) = (
             bounds.width().ceil() as usize + 1,
             bounds.height().ceil() as usize + 1,
         );
-        let mut sewn = vec![false; w * h];
+        let mut deep = Vec::new();
+        for (rings, rule) in &held {
+            let inside = |p: P| crate::geom::point_inside(rings, *rule, p);
+            // (Which cells are inside, by rows, rather than a test for each cell.)
+            let within = inside_cells(rings, *rule, bounds.min, w, h);
+            let inside_at = |x: i64, y: i64| {
+                if x >= 0 && y >= 0 && (x as usize) < w && (y as usize) < h {
+                    within[y as usize * w + x as usize]
+                } else {
+                    inside(P::new(bounds.min.x + x as f64 + 0.5, bounds.min.y + y as f64 + 0.5))
+                }
+            };
+            for y in 0..h {
+                for x in 0..w {
+                    let (xi, yi) = (x as i64, y as i64);
+                    let well_in = within[y * w + x]
+                        && [(3, 0), (-3, 0), (0, 3), (0, -3)]
+                            .iter()
+                            .all(|&(dx, dy)| inside_at(xi + dx, yi + dy));
+                    if well_in {
+                        deep.push((y * w + x, P::new(bounds.min.x + x as f64 + 0.5, bounds.min.y + y as f64 + 0.5)));
+                    }
+                }
+            }
+        }
+        Some(BareCells { bounds, w, h, deep, reached: Default::default() })
+    }
+
+    /// The cells no stitch of `d` reaches.
+    pub(crate) fn bare(&self, d: &Design) -> Vec<P> {
+        use std::hash::{Hash, Hasher};
+        let mut sewn = vec![false; self.w * self.h];
+        for run in d.blocks.iter().flat_map(|b| &b.runs) {
+            let mut key = std::collections::hash_map::DefaultHasher::new();
+            run.pts.iter().for_each(|p| [p.x.to_bits(), p.y.to_bits()].hash(&mut key));
+            let key = key.finish();
+            let hit = self.reached.borrow().get(&key).cloned();
+            let cells = hit.unwrap_or_else(|| {
+                let cells = std::rc::Rc::new(self.reached_by(&run.pts));
+                self.reached.borrow_mut().insert(key, cells.clone());
+                cells
+            });
+            cells.iter().for_each(|&i| sewn[i as usize] = true);
+        }
+        self.deep.iter().filter(|(i, _)| !sewn[*i]).map(|&(_, p)| p).collect()
+    }
+
+    /// The cells the stitches `pts` reach, 0.2 mm either side of each.
+    fn reached_by(&self, pts: &[P]) -> Vec<u32> {
+        let (bounds, w, h) = (self.bounds, self.w, self.h);
+        let mut out = Vec::new();
         let mut stamp = |p: P| {
             let (cx, cy) = (p.x - bounds.min.x, p.y - bounds.min.y);
             for dy in -2i32..=2 {
@@ -447,35 +539,68 @@ pub fn measured(shapes: &[Shape], within: &[Shape], opt: &PlanOptions) -> Letter
                     let (x, y) = (cx.floor() as i32 + dx, cy.floor() as i32 + dy);
                     let near = (x as f64 + 0.5 - cx).hypot(y as f64 + 0.5 - cy) <= 2.0;
                     if near && x >= 0 && y >= 0 && (x as usize) < w && (y as usize) < h {
-                        sewn[y as usize * w + x as usize] = true;
+                        out.push((y as usize * w + x as usize) as u32);
                     }
                 }
             }
         };
-        for run in d.blocks.iter().flat_map(|b| &b.runs) {
-            for seg in run.pts.windows(2) {
-                let n = seg[0].dist(seg[1]).ceil().max(1.0) as usize;
-                (0..=n).for_each(|k| stamp(seg[0].lerp(seg[1], k as f64 / n as f64)));
+        for seg in pts.windows(2) {
+            let (lo, hi) = (
+                P::new(seg[0].x.min(seg[1].x), seg[0].y.min(seg[1].y)),
+                P::new(seg[0].x.max(seg[1].x), seg[0].y.max(seg[1].y)),
+            );
+            if hi.x < bounds.min.x - 3.0 || lo.x > bounds.max.x + 3.0 || hi.y < bounds.min.y - 3.0 || lo.y > bounds.max.y + 3.0 {
+                continue;
+            }
+            let n = seg[0].dist(seg[1]).ceil().max(1.0) as usize;
+            (0..=n).for_each(|k| stamp(seg[0].lerp(seg[1], k as f64 / n as f64)));
+        }
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+}
+
+/// Which cells of a `w` by `h` grid of unit cells from `origin` have their centre
+/// inside `rings` (as [`crate::geom::point_inside`] says), a row at a time.
+fn inside_cells(rings: &[Polyline], rule: FillRule, origin: P, w: usize, h: usize) -> Vec<bool> {
+    let mut within = vec![false; w * h];
+    for y in 0..h {
+        let cy = origin.y + y as f64 + 0.5;
+        // Where the outlines cross this row, and which way.
+        let mut xs: Vec<(f64, i32)> = Vec::new();
+        for ring in rings {
+            let n = ring.len();
+            for k in 0..n {
+                let (a, b) = (ring[k], ring[(k + 1) % n]);
+                if (a.y <= cy) != (b.y <= cy) {
+                    let x = a.x + (cy - a.y) * (b.x - a.x) / (b.y - a.y);
+                    xs.push((x, if b.y > a.y { 1 } else { -1 }));
+                }
             }
         }
-        for (rings, rule) in &held {
-            let inside = |p: P| crate::geom::point_inside(rings, *rule, p);
-            for y in 0..h {
-                for x in 0..w {
-                    if sewn[y * w + x] {
-                        continue;
+        xs.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut wind = 0;
+        for (i, &(x, dir)) in xs.iter().enumerate() {
+            wind += dir;
+            let on = match rule {
+                FillRule::EvenOdd => i % 2 == 0,
+                FillRule::NonZero => wind != 0,
+            };
+            let Some(&(next, _)) = xs.get(i + 1) else { break };
+            if on {
+                // (Cells whose centre is from here to the next crossing.)
+                let from = ((x - origin.x - 0.5).ceil().max(0.0)) as usize;
+                let to = (next - origin.x - 0.5).floor();
+                if to >= 0.0 {
+                    for cx in from..=(to as usize).min(w.saturating_sub(1)) {
+                        within[y * w + cx] = true;
                     }
-                    let p = P::new(bounds.min.x + x as f64 + 0.5, bounds.min.y + y as f64 + 0.5);
-                    let deep = inside(p)
-                        && [(3.0, 0.0), (-3.0, 0.0), (0.0, 3.0), (0.0, -3.0)]
-                            .iter()
-                            .all(|&(dx, dy)| inside(P::new(p.x + dx, p.y + dy)));
-                    l.bare += usize::from(deep);
                 }
             }
         }
     }
-    l
+    within
 }
 
 #[cfg(test)]

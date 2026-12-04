@@ -789,7 +789,11 @@ impl Document {
 
     /// Add lettering centered at `center_mm`. Returns the new shape's index.
     pub fn add_lettering(&mut self, spec: &TextSpec, center_mm: (f64, f64)) -> Result<usize> {
-        self.add_lettering_named(spec, center_mm, None)
+        let i = self.add_lettering_named(spec, center_mm, None)?;
+        // Only here, not in the named one: that also turns outlines back
+        // into text, which keeps the parameters it had.
+        self.shapes[i].params.link = self.settings.new_text_link();
+        Ok(i)
     }
 
     /// [`Self::add_lettering`] with the element's id (name) chosen, made
@@ -2650,5 +2654,916 @@ mod tests {
                 (a, b) => panic!("expected stroke geometry, got {a:?} vs {b:?}"),
             }
         }
+    }
+
+    #[test]
+    fn a_new_text_leaves_its_letters_unlinked_unless_asked() {
+        let mut d = Document::empty();
+        let spec = TextSpec { text: "Elisa".into(), font: "Oswald".into(), ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        assert_eq!(d.shapes[i].params.link, None);
+        assert!(d.letter_marks().is_empty());
+        // And it's saved: saving and reopening keeps it.
+        let back = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+        assert_eq!(back.shapes[i].params.link, None);
+    }
+
+    #[test]
+    fn the_documents_text_link_is_what_a_new_text_gets_and_is_saved() {
+        use crate::params::Join;
+        let spec = TextSpec { text: "Elisa".into(), font: "Oswald".into(), ..TextSpec::default() };
+        let mut d = Document::empty();
+        assert_eq!(d.settings.text_link, None);
+        assert!(!d.to_svg().unwrap().contains("textlink="));
+        let old = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        for (set, want, saved) in [
+            (Some(Some((1.5, Join::Run))), Some((1.5, Join::Run)), "textlink=1.5r"),
+            (Some(None), None, "textlink=off"),
+            (None, None, ""),
+        ] {
+            d.settings.text_link = set;
+            let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+            assert_eq!(d.shapes[i].params.link, want);
+            // Texts already there keep theirs.
+            assert_eq!(d.shapes[old].params.link, None);
+            let svg = d.to_svg().unwrap();
+            assert!(svg.contains(saved));
+            assert_eq!(Document::from_svg(&svg, "t", None).unwrap().settings.text_link, set);
+        }
+    }
+
+    #[test]
+    fn a_linked_text_adds_no_cuts_or_jumps_inside_its_letters() {
+        // In satin, in Fredoka (as `text_in`). In Arial, where these were found, the
+        // E has several columns; "Elisa" needed the search for an order of its
+        // columns (4 against 1 without it), and the r (stem and arm) that leaves
+        // for its neighbour, the fallback from the exit to the plain order.
+        for text in ["EF", "Elisa", "fieldstone", "Hello World", "World", "Carla", "Mario", "Embroidery", "Brother"] {
+            let mut d = Document::empty();
+            let spec = TextSpec { text: text.into(), font: "Fredoka".into(), size_mm: 20.0, ..TextSpec::default() };
+            let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+            d.shapes[i].params.link = Some(crate::params::DEFAULT_LINK);
+            let marks = d.letter_places(i, &[]);
+            // A run's letter is the one at the middle of its points (the rule of
+            // `letter_now`); counts the boundaries (cut or jump) with both runs
+            // in the same letter.
+            let letter = |r: &crate::design::Run| {
+                let n = r.pts.len().max(1) as f64;
+                let mid = r.pts.iter().fold(crate::geom::P::default(), |a, &q| a + q) * (1.0 / n);
+                crate::design::letter_at(&marks, mid)
+            };
+            let inside = |design: &crate::design::Design| -> usize {
+                design.blocks.iter().flat_map(|b| b.runs.windows(2)).filter(|w| letter(&w[0]) == letter(&w[1])).count()
+            };
+            let linked = crate::design::plan("p", &d.shapes, &d.plan_options());
+            d.shapes[i].params.link = None;
+            let plain = crate::design::plan("p", &d.shapes, &d.plan_options());
+            assert!(inside(&linked) <= inside(&plain), "{text}: {} > {}", inside(&linked), inside(&plain));
+            assert!(linked.trim_count() <= plain.trim_count(), "{text}: trims {} > {}", linked.trim_count(), plain.trim_count());
+        }
+    }
+
+    /// A text of `kind` at 20 mm in a new document, its letters linked the usual way. In
+    /// Fredoka: ZigZag's own, so the same on every machine (the default face isn't).
+    fn text_in(text: &str, kind: Kind) -> (Document, usize) {
+        let mut d = Document::empty();
+        let spec = TextSpec { text: text.into(), font: "Fredoka".into(), size_mm: 20.0, kind, ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        d.shapes[i].params.link = Some(crate::params::DEFAULT_LINK);
+        (d, i)
+    }
+
+    /// Whether the straight line from `a` to `b` crosses a stitch of `runs`.
+    fn crosses_stitches(runs: &[&crate::design::Run], a: P, b: P) -> bool {
+        let side = |p: P, q: P, r: P| (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+        runs.iter().any(|r| {
+            r.pts.windows(2).any(|w| {
+                side(a, b, w[0]) * side(a, b, w[1]) < 0.0 && side(w[0], w[1], a) * side(w[0], w[1], b) < 0.0
+            })
+        })
+    }
+
+    /// The jumps (a run begun with no cut) of the design, as the stitch
+    /// it left from, the one it came to, and whether the line crosses what
+    /// was sewn before it in the block.
+    fn jumps(design: &crate::design::Design) -> Vec<(P, P, bool)> {
+        let mut out = Vec::new();
+        for b in &design.blocks {
+            for k in 1..b.runs.len() {
+                if !b.runs[k].trim_before {
+                    let (a, c) = (*b.runs[k - 1].pts.last().unwrap(), b.runs[k].pts[0]);
+                    let before: Vec<&crate::design::Run> = b.runs[..k].iter().collect();
+                    out.push((a, c, crosses_stitches(&before, a, c)));
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn a_letters_link_never_runs_over_the_stitches_already_sewn() {
+        use crate::params::{Join, Link};
+        for text in ["Carla", "Mario", "Fred", "Embroidery"] {
+            // Every letter says Jump; and a text that links across 12 mm.
+            for said in [true, false] {
+                let (mut d, i) = text_in(text, Kind::Satin);
+                if said {
+                    let n = d.letter_places(i, &[]).len();
+                    d.shapes[i].params.letters = Some((0..n).map(|k| (k, Link::Jump)).collect());
+                } else {
+                    d.shapes[i].params.link = Some((12.0, Join::Jump));
+                }
+                let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+                let over = jumps(&design).iter().filter(|j| j.2).count();
+                assert_eq!(over, 0, "{text} (said {said}): {over} jumps over sewn stitches");
+            }
+        }
+    }
+
+    #[test]
+    fn a_running_stitch_letters_link_never_runs_over_the_stitches_already_sewn() {
+        use crate::params::Link;
+        // (A running-stitch text has no rows sewn to guard against: its own
+        // stitches are what the link mustn't cross.)
+        for text in ["Carla", "Mario", "Fred", "Embroidery", "Happy Birthday"] {
+            let (mut d, i) = text_in(text, Kind::Run);
+            let n = d.letter_places(i, &[]).len();
+            d.shapes[i].params.letters = Some((0..n).map(|k| (k, Link::Jump)).collect());
+            let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+            let over = jumps(&design).iter().filter(|j| j.2).count();
+            assert_eq!(over, 0, "{text}: {over} jumps over sewn stitches");
+        }
+    }
+
+    #[test]
+    fn an_automatic_link_is_no_longer_than_its_limit() {
+        // The default limit is 3 mm: a jump may be that plus what the exit
+        // and the entry are off the nearest points by.
+        let limit = crate::params::DEFAULT_LINK.0 * 10.0 + 2.0 * crate::design::LINK_TOLERANCE;
+        for text in ["rrr", "fieldstone", "Brother", "Fred", "Thanks", "Arthur", "Elisa"] {
+            let (d, _) = text_in(text, Kind::Satin);
+            let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+            for (a, b, _) in jumps(&design) {
+                assert!(a.dist(b) <= limit, "{text}: a jump of {:.1} mm", a.dist(b) / 10.0);
+            }
+        }
+    }
+
+    #[test]
+    fn a_linked_fill_text_is_no_worse_than_plain() {
+        for text in ["Elisa", "fieldstone", "Arthur", "Terry", "Brother"] {
+            let (mut d, i) = text_in(text, Kind::Fill);
+            let marks = d.letter_places(i, &[]);
+            // How many runs each letter is sewn in beyond one (by the middle
+            // of the run's points, as `letter_now` has it): the cuts and
+            // jumps inside letters. Counted by letter, not by neighbouring
+            // runs: a linked text sews a letter's parts one after the other,
+            // where plain sews an i's dot elsewhere and pays that cut between
+            // letters, so the neighbours differ though the cut is the same.
+            let fragments = |design: &crate::design::Design| -> usize {
+                let mut n: HashMap<Option<usize>, usize> = HashMap::new();
+                for r in design.blocks.iter().flat_map(|b| b.runs.iter()) {
+                    let k = r.pts.len().max(1) as f64;
+                    let mid = r.pts.iter().fold(P::default(), |a, &q| a + q) * (1.0 / k);
+                    *n.entry(crate::design::letter_at(&marks, mid)).or_default() += 1;
+                }
+                n.values().map(|c| c - 1).sum()
+            };
+            let runs = |design: &crate::design::Design| design.blocks.iter().map(|b| b.runs.len()).sum::<usize>();
+            let linked = crate::design::plan("p", &d.shapes, &d.plan_options());
+            d.shapes[i].params.link = None;
+            let plain = crate::design::plan("p", &d.shapes, &d.plan_options());
+            assert!(fragments(&linked) <= fragments(&plain), "{text}: {} > {}", fragments(&linked), fragments(&plain));
+            assert!(runs(&linked) <= runs(&plain), "{text}: runs {} > {}", runs(&linked), runs(&plain));
+            assert!(linked.trim_count() <= plain.trim_count(), "{text}: trims {} > {}", linked.trim_count(), plain.trim_count());
+        }
+    }
+
+    /// The letters of satin text `text` (20 mm) that are cut from the next
+    /// though the gap between their outlines is within `mm`: each as the
+    /// letter, the gap (mm), and whether linking it anyway (as a letter that
+    /// says Jump has it, its exit kept whatever it costs) leaves the cuts as
+    /// many: the cut is then only moved inside the letter, and the planner
+    /// is right to keep it where it is. Also the cuts the text has, linked
+    /// and plain.
+    fn missed_links(text: &str, mm: f64) -> (Vec<(usize, f64, bool)>, usize, usize) {
+        use crate::params::{Join, Link};
+        let (mut d, i) = text_in(text, Kind::Satin);
+        d.shapes[i].params.link = None;
+        let plain = crate::design::plan("p", &d.shapes, &d.plan_options());
+        d.shapes[i].params.link = Some((mm, Join::Jump));
+        let marks = d.letter_places(i, &[]);
+        // (A run is of the letter its points' middle is in, as `letter_now`
+        // has it.)
+        let letter = |r: &crate::design::Run| {
+            let n = r.pts.len().max(1) as f64;
+            let mid = r.pts.iter().fold(P::default(), |a, &q| a + q) * (1.0 / n);
+            crate::design::letter_at(&marks, mid)
+        };
+        // The gap between the outlines of letter `g` and the next (each
+        // outline is of the letter its middle is in, as the planner has it).
+        let Geometry::Fill { rings, .. } = &d.shapes[i].geometry else { panic!("a satin text is a fill") };
+        let of = |g: usize| -> Vec<&Vec<P>> {
+            rings
+                .iter()
+                .filter(|r| {
+                    let n = r.len().max(1) as f64;
+                    crate::design::letter_at(&marks, r.iter().fold(P::default(), |a, &q| a + q) * (1.0 / n)) == Some(g)
+                })
+                .collect()
+        };
+        let near = |p: P, a: P, b: P| {
+            let v = b - a;
+            let t = if v.dot(v) > 0.0 { ((p - a).dot(v) / v.dot(v)).clamp(0.0, 1.0) } else { 0.0 };
+            p.dist(a + v * t)
+        };
+        let gap = |g: usize| -> f64 {
+            let (xs, ys) = (of(g), of(g + 1));
+            let to = |from: &[&Vec<P>], onto: &[&Vec<P>]| {
+                from.iter()
+                    .flat_map(|r| r.iter())
+                    .flat_map(|&p| onto.iter().flat_map(move |r| (0..r.len()).map(move |k| near(p, r[k], r[(k + 1) % r.len()]))))
+                    .fold(f64::INFINITY, f64::min)
+            };
+            to(&xs, &ys).min(to(&ys, &xs)) / 10.0
+        };
+        let linked = crate::design::plan("p", &d.shapes, &d.plan_options());
+        let runs: Vec<&crate::design::Run> = linked.blocks.iter().flat_map(|b| b.runs.iter()).collect();
+        let mut out = Vec::new();
+        for w in runs.windows(2) {
+            let (Some(a), Some(b)) = (letter(w[0]), letter(w[1])) else { continue };
+            // (The boundary from a letter to the next one in the text.)
+            if b != a + 1 || !w[1].trim_before || gap(a) > mm {
+                continue;
+            }
+            // (Linked all the same: no fewer cuts, if it only moves the cut.)
+            let mut said = d.clone();
+            said.shapes[i].params.letters = Some(vec![(a, Link::Jump)]);
+            let said = crate::design::plan("p", &said.shapes, &said.plan_options());
+            out.push((a, gap(a), said.trim_count() >= linked.trim_count()));
+        }
+        (out, linked.trim_count(), plain.trim_count())
+    }
+
+    /// The planner's travel for the thread's lead into the h of "Arthur"
+    /// (linked 3 mm): travel whose both ends are in the h (letter 3), where
+    /// the t's link would never have been.
+    fn h_leads(opt: &crate::design::PlanOptions) -> (crate::design::Design, Vec<crate::design::Travel>) {
+        use crate::params::{Join, Link};
+        let _ = Link::Jump;
+        let (mut d, i) = text_in("Arthur", Kind::Satin);
+        d.shapes[i].params.link = Some((3.0, Join::Jump));
+        let marks = d.letter_places(i, &[]);
+        let design = crate::design::plan("p", &d.shapes, opt);
+        let leads = design
+            .travels
+            .iter()
+            .filter(|t| {
+                let pts = &design.blocks[t.block].runs[t.run].pts;
+                let at = |k: usize| crate::design::letter_at(&marks, pts[k]);
+                at(t.from) == Some(3) && at(t.to) == Some(3) && pts[t.from].dist(pts[t.to]) > opt.max_jump_no_trim
+            })
+            .cloned()
+            .collect();
+        (design, leads)
+    }
+
+    #[test]
+    fn the_lead_into_a_letter_is_a_recorded_travel_the_checks_can_see() {
+        let (d, i) = text_in("Arthur", Kind::Satin);
+        let (design, leads) = h_leads(&d.plan_options());
+        assert!(!leads.is_empty(), "no lead into the h among {:?}", design.travels);
+        let _ = i;
+        let exposed = crate::checks::exposed_travel(&design);
+        assert!(exposed.is_empty(), "the lead shows: {exposed:?}");
+    }
+
+    #[test]
+    fn a_lead_is_only_ever_hidden_travel() {
+        let (d, _) = text_in("Arthur", Kind::Satin);
+        for opt in [
+            crate::design::PlanOptions { connect: 300.0, ..d.plan_options() },
+            crate::design::PlanOptions { blend: 300.0, ..d.plan_options() },
+        ] {
+            let (design, _) = h_leads(&opt);
+            // Every travel taken in the open or by blending is one the plan
+            // says so of (a bridge, a blend): a lead is neither, so it can't
+            // have been taken that way.
+            let count = |h| design.travels.iter().filter(|t| t.how == h).count();
+            assert!(count(crate::design::TravelHow::Open) <= design.bridges.len(), "an open travel with no bridge");
+            assert!(count(crate::design::TravelHow::Blend) <= design.blends.len(), "a blend travel with no blend");
+        }
+    }
+
+    #[test]
+    fn a_linked_text_links_the_letters_that_are_within_its_limit() {
+        // (Letters with a dot, the i of Elisa, Mario and Michael at 4 mm,
+        // can still miss a link within the limit: their chosen order
+        // doesn't end at their exit. A known, separate limitation. Elisa's
+        // i links at 3 mm only with the stem-in-one-piece columns.)
+        // "Arthur": the t and the h are 2.7 mm apart, and the h began in its
+        // arch, far from the entry the link goes to (the column search took
+        // the way on from the entry as free, under the h's own columns, but
+        // the thread was never taken to the entry), so the link was cut: a
+        // 19 mm cut for a gap of 2.7. The same for Fred's e and d.
+        for (text, mm) in [("Arthur", 4.0), ("Arthur", 3.0), ("Fred", 3.0)] {
+            let (missed, linked, plain) = missed_links(text, mm);
+            // (Only a letter whose exit can't be had without a cut inside it
+            // that plain doesn't make: the r, whose arm and stem take one
+            // for the exit.)
+            let loose: Vec<_> = missed.iter().filter(|m| !m.2).collect();
+            assert!(loose.is_empty(), "{text} at {mm} mm: cut though within the limit (letter, gap mm): {loose:?}");
+            assert!(linked <= plain, "{text} at {mm} mm: trims {linked} > {plain}");
+        }
+        let (missed, linked, plain) = missed_links("Arthur", 4.0);
+        assert!(linked < plain, "linking gains nothing: trims {linked} vs {plain}");
+        assert!(missed.iter().all(|m| m.0 != 2), "the t and the h are cut: {missed:?}");
+        let (missed, ..) = missed_links("Arthur", 3.0);
+        assert!(missed.iter().all(|m| m.0 != 2), "the t and the h are cut: {missed:?}");
+    }
+
+    /// The point of letter `g`'s outlines nearest letter `h`'s: where the
+    /// text's link leaves `g` for `h`.
+    fn exit_towards(d: &Document, i: usize, g: usize, h: usize) -> P {
+        let marks = d.letter_places(i, &[]);
+        let Geometry::Fill { rings, .. } = &d.shapes[i].geometry else { panic!("a satin text is a fill") };
+        let of = |g: usize| -> Vec<&Vec<P>> {
+            rings
+                .iter()
+                .filter(|r| {
+                    let n = r.len().max(1) as f64;
+                    crate::design::letter_at(&marks, r.iter().fold(P::default(), |a, &q| a + q) * (1.0 / n)) == Some(g)
+                })
+                .collect()
+        };
+        let near = |p: P, a: P, b: P| {
+            let v = b - a;
+            let t = if v.dot(v) > 0.0 { ((p - a).dot(v) / v.dot(v)).clamp(0.0, 1.0) } else { 0.0 };
+            p.dist(a + v * t)
+        };
+        let onto = of(h);
+        of(g)
+            .iter()
+            .flat_map(|r| r.iter())
+            .map(|&p| {
+                let d = onto
+                    .iter()
+                    .flat_map(|r| (0..r.len()).map(move |k| (r[k], r[(k + 1) % r.len()])))
+                    .map(|(a, b)| near(p, a, b))
+                    .fold(f64::INFINITY, f64::min);
+                (p, d)
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .unwrap()
+            .0
+    }
+
+    #[test]
+    fn an_r_is_sewn_whole_and_leaves_from_its_arms_tip_for_the_t() {
+        // "Arthur": the t's crossbar nearly touches the r's arm. The r was
+        // (in Arial) sewn arm, then stem, and left from the stem's top for a 10 mm cut
+        // to the t, when the arm's tip is a hop from it: the stem is sewn
+        // as far as the arm, the thread goes back under the rest of it, and
+        // the arm ends at its tip.
+        use crate::params::Join;
+        let (mut d, i) = text_in("Arthur", Kind::Satin);
+        d.shapes[i].params.link = Some((3.0, Join::Jump));
+        let marks = d.letter_places(i, &[]);
+        let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+        // (A run is of the letters it has stitches in: one that goes from
+        // the r into the t is of both.)
+        let at = |q: P| crate::design::letter_at(&marks, q);
+        let has = |r: &crate::design::Run, g: usize| r.pts.iter().any(|&q| at(q) == Some(g));
+        let runs: Vec<&crate::design::Run> = design.blocks.iter().flat_map(|b| b.runs.iter()).collect();
+        let inside = runs.windows(2).filter(|w| has(w[0], 1) && has(w[1], 1)).count();
+        assert_eq!(inside, 0, "a cut or jump inside the r");
+        // No run boundary (cut or jump) between the r's last stitch and the
+        // t's first: the thread goes from one to the other in a run.
+        let (mut last_r, mut first_t) = (None, None);
+        for (k, r) in runs.iter().enumerate() {
+            for (j, &q) in r.pts.iter().enumerate() {
+                if at(q) == Some(1) {
+                    last_r = Some((k, j));
+                }
+                if at(q) == Some(2) && first_t.is_none() {
+                    first_t = Some((k, j));
+                }
+            }
+        }
+        let (last_r, first_t) = (last_r.unwrap(), first_t.unwrap());
+        assert!(last_r.0 == first_t.0, "a cut or jump from the r to the t: {last_r:?} {first_t:?}");
+    }
+
+    #[test]
+    fn a_linked_satin_letter_leaves_at_its_point_nearest_the_next_and_the_word_has_fewer_trims() {
+        use crate::params::Join;
+        // (The letter by its place among the letters, and the word's trims
+        // unlinked, which linked are fewer. Only the trims count for the r of
+        // Terry's end: in Arial, the y after it is beyond its reach.)
+        for (text, r, reaches, before) in [
+            ("Carla", 2, true, 4),
+            ("Mario", 2, true, 7),
+            ("Embroidery", 3, true, 11),
+            ("Embroidery", 8, true, 11),
+            ("Terry", 2, true, 4),
+            ("Terry", 3, false, 4),
+        ] {
+            let (mut d, i) = text_in(text, Kind::Satin);
+            let marks = d.letter_places(i, &[]);
+            let at = |q: P| crate::design::letter_at(&marks, q);
+            d.shapes[i].params.link = Some((3.0, Join::Jump));
+            let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+            assert!(design.trim_count() < before, "{text}: trims {} (were {before})", design.trim_count());
+            if !reaches {
+                continue;
+            }
+            // The run of the letter's last stitch goes on into the next
+            // letter, or ends at the letter's point nearest it with no cut
+            // before the next run.
+            let runs: Vec<&crate::design::Run> = design.blocks.iter().flat_map(|b| b.runs.iter()).collect();
+            let k = runs.iter().rposition(|run| run.pts.iter().any(|&q| at(q) == Some(r))).unwrap();
+            let last = runs[k].pts.iter().rposition(|&q| at(q) == Some(r)).unwrap();
+            if !runs[k].pts[last..].iter().any(|&q| at(q) == Some(r + 1)) {
+                let exit = exit_towards(&d, i, r, r + 1);
+                let left = *runs[k].pts.last().unwrap();
+                assert!(
+                    left.dist(exit) <= crate::design::LINK_TOLERANCE + 5.0,
+                    "{text} r#{r}: leaves {:.1} mm from its point nearest the next letter",
+                    left.dist(exit) / 10.0
+                );
+                assert!(!runs[k + 1].trim_before, "{text} r#{r}: cut from the letter to the next");
+            }
+        }
+    }
+
+    /// `text` in `font`, satin at 20 mm, linked at the usual 3 mm jump.
+    fn font_text(text: &str, font: &str) -> (Document, usize) {
+        let mut d = Document::empty();
+        let spec = TextSpec { text: text.into(), font: font.into(), size_mm: 20.0, kind: Kind::Satin, ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        d.shapes[i].params.link = Some(crate::params::DEFAULT_LINK);
+        (d, i)
+    }
+
+    /// The gap (mm) between the outlines of letters `g` and `h` of text `i`.
+    fn outline_gap(d: &Document, i: usize, g: usize, h: usize) -> f64 {
+        let marks = d.letter_places(i, &[]);
+        let Geometry::Fill { rings, .. } = &d.shapes[i].geometry else { panic!("a satin text is a fill") };
+        let of = |g: usize| -> Vec<&Vec<P>> {
+            rings
+                .iter()
+                .filter(|r| {
+                    let n = r.len().max(1) as f64;
+                    crate::design::letter_at(&marks, r.iter().fold(P::default(), |a, &q| a + q) * (1.0 / n)) == Some(g)
+                })
+                .collect()
+        };
+        let near = |p: P, a: P, b: P| {
+            let v = b - a;
+            let t = if v.dot(v) > 0.0 { ((p - a).dot(v) / v.dot(v)).clamp(0.0, 1.0) } else { 0.0 };
+            p.dist(a + v * t)
+        };
+        let to = |from: &[&Vec<P>], onto: &[&Vec<P>]| {
+            from.iter()
+                .flat_map(|r| r.iter())
+                .flat_map(|&p| onto.iter().flat_map(move |r| (0..r.len()).map(move |k| near(p, r[k], r[(k + 1) % r.len()]))))
+                .fold(f64::INFINITY, f64::min)
+        };
+        let (xs, ys) = (of(g), of(h));
+        to(&xs, &ys).min(to(&ys, &xs)) / 10.0
+    }
+
+    /// The cuts of `design` from a letter of text `i` to another, as the two
+    /// letters and how far (mm) the thread travels after the cut.
+    fn cuts_between_letters(d: &Document, i: usize, design: &crate::design::Design) -> Vec<(usize, usize, f64)> {
+        let marks = d.letter_places(i, &[]);
+        let mut out = Vec::new();
+        for b in &design.blocks {
+            for w in b.runs.windows(2) {
+                if !w[1].trim_before {
+                    continue;
+                }
+                let (from, to) = (*w[0].pts.last().unwrap(), w[1].pts[0]);
+                if let (Some(a), Some(c)) = (crate::design::letter_at(&marks, from), crate::design::letter_at(&marks, to))
+                    && a != c
+                {
+                    out.push((a.min(c), a.max(c), from.dist(to) / 10.0));
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn a_cut_between_letters_travels_about_the_gap_between_them() {
+        // Graduate's "minimum": each letter was left from wherever its
+        // columns happened to end and the next begun from wherever its did
+        // (travel after a cut of 7 to 16 mm, 73 mm in all) across a gap of
+        // 4 mm between the outlines. Now each leaves at the end of a column
+        // nearest the next and the next begins at the end nearest that.
+        let (d, i) = font_text("minimum", "Graduate");
+        let opt = d.plan_options();
+        let plain_opt = crate::design::PlanOptions { cut_exits: crate::design::CutExits::Off, ..d.plan_options() };
+        let design = crate::design::plan("p", &d.shapes, &opt);
+        let plain = crate::design::plan("p", &d.shapes, &plain_opt);
+        let cuts = cuts_between_letters(&d, i, &design);
+        assert!(!cuts.is_empty(), "no cut between letters");
+        for &(g, h, travel) in &cuts {
+            let gap = outline_gap(&d, i, g, h);
+            assert!(travel <= gap + 1.5, "letters {g}-{h}: travel {travel:.1} mm across a gap of {gap:.1} mm");
+        }
+        let total = |cuts: &[(usize, usize, f64)]| cuts.iter().map(|c| c.2).sum::<f64>();
+        let before = cuts_between_letters(&d, i, &plain);
+        assert!(total(&cuts) < 0.6 * total(&before), "travel {:.1} mm, was {:.1}", total(&cuts), total(&before));
+        assert!(design.trim_count() <= plain.trim_count(), "trims {} > {}", design.trim_count(), plain.trim_count());
+        // (Each leaving letter says where it aimed: a column's end.)
+        assert!(design.exits.iter().any(|x| x.letter.is_some() && x.wanted.dist(x.reached) <= crate::design::LINK_TOLERANCE));
+    }
+
+    #[test]
+    fn leaving_and_entering_at_column_ends_costs_no_letter_more() {
+        // Whatever the face, a cut that leaves and enters near the next letter
+        // is kept only where no letter is worse for it: crowded needle
+        // points, thread off the shape or outside it, cloth left bare, and
+        // cuts or jumps, in all, no more than sewn as before.
+        for font in ["Graduate", "Righteous", "Fredoka", "Oswald"] {
+            for word in ["Elisa", "Mario", "minimum"] {
+                let (d, _) = font_text(word, font);
+                let now = d.plan_options();
+                let before = crate::design::PlanOptions { cut_exits: crate::design::CutExits::Off, ..d.plan_options() };
+                let a = crate::design::measure::measured(&d.shapes, &[], &now);
+                let b = crate::design::measure::measured(&d.shapes, &[], &before);
+                let name = format!("{font} {word}");
+                assert!(a.crowded <= b.crowded, "{name}: crowded {} > {}", a.crowded, b.crowded);
+                assert!(a.astray <= b.astray && a.outside <= b.outside && a.bare <= b.bare, "{name}: {a:?} vs {b:?}");
+                assert!(a.trims <= b.trims && a.exposed <= b.exposed, "{name}: trims {} > {}", a.trims, b.trims);
+                let jumps = |o: &crate::design::PlanOptions| {
+                    let p = crate::design::plan("p", &d.shapes, o);
+                    p.blocks.iter().flat_map(|b| b.runs.iter().skip(1)).filter(|r| !r.trim_before).count()
+                };
+                assert!(a.trims + jumps(&now) <= b.trims + jumps(&before), "{name}: cuts and jumps");
+            }
+        }
+    }
+
+    #[test]
+    fn a_text_with_no_link_is_sewn_as_it_was() {
+        // The cuts leave and enter near the next letter only in a text that
+        // links: one with no link (as a new text is, unless asked) is left to
+        // the planner as it was.
+        let (mut d, i) = font_text("minimum", "Graduate");
+        d.shapes[i].params.link = None;
+        let on = crate::design::plan("p", &d.shapes, &d.plan_options());
+        let off = crate::design::plan("p", &d.shapes, &crate::design::PlanOptions { cut_exits: crate::design::CutExits::Off, ..d.plan_options() });
+        let stitches = |p: &crate::design::Design| -> Vec<(bool, Vec<P>)> {
+            p.blocks.iter().flat_map(|b| b.runs.iter().map(|r| (r.trim_before, r.pts.clone()))).collect()
+        };
+        assert!(stitches(&on) == stitches(&off), "a text with no link was planned differently");
+    }
+
+    /// Letter `c` of `font`, satin at 20 mm with `passes` of underlay, begun
+    /// at `from` and ended at `to` (each: left, right, top or bottom of its
+    /// outline); the plan, and the two points.
+    fn begun_and_ended(font: &str, c: char, passes: u8, from: char, to: char) -> (Vec<(bool, Vec<P>)>, P, P) {
+        let mut d = Document::empty();
+        let spec = TextSpec { text: c.to_string(), font: font.into(), size_mm: 20.0, kind: Kind::Satin, ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        d.shapes[i].params.link = None;
+        let Geometry::Fill { rings, .. } = d.shapes[i].geometry.clone() else { panic!("a satin text is a fill") };
+        let pts: Vec<P> = rings.iter().flatten().copied().collect();
+        let extreme = |side: char| {
+            let key = |p: &P| match side {
+                'L' => -p.x,
+                'R' => p.x,
+                'T' => -p.y,
+                _ => p.y,
+            };
+            *pts.iter().max_by(|a, b| key(a).total_cmp(&key(b))).unwrap()
+        };
+        let (s, e) = (extreme(from), extreme(to));
+        d.shapes[i].params.underlay = None;
+        d.shapes[i].params.satin_underlay = Some(passes);
+        let g = d.shapes[i].geometry.clone();
+        d.shapes[i].params.start = crate::design::outline_param(&g, s);
+        d.shapes[i].params.end = crate::design::outline_param(&g, e);
+        let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+        let runs = design.blocks.iter().flat_map(|b| b.runs.iter().map(|r| (r.trim_before, r.pts.clone()))).collect();
+        (runs, s, e)
+    }
+
+    #[test]
+    fn a_chosen_entry_and_exit_are_kept_whatever_the_underlay() {
+        use crate::params::underlay::{CENTER, CONTOUR, ZIGZAG};
+        // Oswald's n begun at one end of a stem and ended at the other, or at
+        // its two sides: the thread begins at the entry and the top stitching
+        // ends at the exit, in one run, with the center line, the contour, the
+        // zigzag, any together or none under it. (A column sewn with a center
+        // line begins and ends at the same end; the way on from the entry to
+        // the first column, hidden under it, and the order the columns are
+        // sewn in, make that no matter.)
+        for passes in [0, CENTER, CONTOUR, ZIGZAG, CONTOUR | ZIGZAG, CENTER | CONTOUR, CENTER | CONTOUR | ZIGZAG] {
+            for (from, to) in [('B', 'T'), ('T', 'B'), ('L', 'R')] {
+                let (runs, s, e) = begun_and_ended("Oswald", 'n', passes, from, to);
+                let name = format!("underlay {passes:#b}, {from} to {to}");
+                assert_eq!(runs.len(), 1, "{name}: a cut or jump inside the letter");
+                let first = runs[0].1[0];
+                let last = *runs[0].1.last().unwrap();
+                assert!(first.dist(s) <= crate::design::LINK_TOLERANCE, "{name}: begins {:.1} mm from the entry", first.dist(s) / 10.0);
+                assert!(last.dist(e) <= crate::design::LINK_TOLERANCE, "{name}: ends {:.1} mm from the exit", last.dist(e) / 10.0);
+            }
+        }
+    }
+
+    #[test]
+    fn a_letter_ends_beside_the_next_whichever_of_its_strokes_that_takes() {
+        // Stem and arch (or arm) overlap by a millimetre, and either may be sewn
+        // last: the stem over the end carried under it, or the stroke after the
+        // stem, its first rows on top of the stem's. Which is chosen by where the
+        // letter then ends. Righteous's "Arthur": its cuts to the A and r end
+        // shorter (45 mm in all of travel after them, 57 sewn the other way)
+        // with no more trims or jumps, and the junction clean either way: the
+        // columns are the same, so seams and skewed stitches are what they were,
+        // and no more cloth bare, thread outside, or needle points heaped than
+        // a few.
+        let (d, i) = font_text("Arthur", "Righteous");
+        let now = d.plan_options();
+        let plain_opt = crate::design::PlanOptions { cut_exits: crate::design::CutExits::Off, ..d.plan_options() };
+        let (a, b) = (crate::design::plan("p", &d.shapes, &now), crate::design::plan("p", &d.shapes, &plain_opt));
+        let total = |p: &crate::design::Design| cuts_between_letters(&d, i, p).iter().map(|c| c.2).sum::<f64>();
+        assert!(total(&a) <= 0.85 * total(&b), "travel {:.1} mm, was {:.1}", total(&a), total(&b));
+        assert!(a.trim_count() <= b.trim_count());
+        let (ma, mb) = (
+            crate::design::measure::measured(&d.shapes, &[], &now),
+            crate::design::measure::measured(&d.shapes, &[], &plain_opt),
+        );
+        assert!(ma.seams == mb.seams && ma.skewed == mb.skewed, "{ma:?} vs {mb:?}");
+        assert!(ma.bare <= mb.bare && ma.outside <= mb.outside && ma.astray <= mb.astray, "{ma:?} vs {mb:?}");
+        assert!(ma.crowded <= mb.crowded + 3, "crowded {} vs {}", ma.crowded, mb.crowded);
+    }
+
+    #[test]
+    fn a_cut_leaves_for_the_letter_after_the_next_too() {
+        // EMS Tech's "Ella": each cut left at the end of a column nearest the
+        // next letter, and the next begun there, which for the l after the E
+        // sewed it from an end that has it finish far from the next l (25 mm of
+        // travel after the cuts). The end of the E is chosen with the
+        // cut after the l in view, as a hand digitizer ends the E where the whole
+        // word is shortest: no more cuts, and the travel after them 19 mm or so.
+        let (d, i) = font_text("Ella", "EMS Tech");
+        let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+        let travel: f64 = cuts_between_letters(&d, i, &design).iter().map(|c| c.2).sum();
+        assert!(design.trim_count() <= 3, "{} trims", design.trim_count());
+        assert!(travel <= 22.0, "travel after the cuts between letters {travel:.1} mm");
+    }
+
+    /// The cuts and the jumps (runs begun with no cut) with both ends in the one
+    /// letter of text `i`.
+    fn within_letters(d: &Document, i: usize, design: &crate::design::Design) -> (usize, usize) {
+        let marks = d.letter_places(i, &[]);
+        let (mut cuts, mut jumps) = (0, 0);
+        for b in &design.blocks {
+            for w in b.runs.windows(2) {
+                let (from, to) = (*w[0].pts.last().unwrap(), w[1].pts[0]);
+                if crate::design::letter_at(&marks, from) != crate::design::letter_at(&marks, to) {
+                    continue;
+                }
+                if w[1].trim_before { cuts += 1 } else { jumps += 1 }
+            }
+        }
+        (cuts, jumps)
+    }
+
+    #[test]
+    fn the_parts_of_a_letter_within_the_link_limit_are_joined_by_a_jump() {
+        // Oswald's "Elisa" with the limit at 5 mm: the dot of the i is 4.3 mm
+        // from its stem, which was a cut inside the letter, as between two
+        // letters that far apart it isn't. Now the thread hops from one to the
+        // other; and with the limit at 3 mm, under that gap, it's still a cut.
+        let (mut d, i) = font_text("Elisa", "Oswald");
+        d.shapes[i].params.link = Some((5.0, crate::params::Join::Jump));
+        let near = crate::design::plan("p", &d.shapes, &d.plan_options());
+        assert_eq!(within_letters(&d, i, &near), (0, 1), "dot and stem within the limit");
+        d.shapes[i].params.link = Some((3.0, crate::params::Join::Jump));
+        let far = crate::design::plan("p", &d.shapes, &d.plan_options());
+        assert_eq!(within_letters(&d, i, &far).0, 1, "dot and stem past the limit");
+    }
+
+    #[test]
+    fn raising_the_link_limit_does_not_make_a_letters_cut_worse() {
+        // Oswald's "Arthur": the h can't leave for a link across its 4.4 mm gap
+        // to the u without splitting a stem (it would cost more than it saves), so
+        // it ended wherever it ended, and the cut from there ran 8.6 mm in all.
+        // A link its letter can't leave for is planned as the cut it is, leaving
+        // at the end of a column nearest the next letter; and a bigger limit then
+        // never has more cuts or travel than a smaller one.
+        let (mut d, i) = font_text("Arthur", "Oswald");
+        let at = |d: &mut Document, mm: f64| {
+            d.shapes[i].params.link = Some((mm, crate::params::Join::Jump));
+            let p = crate::design::plan("p", &d.shapes, &d.plan_options());
+            let travel: f64 = p
+                .blocks
+                .iter()
+                .flat_map(|b| b.runs.windows(2))
+                .filter(|w| w[1].trim_before)
+                .map(|w| w[0].pts.last().unwrap().dist(w[1].pts[0]) / 10.0)
+                .sum();
+            (p.trim_count(), travel)
+        };
+        let base = at(&mut d, 3.0);
+        assert!(base.1 <= 6.0, "travel after the cuts at 3 mm: {:.1}", base.1);
+        for mm in [3.5, 4.0, 4.5, 5.0] {
+            let (trims, travel) = at(&mut d, mm);
+            assert!(trims <= base.0 && travel <= base.1 + 0.05, "limit {mm}: {trims} trims, {travel:.1} mm after {} and {:.1}", base.0, base.1);
+        }
+    }
+
+    #[test]
+    fn a_satin_shape_told_where_to_begin_and_end_does_both_with_few_cuts() {
+        use crate::params::underlay::{CENTER, CONTOUR, ZIGZAG};
+        // Oswald's n at 30 mm made outlines (a plain satin shape, not text), begun at
+        // the foot of its left stem and ended on the right stem's outer edge, 1.7 mm
+        // below where its arch ends: no column ends there, so the last was left to
+        // end where it did (1.7 mm from the point asked for, past the tolerance, in
+        // three cuts with a center line under it, two with the contour). It's split to end at the
+        // point, begun at the entry; and the way on from one column to the next, across
+        // the inside of the letter (under what's still to be sewn, a hop of up to 3 mm),
+        // is no cut: one run, with any underlay.
+        for passes in [0, CENTER, CONTOUR, ZIGZAG] {
+            let mut d = Document::empty();
+            let spec = TextSpec { text: "n".into(), font: "Oswald".into(), size_mm: 30.0, kind: Kind::Satin, ..TextSpec::default() };
+            let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+            d.shapes[i].params.link = Some(crate::params::DEFAULT_LINK);
+            let i = d.expand_lettering(i).unwrap();
+            assert!(d.lettering(i).is_none(), "a plain shape");
+            d.shapes[i].params.underlay = None;
+            d.shapes[i].params.satin_underlay = Some(passes);
+            d.shapes[i].params.start = Some(0.01);
+            d.shapes[i].params.end = Some(0.3932);
+            let g = d.shapes[i].geometry.clone();
+            let (s, e) = (crate::design::outline_at(&g, 0.01).unwrap(), crate::design::outline_at(&g, 0.3932).unwrap());
+            let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+            let runs: Vec<_> = design.blocks.iter().flat_map(|b| b.runs.iter()).collect();
+            let name = format!("underlay {passes:#b}");
+            assert!(runs[0].pts[0].dist(s) <= crate::design::LINK_TOLERANCE, "{name}: begins away from the entry");
+            let last = *runs.last().unwrap().pts.last().unwrap();
+            assert!(last.dist(e) <= crate::design::LINK_TOLERANCE, "{name}: ends {:.1} mm from the exit", last.dist(e) / 10.0);
+            assert!(runs.len() == 1, "{name}: {} cuts", runs.len() - 1);
+        }
+    }
+
+    #[test]
+    fn the_hop_between_columns_of_a_told_satin_stays_inside_the_letter() {
+        use crate::params::underlay::{CENTER, CONTOUR, ZIGZAG};
+        // The same n: the hop from one column to the next, across the notch between the
+        // stem's top and the arch's, was a straight stitch over bare fabric. Now it bends
+        // at the letter's inner corners: every stitch, sampled along its length, lies
+        // within the outline (0.3 mm at most outside it), and it's still one run.
+        for passes in [0, CENTER, CONTOUR, ZIGZAG] {
+            let mut d = Document::empty();
+            let spec = TextSpec { text: "n".into(), font: "Oswald".into(), size_mm: 30.0, kind: Kind::Satin, ..TextSpec::default() };
+            let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+            d.shapes[i].params.link = Some(crate::params::DEFAULT_LINK);
+            let i = d.expand_lettering(i).unwrap();
+            d.shapes[i].params.underlay = None;
+            d.shapes[i].params.satin_underlay = Some(passes);
+            d.shapes[i].params.start = Some(0.01);
+            d.shapes[i].params.end = Some(0.3932);
+            let Geometry::Fill { rings, rule } = d.shapes[i].geometry.clone() else { panic!("a fill") };
+            let grown = crate::boolean::offset(&rings, rule, 3.0);
+            let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+            let runs: Vec<_> = design.blocks.iter().flat_map(|b| b.runs.iter()).collect();
+            assert_eq!(runs.len(), 1, "underlay {passes:#b}: cuts");
+            for run in &runs {
+                for w in run.pts.windows(2) {
+                    let n = (w[0].dist(w[1]) / 2.0).ceil().max(1.0) as usize;
+                    for k in 0..=n {
+                        let p = w[0].lerp(w[1], k as f64 / n as f64);
+                        assert!(crate::geom::point_inside(&grown, crate::geom::FillRule::NonZero, p), "underlay {passes:#b}: stitch {:?}-{:?} leaves the letter at {p:?}", w[0], w[1]);
+                    }
+                }
+            }
+        }
+    }
+
+    /// `text` of `font`, satin at `size` mm and linked (a 3 mm jump), begun at the left
+    /// end of its outline and, if `to` is given (0 to 1), ended there; the plan, and the two
+    /// points (the end, if none, the plan's own).
+    fn linked_begun_and_ended(text: &str, font: &str, size: f64, to: Option<f64>) -> (crate::design::Design, P, Option<P>) {
+        let mut d = Document::empty();
+        let spec = TextSpec { text: text.into(), font: font.into(), size_mm: size, kind: Kind::Satin, ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        d.shapes[i].params.link = Some(crate::params::DEFAULT_LINK);
+        let g = d.shapes[i].geometry.clone();
+        let Geometry::Fill { rings, .. } = g.clone() else { panic!("a satin text is a fill") };
+        let left = *rings.iter().flatten().min_by(|a, b| a.x.total_cmp(&b.x)).unwrap();
+        d.shapes[i].params.start = crate::design::outline_param(&g, left);
+        d.shapes[i].params.end = to;
+        let s = crate::design::outline_at(&g, d.shapes[i].params.start.unwrap()).unwrap();
+        let e = to.and_then(|t| crate::design::outline_at(&g, t));
+        (crate::design::plan("p", &d.shapes, &d.plan_options()), s, e)
+    }
+
+    #[test]
+    fn a_linked_text_begins_and_ends_where_it_is_told() {
+        // A linked text used to drop a start and end set by hand: Oswald's n
+        // at 30 mm began 17 mm from its start and ended 9 mm from its end. The text's start is where its first letter
+        // begins, its end where the last ends; the links between the letters stay.
+        // (The start and end are fractions along the biggest ring of the outline, so
+        // a point is on one letter's: the single letter, and the first of several.)
+        for (text, size, to) in [("n", 30.0, Some(0.3932)), ("Elisa", 20.0, None)] {
+            let (design, s, e) = linked_begun_and_ended(text, "Oswald", size, to);
+            let runs: Vec<_> = design.blocks.iter().flat_map(|b| b.runs.iter()).collect();
+            let first = runs[0].pts[0];
+            if text == "n" {
+                assert_eq!(runs.len(), 1, "n: cuts inside the letter");
+            }
+            assert!(first.dist(s) <= crate::design::LINK_TOLERANCE, "{text}: begins {:.1} mm from its start", first.dist(s) / 10.0);
+            if let Some(e) = e {
+                let last = *runs.last().unwrap().pts.last().unwrap();
+                assert!(last.dist(e) <= crate::design::LINK_TOLERANCE, "{text}: ends {:.1} mm from its end", last.dist(e) / 10.0);
+            }
+        }
+        // No more cuts than the text sewn the same with the link off, and none more
+        // inside its letters.
+        let (mut d, i) = font_text("Elisa", "Oswald");
+        let g = d.shapes[i].geometry.clone();
+        let Geometry::Fill { rings, .. } = g.clone() else { panic!("a satin text is a fill") };
+        let left = *rings.iter().flatten().min_by(|a, b| a.x.total_cmp(&b.x)).unwrap();
+        d.shapes[i].params.start = crate::design::outline_param(&g, left);
+        let on = crate::design::plan("p", &d.shapes, &d.plan_options());
+        d.shapes[i].params.link = None;
+        let off = crate::design::plan("p", &d.shapes, &d.plan_options());
+        assert!(on.trim_count() <= off.trim_count(), "{} trims, {} unlinked", on.trim_count(), off.trim_count());
+        assert!(within_letters(&d, i, &on).0 <= within_letters(&d, i, &off).0, "cuts inside letters {:?} vs {:?}", within_letters(&d, i, &on), within_letters(&d, i, &off));
+    }
+
+    #[test]
+    fn a_text_can_end_on_its_last_letter() {
+        // An end marked on the last letter of "Elisa" used to be moved to the E
+        // (the only outline start and end were kept along), so the text ended on
+        // the wrong letter. Now it's kept on the letter it was marked on, saved and
+        // read back as it was, and the text ends there.
+        let mut d = Document::empty();
+        let spec = TextSpec { text: "Elisa".into(), font: "Oswald".into(), size_mm: 20.0, kind: Kind::Satin, ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        d.shapes[i].params.link = Some(crate::params::DEFAULT_LINK);
+        let g = d.shapes[i].geometry.clone();
+        let Geometry::Fill { rings, .. } = g.clone() else { panic!("a satin text is a fill") };
+        let right = *rings.iter().flatten().max_by(|a, b| a.x.total_cmp(&b.x)).unwrap();
+        let t = crate::design::outline_param(&g, right).unwrap();
+        assert!(t >= 1.0, "kept along the E's outline: {t}");
+        assert!(crate::design::outline_at(&g, t).unwrap().dist(right) < 1.0);
+        let mut p = crate::params::Params::default();
+        p.end = Some(t);
+        let back = crate::params::Params::parse(&p.tokens().join(" "));
+        assert!(crate::design::outline_at(&g, back.end.unwrap()).unwrap().dist(right) < 5.0, "read back elsewhere");
+        d.shapes[i].params.end = Some(t);
+        let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+        let last = *design.blocks.iter().flat_map(|b| b.runs.iter()).last().unwrap().pts.last().unwrap();
+        assert!(last.dist(right) <= crate::design::LINK_TOLERANCE, "ends {:.1} mm from its end", last.dist(right) / 10.0);
+    }
+
+    #[test]
+    fn letters_within_the_link_limit_are_linked_not_cut_whichever_part_of_the_letter_the_exit_is_on() {
+        // Oswald's h and u are 2.7 mm apart, within the 3 mm link, but the nearest point of
+        // the h is on its shoulder, the side of the right leg's column: no order of the h's
+        // columns ends there, so the link was refused and the letters were cut 16 mm apart,
+        // from the top of the h's stem. The h now ends at the shoulder (its last column split
+        // there) and the thread hops across; and in "humor" the one column of the o split to
+        // end beside the r takes the thread back to its far end along the half still to come,
+        // not straight across the half sewn (51 rows of finished stitches under the thread).
+        for (text, font, cuts) in [("hu", "Oswald", 0), ("humor", "Oswald", 0), ("Sassy", "Fredoka", 0)] {
+            let (d, _) = font_text(text, font);
+            let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+            assert_eq!(design.trim_count(), cuts, "{font} {text}: cuts");
+            let shows: Vec<_> = crate::checks::exposed_travel(&design).into_iter().filter(|e| e.rows >= crate::checks::EXPOSED_ROWS).collect();
+            assert!(shows.is_empty(), "{font} {text}: thread shows: {shows:?}");
+        }
+    }
+
+    #[test]
+    fn a_text_entered_after_a_cut_is_not_cut_inside_for_where_it_was_entered() {
+        // "humor" with "Arthur" above it: the thread is cut between them, so the h was entered
+        // at the point nearest Arthur, on its shoulder, the side of a column, and from there it
+        // could not reach its exit toward the u: it missed it by 6 mm and was cut inside. The
+        // entry is free after a cut, so it's chosen where the h can still reach its exit.
+        let mut d = Document::empty();
+        for (text, font, size, y) in [("Arthur", "Oswald", 18.0, -68.0), ("humor", "Oswald", 20.0, -38.0)] {
+            let spec = TextSpec { text: text.into(), font: font.into(), size_mm: size, kind: Kind::Satin, ..TextSpec::default() };
+            let i = d.add_lettering(&spec, (0.0, y)).unwrap();
+            d.shapes[i].params.link = Some(crate::params::DEFAULT_LINK);
+        }
+        let design = crate::design::plan("p", &d.shapes, &d.plan_options());
+        let in_humor = |p: P| p.y > -530.0;
+        let mut inside = 0;
+        for block in &design.blocks {
+            for w in block.runs.windows(2) {
+                let (from, to) = (*w[0].pts.last().unwrap(), *w[1].pts.first().unwrap());
+                if w[1].trim_before && in_humor(from) && in_humor(to) {
+                    inside += 1;
+                }
+            }
+        }
+        assert_eq!(inside, 0, "cuts inside humor");
     }
 }

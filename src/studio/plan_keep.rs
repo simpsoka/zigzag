@@ -20,11 +20,11 @@
 //! `zigzag::formats::plan`).
 
 use zigzag::checks::{Issue, Level};
-use zigzag::design::{Block, Design, Run, Travel, TravelHow};
+use zigzag::design::{Block, Design, Exit, Run, Travel, TravelHow};
 use zigzag::geom::P;
 
 const MAGIC: &[u8; 6] = b"ZZKEEP";
-const VERSION: u8 = 1;
+const VERSION: u8 = 2;
 
 /// A stable hash of a recovery file's text (FNV-1a; the same in every
 /// build, unlike std's).
@@ -164,6 +164,19 @@ pub(crate) fn encode(key: u64, offset: P, d: &Design, issues: &[Issue]) -> Vec<u
         w.u32(s);
         w.u32(c);
         w.u8(back as u8);
+    }
+    w.u32(d.exits.len());
+    for x in &d.exits {
+        w.u32(x.shape);
+        match x.letter {
+            Some(l) => {
+                w.u8(1);
+                w.u32(l);
+            }
+            None => w.u8(0),
+        }
+        w.p(x.wanted);
+        w.p(x.reached);
     }
     w.u32(issues.len());
     for i in issues {
@@ -317,6 +330,18 @@ pub(crate) fn decode(
     let satin_columns = (0..r.count(9)?)
         .map(|_| Some((r.u32()?, r.u32()?, r.bool()?)))
         .collect::<Option<Vec<_>>>()?;
+    let exits = (0..r.count(37)?)
+        .map(|_| {
+            let shape = r.u32()?;
+            let letter = if r.bool()? { Some(r.u32()?) } else { None };
+            Some(Exit {
+                shape,
+                letter,
+                wanted: at(r.p()?),
+                reached: at(r.p()?),
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
     let issues = (0..r.count(6)?)
         .map(|_| {
             let shape = if r.bool()? { Some(r.u32()?) } else { None };
@@ -360,6 +385,7 @@ pub(crate) fn decode(
             ok_shape(t.shape) && run_len(t.block, t.run).is_some_and(|n| t.from <= t.to && t.to < n)
         })
         && satin_columns.iter().all(|&(s, _, _)| ok_shape(s))
+        && exits.iter().all(|x| ok_shape(x.shape))
         && issues.iter().all(|i| i.shape.is_none_or(ok_shape));
     if !fits {
         return None;
@@ -384,6 +410,7 @@ pub(crate) fn decode(
             // underlay, are asked of a plan made here.)
             arrivals: Vec::new(),
             marks: Vec::new(),
+            exits,
         },
         issues,
     ))
@@ -399,6 +426,8 @@ mod tests {
         let text = std::fs::read_to_string(path).unwrap();
         let doc = zigzag::document::Document::from_svg(&text, "badge", None).unwrap();
         let mut d = doc.plan_cached(&mut Default::default());
+        // An exit for a letter, to see that exits are kept too (the badge has none).
+        d.exits.push(zigzag::design::Exit { shape: 0, letter: Some(2), wanted: P::new(1.5, -2.5), reached: P::new(3.0, 4.0) });
         let issues = zigzag::checks::check(&doc.shapes, &d, &doc.plan_options(), None);
         let key = key_of(&text);
         let o = doc.offset;
@@ -410,6 +439,8 @@ mod tests {
         d.arrivals.clear();
         d.marks.clear();
         assert_eq!(format!("{back:?}"), format!("{d:?}"));
+        assert_eq!(back.exits.len(), 1);
+        assert_eq!(back.exits[0].letter, Some(2));
         assert_eq!(back_issues, issues);
         // For a document read with its artwork somewhere else: moved there.
         let (moved, _) = decode(&bytes, key, n, o - P::new(10.0, -5.0)).unwrap();

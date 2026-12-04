@@ -179,7 +179,7 @@ msgstr "Wypełnienie"
 msgid "Satin"
 msgstr "Satyna"
 
-#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/machines.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Ścieg prosty"
 
@@ -1095,7 +1095,7 @@ msgstr "Motyw"
 msgid "Manual"
 msgstr "Ręczny"
 
-#: src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/machines.rs src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Wył."
 
@@ -2982,6 +2982,18 @@ msgid "Sew it on your Skitch"
 msgstr "Wyhaftuj na swoim Skitch"
 
 #: src/studio/chrome.rs
+msgid "Link the letters of texts you add from now on, or stop linking them"
+msgstr "Łącz litery tekstów dodawanych od teraz albo przestań je łączyć"
+
+#: src/studio/chrome.rs
+msgid "Link the letters of the selected texts, or unlink them: near letters are joined, far ones cut"
+msgstr "Połącz litery zaznaczonych tekstów albo je rozłącz: bliskie litery są łączone, dalsze obcinane"
+
+#: src/studio/chrome.rs
+msgid "Letter Links"
+msgstr "Łączenie liter"
+
+#: src/studio/chrome.rs
 msgctxt "tool"
 msgid "Rotate"
 msgstr "Obrót"
@@ -4351,7 +4363,7 @@ msgstr "Łącz"
 msgid "As Planned"
 msgstr "Wg planu"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/machines.rs
 msgid "Jump"
 msgstr "Skok"
 
@@ -4360,12 +4372,28 @@ msgid "ZigZag decides: sewn across a short gap or one that's hidden, cut otherwi
 msgstr "Decyduje ZigZag: szyte przez krótką lub ukrytą przerwę, w innym razie obcięcie"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the needle is carried to the next one, leaving a loose thread (tied at both ends) to snip by hand"
-msgstr "Nigdy nie obcinaj po tym obiekcie: igła jest przenoszona do następnego i zostawia luźną nić (zabezpieczoną na obu końcach) do ręcznego obcięcia"
+msgid "Never cut after this object: the needle is carried to the next one, from the nearest points, leaving a loose thread (tied at both ends) to snip by hand"
+msgstr "Nigdy nie obcinaj po tym obiekcie: igła jest przenoszona do następnego z najbliższych punktów i zostawia luźną nić (zabezpieczoną na obu końcach) do ręcznego obcięcia"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the thread is sewn straight to the next one. It shows unless something sewn later covers it"
-msgstr "Nigdy nie obcinaj po tym obiekcie: nić jest szyta prosto do następnego. Jest widoczna, chyba że zakryje ją coś wyszytego później"
+msgid "Never cut after this object: the thread is sewn straight to the next one, from the nearest points. It shows unless something sewn later covers it"
+msgstr "Nigdy nie obcinaj po tym obiekcie: nić jest szyta prosto do następnego z najbliższych punktów. Jest widoczna, chyba że zakryje ją coś wyszytego później"
+
+#: src/studio/dock.rs
+msgid "Link Letters"
+msgstr "Łącz litery"
+
+#: src/studio/dock.rs
+msgid "Each letter is left to the planner: cut, unless a hidden way is found"
+msgstr "Każda litera zostaje w gestii planera: obcięcie, chyba że znajdzie ukrytą drogę"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a jump from the nearest points; farther ones are cut"
+msgstr "Litery oddalone co najwyżej o tyle łączy skok z najbliższych punktów; dalsze są obcinane"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a run sewn straight across from the nearest points; farther ones are cut"
+msgstr "Litery oddalone co najwyżej o tyle łączy ścieg prosty szyty prosto z najbliższych punktów; dalsze są obcinane"
 
 #: src/studio/dock.rs
 msgid "Click on the object's outline where it should start sewing. Esc cancels."
@@ -5682,6 +5710,14 @@ msgstr "Wąska satyna"
 #: src/studio/machines.rs
 msgid "Satins narrower than this on average get a warning suggesting Run. How narrow a column still sews cleanly depends on your fabric and thread: set it to what does for you (0 never warns). It doesn't change the stitches."
 msgstr "Satyny średnio węższe niż ta wartość dostają ostrzeżenie z sugestią ściegu prostego. Jak wąska kolumna wciąż haftuje się czysto, zależy od tkaniny i nici: ustaw wartość, która sprawdza się u Ciebie (0 nigdy nie ostrzega). Nie zmienia to ściegów."
+
+#: src/studio/machines.rs
+msgid "New Links"
+msgstr "Łącz (nowe)"
+
+#: src/studio/machines.rs
+msgid "How the letters of a text you add from now on are linked: Off, or joined by a Jump or a Run when they are no farther apart than the limit, cut past it. Texts already in the design keep theirs (see Link Letters in the Stitch panel). Saved with the design."
+msgstr "Jak łączone są litery tekstu dodawanego od tej chwili: Wył., albo łączone Skokiem lub Przeszyciem, gdy są nie dalej niż limit, a dalej przecinane. Teksty już w projekcie zachowują swoje ustawienie (zobacz Łącz litery w panelu Ścieg). Zapisywane razem z projektem."
 
 #: src/studio/mcp_chip.rs
 msgid "{s} s ago"

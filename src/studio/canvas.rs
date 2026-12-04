@@ -352,7 +352,6 @@ pub fn draw_design_cached(
         .map(Some)
         .collect();
     let mut last: Option<Pos2> = None;
-    let jump_stroke = Stroke::new(1.0, Color32::from_gray(140));
     let one = |k: usize| -> Vec<bool> {
         let mut v = vec![false; d.blocks.len()];
         v[k] = true;
@@ -381,9 +380,17 @@ pub fn draw_design_cached(
             && opt.show_jumps
             && a.distance(b) > 1.0
         {
-            let mut dashes = Vec::new();
-            dashed_within(&mut dashes, &[a, b], painter.clip_rect(), jump_stroke, 4.0, 3.0);
-            painter.extend(dashes);
+            let mut marks = Vec::new();
+            run_move(
+                &mut marks,
+                a,
+                b,
+                true,
+                Color32::TRANSPARENT,
+                opt.background,
+                Some(painter.clip_rect()),
+            );
+            painter.extend(marks);
         }
         let mut h = std::collections::hash_map::DefaultHasher::new();
         (
@@ -574,6 +581,65 @@ fn partial_block(
     Partial { entry, upto }
 }
 
+/// The move from `a` to `b` between two runs, as the sewn result tells
+/// them apart: a cut is the gray dashed travel line with scissors where the
+/// thread is cut (at `a`); a jump is the thread itself, a solid line in its
+/// color, from a red dot to a green one. Marks keep their size on screen.
+/// Only what shows inside `clip` (when given) is made: zoomed in, a long
+/// move would otherwise be hundreds of dashes, and marks off screen none.
+pub fn run_move(
+    out: &mut Vec<egui::Shape>,
+    a: Pos2,
+    b: Pos2,
+    cut: bool,
+    thread: Color32,
+    background: [u8; 3],
+    clip: Option<Rect>,
+) {
+    // Dark on light fabric, light on dark (the picture's rule).
+    let ink = if zigzag::formats::preview::ink_is_dark(background) {
+        Color32::from_gray(60)
+    } else {
+        Color32::from_gray(225)
+    };
+    // (A mark counts as showing when its reach is inside the clip.)
+    let near = |p: Pos2, r: f32| clip.is_none_or(|c| c.expand(r).contains(p));
+    if cut {
+        let stroke = Stroke::new(1.0, Color32::from_gray(140));
+        match clip {
+            Some(c) => dashed_within(out, &[a, b], c, stroke, 4.0, 3.0),
+            None => out.extend(egui::Shape::dashed_line(&[a, b], stroke, 4.0, 3.0)),
+        }
+        if near(a, 12.0) {
+            crate::icons::scissors(out, a, 12.0, ink);
+        }
+    } else {
+        let stroke = Stroke::new(1.5, thread);
+        match clip {
+            // (A solid line is one shape however long; cut to the clip so
+            // a huge zoomed-in jump isn't tessellated whole.)
+            Some(c) => {
+                if let Some((t0, t1)) = clip_segment(a, b, c.expand(stroke.width * 2.0)) {
+                    out.push(egui::Shape::line_segment(
+                        [a + (b - a) * t0, a + (b - a) * t1],
+                        stroke,
+                    ));
+                }
+            }
+            None => out.push(egui::Shape::line_segment([a, b], stroke)),
+        }
+        for (at, c) in [
+            (a, Color32::from_rgb(220, 40, 40)),
+            (b, Color32::from_rgb(40, 180, 70)),
+        ] {
+            if near(at, 4.0) {
+                out.push(egui::Shape::circle_filled(at, 3.0, c));
+                out.push(egui::Shape::circle_stroke(at, 3.0, Stroke::new(0.8, ink)));
+            }
+        }
+    }
+}
+
 /// The shapes that draw the stitch plan (only those inside `clip`, when
 /// given). Returns the position of the last stitch drawn.
 /// `blocks`: draw only the blocks whose flag is (or isn't) set.
@@ -590,7 +656,6 @@ fn design_shapes(
     let w = (opt.thread_mm * view.scale).max(1.0);
     let mut remaining = opt.limit;
     let mut last: Option<Pos2> = None;
-    let jump_stroke = Stroke::new(1.0, Color32::from_gray(140));
     let clip = clip.map(|c| c.expand(w * 2.0));
     let seen = |p: Pos2| clip.is_none_or(|c| c.contains(p));
     for (k, blk) in d.blocks.iter().enumerate() {
@@ -616,7 +681,7 @@ fn design_shapes(
             mix(blk.color, [255, 255, 255], 0.45),
         ];
         let line = contrasting(blk.color, opt.background);
-        for run in &blk.runs {
+        for (ri, run) in blk.runs.iter().enumerate() {
             if remaining == 0 {
                 return last;
             }
@@ -632,14 +697,23 @@ fn design_shapes(
                     .map(|&p| view.to_screen(rect, p))
                     .collect(),
             };
+            // (The marks go after the run's own stitches, as in the GPU path
+            // and the picture, so a green dot isn't covered at high zoom.)
+            let mut mark = Vec::new();
             if let (Some(a), Some(&b)) = (last, pts.first())
                 && opt.show_jumps
                 && a.distance(b) > 1.0
             {
-                match clip {
-                    Some(c) => dashed_within(out, &[a, b], c, jump_stroke, 4.0, 3.0),
-                    None => out.extend(egui::Shape::dashed_line(&[a, b], jump_stroke, 4.0, 3.0)),
-                }
+                // (A move into a new color block is always a cut.)
+                run_move(
+                    &mut mark,
+                    a,
+                    b,
+                    run.trim_before || ri == 0,
+                    base,
+                    opt.background,
+                    clip,
+                );
             }
             match opt.view {
                 StitchView::Lines => {
@@ -668,6 +742,7 @@ fn design_shapes(
                     }
                 }
             }
+            out.extend(mark);
             last = pts.last().copied().or(last);
         }
     }
@@ -1130,12 +1205,24 @@ mod tests {
         limit: usize,
         cache: &mut Option<StitchMesh>,
     ) -> (usize, Option<Pos2>) {
+        draw_marked(ctx, d, limit, cache, false)
+    }
+
+    /// As `draw`, with the jump and cut marks as `show_jumps` says; each
+    /// shape that isn't a mesh (a mark) counts as one.
+    fn draw_marked(
+        ctx: &egui::Context,
+        d: &Design,
+        limit: usize,
+        cache: &mut Option<StitchMesh>,
+        show_jumps: bool,
+    ) -> (usize, Option<Pos2>) {
         let mut needle = None;
         let mut out = ctx.run_pass(egui::RawInput::default(), |ctx| {
             let rect = Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0));
             let painter = egui::Painter::new(ctx.clone(), egui::LayerId::background(), rect);
             let opt = DrawOptions {
-                show_jumps: false,
+                show_jumps,
                 limit,
                 thread_mm: 0.4,
                 view: StitchView::Thread,
@@ -1155,12 +1242,70 @@ mod tests {
             .iter()
             .map(|c| match &c.shape {
                 egui::Shape::Mesh(m) => m.vertices.len(),
-                _ => 0,
+                _ => 1,
             })
             .sum();
         // This headless test inspects geometry without uploading textures.
         out.textures_delta.clear();
         (vertices, needle)
+    }
+
+    #[test]
+    fn a_jump_is_drawn_as_thread_between_dots_and_a_cut_as_scissors_and_a_dashed_line() {
+        let run = |x: f64, trim: bool| Run {
+            pts: vec![P::new(x, 0.0), P::new(x + 10.0, 0.0)],
+            trim_before: trim,
+        };
+        let d = Design {
+            blocks: vec![Block {
+                color: [200, 30, 30],
+                runs: vec![run(0.0, true), run(100.0, false), run(200.0, true)],
+            }],
+            ..Design::default()
+        };
+        let view = View {
+            center: P::new(0.0, 0.0),
+            scale: 1.0,
+        };
+        let rect = Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0));
+        let shapes = |show_jumps: bool| {
+            let opt = DrawOptions {
+                show_jumps,
+                limit: usize::MAX,
+                thread_mm: 0.4,
+                view: StitchView::Lines,
+                background: [255, 255, 255],
+                moving: None,
+                copy: false,
+                hidden: None,
+            };
+            let mut out = Vec::new();
+            design_shapes(1.0, rect, &view, &d, &opt, None, None, &mut out);
+            out
+        };
+        let at = |x: f64| view.to_screen(rect, P::new(x, 0.0));
+        let (a, b, bend) = (at(10.0), at(100.0), at(110.0));
+        let near = |p: Pos2, q: Pos2| p.distance(q) < 0.01;
+        let shown = shapes(true);
+        let dot = |at: Pos2, c: Color32| {
+            shown.iter().any(|s| matches!(s, egui::Shape::Circle(k)
+                if near(k.center, at) && k.fill == c && k.radius == 3.0))
+        };
+        assert!(dot(a, Color32::from_rgb(220, 40, 40)), "red at the jump's start");
+        assert!(dot(b, Color32::from_rgb(40, 180, 70)), "green at its end");
+        assert!(shown.iter().any(|s| matches!(s, egui::Shape::LineSegment { points, stroke }
+            if near(points[0], a) && near(points[1], b) && stroke.color == Color32::from_rgb(200, 30, 30))));
+        // The cut: scissors (stroked circles) at the last point before it,
+        // and the dashed line on to the next run.
+        let blades = shown.iter().filter(|s| matches!(s, egui::Shape::Circle(k)
+            if k.fill == Color32::TRANSPARENT && k.radius == 2.0 && k.center.distance(bend) < 6.0)).count();
+        assert_eq!(blades, 2);
+        assert!(shown.iter().any(|s| matches!(s, egui::Shape::LineSegment { points, stroke }
+            if near(points[0], bend) && stroke.color == Color32::from_gray(140))));
+        // Turned off: only the stitches.
+        let hidden = shapes(false);
+        assert!(!hidden.iter().any(|s| matches!(s, egui::Shape::Circle(_))));
+        assert!(!hidden.iter().any(|s| matches!(s, egui::Shape::LineSegment { .. })));
     }
 
     #[test]
@@ -1183,6 +1328,50 @@ mod tests {
         assert_eq!(draw(&ctx, &d, 115, &mut stepped).0, all.0);
         // The last stitch, (980, 230), with the view centered on (400, 100).
         assert_eq!(all.1, Some(egui::pos2(980.0, 430.0)));
+    }
+
+    #[test]
+    fn a_stitch_limit_grows_the_marks_too_and_they_follow_the_stitches_they_lead_to() {
+        // The second run of the first block isn't cut from the first: a
+        // jump; the second block's first move is a cut whatever its flag.
+        let mut d = zigzag_design();
+        d.blocks[0].runs[1].trim_before = false;
+        let ctx = egui::Context::default();
+        let mut stepped = None;
+        for limit in [1, 39, 40, 41, 52, 65, 66, 90, usize::MAX] {
+            let grown = draw_marked(&ctx, &d, limit, &mut stepped, true);
+            let whole = draw_marked(&ctx, &d, limit, &mut None, true);
+            assert_eq!(grown, whole, "at {limit}");
+        }
+        // The painter's path, limited inside the jump's run: the green dot
+        // comes after the stitches it ends, so they don't cover it.
+        let rect = Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0));
+        let view = View { center: P::new(400.0, 100.0), scale: 10.0 };
+        let opt = DrawOptions {
+            show_jumps: true,
+            limit: 60,
+            thread_mm: 0.4,
+            view: StitchView::Lines,
+            background: [255, 255, 255],
+            moving: None,
+            copy: false,
+            hidden: None,
+        };
+        let mut out = Vec::new();
+        design_shapes(10.0, rect, &view, &d, &opt, None, None, &mut out);
+        let green = Color32::from_rgb(40, 180, 70);
+        let dot = out
+            .iter()
+            .position(|s| matches!(s, egui::Shape::Circle(k) if k.fill == green))
+            .expect("the jump's end is marked");
+        let stitches = out.iter().rposition(|s| matches!(s, egui::Shape::Path(_))).unwrap();
+        assert!(dot > stitches, "the jump's run is drawn over its dot");
+        // The block change: a cut (scissors, no dots) once the second block begins.
+        let opt = DrawOptions { limit: usize::MAX, ..opt };
+        let mut all = Vec::new();
+        design_shapes(10.0, rect, &view, &d, &opt, None, None, &mut all);
+        let blades = all.iter().filter(|s| matches!(s, egui::Shape::Circle(k) if k.fill == Color32::TRANSPARENT && k.radius == 2.0)).count();
+        assert_eq!(blades, 2, "one cut, at the block change");
     }
 
     #[test]
@@ -1351,6 +1540,29 @@ mod stays_on_the_canvas {
                 "{tool:?}: {cut:?} on {:?}",
                 h.state().canvas_rect
             );
+        }
+    }
+
+    #[test]
+    fn a_cut_or_jump_off_screen_makes_no_marks_and_one_crossing_it_is_clipped() {
+        let view = Rect::from_min_size(egui::pos2(0.0, 0.0), Vec2::new(100.0, 100.0));
+        let bg = [255, 255, 255];
+        for cut in [true, false] {
+            let mut out = Vec::new();
+            let (a, b) = (egui::pos2(-5000.0, 400.0), egui::pos2(-3000.0, 900.0));
+            super::run_move(&mut out, a, b, cut, egui::Color32::RED, bg, Some(view));
+            assert!(out.is_empty(), "cut {cut}: {}", out.len());
+            // Whole when there is no clip: a line and its marks.
+            super::run_move(&mut out, a, b, cut, egui::Color32::RED, bg, None);
+            assert!(!out.is_empty());
+            // Across the view, its ends far off: the line shows, no dots or scissors.
+            let mut across = Vec::new();
+            let (a, b) = (egui::pos2(-5000.0, 50.0), egui::pos2(5000.0, 50.0));
+            super::run_move(&mut across, a, b, cut, egui::Color32::RED, bg, Some(view));
+            assert!(!across.is_empty());
+            let mut ends = Vec::new();
+            super::run_move(&mut ends, a, b, cut, egui::Color32::RED, bg, None);
+            assert!(across.len() < ends.len() || cut, "{} {}", across.len(), ends.len());
         }
     }
 

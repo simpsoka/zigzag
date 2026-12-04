@@ -179,7 +179,7 @@ msgstr "Relleno"
 msgid "Satin"
 msgstr "Satén"
 
-#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/machines.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Puntada recta"
 
@@ -1095,7 +1095,7 @@ msgstr "Motivo"
 msgid "Manual"
 msgstr "Manual"
 
-#: src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/machines.rs src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Desactivado"
 
@@ -2971,6 +2971,18 @@ msgid "Sew it on your Skitch"
 msgstr "Bórdalo en tu Skitch"
 
 #: src/studio/chrome.rs
+msgid "Link the letters of texts you add from now on, or stop linking them"
+msgstr "Unir las letras de los textos que añadas a partir de ahora, o dejar de unirlas"
+
+#: src/studio/chrome.rs
+msgid "Link the letters of the selected texts, or unlink them: near letters are joined, far ones cut"
+msgstr "Unir las letras de los textos seleccionados, o separarlas: las letras cercanas se unen y las lejanas se cortan"
+
+#: src/studio/chrome.rs
+msgid "Letter Links"
+msgstr "Unión de letras"
+
+#: src/studio/chrome.rs
 msgctxt "tool"
 msgid "Rotate"
 msgstr "Rotar"
@@ -4322,7 +4334,7 @@ msgstr "Conectar"
 msgid "As Planned"
 msgstr "Según el plan"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/machines.rs
 msgid "Jump"
 msgstr "Salto"
 
@@ -4331,12 +4343,28 @@ msgid "ZigZag decides: sewn across a short gap or one that's hidden, cut otherwi
 msgstr "ZigZag decide: bordado sobre un hueco corto u oculto; si no, corte"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the needle is carried to the next one, leaving a loose thread (tied at both ends) to snip by hand"
-msgstr "No cortar nunca después de este objeto: la aguja se lleva al siguiente y deja un hilo suelto (rematado en ambos extremos) para cortar a mano"
+msgid "Never cut after this object: the needle is carried to the next one, from the nearest points, leaving a loose thread (tied at both ends) to snip by hand"
+msgstr "No cortar nunca después de este objeto: la aguja se lleva al siguiente desde los puntos más cercanos y deja un hilo suelto (rematado en ambos extremos) para cortar a mano"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the thread is sewn straight to the next one. It shows unless something sewn later covers it"
-msgstr "No cortar nunca después de este objeto: el hilo se borda en línea recta hasta el siguiente. Se ve salvo que algo bordado después lo cubra"
+msgid "Never cut after this object: the thread is sewn straight to the next one, from the nearest points. It shows unless something sewn later covers it"
+msgstr "No cortar nunca después de este objeto: el hilo se borda en línea recta hasta el siguiente, desde los puntos más cercanos. Se ve salvo que algo bordado después lo cubra"
+
+#: src/studio/dock.rs
+msgid "Link Letters"
+msgstr "Unir letras"
+
+#: src/studio/dock.rs
+msgid "Each letter is left to the planner: cut, unless a hidden way is found"
+msgstr "Cada letra se deja al planificador: corte, salvo que encuentre un camino oculto"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a jump from the nearest points; farther ones are cut"
+msgstr "Las letras separadas hasta esta distancia se unen con un salto desde los puntos más cercanos; las más lejanas se cortan"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a run sewn straight across from the nearest points; farther ones are cut"
+msgstr "Las letras separadas hasta esta distancia se unen con una puntada recta cosida en línea recta desde los puntos más cercanos; las más lejanas se cortan"
 
 #: src/studio/dock.rs
 msgid "Click on the object's outline where it should start sewing. Esc cancels."
@@ -5629,6 +5657,14 @@ msgstr "Satén estrecho"
 #: src/studio/machines.rs
 msgid "Satins narrower than this on average get a warning suggesting Run. How narrow a column still sews cleanly depends on your fabric and thread: set it to what does for you (0 never warns). It doesn't change the stitches."
 msgstr "Los satenes más estrechos que esto de media reciben un aviso que sugiere puntada recta. Lo estrecha que puede ser una columna y seguir bordándose bien depende de la tela y del hilo: ajústalo a lo que te funcione (0 nunca avisa). No cambia las puntadas."
+
+#: src/studio/machines.rs
+msgid "New Links"
+msgstr "Unir (nuevos)"
+
+#: src/studio/machines.rs
+msgid "How the letters of a text you add from now on are linked: Off, or joined by a Jump or a Run when they are no farther apart than the limit, cut past it. Texts already in the design keep theirs (see Link Letters in the Stitch panel). Saved with the design."
+msgstr "Cómo se unen las letras de un texto que añadas a partir de ahora: Desactivado, o unidas por un Salto o un Corrido cuando no estén más lejos que el límite, cortadas más allá. Los textos que ya están en el diseño conservan el suyo (ver Unir letras en el panel Puntada). Se guarda con el diseño."
 
 #: src/studio/mcp_chip.rs
 msgid "{s} s ago"

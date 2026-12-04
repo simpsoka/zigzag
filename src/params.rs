@@ -256,6 +256,9 @@ impl Join {
 /// The most an underlay may be set back from the edge, mm.
 pub const MAX_UNDERLAY_INSET_MM: f64 = 3.0;
 
+/// The link a text starts at when linking is turned on: within 3 mm, a jump.
+pub const DEFAULT_LINK: (f64, Join) = (3.0, Join::Jump);
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Params {
     pub kind: Option<Kind>,
@@ -364,6 +367,10 @@ pub struct Params {
     /// [`Link`]): each by its place among the text's glyphs, from 0.
     /// The rest are left to the planner. `letters=0t+2j` in an id.
     pub letters: Option<Vec<(usize, Link)>>,
+    /// A text's letters joined automatically: the planner links a letter to
+    /// the next when they're within this many mm, by a jump or a run (see
+    /// [`Join`]); None leaves it off. `link=3j`, `link=2.5r` in an id.
+    pub link: Option<(f64, Join)>,
     /// Force a cut before this object; false/None lets the planner decide.
     pub trim_before: Option<bool>,
     /// Hidden: not shown and not sewn (its stitch settings are kept for
@@ -793,6 +800,7 @@ impl Params {
             via: child.via.clone(),
             agent_set: child.agent_set,
             letters: child.letters.clone(),
+            link: child.link,
             trim: child.trim.or(self.trim),
             join: child.join.or(self.join),
             trim_before: child.trim_before.or(self.trim_before),
@@ -911,8 +919,10 @@ impl Params {
                     (a >= 1 && b >= 1 && a != b).then_some((a, b))
                 })
             }
-            "st" | "start" => self.start = num.map(|v| v.rem_euclid(1.0)),
-            "en" | "end" => self.end = num.map(|v| v.rem_euclid(1.0)),
+            // (1 and up: on another of the shape's outlines; see
+            // crate::design::outline_at.)
+            "st" | "start" => self.start = num.map(|v| if v >= 1.0 { v } else { v.rem_euclid(1.0) }),
+            "en" | "end" => self.end = num.map(|v| if v >= 1.0 { v } else { v.rem_euclid(1.0) }),
             "trim" => self.trim = flag,
             "trimbefore" => self.trim_before = flag,
             "hide" => self.hide = flag.filter(|&on| on),
@@ -962,6 +972,17 @@ impl Params {
                     .collect();
                 self.letters = (!said.is_empty()).then_some(said);
             }
+            "link" => {
+                // (Split off the last char, not the last byte: an id may be anything.)
+                self.link = v
+                    .strip_suffix('j')
+                    .map(|m| (m, Join::Jump))
+                    .or_else(|| v.strip_suffix('r').map(|m| (m, Join::Run)))
+                    .and_then(|(m, how)| {
+                        let mm = m.parse::<f64>().ok().filter(|m| m.is_finite() && *m >= 0.0)?;
+                        Some((mm, how))
+                    })
+            }
             "via" => {
                 self.via = if v == "direct" {
                     Some(Vec::new())
@@ -1004,6 +1025,10 @@ impl Params {
             let words: Vec<String> =
                 said.iter().map(|(k, how)| format!("{k}{}", how.code())).collect();
             t.push(format!("letters={}", words.join("+")));
+        }
+        if let Some((mm, how)) = self.link {
+            let c = if how == Join::Run { 'r' } else { 'j' };
+            t.push(format!("link={}{c}", fmt_num(mm)));
         }
         if self.stop == Some(true) {
             t.push("stop".into());
@@ -1540,6 +1565,20 @@ mod tests {
         let own = Params { underlay_inset: Some(0.2), ..Params::default() };
         assert_eq!(parent.merged(&own).underlay_inset, Some(0.2));
         assert_eq!(Params::default().underlay_inset_mm(), 0.4);
+    }
+
+    #[test]
+    fn a_text_link_is_kept_in_the_name() {
+        let mut p = Params::default();
+        p.link = Some((2.5, Join::Run));
+        assert!(p.tokens().contains(&"link=2.5r".to_string()), "{:?}", p.tokens());
+        assert_eq!(Params::parse(&p.tokens().join("_")), p);
+        assert_eq!(Params::parse("t_link=3j").link, Some((3.0, Join::Jump)));
+        assert_eq!(Params::parse("t_link=3x").link, None);
+        // A mangled id with a multi-byte last char: no link, and no panic.
+        for bad in ["3\u{e9}", "\u{e9}", "3\u{4e2d}", "j\u{e9}"] {
+            assert_eq!(Params::parse(&format!("t_link={bad}")).link, None, "{bad:?}");
+        }
     }
 
     #[test]

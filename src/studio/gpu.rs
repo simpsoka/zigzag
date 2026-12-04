@@ -22,7 +22,7 @@ mod opengl;
 mod webgpu;
 
 use crate::canvas::{DrawOptions, StitchView, View, color32, contrasting};
-use eframe::egui::{self, Color32, Pos2, Rect, Stroke};
+use eframe::egui::{self, Pos2, Rect};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use zigzag::design::Design;
@@ -383,7 +383,6 @@ impl StitchGpu {
         let mut kept = Vec::new();
         let mut last: Option<Pos2> = None;
         let mut jumps: Vec<egui::Shape> = Vec::new();
-        let jump_stroke = Stroke::new(1.0, Color32::from_gray(140));
 
         for (k, blk) in d.blocks.iter().enumerate() {
             if remaining == 0 {
@@ -408,7 +407,7 @@ impl StitchGpu {
             // between its runs (thin dashed lines, drawn by the painter).
             let mut n_segs = 0u32;
             let mut n_pts = 0u32;
-            for run in &blk.runs {
+            for (ri, run) in blk.runs.iter().enumerate() {
                 if remaining == 0 {
                     break;
                 }
@@ -421,13 +420,14 @@ impl StitchGpu {
                 {
                     let b = at(b);
                     if a.distance(b) > 1.0 {
-                        crate::canvas::dashed_within(
+                        crate::canvas::run_move(
                             &mut jumps,
-                            &[a, b],
-                            painter.clip_rect(),
-                            jump_stroke,
-                            4.0,
-                            3.0,
+                            a,
+                            b,
+                            run.trim_before || ri == 0,
+                            color32(blk.color),
+                            opt.background,
+                            Some(painter.clip_rect()),
                         );
                     }
                 }

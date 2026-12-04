@@ -179,7 +179,7 @@ msgstr "填充"
 msgid "Satin"
 msgstr "缎纹"
 
-#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/machines.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "平针"
 
@@ -1095,7 +1095,7 @@ msgstr "花纹"
 msgid "Manual"
 msgstr "手动"
 
-#: src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/machines.rs src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "关"
 
@@ -2960,6 +2960,18 @@ msgid "Sew it on your Skitch"
 msgstr "在你的 Skitch 上绣"
 
 #: src/studio/chrome.rs
+msgid "Link the letters of texts you add from now on, or stop linking them"
+msgstr "连接此后添加的文字中的字母，或停止连接"
+
+#: src/studio/chrome.rs
+msgid "Link the letters of the selected texts, or unlink them: near letters are joined, far ones cut"
+msgstr "连接所选文字中的字母，或取消连接：相近的字母相连，较远的剪线"
+
+#: src/studio/chrome.rs
+msgid "Letter Links"
+msgstr "字母连接"
+
+#: src/studio/chrome.rs
 msgctxt "tool"
 msgid "Rotate"
 msgstr "旋转"
@@ -4293,7 +4305,7 @@ msgstr "连接"
 msgid "As Planned"
 msgstr "按计划"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/machines.rs
 msgid "Jump"
 msgstr "跳线"
 
@@ -4302,12 +4314,28 @@ msgid "ZigZag decides: sewn across a short gap or one that's hidden, cut otherwi
 msgstr "由 ZigZag 决定：较短或被遮住的间隔直接绣过，否则剪线"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the needle is carried to the next one, leaving a loose thread (tied at both ends) to snip by hand"
-msgstr "此对象之后绝不剪线：机针移到下一个对象，留下一段（两端已锁针的）浮线，由手工剪掉"
+msgid "Never cut after this object: the needle is carried to the next one, from the nearest points, leaving a loose thread (tied at both ends) to snip by hand"
+msgstr "此对象之后绝不剪线：机针从最近的点移到下一个对象，留下一段（两端已锁针的）浮线，由手工剪掉"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the thread is sewn straight to the next one. It shows unless something sewn later covers it"
-msgstr "此对象之后绝不剪线：线直接绣到下一个对象。除非被之后绣的内容盖住，否则会看得见"
+msgid "Never cut after this object: the thread is sewn straight to the next one, from the nearest points. It shows unless something sewn later covers it"
+msgstr "此对象之后绝不剪线：线从最近的点直接绣到下一个对象。除非被之后绣的内容盖住，否则会看得见"
+
+#: src/studio/dock.rs
+msgid "Link Letters"
+msgstr "连接字母"
+
+#: src/studio/dock.rs
+msgid "Each letter is left to the planner: cut, unless a hidden way is found"
+msgstr "各字母交给规划器处理：除非找到隐藏的路径，否则剪线"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a jump from the nearest points; farther ones are cut"
+msgstr "相距不超过此距离的字母，从最近的点用跳线连接；更远的则剪线"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a run sewn straight across from the nearest points; farther ones are cut"
+msgstr "相距不超过此距离的字母，从最近的点用平针直接绣过去连接；更远的则剪线"
 
 #: src/studio/dock.rs
 msgid "Click on the object's outline where it should start sewing. Esc cancels."
@@ -5576,6 +5604,14 @@ msgstr "窄缎纹"
 #: src/studio/machines.rs
 msgid "Satins narrower than this on average get a warning suggesting Run. How narrow a column still sews cleanly depends on your fabric and thread: set it to what does for you (0 never warns). It doesn't change the stitches."
 msgstr "平均宽度窄于此值的缎纹会收到警告，建议改用平针。多窄的列仍能绣得干净取决于你的面料和绣线：设为适合你的值（0 表示从不警告）。它不会改变针迹。"
+
+#: src/studio/machines.rs
+msgid "New Links"
+msgstr "新连接"
+
+#: src/studio/machines.rs
+msgid "How the letters of a text you add from now on are linked: Off, or joined by a Jump or a Run when they are no farther apart than the limit, cut past it. Texts already in the design keep theirs (see Link Letters in the Stitch panel). Saved with the design."
+msgstr "今后新增文字的字母如何连接:关闭,或在间距不超过上限时用跳线或走线连接,超过则剪线。设计中已有的文字保持原设置(见针迹面板中的“连接字母”)。随设计一起保存。"
 
 #: src/studio/mcp_chip.rs
 msgid "{s} s ago"

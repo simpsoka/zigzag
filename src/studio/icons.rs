@@ -1368,3 +1368,16 @@ pub fn grip_dots(p: &Painter, at: Pos2, upright: bool, c: Color32) {
         }
     }
 }
+
+/// Scissors centered on `at`, `size` px square (a cut in the thread), as
+/// shapes pushed to `out`: the Sequence panel's Trim mark and the canvas's
+/// cut points share this drawing.
+pub fn scissors(out: &mut Vec<Shape>, at: Pos2, size: f32, c: Color32) {
+    let b = Rect::from_center_size(at, Vec2::splat(size));
+    let p = |x: f32, y: f32| Pos2::new(b.left() + x * b.width(), b.top() + y * b.height());
+    let s = Stroke::new(1.2, c);
+    out.push(Shape::line_segment([p(0.3, 0.62), p(0.82, 0.08)], s));
+    out.push(Shape::line_segment([p(0.7, 0.62), p(0.18, 0.08)], s));
+    out.push(Shape::circle_stroke(p(0.22, 0.8), size / 6.0, s));
+    out.push(Shape::circle_stroke(p(0.78, 0.8), size / 6.0, s));
+}

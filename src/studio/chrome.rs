@@ -228,6 +228,40 @@ impl Studio {
         }
     }
 
+    /// The tool strip's letter links toggle. With texts selected it links
+    /// their letters (as New Links does, else at 3 mm with a jump) or, when
+    /// all are linked, unlinks them, in one undo step. With none, it turns
+    /// New Links on or off for the texts added from now on.
+    fn letter_links_button(&mut self, ui: &mut egui::Ui) {
+        let texts: Vec<usize> = self.subjects().into_iter().filter(|&i| self.doc.is_lettering(i)).collect();
+        let on = if texts.is_empty() {
+            self.doc.settings.new_text_link().is_some()
+        } else {
+            texts.iter().all(|&i| self.doc.shapes[i].params.link.is_some())
+        };
+        let tip = if texts.is_empty() {
+            tr("Link the letters of texts you add from now on, or stop linking them")
+        } else {
+            tr("Link the letters of the selected texts, or unlink them: near letters are joined, far ones cut")
+        };
+        let r = icon_button(ui, Icon::Link, tr("Letter Links"), on, 30.0).on_hover_text(tip);
+        if !r.clicked() {
+            return;
+        }
+        let link = (!on).then(|| self.doc.settings.new_text_link().unwrap_or(zigzag::params::DEFAULT_LINK));
+        if texts.is_empty() {
+            self.doc.settings.text_link = Some(link);
+            return;
+        }
+        let _ = self.structural(|d| {
+            for &i in &texts {
+                d.shapes[i].params.link = link;
+                d.shapes[i].params.agent_set = None;
+            }
+            Ok(())
+        });
+    }
+
     /// The vertical tool strip, Illustrator-style.
     pub fn tool_strip(&mut self, ui: &mut egui::Ui) {
         let p = pal_ui(ui);
@@ -306,6 +340,7 @@ impl Studio {
             if icon_button(ui, Icon::ZoomFit, tr("Zoom to Fit"), false, 30.0).clicked() {
                 self.request_fit();
             }
+            self.letter_links_button(ui);
             // The selection's thread, like Illustrator's fill swatch: click
             // it for the color picker.
             ui.add_space(10.0);

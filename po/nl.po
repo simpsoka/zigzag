@@ -179,7 +179,7 @@ msgstr "Vulsteek"
 msgid "Satin"
 msgstr "Satijnsteek"
 
-#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/studio/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/machines.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Rechte steek"
 
@@ -1095,7 +1095,7 @@ msgstr "Motief"
 msgid "Manual"
 msgstr "Handmatig"
 
-#: src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/machines.rs src/studio/mcp_chip.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Uit"
 
@@ -2971,6 +2971,18 @@ msgid "Sew it on your Skitch"
 msgstr "Borduur het op je Skitch"
 
 #: src/studio/chrome.rs
+msgid "Link the letters of texts you add from now on, or stop linking them"
+msgstr "De letters van teksten die je vanaf nu toevoegt verbinden, of daarmee stoppen"
+
+#: src/studio/chrome.rs
+msgid "Link the letters of the selected texts, or unlink them: near letters are joined, far ones cut"
+msgstr "De letters van de geselecteerde teksten verbinden of losmaken: letters dicht bij elkaar worden verbonden, verdere geknipt"
+
+#: src/studio/chrome.rs
+msgid "Letter Links"
+msgstr "Letterverbindingen"
+
+#: src/studio/chrome.rs
 msgctxt "tool"
 msgid "Rotate"
 msgstr "Roteer"
@@ -4322,7 +4334,7 @@ msgstr "Verbind"
 msgid "As Planned"
 msgstr "Zoals gepland"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/machines.rs
 msgid "Jump"
 msgstr "Sprong"
 
@@ -4331,12 +4343,28 @@ msgid "ZigZag decides: sewn across a short gap or one that's hidden, cut otherwi
 msgstr "ZigZag beslist: gestikt over een korte of verborgen opening, anders geknipt"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the needle is carried to the next one, leaving a loose thread (tied at both ends) to snip by hand"
-msgstr "Nooit knippen na dit object: de naald wordt naar het volgende gebracht en laat een losse draad achter (aan beide einden afgehecht) om met de hand af te knippen"
+msgid "Never cut after this object: the needle is carried to the next one, from the nearest points, leaving a loose thread (tied at both ends) to snip by hand"
+msgstr "Nooit knippen na dit object: de naald wordt vanaf de dichtstbijzijnde punten naar het volgende gebracht en laat een losse draad achter (aan beide einden afgehecht) om met de hand af te knippen"
 
 #: src/studio/dock.rs
-msgid "Never cut after this object: the thread is sewn straight to the next one. It shows unless something sewn later covers it"
-msgstr "Nooit knippen na dit object: de draad wordt recht naar het volgende gestikt. Hij is zichtbaar, tenzij iets dat later wordt gestikt hem bedekt"
+msgid "Never cut after this object: the thread is sewn straight to the next one, from the nearest points. It shows unless something sewn later covers it"
+msgstr "Nooit knippen na dit object: de draad wordt vanaf de dichtstbijzijnde punten recht naar het volgende gestikt. Hij is zichtbaar, tenzij iets dat later wordt gestikt hem bedekt"
+
+#: src/studio/dock.rs
+msgid "Link Letters"
+msgstr "Letters verbinden"
+
+#: src/studio/dock.rs
+msgid "Each letter is left to the planner: cut, unless a hidden way is found"
+msgstr "Elke letter wordt aan de planner overgelaten: geknipt, tenzij een verborgen route wordt gevonden"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a jump from the nearest points; farther ones are cut"
+msgstr "Letters tot deze afstand van elkaar worden vanaf de dichtstbijzijnde punten met een sprong verbonden; verder weg worden ze geknipt"
+
+#: src/studio/dock.rs
+msgid "Letters up to this far apart are joined by a run sewn straight across from the nearest points; farther ones are cut"
+msgstr "Letters tot deze afstand van elkaar worden vanaf de dichtstbijzijnde punten verbonden met een recht gestikte rechte steek; verder weg worden ze geknipt"
 
 #: src/studio/dock.rs
 msgid "Click on the object's outline where it should start sewing. Esc cancels."
@@ -5629,6 +5657,14 @@ msgstr "Smalle satijnsteek"
 #: src/studio/machines.rs
 msgid "Satins narrower than this on average get a warning suggesting Run. How narrow a column still sews cleanly depends on your fabric and thread: set it to what does for you (0 never warns). It doesn't change the stitches."
 msgstr "Satijnsteken die gemiddeld smaller zijn dan dit krijgen een waarschuwing met de suggestie Rechte steek. Hoe smal een kolom nog netjes borduurt hangt af van je stof en garen: stel in wat voor jou werkt (0 waarschuwt nooit). Het verandert de steken niet."
+
+#: src/studio/machines.rs
+msgid "New Links"
+msgstr "Nieuwe links"
+
+#: src/studio/machines.rs
+msgid "How the letters of a text you add from now on are linked: Off, or joined by a Jump or a Run when they are no farther apart than the limit, cut past it. Texts already in the design keep theirs (see Link Letters in the Stitch panel). Saved with the design."
+msgstr "Hoe de letters van een tekst die je vanaf nu toevoegt worden verbonden: Uit, of verbonden door een Sprong of Loopsteek als ze niet verder uit elkaar staan dan de limiet, daarboven afgeknipt. Teksten die al in het ontwerp staan houden hun eigen instelling (zie Letters verbinden in het Steek-paneel). Wordt met het ontwerp opgeslagen."
 
 #: src/studio/mcp_chip.rs
 msgid "{s} s ago"
