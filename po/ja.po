@@ -1510,6 +1510,11 @@ msgstr "曲線"
 
 #: src/studio/commands.rs
 msgctxt "tool"
+msgid "QuickDraw"
+msgstr "QuickDraw"
+
+#: src/studio/commands.rs
+msgctxt "tool"
 msgid "Satin Column"
 msgstr "サテンコラム"
 
@@ -3183,6 +3188,10 @@ msgstr "今はしない"
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
 msgstr "ログを表示"
+
+#: src/studio/curvature.rs
+msgid "Click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel"
+msgstr "クリック：角点 · 右クリックまたは Alt+クリック：曲線 · O：閉じる · Enter：確定 · Esc：取消"
 
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."

@@ -35,13 +35,14 @@ pub struct ToolEntry {
 
 /// The tool strip's tools, top to bottom, each group's in its flyout's
 /// order.
-pub const TOOLS: [Tool; 24] = [
+pub const TOOLS: [Tool; 25] = [
     Tool::Select,
     Tool::Direct,
     Tool::Lasso,
     Tool::Hand,
     Tool::Pen,
     Tool::Curvature,
+    Tool::QuickDraw,
     Tool::Column,
     Tool::AddAnchor,
     Tool::DeleteAnchor,
@@ -161,6 +162,17 @@ pub fn tool(t: Tool) -> ToolEntry {
                 "On a Mac they're Embrilliance's: click for a curve point, {alt}-click or Control-click for a corner; a right-click ends the column.",
                 "Drag a point to move it. Double-click it to turn it between corner and curve.",
                 "Press {Return} to end the column. Afterwards, Direct Selection moves a rung's ends or an edge's points.",
+            ],
+        ),
+        Tool::QuickDraw => (
+            "QuickDraw",
+            "Shift+Q",
+            PEN,
+            "Draw corners and curves without dragging handles.",
+            &[
+                "Click for a corner; right-click or {alt}-click for a curve point.",
+                "Click the first point or press O to close. Press {Return} to finish an open line.",
+                "Backspace removes a point; {Esc} cancels.",
             ],
         ),
         Tool::AddAnchor => (
@@ -357,6 +369,7 @@ pub fn icon(t: Tool) -> Icon {
         Tool::Hand => Icon::Hand,
         Tool::Pen => Icon::Pen,
         Tool::Curvature => Icon::Curvature,
+        Tool::QuickDraw => Icon::QuickDraw,
         Tool::Column => Icon::Column,
         Tool::AddAnchor => Icon::PenAdd,
         Tool::DeleteAnchor => Icon::PenDelete,

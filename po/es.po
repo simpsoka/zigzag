@@ -1510,6 +1510,11 @@ msgstr "Curvatura"
 
 #: src/studio/commands.rs
 msgctxt "tool"
+msgid "QuickDraw"
+msgstr "QuickDraw"
+
+#: src/studio/commands.rs
+msgctxt "tool"
 msgid "Satin Column"
 msgstr "Columna de satén"
 
@@ -3198,6 +3203,10 @@ msgstr "Ahora no"
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
 msgstr "Mostrar registro"
+
+#: src/studio/curvature.rs
+msgid "Click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel"
+msgstr "Clic: esquina · clic derecho o Alt+clic: curva · O: cerrar · Intro: terminar · Esc: cancelar"
 
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."

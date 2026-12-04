@@ -28,9 +28,10 @@ pub const DIRECT_GROUP: [Entry; 2] = [
 ];
 
 /// Illustrator's Pen group, and its Curvature tool.
-pub const PEN_GROUP: [Entry; 6] = [
+pub const PEN_GROUP: [Entry; 7] = [
     (Tool::Pen, "Pen", "P", Icon::Pen),
     (Tool::Curvature, "Curvature", "Shift+`", Icon::Curvature),
+    (Tool::QuickDraw, "QuickDraw", "Shift+Q", Icon::QuickDraw),
     (Tool::Column, "Satin Column", "Shift+P", Icon::Column),
     (Tool::AddAnchor, "Add Anchor Point", "+", Icon::PenAdd),
     (

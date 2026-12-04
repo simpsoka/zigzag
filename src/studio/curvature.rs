@@ -28,6 +28,10 @@
 //!   of the point.
 //!
 //! Each of these is one undo step.
+//!
+//! QuickDraw uses the same draft, with corners on primary clicks and
+//! curves on secondary or Alt-clicks. O closes, Enter finishes, Escape
+//! cancels. The last two placed points show their handles.
 
 use crate::app::{Studio, Tool};
 use crate::cursors::Glyph;
@@ -123,6 +127,67 @@ fn trace(sp: &SubPath, to: impl Fn(P) -> Pos2) -> Vec<Pos2> {
     pts
 }
 
+/// Keep the native three-point circular tangent where it follows both
+/// chords. Unevenly spaced points can otherwise turn a tangent backwards,
+/// producing a hook before the next digitized point. Fall back to the
+/// local angle bisector only for those turns, keeping both handles aligned.
+fn quickdraw_spline(points: &[(P, bool)], closed: bool) -> SubPath {
+    let mut path = bezier::curvature_spline(points, closed);
+    let n = points.len();
+    if n < 3 {
+        return path;
+    }
+    for (i, a) in path.anchors.iter_mut().enumerate() {
+        if points[i].1 || (!path.closed && (i == 0 || i + 1 == n)) || !a.has_handles() {
+            continue;
+        }
+        let incoming = a.p - points[(i + n - 1) % n].0;
+        let outgoing = points[(i + 1) % n].0 - a.p;
+        let tangent = a.h_out - a.p;
+        if tangent.dot(incoming) >= 0.0 && tangent.dot(outgoing) >= 0.0 {
+            continue;
+        }
+        let (li, lo) = (incoming.len(), outgoing.len());
+        if li <= 1e-9 || lo <= 1e-9 {
+            *a = bezier::Anchor::corner(a.p);
+            continue;
+        }
+        let sum = incoming * (1.0 / li) + outgoing * (1.0 / lo);
+        let len = sum.len();
+        if len <= 1e-9 {
+            *a = bezier::Anchor::corner(a.p);
+            continue;
+        }
+        let dir = sum * (1.0 / len);
+        a.h_in = a.p - dir * (a.h_in.dist(a.p).min(li / 3.0));
+        a.h_out = a.p + dir * (a.h_out.dist(a.p).min(lo / 3.0));
+    }
+    if !path.closed {
+        // Refresh the ends from the corrected neighbour's tangent.
+        if !points[0].1 {
+            path.anchors[0].h_out =
+                bezier::end_handle(points[0].0, &path.anchors[1], true).unwrap_or(points[0].0);
+        }
+        if !points[n - 1].1 {
+            path.anchors[n - 1].h_in =
+                bezier::end_handle(points[n - 1].0, &path.anchors[n - 2], false)
+                    .unwrap_or(points[n - 1].0);
+        }
+    }
+    path
+}
+
+/// Only the last two placed points expose their handles, as in the Pen.
+/// The tentative pointer point is deliberately excluded.
+fn recent_handles(path: &SubPath, placed: usize) -> impl Iterator<Item = (P, P)> + '_ {
+    path.anchors[..placed.min(path.anchors.len())]
+        .iter()
+        .rev()
+        .take(2)
+        .flat_map(|a| [(a.p, a.h_in), (a.p, a.h_out)])
+        .filter(|(p, h)| p != h)
+}
+
 impl Studio {
     /// Canvas input and drawing for the Curvature tool.
     pub fn curvature_canvas(
@@ -132,6 +197,7 @@ impl Studio {
         painter: &egui::Painter,
         rect: Rect,
     ) {
+        let quick = self.tool == Tool::QuickDraw;
         self.snap_targets(None, false);
         let (pressed, down, alt, press_pos, pos, now) = ui.input(|i| {
             (
@@ -144,7 +210,8 @@ impl Studio {
             )
         });
         // With no path being drawn, the selected object's is the tool's.
-        if self.view_tools.curve.pts.is_empty()
+        if !quick
+            && self.view_tools.curve.pts.is_empty()
             && self.curvature_edit(ui, resp, painter, rect)
         {
             return;
@@ -190,14 +257,21 @@ impl Studio {
                     }
                 }
                 None => {
-                    let raw = self.view.to_design(rect, at);
-                    let own: Vec<P> = self.view_tools.curve.pts.iter().map(|p| p.0).collect();
-                    let q = self.snap_point(raw, own.last().copied(), false, &own);
-                    let d = &mut self.view_tools.curve;
-                    d.pts.push((q, alt));
-                    d.current = Some(d.pts.len() - 1);
-                    d.placed = true;
+                    self.curve_place(rect, at, alt != quick, true);
                 }
+            }
+        }
+        // A secondary click places a curve point; a secondary drag pans.
+        if quick
+            && resp.secondary_clicked()
+            && !panning
+            && let Some(at) = pos
+        {
+            if let Some(i) = on(&self.view_tools.curve.pts, at) {
+                self.view_tools.curve.pts[i].1 = false;
+                self.view_tools.curve.current = Some(i);
+            } else {
+                self.curve_place(rect, at, false, false);
             }
         }
         // ---- A point being dragged: the whole curve follows.
@@ -218,7 +292,7 @@ impl Studio {
             let q = self.snap_point(self.view.to_design(rect, at), None, false, &others);
             let d = &mut self.view_tools.curve;
             d.grab = Some((i, from, true));
-            if let Some(p) = d.pts.get_mut(i) {
+            if (!quick || !others.contains(&q)) && let Some(p) = d.pts.get_mut(i) {
                 p.0 = q;
             }
             ui.ctx().request_repaint();
@@ -239,20 +313,49 @@ impl Studio {
 
         // ---- The curve so far; while nothing's held, on to the pointer
         // (as the next click would make it).
-        let d = &self.view_tools.curve;
-        let dragging = d.grab.is_some_and(|g| g.2);
-        let mut shown = d.pts.clone();
-        if !shown.is_empty()
+        let mut shown = self.view_tools.curve.pts.clone();
+        let placed = shown.len();
+        if placed > 0
             && !down
             && over.is_none()
             && let Some(at) = hover
         {
-            shown.push((self.view.to_design(rect, at), false));
+            let raw = self.view.to_design(rect, at);
+            if quick {
+                if !panning && !resp.dragged() {
+                    let own: Vec<P> = shown.iter().map(|p| p.0).collect();
+                    let q = self.snap_point(raw, own.last().copied(), false, &own);
+                    if !own.contains(&q) {
+                        shown.push((q, !alt && !ui.input(|i| i.pointer.secondary_down())));
+                    }
+                }
+            } else {
+                shown.push((raw, false));
+            }
         }
-        if shown.len() >= 2 {
+        if quick {
+            let path = quickdraw_spline(&shown, false);
+            for (a, b) in path.segments() {
+                painter.add(egui::epaint::CubicBezierShape::from_points_stroke(
+                    path.cubic(a, b).map(to),
+                    false,
+                    Color32::TRANSPARENT,
+                    Stroke::new(
+                        1.0,
+                        if b < placed { BLUE } else { BLUE.gamma_multiply(0.6) },
+                    ),
+                ));
+            }
+            for (p, h) in recent_handles(&path, placed) {
+                painter.line_segment([to(p), to(h)], Stroke::new(1.0, BLUE));
+                painter.circle_filled(to(h), 3.0, BLUE);
+            }
+        } else if shown.len() >= 2 {
             let line = trace(&bezier::curvature_spline(&shown, false), to);
             painter.add(egui::Shape::line(line, Stroke::new(1.0, BLUE)));
         }
+        let d = &self.view_tools.curve;
+        let dragging = d.grab.is_some_and(|g| g.2);
         for (k, &(p, corner)) in d.pts.iter().enumerate() {
             let c = to(p);
             let fill = if d.current == Some(k) {
@@ -278,7 +381,9 @@ impl Studio {
         self.hud(
             painter,
             rect,
-            if d.pts.is_empty() {
+            if quick {
+                tr("Click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel")
+            } else if d.pts.is_empty() {
                 "Click points: the curve runs through them · Alt-click for a corner"
             } else {
                 "Click for the next point (Alt-click: a corner) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
@@ -286,14 +391,41 @@ impl Studio {
         );
     }
 
-    /// Enter and Escape end the line being drawn, keeping it; Backspace
-    /// takes out the point last touched.
+    /// Place a snapped point in the draft. Only a primary press can be
+    /// taken back when a second finger starts a touch gesture.
+    fn curve_place(&mut self, rect: Rect, at: Pos2, corner: bool, pressed: bool) {
+        let own: Vec<P> = self.view_tools.curve.pts.iter().map(|p| p.0).collect();
+        let q = self.snap_point(self.view.to_design(rect, at), own.last().copied(), false, &own);
+        if self.tool != Tool::QuickDraw || !own.contains(&q) {
+            let d = &mut self.view_tools.curve;
+            d.pts.push((q, corner));
+            d.current = Some(d.pts.len() - 1);
+            d.placed = pressed;
+        }
+    }
+
+    /// Enter ends the line; Backspace takes out the point last touched.
+    /// QuickDraw also closes with O and cancels with Escape.
     pub fn curvature_keys(&mut self, ctx: &egui::Context) -> bool {
-        if self.tool != Tool::Curvature || ctx.egui_wants_keyboard_input() {
+        if !matches!(self.tool, Tool::Curvature | Tool::QuickDraw)
+            || ctx.egui_wants_keyboard_input()
+        {
             return false;
         }
         if self.view_tools.curve.pts.is_empty() {
-            return self.curvature_edit_keys(ctx);
+            return self.tool == Tool::Curvature && self.curvature_edit_keys(ctx);
+        }
+        if self.tool == Tool::QuickDraw {
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape)) {
+                self.view_tools.curve = CurveDraw::default();
+                return true;
+            }
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::O)) {
+                if self.view_tools.curve.pts.len() >= 3 {
+                    self.finish_curvature(true);
+                }
+                return true;
+            }
         }
         let (end, back) = ctx.input_mut(|i| {
             (
@@ -306,7 +438,7 @@ impl Studio {
         if end {
             self.finish_curvature(false);
         }
-        if back {
+        if back && !end {
             let d = &mut self.view_tools.curve;
             let k = d
                 .current
@@ -754,7 +886,11 @@ impl Studio {
             return;
         }
         let n = pts.len();
-        let path = vec![bezier::curvature_spline(&pts, closed)];
+        let path = vec![if self.tool == Tool::QuickDraw {
+            quickdraw_spline(&pts, closed)
+        } else {
+            bezier::curvature_spline(&pts, closed)
+        }];
         let kind = if closed { Kind::Fill } else { Kind::Run };
         let color = self.new_shape_color();
         let mut idx = 0;
@@ -779,7 +915,7 @@ impl Studio {
 mod tests {
     use super::*;
     use egui::Vec2;
-    use egui_kittest::Harness;
+    use egui_kittest::{Harness, kittest::Queryable};
     use zigzag::svg::Geometry;
 
     fn studio() -> Harness<'static, Studio> {
@@ -824,6 +960,186 @@ mod tests {
             c + Vec2::new(0.0, -80.0),
             c + Vec2::new(150.0, 60.0),
         ]
+    }
+
+    fn quickdraw() -> Harness<'static, Studio> {
+        let mut h = studio();
+        h.key_press_modifiers(egui::Modifiers::SHIFT, Key::Q);
+        h.run_steps(2);
+        assert_eq!(h.state().tool, Tool::QuickDraw);
+        h
+    }
+
+    fn right_click(h: &mut Harness<'_, Studio>, at: Pos2) {
+        h.hover_at(at);
+        h.run_steps(1);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Secondary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+            h.run_steps(1);
+        }
+        h.run_steps(2);
+    }
+
+    #[test]
+    fn quickdraw_limits_backward_tangents_without_changing_corners() {
+        let points = [
+            (P::new(0., 0.), true),
+            (P::new(1., 0.), false),
+            (P::new(0.5, 100.), false),
+            (P::new(80., 100.), true),
+        ];
+        let path = quickdraw_spline(&points, false);
+        for (i, a) in path.anchors.iter().enumerate() {
+            assert_eq!(a.p, points[i].0);
+            assert!(a.h_in.x.is_finite() && a.h_in.y.is_finite());
+            assert!(a.h_out.x.is_finite() && a.h_out.y.is_finite());
+            if points[i].1 {
+                assert!(!a.has_handles());
+            } else {
+                assert!(a.is_smooth());
+            }
+        }
+        for (a, b) in path.segments() {
+            let c = path.cubic(a, b);
+            let chord = c[3] - c[0];
+            assert!((c[1] - c[0]).dot(chord) >= -1e-8);
+            assert!((c[3] - c[2]).dot(chord) >= -1e-8);
+        }
+        let corners = points.map(|(p, _)| (p, true));
+        assert_eq!(
+            quickdraw_spline(&corners, false),
+            bezier::curvature_spline(&corners, false)
+        );
+    }
+
+    #[test]
+    fn quickdraw_preserves_regular_arcs_and_only_shows_recent_handles() {
+        let points = [
+            (P::new(0., 0.), false),
+            (P::new(50., -50.), false),
+            (P::new(100., 0.), false),
+            (P::new(150., 50.), false),
+            (P::new(200., 0.), false),
+        ];
+        let path = quickdraw_spline(&points, false);
+        assert_eq!(path, bezier::curvature_spline(&points, false));
+        let handles: Vec<_> = recent_handles(&path, 4).collect();
+        assert_eq!(handles.len(), 4);
+        assert!(
+            handles
+                .iter()
+                .all(|(p, _)| *p == points[2].0 || *p == points[3].0)
+        );
+        let path = quickdraw_spline(&points[..4], false);
+        assert!(recent_handles(&path, 4).all(|(p, _)| p == points[2].0 || p == points[3].0));
+    }
+
+    #[test]
+    fn quickdraw_mixes_corners_and_curves_without_a_context_menu() {
+        let mut h = quickdraw();
+        let at = three(&h);
+        click(&mut h, at[0]);
+        right_click(&mut h, at[1]);
+        click(&mut h, at[2]);
+        assert_eq!(
+            h.state()
+                .view_tools
+                .curve
+                .pts
+                .iter()
+                .map(|p| p.1)
+                .collect::<Vec<_>>(),
+            [true, false, true]
+        );
+        assert!(h.query_by_label("Paste").is_none());
+        assert!(h.state().doc.shapes.is_empty());
+        h.key_press(Key::Enter);
+        h.run_steps(3);
+        let s = h.state();
+        assert_eq!(s.doc.shapes.len(), 1);
+        assert_eq!(s.undo.len(), 1);
+        let path = s.doc.edit_path(0).unwrap();
+        assert!(!path[0].closed);
+        assert!(path[0].anchors[1].is_smooth());
+        assert_eq!(path[0].anchors[0].h_out, path[0].anchors[0].p);
+        assert_eq!(path[0].anchors[2].h_in, path[0].anchors[2].p);
+    }
+
+    #[test]
+    fn quickdraw_closes_corners_and_alt_can_place_curves() {
+        let mut h = quickdraw();
+        let at = three(&h);
+        click(&mut h, at[0]);
+        with_alt(&mut h, |h| click(h, at[1]));
+        click(&mut h, at[2]);
+        assert!(!h.state().view_tools.curve.pts[1].1);
+        h.key_press(Key::O);
+        h.run_steps(3);
+        assert!(h.state().doc.edit_path(0).unwrap()[0].closed);
+        assert_eq!(h.state().doc.shapes[0].params.kind, Some(Kind::Fill));
+        assert_eq!(h.state().undo.len(), 1);
+        click(&mut h, at[0]);
+        right_click(&mut h, at[1]);
+        h.key_press(Key::Escape);
+        h.run_steps(3);
+        assert!(h.state().view_tools.curve.pts.is_empty());
+        assert_eq!(h.state().doc.shapes.len(), 1);
+    }
+
+    #[test]
+    fn quickdraw_secondary_drag_pans_without_adding_a_point() {
+        let mut h = quickdraw();
+        let at = three(&h);
+        click(&mut h, at[0]);
+        let center = h.state().view.center;
+        h.hover_at(at[1]);
+        h.run_steps(1);
+        h.event(egui::Event::PointerButton {
+            pos: at[1],
+            button: egui::PointerButton::Secondary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run_steps(1);
+        h.hover_at(at[2]);
+        h.run_steps(3);
+        h.event(egui::Event::PointerButton {
+            pos: at[2],
+            button: egui::PointerButton::Secondary,
+            pressed: false,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run_steps(2);
+        assert_eq!(h.state().view_tools.curve.pts.len(), 1);
+        assert_ne!(h.state().view.center, center);
+    }
+
+    #[test]
+    fn quickdraw_starts_a_new_path_without_editing_the_selected_one() {
+        let mut h = quickdraw();
+        let at = three(&h);
+        click(&mut h, at[0]);
+        right_click(&mut h, at[1]);
+        click(&mut h, at[2]);
+        h.key_press(Key::Enter);
+        h.run_steps(3);
+        let old = h.state().doc.edit_path(0).unwrap();
+        // Even with the last drawing selected, a press on its outline
+        // belongs to the new QuickDraw draft.
+        click(&mut h, at[0]);
+        assert_eq!(h.state().view_tools.curve.pts.len(), 1);
+        right_click(&mut h, at[1]);
+        h.key_press(Key::V);
+        h.run_steps(3);
+        assert_eq!(h.state().doc.shapes.len(), 2);
+        assert_eq!(h.state().doc.edit_path(0).unwrap(), old);
+        assert!(h.state().view_tools.curve.pts.is_empty());
+        assert_eq!(h.state().undo.len(), 2);
     }
 
     #[test]

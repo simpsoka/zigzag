@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- QuickDraw (Shift+Q) in the Pen group draws corners and curves with clicks.
+  O closes the path; Enter finishes it and Escape cancels.
+
 - New "Underlay inset" setting per object (Advanced mode; `underlay_inset_mm` in the agent tools):
   how far inside the edge a satin's contour and zigzag underlay, or a fill's
   edge walk and underlay rows, run, 0 to 3 mm. Unset sews as before.

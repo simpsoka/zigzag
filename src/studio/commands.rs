@@ -1430,7 +1430,7 @@ impl Studio {
         if self.tool == Tool::Pen && t != Tool::Pen && !self.view_tools.pen.is_empty() {
             self.finish_pen(false);
         }
-        if self.tool == Tool::Curvature && t != Tool::Curvature {
+        if matches!(self.tool, Tool::Curvature | Tool::QuickDraw) && t != self.tool {
             self.finish_curvature(false);
         }
         if self.tool == Tool::Column && t != Tool::Column {
@@ -1486,6 +1486,7 @@ impl Studio {
                     (Key::M, Tool::ShapeBuilder),
                     (Key::B, Tool::Blob),
                     (Key::Backtick, Tool::Curvature),
+                    (Key::Q, Tool::QuickDraw),
                     (Key::P, Tool::Column),
                 ]
                 .into_iter()

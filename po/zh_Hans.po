@@ -1510,6 +1510,11 @@ msgstr "曲率"
 
 #: src/studio/commands.rs
 msgctxt "tool"
+msgid "QuickDraw"
+msgstr "QuickDraw"
+
+#: src/studio/commands.rs
+msgctxt "tool"
 msgid "Satin Column"
 msgstr "缎纹柱"
 
@@ -3183,6 +3188,10 @@ msgstr "以后再说"
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
 msgstr "显示日志"
+
+#: src/studio/curvature.rs
+msgid "Click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel"
+msgstr "单击：角点 · 右键或 Alt+单击：曲线 · O：闭合 · Enter：完成 · Esc：取消"
 
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."

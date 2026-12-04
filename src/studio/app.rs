@@ -76,6 +76,8 @@ pub enum Tool {
     /// Curvature (Shift+`): click points and the curve runs smoothly
     /// through them, with no handles to drag.
     Curvature,
+    /// QuickDraw (Shift+Q): corners and curves without dragging handles.
+    QuickDraw,
     /// Satin Column (Shift+P): click one edge, then the other, and on
     /// down it; each pair is a stitch across (a rung).
     Column,
@@ -3919,8 +3921,9 @@ impl Studio {
                 }
             }
         }
-        // (Not a right-click that's the Satin Column tool's.)
+        // (Not a right-click used to draw with QuickDraw or Satin Column.)
         if resp.secondary_clicked()
+            && self.tool != Tool::QuickDraw
             && !self.column_right_click()
             && let Some(i) = self.hovered
             && !self.sel_indices().contains(&i)
@@ -4017,9 +4020,8 @@ impl Studio {
             }
         }
 
-        // (Not when the right-click is the Satin Column tool's: a curve
-        // point, or the end of the column.)
-        if !self.column_right_click() {
+        // (QuickDraw and Satin Column use secondary clicks themselves.)
+        if self.tool != Tool::QuickDraw && !self.column_right_click() {
             resp.context_menu(|ui| {
                 ui.set_min_width(240.0);
                 ui.spacing_mut().item_spacing.y = 0.0;

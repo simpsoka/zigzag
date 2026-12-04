@@ -1510,6 +1510,11 @@ msgstr "Kurvenzeichner"
 
 #: src/studio/commands.rs
 msgctxt "tool"
+msgid "QuickDraw"
+msgstr "QuickDraw"
+
+#: src/studio/commands.rs
+msgctxt "tool"
 msgid "Satin Column"
 msgstr "Satinsäule"
 
@@ -3198,6 +3203,10 @@ msgstr "Jetzt nicht"
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
 msgstr "Protokoll"
+
+#: src/studio/curvature.rs
+msgid "Click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel"
+msgstr "Klick: Ecke · Rechts- oder Alt-Klick: Kurve · O: schließen · Enter: fertig · Esc: abbrechen"
 
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."

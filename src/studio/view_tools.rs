@@ -507,7 +507,7 @@ impl Studio {
             Tool::Measure => self.measure_canvas(ui, resp, painter, rect),
             Tool::Eyedropper => self.eyedropper_canvas(ui, resp, painter, rect),
             Tool::Lasso => self.lasso_canvas(ui, resp, painter, rect),
-            Tool::Curvature => self.curvature_canvas(ui, resp, painter, rect),
+            Tool::Curvature | Tool::QuickDraw => self.curvature_canvas(ui, resp, painter, rect),
             Tool::Column => self.column_canvas(ui, resp, painter, rect),
             Tool::Knife => self.knife_canvas(ui, resp, painter, rect),
             Tool::Blob => self.blob_canvas(ui, resp, painter, rect),

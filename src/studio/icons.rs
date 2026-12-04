@@ -140,6 +140,7 @@ pub enum Icon {
     Lasso,
     /// The Pen's nib over a curve through round points: Curvature.
     Curvature,
+    QuickDraw,
     /// Two rails bending together with rungs across: the Satin Column.
     Column,
     /// A pipette: the Eyedropper.
@@ -718,6 +719,21 @@ pub fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32) {
                     (cx + 0.9 * a.cos(), cy + 0.9 * a.sin()),
                 ]);
             }
+        }
+        Icon::QuickDraw => {
+            // A straight segment followed by a smooth bend: the two point types.
+            let curve: Vec<Pos2> = (0..=16)
+                .map(|k| {
+                    let t = k as f32 / 16.0;
+                    at(0.42 + 0.48 * t, 0.72 - 0.54 * (t * PI / 2.0).sin())
+                })
+                .collect();
+            line(&[(0.12, 0.22), (0.42, 0.72)]);
+            p.add(Shape::line(curve, s));
+            for (x, y) in [(0.12, 0.22), (0.42, 0.72)] {
+                p.rect_filled(Rect::from_center_size(at(x, y), Vec2::splat(side * 0.13)), 0., c);
+            }
+            p.circle_filled(at(0.9, 0.18), side * 0.075, c);
         }
         Icon::Eyedropper => {
             // From the top right: the bulb, the collar across, the glass

@@ -1510,6 +1510,11 @@ msgstr "곡률"
 
 #: src/studio/commands.rs
 msgctxt "tool"
+msgid "QuickDraw"
+msgstr "QuickDraw"
+
+#: src/studio/commands.rs
+msgctxt "tool"
 msgid "Satin Column"
 msgstr "새틴 컬럼"
 
@@ -3183,6 +3188,10 @@ msgstr "나중에"
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
 msgstr "로그 보기"
+
+#: src/studio/curvature.rs
+msgid "Click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel"
+msgstr "클릭: 모서리 · 우클릭 또는 Alt+클릭: 곡선 · O: 닫기 · Enter: 완료 · Esc: 취소"
 
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."

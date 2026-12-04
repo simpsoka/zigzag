@@ -199,6 +199,19 @@
     {
       "group": "Pen Tools",
       "how": [
+        "Click for a corner; right-click or {alt}-click for a curve point.",
+        "Click the first point or press O to close. Press {Return} to finish an open line.",
+        "Backspace removes a point; {Esc} cancels."
+      ],
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"2.88,5.28 10.08,17.28\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"10.08,17.28 10.8,16.01 11.52,14.75 12.24,13.52 12.96,12.32 13.68,11.17 14.4,10.08 15.12,9.06 15.84,8.12 16.56,7.26 17.28,6.5 18,5.85 18.72,5.31 19.44,4.88 20.16,4.57 20.88,4.38 21.6,4.32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"1.32\" y=\"3.72\" width=\"3.12\" height=\"3.12\" fill=\"currentColor\"/><rect x=\"8.52\" y=\"15.72\" width=\"3.12\" height=\"3.12\" fill=\"currentColor\"/><circle cx=\"21.6\" cy=\"4.32\" r=\"1.8\" fill=\"currentColor\"/></svg>",
+      "id": "quickdraw",
+      "key": "Shift+Q",
+      "name": "QuickDraw",
+      "summary": "Draw corners and curves without dragging handles."
+    },
+    {
+      "group": "Pen Tools",
+      "how": [
         "Click one edge of the column, then the other, and go on down it pair by pair.",
         "Each pair is a rung: a stitch lies along it, and the stitches between turn from one rung to the next.",
         "On Windows and Linux the clicks are Wilcom's and Hatch's: click for a corner point, right-click (or {alt}-click) for a curve point.",

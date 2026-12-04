@@ -371,7 +371,7 @@ mod tests {
         // The Pen and the Curvature tool place a point on the press: it's
         // taken back, and the path so far is kept.
         h.state_mut().set_selection(&[]);
-        for tool in [Tool::Pen, Tool::Curvature] {
+        for tool in [Tool::Pen, Tool::Curvature, Tool::QuickDraw] {
             h.state_mut().tool = tool;
             h.run_steps(2);
             // (On the cloth beside the design.)

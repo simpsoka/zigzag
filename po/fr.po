@@ -1510,6 +1510,11 @@ msgstr "Courbure"
 
 #: src/studio/commands.rs
 msgctxt "tool"
+msgid "QuickDraw"
+msgstr "QuickDraw"
+
+#: src/studio/commands.rs
+msgctxt "tool"
 msgid "Satin Column"
 msgstr "Colonne satin"
 
@@ -3198,6 +3203,10 @@ msgstr "Plus tard"
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
 msgstr "Afficher le rapport"
+
+#: src/studio/curvature.rs
+msgid "Click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel"
+msgstr "Clic : angle · clic droit ou Alt-clic : courbe · O : fermer · Entrée : terminer · Échap : annuler"
 
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."
