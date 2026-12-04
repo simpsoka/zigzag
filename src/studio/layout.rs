@@ -57,6 +57,8 @@ pub struct Drag {
     /// The plan on show has been split so that what's carried is in
     /// blocks of its own (see `update_drag`).
     pub split: bool,
+    /// Keep the last plan on screen when moving only part of an overlap.
+    pub hold_stitches: bool,
     pub m: Affine,
     /// The selection's bounds when the gesture started.
     pub bounds: Bounds,
@@ -404,6 +406,50 @@ pub fn one_thing(shapes: &[zigzag::svg::Shape], members: &[usize]) -> bool {
             !id.is_empty() && rest.iter().all(|&i| shapes[i].id == *id)
         }
     }
+}
+
+/// A cut fill and its cover must stay together in a stitch preview.
+/// Bounding boxes are conservative: a false positive only means showing
+/// the moving object's outline instead of moving incomplete stitches.
+fn crosses_overlap(doc: &Document, order: &[usize], carried: &[bool]) -> bool {
+    use zigzag::params::Kind;
+    if !doc.settings.remove_overlaps {
+        return false;
+    }
+    let shapes = &doc.shapes;
+    let (moving, fixed): (Vec<_>, Vec<_>) = order.iter().copied().enumerate()
+        .partition(|&(_, i)| carried[i]);
+    if moving.is_empty() || fixed.is_empty() {
+        return false;
+    }
+    let bounds: Vec<_> = shapes.iter().map(shape_bounds).collect();
+    for &(m, i) in &moving {
+        for &(f, j) in &fixed {
+            let (i, j) = if m < f { (i, j) } else { (j, i) };
+            let (a, b) = (bounds[i], bounds[j]);
+            if a.is_empty() || b.is_empty() || a.min.x > b.max.x || b.min.x > a.max.x
+                || a.min.y > b.max.y || b.min.y > a.max.y
+            {
+                continue;
+            }
+            let (under, cover) = (&shapes[i], &shapes[j]);
+            if under.params.hidden() || cover.params.hidden()
+                || !matches!(under.geometry, Geometry::Fill { .. })
+                || !matches!(under.params.kind.unwrap_or(Kind::Fill), Kind::Fill | Kind::Contour)
+            {
+                continue;
+            }
+            let kind = cover.params.kind.unwrap_or(Kind::Fill);
+            if kind == Kind::Satin
+                || (matches!(cover.geometry, Geometry::Fill { .. })
+                    && matches!(kind, Kind::Fill | Kind::Contour | Kind::Applique)
+                    && !(kind == Kind::Fill && cover.params.fill_fade() != 0.0))
+            {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 impl Studio {
@@ -2146,6 +2192,11 @@ impl Studio {
                 }
             }
         }
+        // A plan with overlaps cut out cannot move one half of a cut
+        // without showing holes. Keep it intact until the next plan.
+        let hold_stitches = !indices.is_empty() && self.doc.settings.remove_overlaps
+            && (!self.plan_is_current()
+                || crosses_overlap(&self.doc, &self.design.sew_order, &in_carried));
         self.drag = Some(Drag {
             mode,
             start: p,
@@ -2154,6 +2205,7 @@ impl Studio {
             images,
             carried,
             split: false,
+            hold_stitches,
             m: IDENTITY,
             bounds: b,
             targets,
@@ -2352,7 +2404,12 @@ impl Studio {
         // put (one thread, sewn one after another) get blocks of their own
         // on show, or they'd stay where they were until the drop. (In the
         // Shapes view no stitches show.)
-        if !drag.indices.is_empty() && !drag.split && m != IDENTITY && !shapes {
+        if !drag.indices.is_empty()
+            && !drag.hold_stitches
+            && !drag.split
+            && m != IDENTITY
+            && !shapes
+        {
             drag.split = true;
             if self.design.per_shape.len() == self.doc.shapes.len() {
                 let removed = !self.plan_cut && !self.planner.pending && !self.dirty
@@ -2370,7 +2427,7 @@ impl Studio {
     /// (a flag for each), and its transform so far: their stitches are
     /// drawn through it.
     pub(crate) fn moving_blocks(&self) -> Option<(Vec<bool>, Affine)> {
-        let d = self.drag.as_ref()?;
+        let d = self.drag.as_ref().filter(|d| !d.hold_stitches)?;
         let mut in_carried = vec![false; self.doc.shapes.len()];
         for &i in &d.carried {
             if let Some(slot) = in_carried.get_mut(i) {
@@ -2440,7 +2497,9 @@ impl Studio {
                 // A big design's new plan comes from the worker a moment
                 // later: until then the stitches as planned follow the
                 // objects, rather than jumping back to where they were.
-                self.shift_planned(&drag.carried, drag.m);
+                if !drag.hold_stitches {
+                    self.shift_planned(&drag.carried, drag.m);
+                }
             } else {
                 self.plan_after_gesture();
             }
@@ -2868,6 +2927,10 @@ mod tests {
     #[test]
     fn dropped_stitches_follow_the_object_while_the_worker_plans() {
         let mut h = studio();
+        let mut doc = h.state().doc.clone();
+        doc.settings.remove_overlaps = false;
+        h.state_mut().set_document(doc);
+        h.run_steps(4);
         // (A startup plan slow enough for the worker, on a busy machine,
         // would answer in the middle of this and reset `slow`: let it.)
         for _ in 0..400 {
@@ -3389,6 +3452,131 @@ mod tests {
             (b2.min.x - b.min.x).abs() < 1.0,
             "top-left corner stays put"
         );
+    }
+
+    const OVERLAP_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="60mm" viewBox="0 0 100 60">
+        <rect id="under" x="10" y="10" width="40" height="40" fill="#c00000"/>
+        <rect id="beside" x="60" y="10" width="20" height="20" fill="#00a000"/>
+        <circle id="disc" cx="30" cy="30" r="10" fill="#0000c0"/>
+        <rect id="over" x="28" y="28" width="4" height="4" fill="#c0c000"/>
+    </svg>"##;
+
+    fn overlap_doc() -> Document {
+        let mut d = Document::from_svg(OVERLAP_SVG, "t", None).unwrap();
+        d.settings.remove_overlaps = true;
+        d
+    }
+
+    fn stitch_signature(s: &Studio) -> Vec<([u8; 3], Vec<(bool, Vec<P>)>)> {
+        s.design.blocks.iter().map(|b| {
+            (b.color, b.runs.iter().map(|r| (r.trim_before, r.pts.clone())).collect())
+        }).collect()
+    }
+
+    #[test]
+    fn a_cut_fill_keeps_its_stitches_until_the_cover_is_dropped() {
+        let mut h = studio();
+        h.state_mut().set_document(overlap_doc());
+        h.run_steps(4);
+        let s = h.state_mut();
+        let disc = s.names.iter().position(|n| n == "disc").unwrap();
+        let before = stitch_signature(s);
+        let covered_stitches = s.design.blocks.iter().filter(|b| b.color == [192, 0, 0])
+            .flat_map(|b| &b.runs).map(|r| r.pts.len()).sum::<usize>();
+        let count = s.replans;
+        let from = shape_bounds(&s.doc.shapes[disc]).center();
+        s.set_selection(&[disc]);
+        s.begin_drag(None, from);
+        for x in [20., 100., 300.] {
+            s.update_drag(from + P::new(x, 0.), DragMods::default());
+            assert!(s.drag.as_ref().unwrap().hold_stitches);
+            assert!(s.moving_blocks().is_none());
+            assert_eq!(s.replans, count);
+            assert_eq!(stitch_signature(s), before);
+        }
+        assert!(shape_bounds(&s.doc.shapes[disc]).center().x > from.x + 250.);
+        s.end_drag();
+        assert!(s.plan_is_current());
+        assert_ne!(stitch_signature(s), before);
+        let uncovered_stitches = s.design.blocks.iter().filter(|b| b.color == [192, 0, 0])
+            .flat_map(|b| &b.runs).map(|r| r.pts.len()).sum::<usize>();
+        assert!(uncovered_stitches > covered_stitches);
+        assert_eq!(s.replans, count + 1);
+        assert_eq!(s.undo.len(), 1);
+    }
+
+    #[test]
+    fn a_cut_plan_waits_unchanged_for_the_worker() {
+        let mut h = studio();
+        h.state_mut().set_document(overlap_doc());
+        h.run_steps(4);
+        let s = h.state_mut();
+        let disc = s.names.iter().position(|n| n == "disc").unwrap();
+        let before = stitch_signature(s);
+        let from = shape_bounds(&s.doc.shapes[disc]).center();
+        s.planner.slow = true;
+        s.set_selection(&[disc]);
+        s.begin_drag(None, from);
+        s.update_drag(from + P::new(300., 0.), DragMods::default());
+        s.end_drag();
+        assert_eq!(stitch_signature(s), before);
+        assert!(s.dirty);
+        for _ in 0..400 {
+            h.run_steps(1);
+            if h.state().plan_is_current() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(h.state().plan_is_current());
+        assert_ne!(stitch_signature(h.state()), before);
+        assert_eq!(h.state().undo.len(), 1);
+    }
+
+    #[test]
+    fn cancelling_a_held_drag_does_not_replan_or_change_the_document() {
+        let mut h = studio();
+        h.state_mut().set_document(overlap_doc());
+        h.run_steps(4);
+        let s = h.state_mut();
+        let disc = s.names.iter().position(|n| n == "disc").unwrap();
+        let from = shape_bounds(&s.doc.shapes[disc]).center();
+        let before = stitch_signature(s);
+        let plans = s.replans;
+        s.set_selection(&[disc]);
+        s.begin_drag(None, from);
+        s.update_drag(from + P::new(300., 0.), DragMods::default());
+        s.call_off_gesture();
+        assert_eq!(shape_bounds(&s.doc.shapes[disc]).center(), from);
+        assert_eq!(stitch_signature(s), before);
+        assert_eq!(s.replans, plans);
+        assert!(s.plan_is_current());
+        assert!(s.undo.is_empty());
+        let beside = s.names.iter().position(|n| n == "beside").unwrap();
+        s.set_selection(&[beside]);
+        let at = shape_bounds(&s.doc.shapes[beside]).center();
+        s.begin_drag(None, at);
+        s.update_drag(at + P::new(0., 30.), DragMods::default());
+        assert!(s.moving_blocks().is_some());
+    }
+
+    #[test]
+    fn only_crossing_an_overlap_holds_the_plan() {
+        let mut d = overlap_doc();
+        let order: Vec<_> = (0..d.shapes.len()).collect();
+        let mut carried = vec![false; d.shapes.len()];
+        let disc = d.shapes.iter().position(|s| s.id == "disc").unwrap();
+        let beside = d.shapes.iter().position(|s| s.id == "beside").unwrap();
+        carried[beside] = true;
+        assert!(!crosses_overlap(&d, &order, &carried));
+        carried[disc] = true;
+        assert!(crosses_overlap(&d, &order, &carried));
+        carried.fill(true);
+        assert!(!crosses_overlap(&d, &order, &carried));
+        carried.fill(false);
+        carried[disc] = true;
+        d.settings.remove_overlaps = false;
+        assert!(!crosses_overlap(&d, &order, &carried));
     }
 
     #[test]

@@ -246,9 +246,6 @@ pub struct Studio {
     /// hidden) taken out of it (`drop_planned`): good to look at until the
     /// next plan, not to sew.
     pub(crate) plan_cut: bool,
-    /// What shows under the objects a gesture carries, until their
-    /// stitches are planned again (see `backing`).
-    pub(crate) backing: Option<crate::backing::Backing>,
     /// What the last plan can lend the next (see `PlanCache`).
     pub(crate) plan_cache: zigzag::design::PlanCache,
     /// An MCP batch is running: edits re-plan once at its end (or before a
@@ -996,7 +993,6 @@ impl Studio {
             open_issues: false,
             replans: 0,
             plan_cut: false,
-            backing: None,
             plan_cache: Default::default(),
             batching: false,
             planner: Default::default(),
@@ -1147,7 +1143,6 @@ impl Studio {
         self.layout.open_runs.clear();
         self.open_lone_groups();
         self.drag = None;
-        self.backing = None;
         // (And what a tool was part way through was on it too.)
         self.view_tools.curve = Default::default();
         self.view_tools.column = Default::default();
@@ -4105,14 +4100,22 @@ impl Studio {
             };
             self.paint_stitches(&painter, rect, d, &sewn_opts, 1, generation)
         } else if self.shows_shapes() {
-            self.backing = None;
             self.draw_shapes(&painter, rect);
             None
         } else {
-            // (Under the stitches: the color of what a moved object was over.)
-            self.draw_backing(&painter, rect);
             self.paint_stitches(&painter, rect, &self.design, &opts, 0, self.replans)
         };
+        // A cut plan stays intact; the transformed outlines follow the
+        // pointer until the new stitches can replace it.
+        if sewing.is_none() && !self.shows_shapes()
+            && let Some(d) = self.drag.as_ref().filter(|d| d.hold_stitches && d.m != zigzag::geom::IDENTITY)
+        {
+            for &i in &d.carried {
+                if let Some(shape) = self.doc.shapes.get(i) {
+                    canvas::draw_outline(&painter, rect, &self.view, shape, Stroke::new(1.2, pal.accent));
+                }
+            }
+        }
         crate::profile::mark("c:stitches");
         // What a Sequence row's command place is about, while it's
         // pointed at: the way the thread goes on (yellow), or where it's

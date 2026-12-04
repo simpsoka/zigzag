@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Moving an object across a cut fill keeps the last stitch preview intact
+  and shows the moving outline until the new plan is ready, instead of
+  showing a flat patch where stitches were removed.
+
 - New "Underlay inset" setting per object (Advanced mode; `underlay_inset_mm` in the agent tools):
   how far inside the edge a satin's contour and zigzag underlay, or a fill's
   edge walk and underlay rows, run, 0 to 3 mm. Unset sews as before.

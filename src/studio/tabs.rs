@@ -365,7 +365,6 @@ impl Studio {
         self.let_go_of_route();
         self.forget_planned_after();
         self.dock_ui.image_drag = None;
-        self.backing = None;
         self.panning = false;
         self.gesture = Default::default();
         // (A corner being rounded shows in the shapes: put them back.)
