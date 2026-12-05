@@ -775,7 +775,7 @@ impl ShapeRuns {
 }
 
 /// The point of `ring` nearest `p`: (distance, distance along the ring).
-fn nearest_along(ring: &[P], p: P) -> (f64, f64) {
+pub(crate) fn nearest_along(ring: &[P], p: P) -> (f64, f64) {
     let (mut best_d, mut best_along, mut along) = (f64::INFINITY, 0.0, 0.0);
     for w in ring.windows(2) {
         let d = w[0].dist(w[1]);
@@ -1835,7 +1835,7 @@ enum Strokes {
     /// By its chordal axis (see [`crate::stitch::cat`]): each stroke a
     /// column, corners mitred, joins butted; unless a corner is too sharp
     /// to mitre cleanly or a join can't be read clearly, when it's `Cut`.
-    /// The default.
+    /// (Not the default: a shape is `Cut` unless it is asked for otherwise.)
     Auto,
     /// By its chordal axis, whatever its corners (the `mitred` setting).
     Mitred,
@@ -1866,7 +1866,7 @@ impl Strokes {
 /// touch, and before any of its columns is cut in two for the thread.
 /// Whether every end of `was` that `now` has moved came to a point:
 /// narrower than [`POINTED`] of the column's usual width.
-fn only_pointed_ends_moved(was: &Rails, now: &Rails) -> bool {
+pub(crate) fn only_pointed_ends_moved(was: &Rails, now: &Rails) -> bool {
     let ps = satin::pairs(was, 3.0);
     let mut widths: Vec<f64> = ps.iter().map(|(a, b)| a.dist(*b)).collect();
     widths.sort_by(f64::total_cmp);
@@ -1889,12 +1889,13 @@ fn only_pointed_ends_moved(was: &Rails, now: &Rails) -> bool {
 
 /// A column's end narrower than this share of its usual width comes to
 /// a point.
-const POINTED: f64 = 0.25;
+pub(crate) const POINTED: f64 = 0.25;
 
 fn part_columns(comp: &[Polyline], how: Strokes) -> Result<Vec<Rails>, String> {
     // Its strokes laid over each other, when that's asked for and they
     // can be read (as they're found: their ends are their own); or by its
-    // chordal axis (the default), where that reads them and they cover it;
+    // chordal axis (where it's asked for: `Cut` is the default), where that
+    // reads them and they cover it;
     // else cut into columns as below (asked for, or a square, a dot, a
     // shape whose axis is all corners).
     if how == Strokes::Overlap
@@ -2039,7 +2040,15 @@ fn part_columns(comp: &[Polyline], how: Strokes) -> Result<Vec<Rails>, String> {
         best
     };
     match (cut, one) {
-        (Some(columns), _) => Ok(columns.into_iter().map(finished).collect()),
+        (Some(columns), _) => {
+            let columns: Vec<Rails> = columns.into_iter().map(finished).collect();
+            // A stroke that only bends, cut where it curls (an s), is
+            // one column along its axis if that's no worse.
+            let stroke = (how == Strokes::Cut)
+                .then(|| crate::stitch::columns::one_stroke(comp, &columns))
+                .flatten();
+            Ok(stroke.map_or(columns, |r| vec![r]))
+        }
         (None, Ok(rails)) => Ok(vec![ended(rails, true)]),
         (None, Err(e)) => {
             // "Too wide" as one column may only mean it
@@ -6633,6 +6642,11 @@ fn laps(columns: &[Rails], inside: &dyn Fn(P) -> bool) -> Vec<satin::Laps> {
         }
         tip - back
     };
+    // (Each open column's outline, for what's carried on under it.)
+    let rings: Vec<Option<Polyline>> = columns
+        .iter()
+        .map(|r| if r.closed { None } else { r.outline().into_iter().next() })
+        .collect();
     let mut laps = vec![satin::NO_LAPS; columns.len()];
     for (i, &(k, start, pa, pb)) in ends.iter().enumerate() {
         let met = ends.iter().enumerate().any(|(j, &(_, _, qa, qb))| {
@@ -6649,6 +6663,23 @@ fn laps(columns: &[Rails], inside: &dyn Fn(P) -> bool) -> Vec<satin::Laps> {
         // An end on the shape's own outline has nothing beyond it.
         let mid = pa.lerp(pb, 0.5);
         if !inside(mid) || !inside(mid + u) {
+            continue;
+        }
+        // Nor one that's carried on under the stem already (see
+        // `columns::stem_end`): its stitches end well inside the column it
+        // ends against, which covers them, and a row more is a heap. (Both
+        // corners and the middle: an end with a corner out of the other
+        // isn't under it.)
+        let buried = rings.iter().enumerate().any(|(j, ring)| {
+            j != k
+                && ring.as_ref().is_some_and(|ring| {
+                    [pa, pb, mid].iter().all(|&p| {
+                        crate::geom::point_inside(std::slice::from_ref(ring), FillRule::EvenOdd, p)
+                            && dist_to_ring(ring, p) > crate::stitch::columns::BURIED
+                    })
+                })
+        });
+        if buried {
             continue;
         }
         // (Less far under a thin column: no further than halfway
@@ -10742,6 +10773,31 @@ mod tests {
     }
 
     #[test]
+    fn a_column_already_carried_under_another_gets_no_lap_row() {
+        // A stem 30 wide and a bar across it, 14 deep, ended against its side
+        // (a row lapped under the stem), carried on to the middle of it (7 or
+        // more inside: sewn under it already, a row more would heap), and
+        // carried on with one corner out of the stem (not under it).
+        let rails = |from: f64, to: f64, y: (f64, f64)| Rails {
+            a: vec![P::new(from, y.0), P::new(to, y.0)],
+            b: vec![P::new(from, y.1), P::new(to, y.1)],
+            closed: false,
+            sync: Vec::new(),
+        };
+        let stem = Rails {
+            a: vec![P::new(0.0, 0.0), P::new(0.0, 100.0)],
+            b: vec![P::new(30.0, 0.0), P::new(30.0, 100.0)],
+            closed: false,
+            sync: Vec::new(),
+        };
+        let all = |_: P| true;
+        let end = |bar: Rails| laps(&[stem.clone(), bar], &all)[1][1];
+        assert!(end(rails(120.0, 30.0, (40.0, 54.0))).is_some(), "an end against the side is lapped");
+        assert!(end(rails(120.0, 15.0, (40.0, 54.0))).is_none(), "an end carried on under the stem is not");
+        assert!(end(rails(120.0, 15.0, (50.0, 130.0))).is_some(), "an end with a corner out of the stem is");
+    }
+
+    #[test]
     fn a_column_that_ends_against_the_side_of_another_is_sewn_on_under_it() {
         // A T, the bar 3 mm deep: the stem ends at the underside of the
         // bar, where the bar's stitches come down end on. Sewn to there
@@ -11033,6 +11089,73 @@ mod tests {
         let d3 = plan_cached("t", &[under, over], &opt, &mut cache);
         assert!(d3.covered[0]);
         assert_eq!(d3.per_shape[0], 0);
+    }
+
+    /// A satin text letter's columns (bundled faces: the same on any machine).
+    fn letter_columns(font: &str, ch: &str) -> (Vec<Polyline>, Vec<Rails>) {
+        let mut d = crate::document::Document::empty();
+        let spec = crate::document::TextSpec {
+            text: ch.into(),
+            font: font.into(),
+            size_mm: 20.0,
+            kind: Kind::Satin,
+            ..crate::document::TextSpec::default()
+        };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        let Geometry::Fill { rings, rule } = &d.shapes[i].geometry else {
+            panic!("a fill")
+        };
+        let comp = satin::components(rings, *rule).remove(0);
+        let columns = satin_rails(&d.shapes[i])
+            .into_iter()
+            .map(|r| r.expect("a column"))
+            .collect();
+        (comp, columns)
+    }
+
+    #[test]
+    fn a_single_curved_stroke_is_one_column_not_cut_where_it_bends() {
+        // An s (Oswald, Righteous), a C, an S with rounded ends (Fredoka):
+        // one column from terminal to terminal, its stitches crossing it
+        // square along the spine, where the cuts at their bends made three.
+        for (font, ch) in [
+            ("Oswald", "s"),
+            ("Oswald", "C"),
+            ("Righteous", "s"),
+            ("Fredoka", "S"),
+        ] {
+            let (comp, columns) = letter_columns(font, ch);
+            assert_eq!(columns.len(), 1, "{font} {ch}");
+            let one = &columns[0];
+            assert!(!one.closed);
+            assert!(crate::stitch::columns::sound(&comp, one), "{font} {ch} is not sound: stitches cross");
+            assert_eq!(crate::stitch::columns::astray(&comp, one), 0, "{font} {ch}");
+            let split = crate::stitch::columns::split(&comp).expect("cut columns");
+            assert!(split.len() > 1, "{font} {ch}: premise");
+            let skews = |c: &[Rails]| -> usize {
+                c.iter()
+                    .map(|r| measure::skewed(&comp, r, &satin::pairs(r, 3.0)))
+                    .sum()
+            };
+            assert!(skews(&columns) <= skews(&split), "{font} {ch} skewed");
+            assert!(satin::lean(&columns) <= satin::lean(&split) + 3.0, "{font} {ch} lean");
+        }
+    }
+
+    #[test]
+    fn a_letter_with_a_real_junction_is_cut_as_before() {
+        // An h, a k, a t, a rounded V: strokes that meet or turn a corner
+        // are columns butted at the joins, not one column round them (the
+        // counts are what they were before a bending stroke was one column).
+        for (font, ch, count) in [
+            ("Oswald", "h", 4),
+            ("Oswald", "k", 3),
+            ("Fredoka", "V", 2),
+            ("Fredoka", "k", 3),
+        ] {
+            let (_, columns) = letter_columns(font, ch);
+            assert_eq!(columns.len(), count, "{font} {ch}");
+        }
     }
 }
 

@@ -2172,6 +2172,98 @@ mod tests {
         assert_eq!(d.shapes[i].params.via, Some(vec![crate::params::LinePoint::corner(10.0, 20.0), crate::params::LinePoint::corner(20.0, 20.0)]));
     }
 
+    /// The `measured` totals of the letter `c` in `font`, satin at 20 mm.
+    fn measured_in(font: &str, c: char) -> crate::design::measure::Lettered {
+        let mut d = Document::empty();
+        let spec = TextSpec { text: c.to_string(), font: font.into(), size_mm: 20.0, kind: Kind::Satin, ..TextSpec::default() };
+        d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        crate::design::measure::measured(&d.shapes, &[], &d.plan_options())
+    }
+
+    #[test]
+    fn a_column_between_flat_edges_starts_square_across_them() {
+        // A t's stem and an N's stroke end on flat edges. They were sewn
+        // between points found a little way in from those edges, the rows
+        // fanning from them at a slant (Bebas Neue t: 2 pointed ends, lean
+        // 5, 8 skewed rows; Righteous N: 5 pointed, lean 10, 21 skewed).
+        let l = measured_in("Bebas Neue", 't');
+        assert!(l.pointed == 0 && l.skewed == 0 && l.lean <= 1, "t: {l:?}");
+        let l = measured_in("Righteous", 'N');
+        assert!(l.pointed <= 1 && l.skewed == 0 && l.lean <= 3, "N: {l:?}");
+        for l in [measured_in("Bebas Neue", 't'), measured_in("Righteous", 'N')] {
+            assert!(l.astray == 0 && l.outside == 0 && l.bare == 0, "{l:?}");
+        }
+    }
+
+    /// The `measured` totals of the letters in `letters` set one at a time
+    /// in `font`, satin at 20 mm: crowded needle points, stitches off the
+    /// shape, needle points outside it, cloth left bare (hundredths of a
+    /// square mm) and column ends that come to a point.
+    fn alphabet(font: &str, letters: &str) -> [usize; 5] {
+        let mut sum = [0; 5];
+        for c in letters.chars() {
+            let mut d = Document::empty();
+            let spec = TextSpec { text: c.to_string(), font: font.into(), size_mm: 20.0, kind: Kind::Satin, ..TextSpec::default() };
+            d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+            let l = crate::design::measure::measured(&d.shapes, &[], &d.plan_options());
+            for (s, v) in sum.iter_mut().zip([l.crowded, l.astray, l.outside, l.bare, l.pointed]) {
+                *s += v;
+            }
+        }
+        sum
+    }
+
+    #[test]
+    fn flat_ended_columns_leave_letters_no_worse() {
+        // Letters that end flat (an i, a j, a u, a t, an H, a V) in Bebas
+        // Neue, as they came out before columns could end flat where a
+        // letter has no cut to end at: 14 crowded needle points, none
+        // astray, outside or bare, 10 pointed ends. Nothing more of
+        // astray, outside or bare, fewer pointed ends, and the crowded
+        // points a couple more at most.
+        let [crowded, astray, outside, bare, pointed] = alphabet("Bebas Neue", "iujtHV");
+        assert!(crowded <= 14 + 3, "{crowded} crowded");
+        assert!(astray == 0 && outside == 0 && bare == 0, "astray {astray}, outside {outside}, bare {bare}");
+        assert!(pointed < 10, "{pointed} pointed ends");
+    }
+
+    #[test]
+    fn flat_ended_columns_are_kept_only_where_nothing_is_worse() {
+        // Where a piece could end flat but its columns then heap more
+        // needle points or lean more (Oswald's t and k, Righteous's n and
+        // y: ended flat, 12 crowded points become 24 and 2 become 10), the
+        // columns between points stand.
+        let [crowded, astray, outside, bare, _] = alphabet("Oswald", "tkc");
+        assert!(crowded <= 12, "Oswald t k c: {crowded} crowded");
+        assert!(astray == 0 && outside == 0 && bare == 0, "astray {astray}, outside {outside}, bare {bare}");
+        let [crowded, astray, outside, bare, _] = alphabet("Righteous", "ny");
+        assert!(crowded <= 2, "Righteous n y: {crowded} crowded");
+        assert!(astray == 0 && outside == 0 && bare == 0, "astray {astray}, outside {outside}, bare {bare}");
+    }
+
+    #[test]
+    fn a_stem_is_one_column_with_the_stroke_that_leaves_it_carried_into_it() {
+        // Where an arch or an arm leaves the side of a stem it's cut along
+        // the stem's side, the stem one straight column and the stroke
+        // ended against it, square and carried on into it: not at the
+        // neck of the arch, the stem's stitches fanning round the notch and
+        // the arch's last ones with them. Oswald's h: 10 crowded needle
+        // points before, 7 after; its r: stitches 25 degrees from square
+        // before, 13 after, a pointed end and 2 seams gone. (Righteous's m
+        // carried into its stems crowded less but seamed and skewed more:
+        // it stays as it was, 0 seams and a skewed stitch.)
+        let h = measured_in("Oswald", 'h');
+        assert!(h.crowded <= 7, "Oswald h: {} crowded", h.crowded);
+        let r = measured_in("Oswald", 'r');
+        assert!(r.lean <= 14, "Oswald r: {} lean", r.lean);
+        assert!(r.pointed == 0 && r.seams == 0, "Oswald r: {} pointed, {} seams", r.pointed, r.seams);
+        let m = measured_in("Righteous", 'm');
+        assert!(m.seams == 0 && m.skewed <= 1, "Righteous m: {} seams, {} skewed", m.seams, m.skewed);
+        for l in [&h, &r, &m] {
+            assert!(l.astray == 0 && l.outside == 0 && l.bare == 0, "{l:?}");
+        }
+    }
+
     #[test]
     fn outlines_convert_back_to_text() {
         let mut d = Document::empty();

@@ -10,9 +10,9 @@
 //! The chordal axis transform: L. Prasad, "Morphological analysis of
 //! shapes" (1997); used to find the strokes of glyphs and handwriting.
 //!
-//! How ZigZag reads a filled satin's strokes by default (see
-//! `design::part_columns`; the `cut` setting cuts it into columns the
-//! other way instead).
+//! How ZigZag reads a filled satin's strokes when `cut` is turned off (see
+//! `design::part_columns`; with `cut`, the default, the shape is cut into
+//! columns instead).
 
 use super::satin::Rails;
 use crate::geom::{FillRule, P, Polyline, cross, point_inside};

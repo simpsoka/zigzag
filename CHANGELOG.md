@@ -15,6 +15,29 @@
   staying where it was. (An object moved alone still keeps its route.)
 - The agent sets where an object starts and ends in mm (`set_object`'s
   `start_mm` and `end_mm`) and reads them back in `get_design`.
+- Satin letters: a single stroke that only curves, with no junction and no
+  corner (an s or S, a c or C, a J's hook, in faces where the cuts used to
+  split it at its bends), is now sewn as one column from terminal to
+  terminal along its spine, its stitches square across it, instead of two
+  or three columns with the stitches fanning at the joins. Only where it
+  comes out no worse (stitches off the letter, bare cloth, heaped needle
+  points, seams, skewed stitches). Saved designs with satin text sew this
+  way when reopened (the stitches change, not the text).
+- Satin letters (and filled shapes sewn in satin) now start square at a
+  flat end instead of fanning from a point a little below it: the stem
+  tops of a u are sewn straight across, and an i's bar and dot are plain
+  rows. Fewer heaped needle points and stitches leaning across the
+  stroke. Saved designs with satin text sew this way when reopened (the
+  stitches change, not the text).
+- Satin letters: where an arch or a bowl leaves the side of a stem (the h, n
+  and m, the u's bowl at its foot, an r's arm in some faces) the stem is now
+  one straight column from end to end and the arch ends against it, square
+  to itself and carried a millimetre into the stem: no cut at the arch's thin
+  neck, no stem fanning round the notch. Only for letters with a piece that
+  could end flat, and only where it comes out no worse. A column that
+  already runs a millimetre or more under another gets no extra lapping
+  row. Saved designs with satin text sew this way when reopened (the
+  stitches change, not the text).
 
 ## 0.1.17 — 2026-12-02
 
