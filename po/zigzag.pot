@@ -1116,7 +1116,7 @@ msgstr ""
 msgid "Star"
 msgstr ""
 
-#: src/studio/shapes.rs
+#: src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Line"
 msgstr ""
 
@@ -4300,7 +4300,7 @@ msgstr ""
 msgid "Split length"
 msgstr ""
 
-#: src/studio/dock.rs src/studio/lettering.rs
+#: src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui.rs
 msgid "Style"
 msgstr ""
 
@@ -8856,7 +8856,27 @@ msgid "Couldn't make its line: {error}"
 msgstr ""
 
 #: src/studio/trace_ui.rs
+msgid "Flash"
+msgstr ""
+
+#: src/studio/trace_ui.rs
+msgid "Reef"
+msgstr ""
+
+#: src/studio/trace_ui.rs
 msgid "Row spacing"
+msgstr ""
+
+#: src/studio/trace_ui.rs
+msgid "Coral"
+msgstr ""
+
+#: src/studio/trace_ui.rs
+msgid "Maze"
+msgstr ""
+
+#: src/studio/trace_ui.rs
+msgid "Loop spacing"
 msgstr ""
 
 #: src/studio/trace_ui.rs
@@ -8873,6 +8893,10 @@ msgstr ""
 
 #: src/studio/trace_ui.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. It opens as stitches, so choose its size here."
+msgstr ""
+
+#: src/studio/trace_ui.rs
+msgid "One thread wandering over the photo in a running stitch, its loops close where it's dark and open where it's light. It never crosses itself. It opens as stitches, so choose its size here."
 msgstr ""
 
 #: src/studio/trace_ui.rs

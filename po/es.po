@@ -1119,7 +1119,7 @@ msgstr "Polígono"
 msgid "Star"
 msgstr "Estrella"
 
-#: src/studio/shapes.rs
+#: src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Line"
 msgstr "Línea"
 
@@ -4303,7 +4303,7 @@ msgstr "Divide las puntadas más largas que esto para que las columnas anchas no
 msgid "Split length"
 msgstr "Longitud de división"
 
-#: src/studio/dock.rs src/studio/lettering.rs
+#: src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui.rs
 msgid "Style"
 msgstr "Estilo"
 
@@ -8859,8 +8859,28 @@ msgid "Couldn't make its line: {error}"
 msgstr "No se pudo crear su línea: {error}"
 
 #: src/studio/trace_ui.rs
+msgid "Flash"
+msgstr "Flash"
+
+#: src/studio/trace_ui.rs
+msgid "Reef"
+msgstr "Reef"
+
+#: src/studio/trace_ui.rs
 msgid "Row spacing"
 msgstr "Espaciado de filas"
+
+#: src/studio/trace_ui.rs
+msgid "Coral"
+msgstr "Coral"
+
+#: src/studio/trace_ui.rs
+msgid "Maze"
+msgstr "Laberinto"
+
+#: src/studio/trace_ui.rs
+msgid "Loop spacing"
+msgstr "Separación de las vueltas"
 
 #: src/studio/trace_ui.rs
 msgid "Contrast"
@@ -8877,6 +8897,10 @@ msgstr "Tolerancia"
 #: src/studio/trace_ui.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. It opens as stitches, so choose its size here."
 msgstr "Un solo hilo en filas a lo ancho de la foto: ancho donde es oscura, una sola línea donde es clara. Se abre como puntadas, así que elige aquí su tamaño."
+
+#: src/studio/trace_ui.rs
+msgid "One thread wandering over the photo in a running stitch, its loops close where it's dark and open where it's light. It never crosses itself. It opens as stitches, so choose its size here."
+msgstr "Un hilo que recorre la foto en pespunte: sus vueltas se juntan donde es oscura y se abren donde es clara. Nunca se cruza consigo mismo. Se abre como puntadas, así que elige aquí su tamaño."
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

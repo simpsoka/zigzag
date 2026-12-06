@@ -1119,7 +1119,7 @@ msgstr "Polygone"
 msgid "Star"
 msgstr "Étoile"
 
-#: src/studio/shapes.rs
+#: src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Line"
 msgstr "Ligne"
 
@@ -4303,7 +4303,7 @@ msgstr "Divise les points plus longs que ceci pour que les colonnes larges n’a
 msgid "Split length"
 msgstr "Longueur de division"
 
-#: src/studio/dock.rs src/studio/lettering.rs
+#: src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui.rs
 msgid "Style"
 msgstr "Style"
 
@@ -8859,8 +8859,28 @@ msgid "Couldn't make its line: {error}"
 msgstr "Impossible de créer sa ligne : {error}"
 
 #: src/studio/trace_ui.rs
+msgid "Flash"
+msgstr "Flash"
+
+#: src/studio/trace_ui.rs
+msgid "Reef"
+msgstr "Reef"
+
+#: src/studio/trace_ui.rs
 msgid "Row spacing"
 msgstr "Espacement des rangs"
+
+#: src/studio/trace_ui.rs
+msgid "Coral"
+msgstr "Corail"
+
+#: src/studio/trace_ui.rs
+msgid "Maze"
+msgstr "Labyrinthe"
+
+#: src/studio/trace_ui.rs
+msgid "Loop spacing"
+msgstr "Écart des boucles"
 
 #: src/studio/trace_ui.rs
 msgid "Contrast"
@@ -8877,6 +8897,10 @@ msgstr "Tolérance"
 #: src/studio/trace_ui.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. It opens as stitches, so choose its size here."
 msgstr "Un seul fil en rangs à travers la photo : large là où elle est sombre, une simple ligne là où elle est claire. Elle s'ouvre en points, choisissez donc sa taille ici."
+
+#: src/studio/trace_ui.rs
+msgid "One thread wandering over the photo in a running stitch, its loops close where it's dark and open where it's light. It never crosses itself. It opens as stitches, so choose its size here."
+msgstr "Un seul fil qui serpente sur la photo en point droit : ses boucles se resserrent là où elle est sombre et s'écartent là où elle est claire. Il ne se croise jamais. Elle s'ouvre en points, choisissez donc sa taille ici."
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

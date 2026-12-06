@@ -89,6 +89,31 @@ enum Cmd {
         /// (0 to 1): more takes more of it away.
         #[arg(long, default_value_t = 0.3)]
         background_tolerance: f64,
+        /// How it's sewn: flash (rows), or reef (one wandering line of
+        /// running stitch, its loops closer where the photo is dark).
+        #[arg(long, default_value = "flash")]
+        style: String,
+        /// Reef: how far apart the loops lie where the photo is darkest,
+        /// mm (0.6 to 3; 0.8 if not given).
+        #[arg(long = "loop", value_name = "MM")]
+        loop_mm: Option<f64>,
+        /// Reef: and where it's lightest, mm (2 to 20; 10 if not given).
+        #[arg(long, value_name = "MM")]
+        open: Option<f64>,
+        /// Reef: the longest stitch, mm (2 if not given).
+        #[arg(long, value_name = "MM")]
+        stitch: Option<f64>,
+        /// Reef: how much features are made to stand out of their
+        /// shading (0 to 2; 1 if not given).
+        #[arg(long)]
+        detail: Option<f64>,
+        /// Reef: which of the lines that would do (any number).
+        #[arg(long)]
+        seed: Option<u64>,
+        /// Reef: 0 for short twigs (coral), to 1 for long winding
+        /// passages (a maze).
+        #[arg(long)]
+        winding: Option<f64>,
         /// The hoop for previews and checks, as for `convert`.
         #[arg(long, value_parser = parse_hoop)]
         hoop: Option<(f64, f64)>,
@@ -382,6 +407,13 @@ fn main() -> Result<()> {
             gamma,
             remove_background,
             background_tolerance,
+            style,
+            loop_mm,
+            open,
+            stitch,
+            detail,
+            seed,
+            winding,
             hoop,
             settings,
         } => {
@@ -413,7 +445,32 @@ fn main() -> Result<()> {
             let bytes = std::fs::read(&input).with_context(|| format!("reading {}", input.display()))?;
             let img = zigzag::trace::Image::decode(&bytes)
                 .with_context(|| format!("reading {}", input.display()))?;
-            let photo = zigzag::photo::flash(&img, &o)?;
+            let photo = match style.as_str() {
+                "flash" => zigzag::photo::flash(&img, &o)?,
+                "reef" => {
+                    // (What isn't given is as the window has it.)
+                    let d = zigzag::photo::reef::ReefOptions::default();
+                    zigzag::photo::reef::reef(
+                        &img,
+                        &zigzag::photo::reef::ReefOptions {
+                            width_mm: width,
+                            loop_mm: loop_mm.unwrap_or(d.loop_mm),
+                            open_mm: open.unwrap_or(d.open_mm),
+                            stitch_mm: stitch.unwrap_or(d.stitch_mm),
+                            contrast,
+                            dark_fabric,
+                            thread: o.thread,
+                            remove_background,
+                            background_tolerance,
+                            detail: detail.unwrap_or(d.detail),
+                            seed: seed.unwrap_or(d.seed),
+                            winding: winding.unwrap_or(d.winding),
+                            ..d
+                        },
+                    )?
+                }
+                other => bail!("--style is flash or reef, not {other}"),
+            };
             let name = input.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
             let doc = settings.apply(Document::from_svg(&photo.svg, &name, None)?)?;
             let hoop = hoop.unwrap_or(doc.settings.hoop);

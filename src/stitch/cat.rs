@@ -86,7 +86,7 @@ fn sample(comp: &[Polyline]) -> Samples {
 }
 
 /// Delaunay triangles of `pts` (Bowyer–Watson).
-fn delaunay(pts: &[P]) -> Vec<[usize; 3]> {
+pub(crate) fn delaunay(pts: &[P]) -> Vec<[usize; 3]> {
     let n = pts.len();
     if n < 3 {
         return Vec::new();

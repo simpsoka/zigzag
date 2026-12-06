@@ -10,6 +10,7 @@ use eframe::egui::{self, Color32, Key, Vec2};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
+use zigzag::photo::reef::ReefOptions;
 use zigzag::photo::{FlashOptions, Photo};
 use zigzag::trace::{Image, TraceOptions, Traced};
 use zigzag::{i18n::tr, tr, trn};
@@ -26,6 +27,13 @@ pub enum Target {
 pub enum Mode {
     Shapes,
     Photo,
+}
+
+/// How a photo is sewn: Flash's rows, or Reef's one wandering line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Style {
+    Flash,
+    Reef,
 }
 
 /// What the window made of the image.
@@ -50,7 +58,9 @@ struct Want {
     mode: Mode,
     opts: TraceOptions,
     use_threads: bool,
+    style: Style,
     flash: FlashOptions,
+    reef: ReefOptions,
 }
 
 type Done = (u64, Result<(Made, egui::ColorImage), String>);
@@ -75,8 +85,11 @@ pub struct TraceUi {
     pub mode: Mode,
     /// For shapes; its width is the photo's too.
     pub opts: TraceOptions,
-    /// For a photo.
+    /// For a photo: which way it's sewn, and each way's settings. (Its
+    /// contrast, cloth and background are `flash`'s, whichever the way.)
+    pub style: Style,
     pub flash: FlashOptions,
+    pub reef: ReefOptions,
     /// Use the active palette's threads.
     pub use_threads: bool,
     /// Lock the height to the width (aspect kept): height from width.
@@ -99,11 +112,22 @@ impl TraceUi {
         if flash.dark_fabric {
             flash.thread = LIGHT_THREAD;
         }
+        let reef = ReefOptions {
+            width_mm: flash.width_mm,
+            contrast: flash.contrast,
+            dark_fabric: flash.dark_fabric,
+            thread: flash.thread,
+            remove_background: flash.remove_background,
+            background_tolerance: flash.background_tolerance,
+            ..self.reef.clone()
+        };
         Want {
             mode: self.mode,
             opts: self.opts.clone(),
             use_threads: self.use_threads,
+            style: self.style,
             flash,
+            reef,
         }
     }
 }
@@ -188,25 +212,58 @@ pub(crate) fn thumbnail(img: &Image, max: Vec2) -> egui::ColorImage {
     egui::ColorImage::from_rgba_unmultiplied([tw, th], &out)
 }
 
+/// How much of Reef's line is long winding passages when it's a maze
+/// (as coral it's none: all short twigs).
+const MAZE: f64 = 0.9;
+
 /// The Photo side's options: `width_mm` wide (the shapes' width too),
 /// `aspect` times as tall.
-fn photo_options(ui: &mut egui::Ui, width_mm: &mut f64, fl: &mut FlashOptions, aspect: f64) {
+fn photo_options(
+    ui: &mut egui::Ui,
+    width_mm: &mut f64,
+    style: &mut Style,
+    fl: &mut FlashOptions,
+    reef: &mut ReefOptions,
+    aspect: f64,
+) {
     theme::form(ui, "photo-form", |f| {
+        f.row(tr("Style"), |ui, _| {
+            theme::segmented(ui, "photo-style", style, &[(Style::Flash, tr("Flash")), (Style::Reef, tr("Reef"))]);
+        });
         f.row(tr("Width"), |ui, l| {
             ui.add(crate::units::drag_mm(width_mm, 5.0..=400.0, 0.5))
                 .labelled_by(l);
             theme::caption(ui, format!("× {}", crate::units::fmt_mm(*width_mm * aspect)));
         });
-        f.row(tr("Angle"), |ui, l| {
-            // (A bar and its value, as a fill's angle has in the Stitch panel.)
-            ui.add(egui::Slider::new(&mut fl.angle, -90.0..=90.0).show_value(false).step_by(1.0))
-                .labelled_by(l);
-            ui.add(egui::DragValue::new(&mut fl.angle).range(-90.0..=90.0).speed(1.0).fixed_decimals(0).suffix("°"));
-        });
-        f.row(tr("Row spacing"), |ui, l| {
-            ui.add(crate::units::drag_mm(&mut fl.spacing_mm, zigzag::photo::SPACING_MM, 0.05))
-                .labelled_by(l);
-        });
+        match style {
+            Style::Flash => {
+                f.row(tr("Angle"), |ui, l| {
+                    // (A bar and its value, as a fill's angle has in the Stitch panel.)
+                    ui.add(egui::Slider::new(&mut fl.angle, -90.0..=90.0).show_value(false).step_by(1.0))
+                        .labelled_by(l);
+                    ui.add(egui::DragValue::new(&mut fl.angle).range(-90.0..=90.0).speed(1.0).fixed_decimals(0).suffix("°"));
+                });
+                f.row(tr("Row spacing"), |ui, l| {
+                    ui.add(crate::units::drag_mm(&mut fl.spacing_mm, zigzag::photo::SPACING_MM, 0.05))
+                        .labelled_by(l);
+                });
+            }
+            Style::Reef => {
+                f.row(tr("Line"), |ui, _| {
+                    // Short twigs, or long winding passages.
+                    let mut maze = reef.winding >= MAZE / 2.0;
+                    theme::segmented(ui, "photo-line", &mut maze, &[(false, tr("Coral")), (true, tr("Maze"))]);
+                    reef.winding = if maze { MAZE } else { 0.0 };
+                });
+                f.row(tr("Loop spacing"), |ui, l| {
+                    ui.add(crate::units::drag_mm(&mut reef.loop_mm, zigzag::photo::reef::LOOP_MM, 0.05))
+                        .labelled_by(l);
+                });
+                f.row(tr("Detail"), |ui, l| {
+                    ui.add(egui::Slider::new(&mut reef.detail, 0.0..=2.0).show_value(false)).labelled_by(l);
+                });
+            }
+        }
         f.row(tr("Contrast"), |ui, l| {
             ui.add(egui::Slider::new(&mut fl.contrast, -100.0..=100.0).show_value(false)).labelled_by(l);
         });
@@ -234,7 +291,10 @@ fn photo_options(ui: &mut egui::Ui, width_mm: &mut f64, fl: &mut FlashOptions, a
     ui.add_space(space::S);
     theme::caption(
         ui,
-        tr("One thread in rows across the photo: wide where it's dark, a single line where it's light. It opens as stitches, so choose its size here."),
+        match style {
+            Style::Flash => tr("One thread in rows across the photo: wide where it's dark, a single line where it's light. It opens as stitches, so choose its size here."),
+            Style::Reef => tr("One thread wandering over the photo in a running stitch, its loops close where it's dark and open where it's light. It never crosses itself. It opens as stitches, so choose its size here."),
+        },
     );
 }
 
@@ -274,6 +334,8 @@ impl Studio {
             image: Arc::new(image),
             mode: Mode::Shapes,
             opts,
+            style: Style::Flash,
+            reef: ReefOptions::default(),
             flash: FlashOptions {
                 dark_fabric: is_dark(self.doc.settings.cloth),
                 ..FlashOptions::default()
@@ -349,7 +411,11 @@ impl Studio {
         std::thread::spawn(move || {
             let made = match want.mode {
                 Mode::Shapes => zigzag::trace::trace(&image, &opts).map(Made::Shapes),
-                Mode::Photo => zigzag::photo::flash(&image, &want.flash).map(Made::Photo),
+                Mode::Photo => match want.style {
+                    Style::Flash => zigzag::photo::flash(&image, &want.flash),
+                    Style::Reef => zigzag::photo::reef::reef(&image, &want.reef),
+                }
+                .map(Made::Photo),
             };
             let r = made.map_err(|e| format!("{e:#}")).and_then(|m| {
                 let img = rasterize(m.svg(), PREVIEW).ok_or(tr("couldn't draw the preview"))?;
@@ -522,7 +588,7 @@ impl Studio {
                         );
                         ui.add_space(space::S);
                         if t.mode == Mode::Photo {
-                            photo_options(ui, &mut t.opts.width_mm, &mut t.flash, t.aspect);
+                            photo_options(ui, &mut t.opts.width_mm, &mut t.style, &mut t.flash, &mut t.reef, t.aspect);
                             return;
                         }
                         let o = &mut t.opts;
@@ -762,6 +828,67 @@ mod tests {
             }
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_photo_sews_as_a_reef_line_of_coral_or_a_maze() {
+        let dir = std::env::temp_dir().join(format!("tl-trace-reef-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let png = photo_png(&dir);
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        let made = |h: &Harness<'_, Studio>| -> Photo {
+            match &h.state().trace.as_ref().unwrap().result {
+                Some(Ok(Made::Photo(p))) => p.clone(),
+                _ => panic!("not stitched as a photo"),
+            }
+        };
+        h.state_mut().open_image(&png, Target::Open);
+        wait_for_trace(&mut h);
+        h.get_by_label("Photo").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        // A photo is Flash's rows until Reef is chosen; then Reef's
+        // settings are there in place of the rows'.
+        assert_eq!(h.state().trace.as_ref().unwrap().style, Style::Flash);
+        assert!(h.query_by_label("Row spacing").is_some() && h.query_by_label("Loop spacing").is_none());
+        let rows = made(&h);
+        h.get_by_label("Reef").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        assert!(h.query_by_label("Row spacing").is_none() && h.query_by_label("Loop spacing").is_some());
+        let coral = made(&h);
+        assert_eq!(coral.trims, 0);
+        assert!(coral.stitches > 500 && coral.stitches < rows.stitches, "{} of {}", coral.stitches, rows.stitches);
+        assert_eq!(coral.width_mm, rows.width_mm);
+        // As a maze it's another line of about as many stitches.
+        h.get_by_label("Maze").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        let maze = made(&h);
+        assert_ne!(maze.svg, coral.svg);
+        assert!(maze.stitches.abs_diff(coral.stitches) < coral.stitches / 4, "{} for {}", maze.stitches, coral.stitches);
+        h.get_by_label("Coral").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        assert_eq!(made(&h).svg, coral.svg, "the same line again");
+        // Dark cloth and no background are Reef's as they're Flash's.
+        h.get_by_label("Dark").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        assert_eq!(made(&h).thread, LIGHT_THREAD);
+        h.get_by_label("Light").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        h.get_by_label("Open").click();
+        h.run_steps(3);
+        let d = h.state().doc.plan();
+        assert_eq!((d.blocks.len(), d.trim_count()), (1, 0));
+        assert!(d.stitch_count().abs_diff(coral.stitches) < 20, "{} for {}", d.stitch_count(), coral.stitches);
     }
 
     #[test]

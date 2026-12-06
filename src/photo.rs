@@ -13,6 +13,8 @@
 //! What comes out is needle points (a machine file's worth, as
 //! [`crate::formats::read`] reads one): a design of manual stitches.
 
+pub mod reef;
+
 use crate::formats::read::{StitchBlock, StitchFile};
 use crate::geom::P;
 use crate::trace::Image;
@@ -372,6 +374,55 @@ impl Tone {
         Tone { w, h, v, width_mm, height_mm: width_mm * h as f64 / w as f64 }
     }
 
+    /// The picture with what's darker or lighter than its surroundings
+    /// (as far as `radius_mm` around) made more so, by `amount` (1 doubles
+    /// the difference): an eye stands out from the face it's in, where
+    /// the face's own shading would lose it.
+    pub fn emphasized(&self, radius_mm: f64, amount: f64) -> Tone {
+        if amount <= 0.0 {
+            return self.clone();
+        }
+        let (w, h) = (self.w, self.h);
+        let r = ((radius_mm / self.width_mm * w as f64).round() as usize).clamp(1, w.max(h));
+        // The surroundings: a box blur, across then down, twice over.
+        let pass = |v: &[f32], n: usize, stride: usize, lines: usize, step: usize| -> Vec<f32> {
+            let mut out = vec![0f32; v.len()];
+            for l in 0..lines {
+                let at = |i: usize| v[l * step + i * stride];
+                let mut sum = 0f32;
+                let mut count = 0usize;
+                for i in 0..r.min(n) {
+                    sum += at(i);
+                    count += 1;
+                }
+                for i in 0..n {
+                    if i + r < n {
+                        sum += at(i + r);
+                        count += 1;
+                    }
+                    if i > r {
+                        sum -= at(i - r - 1);
+                        count -= 1;
+                    }
+                    out[l * step + i * stride] = sum / count as f32;
+                }
+            }
+            out
+        };
+        let mut around = self.v.clone();
+        for _ in 0..2 {
+            around = pass(&around, w, 1, h, w);
+            around = pass(&around, h, w, w, 1);
+        }
+        let v = self
+            .v
+            .iter()
+            .zip(&around)
+            .map(|(&v, &a)| (v + (v - a) * amount as f32).clamp(0.0, 1.0))
+            .collect();
+        Tone { v, ..self.clone() }
+    }
+
     /// The darkness at a point of the sewn picture (mm from its top left).
     pub fn at(&self, x: f64, y: f64) -> f64 {
         // (A cell's value is its middle's.)
@@ -422,13 +473,19 @@ impl Mask {
 /// How much of what a row can cover its thread should (0: the least, a
 /// running stitch; 1: all of it) where the picture is `dark` (0 to 1).
 fn cover(dark: f64, o: &FlashOptions) -> f64 {
+    shade(dark, o.contrast, o.dark_fabric, o.gamma)
+}
+
+/// [`cover`], for any way of sewing a photo: `dark` with more or less
+/// `contrast`, turned round for dark cloth, and weighted by `gamma`.
+fn shade(dark: f64, contrast: f64, dark_fabric: bool, gamma: f64) -> f64 {
     // Contrast, about the middle.
-    let k = if o.contrast >= 0.0 { 1.0 + o.contrast / 50.0 } else { 1.0 + o.contrast / 125.0 };
+    let k = if contrast >= 0.0 { 1.0 + contrast / 50.0 } else { 1.0 + contrast / 125.0 };
     let dark = ((0.5 + (dark - 0.5) * k) / SOLID_FROM).clamp(0.0, 1.0);
-    let d = if o.dark_fabric { 1.0 - dark } else { dark };
+    let d = if dark_fabric { 1.0 - dark } else { dark };
     // The light the cloth should still show is the photo's, as the eye
     // has it (`gamma` of 1) or as it's reflected (2.2).
-    1.0 - (1.0 - d).powf(o.gamma.clamp(0.5, 3.0))
+    1.0 - (1.0 - d).powf(gamma.clamp(0.5, 3.0))
 }
 
 /// How a row is sewn where it should `cover` (see [`cover`]): how far the
@@ -751,9 +808,15 @@ pub fn flash(img: &Image, o: &FlashOptions) -> Result<Photo> {
         let (points, rows) = flash_points(&tone, o);
         (tone, vec![points], rows)
     };
+    sewing(lines, o.thread, rows, &tone, "sew it smaller, or with its rows further apart")
+}
+
+/// Lines of needle points (mm) as a [`Photo`], a trim between one and the
+/// next; `or` is what to do about too many stitches.
+fn sewing(lines: Vec<Vec<(f64, f64)>>, thread: [u8; 3], rows: usize, tone: &Tone, or: &str) -> Result<Photo> {
     let count: usize = lines.iter().map(Vec::len).sum();
     if count > MAX_STITCHES {
-        bail!("that's {count} stitches: sew it smaller, or with its rows further apart");
+        bail!("that's {count} stitches: {or}");
     }
     // Needle points sit on whole 0.1 mm units.
     let mut runs: Vec<Vec<P>> = Vec::with_capacity(lines.len());
@@ -774,12 +837,12 @@ pub fn flash(img: &Image, o: &FlashOptions) -> Result<Photo> {
     let cut = (0..runs.len()).map(|i| i > 0).collect();
     let file = StitchFile {
         name: String::new(),
-        blocks: vec![StitchBlock { color: o.thread, runs, trims: cut }],
+        blocks: vec![StitchBlock { color: thread, runs, trims: cut }],
         notes: Vec::new(),
     };
     Ok(Photo {
         svg: crate::formats::read::to_svg(&file),
-        thread: o.thread,
+        thread,
         stitches,
         rows,
         trims,
@@ -807,7 +870,7 @@ mod tests {
     /// How far the needle swings across its row, and how far along it a
     /// stitch goes, on average over the stitches wholly between `from`
     /// and `to` mm across the picture.
-    fn sewing(pts: &[(f64, f64)], from: f64, to: f64) -> (f64, f64) {
+    fn stitched(pts: &[(f64, f64)], from: f64, to: f64) -> (f64, f64) {
         let inside: Vec<_> = pts.windows(2).filter(|s| s.iter().all(|p| p.0 > from && p.0 < to)).collect();
         let mean = |f: fn(&[(f64, f64)]) -> f64| inside.iter().map(|s| f(s)).sum::<f64>() / inside.len() as f64;
         (mean(|s| (s[1].1 - s[0].1).abs()), mean(|s| (s[1].0 - s[0].0).abs()))
@@ -856,12 +919,12 @@ mod tests {
         let o = FlashOptions::default();
         let (pts, rows) = flash_points(&flat(1.0), &o);
         assert_eq!(rows, 12, "20 mm of rows 1.6 mm apart");
-        let (swing, along) = sewing(&pts, 2.0, 38.0);
+        let (swing, along) = stitched(&pts, 2.0, 38.0);
         assert!((1.35..=1.45).contains(&swing), "nearly the rows' distance apart: {swing}");
         assert!((0.2..=0.25).contains(&along), "a satin's stitches: {along}");
 
         let (pts, _) = flash_points(&flat(0.0), &o);
-        let (swing, along) = sewing(&pts, 2.0, 38.0);
+        let (swing, along) = stitched(&pts, 2.0, 38.0);
         assert!(swing < 0.01, "straight along the row: {swing}");
         assert!((2.3..=2.51).contains(&along), "a running stitch's length: {along}");
     }
@@ -874,7 +937,7 @@ mod tests {
         let mut before = 0.0;
         for dark in [0.25, 0.15, 0.08, 0.03] {
             let (pts, _) = flash_points(&flat(dark), &o);
-            let (swing, along) = sewing(&pts, 2.0, 38.0);
+            let (swing, along) = stitched(&pts, 2.0, 38.0);
             assert!((0.45..=0.55).contains(&swing), "{dark}: {swing}");
             assert!(along > before + 0.05, "{dark}: {along} after {before}");
             before = along;
@@ -921,11 +984,11 @@ mod tests {
         let o = FlashOptions { dark_fabric: true, ..FlashOptions::default() };
         let (white, _) = flash_points(&flat(0.0), &o);
         let (black, _) = flash_points(&flat(1.0), &o);
-        assert!(sewing(&white, 2.0, 38.0).0 > 1.35 && sewing(&black, 2.0, 38.0).0 < 0.01);
+        assert!(stitched(&white, 2.0, 38.0).0 > 1.35 && stitched(&black, 2.0, 38.0).0 < 0.01);
         // A background that's nearly black is bare too: straight rows,
         // not rippled by what little light it has.
         let (nearly, _) = flash_points(&flat(0.93), &o);
-        let (swing, along) = sewing(&nearly, 2.0, 38.0);
+        let (swing, along) = stitched(&nearly, 2.0, 38.0);
         assert!(swing < 0.01 && along > 2.3, "{swing} {along}");
     }
 
