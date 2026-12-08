@@ -82,6 +82,7 @@ mod rotate;
 mod session;
 mod language;
 mod settings;
+mod shortcuts;
 mod sew;
 mod shapes;
 mod shapes_view;

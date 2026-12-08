@@ -3,7 +3,6 @@
 
 use crate::app::{History, Studio, Tool};
 use crate::dock::PanelId;
-use crate::shapes::ShapeKind;
 use eframe::egui::{self, Key, KeyboardShortcut, Modifiers};
 use zigzag::document::Pathfinder;
 use zigzag::geom::{rotate_about, scale_about, translation};
@@ -218,6 +217,7 @@ pub struct Sc {
     pub key: Key,
     pub cmd: bool,
     pub shift: bool,
+    pub alt: bool,
 }
 
 const fn cmd(key: Key) -> Option<Sc> {
@@ -225,6 +225,7 @@ const fn cmd(key: Key) -> Option<Sc> {
         key,
         cmd: true,
         shift: false,
+        alt: false,
     })
 }
 const fn cmd_shift(key: Key) -> Option<Sc> {
@@ -232,6 +233,7 @@ const fn cmd_shift(key: Key) -> Option<Sc> {
         key,
         cmd: true,
         shift: true,
+        alt: false,
     })
 }
 const fn shift(key: Key) -> Option<Sc> {
@@ -239,6 +241,7 @@ const fn shift(key: Key) -> Option<Sc> {
         key,
         cmd: false,
         shift: true,
+        alt: false,
     })
 }
 const fn plain(key: Key) -> Option<Sc> {
@@ -246,6 +249,7 @@ const fn plain(key: Key) -> Option<Sc> {
         key,
         cmd: false,
         shift: false,
+        alt: false,
     })
 }
 
@@ -257,6 +261,9 @@ impl Sc {
         }
         if self.shift {
             m |= Modifiers::SHIFT;
+        }
+        if self.alt {
+            m |= Modifiers::ALT;
         }
         KeyboardShortcut::new(m, self.key)
     }
@@ -707,20 +714,27 @@ fn walk(entries: &[Entry], out: &mut Vec<(Action, &'static str, Option<Sc>)>) {
     }
 }
 
+/// Actions grouped by their existing menus, including the app menu on a Mac.
+pub fn action_groups() -> Vec<(&'static str, Vec<(Action, &'static str, Option<Sc>)>)> {
+    let mut groups: Vec<_> = menus()
+        .into_iter()
+        .map(|(name, entries)| {
+            let mut actions = Vec::new();
+            walk(&entries, &mut actions);
+            (name, actions)
+        })
+        .collect();
+    if cfg!(target_os = "macos") {
+        let mut actions = Vec::new();
+        walk(&[ABOUT_ITEM, UPDATES_ITEM, SETTINGS_ITEM, QUIT_ITEM], &mut actions);
+        groups.push(("ZigZag", actions));
+    }
+    groups
+}
+
 /// Every action with its label and shortcut, flattened.
 pub fn all_actions() -> Vec<(Action, &'static str, Option<Sc>)> {
-    let mut out = Vec::new();
-    for (_, v) in &menus() {
-        walk(v, &mut out);
-    }
-    // (In the app menu on a Mac, not in the menus above.)
-    if cfg!(target_os = "macos") {
-        walk(
-            &[ABOUT_ITEM, UPDATES_ITEM, SETTINGS_ITEM, QUIT_ITEM],
-            &mut out,
-        );
-    }
-    out
+    action_groups().into_iter().flat_map(|(_, actions)| actions).collect()
 }
 
 /// About ZigZag: the app menu's on a Mac, the foot of Help elsewhere.
@@ -1544,54 +1558,13 @@ impl Studio {
         let typing = ctx.egui_wants_keyboard_input();
         let native = self.native_menu_active();
         let mut todo = Vec::new();
-        let mut shape = None;
-        // Shift+C is the Anchor Point tool: taken before the plain C (Contour)
-        // shortcut, which would match it too.
-        if !ctx.egui_wants_keyboard_input()
-            && ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, Key::C))
-        {
-            self.set_tool(Tool::Anchor);
+        // No registry construction on frames without keyboard input.
+        if !ctx.input(|i| {
+            i.events
+                .iter()
+                .any(|e| matches!(e, egui::Event::Key { pressed: true, .. }))
+        }) {
             return;
-        }
-        // Shift+M, Shift+B, Shift+` and Shift+E are the Shape Builder, the
-        // Blob Brush, Curvature and the Eraser, as in Illustrator, and
-        // Shift+P the Satin Column: taken before M, B, E and P alone.
-        if !ctx.egui_wants_keyboard_input() {
-            let t = ctx.input_mut(|i| {
-                [
-                    (Key::M, Tool::ShapeBuilder),
-                    (Key::B, Tool::Blob),
-                    (Key::Backtick, Tool::Curvature),
-                    (Key::P, Tool::Column),
-                    (Key::E, Tool::Eraser),
-                ]
-                .into_iter()
-                .find(|(k, _)| i.consume_key(Modifiers::SHIFT, *k))
-                .map(|(_, t)| t)
-            });
-            if let Some(t) = t {
-                self.set_tool(t);
-                return;
-            }
-        }
-        // + (or =) and - : Add and Delete Anchor Point, as in Illustrator.
-        if !ctx.egui_wants_keyboard_input() {
-            let (add, del) = ctx.input_mut(|i| {
-                let add = i.consume_key(Modifiers::NONE, Key::Plus)
-                    || i.consume_key(Modifiers::SHIFT, Key::Plus)
-                    || i.consume_key(Modifiers::NONE, Key::Equals)
-                    || i.consume_key(Modifiers::SHIFT, Key::Equals);
-                let del = i.consume_key(Modifiers::NONE, Key::Minus);
-                (add, del)
-            });
-            if add {
-                self.set_tool(Tool::AddAnchor);
-                return;
-            }
-            if del {
-                self.set_tool(Tool::DeleteAnchor);
-                return;
-            }
         }
         // 1, 2 and 3: the real size and the two zooms set in Settings ›
         // General, as Wilcom's 1 is Zoom 1:1. The same key again goes back.
@@ -1607,68 +1580,49 @@ impl Studio {
                 return;
             }
         }
-        let mut all = all_actions();
-        // ⇧ variants first: egui matches ⌘Z inside ⌘⇧Z otherwise.
-        all.sort_by_key(|(_, _, s)| std::cmp::Reverse(s.is_some_and(|s| s.shift)));
+        let bindings = crate::shortcuts::bindings();
         ctx.input_mut(|i| {
-            for (a, _, sc) in &all {
-                let Some(sc) = sc else { continue };
-                // Space is handled by the canvas: hold to pan, tap to play.
-                if *a == Action::PlayPause {
+            for binding in &bindings {
+                let sc = binding.effective(&self.prefs.shortcuts);
+                let action = binding.target.action();
+                // Space still pans; the canvas handles its tap-to-play default.
+                if action == Some(Action::PlayPause) && sc == binding.default {
                     continue;
                 }
-                if (native && sc.cmd)
+                if (native && binding.menu && sc.cmd)
                     || (typing
                         && !matches!(
-                            a,
-                            Action::Save
-                                | Action::SaveAs
-                                | Action::Open
-                                | Action::New
-                                | Action::CloseTab
+                            action,
+                            Some(
+                                Action::Save
+                                    | Action::SaveAs
+                                    | Action::Open
+                                    | Action::New
+                                    | Action::CloseTab
+                            )
                         ))
                 {
                     continue;
                 }
-                if !sc.cmd && (i.modifiers.command || i.modifiers.alt) {
-                    continue;
-                }
-                if i.consume_shortcut(&sc.egui()) {
-                    todo.push(*a);
-                }
-            }
-            // (Copy / paste arrive as clipboard events on most platforms:
-            // `layout_shortcuts` takes those. Taking them here as well
-            // pasted twice.)
-            if !typing {
-                for (t, _, key) in TOOLS {
-                    if !i.modifiers.command && i.key_pressed(key) {
-                        todo.push(Action::Tool(t));
-                    }
-                }
-                // Shape tools, as in Illustrator: M rectangle, L ellipse, \ line.
-                for (k, key) in [
-                    (ShapeKind::Rect, Key::M),
-                    (ShapeKind::Ellipse, Key::L),
-                    (ShapeKind::Line, Key::Backslash),
-                ] {
-                    if !i.modifiers.command && i.key_pressed(key) {
-                        shape = Some(k);
-                    }
-                }
-                if i.key_pressed(Key::Delete) && !i.modifiers.command {
-                    todo.push(Action::Delete);
+                let mut pressed = false;
+                i.events.retain(|e| {
+                    let hit = binding.matches(e, sc);
+                    pressed |= hit;
+                    !hit
+                });
+                if pressed {
+                    todo.push(binding.target);
                 }
             }
         });
-        todo.dedup();
-        if let Some(k) = shape {
-            self.shapes.kind = k;
-            todo.retain(|a| *a != Action::Tool(Tool::Shape));
-            self.set_tool(Tool::Shape);
-        }
-        for a in todo {
-            self.run_action(a);
+        for target in todo {
+            match target {
+                crate::shortcuts::Target::Action(a) => self.run_action(a),
+                crate::shortcuts::Target::Shape(kind) => {
+                    self.shapes.kind = kind;
+                    self.set_tool(Tool::Shape);
+                }
+            }
         }
     }
 
@@ -1802,7 +1756,7 @@ impl Studio {
                     // (Arial on Windows) have no ✓ and show a box instead.
                     let checked = self.action_checked(*a).unwrap_or(false);
                     let mut b = egui::Button::new(row(checked, tr(*label)));
-                    if let Some(sc) = sc {
+                    if let Some(sc) = self.shortcut_for_action(*a, *sc) {
                         b = b.shortcut_text(ctx.format_shortcut(&sc.egui()));
                     }
                     let resp = ui.add_enabled(self.action_enabled_with(*a, ms), b);

@@ -203,7 +203,12 @@ impl Studio {
         straight: bool,
     ) -> Option<Vec<P>> {
         let px = self.view.scale as f64 / 10.0;
-        let (alt, shift) = ui.input(|i| (i.modifiers.alt, i.modifiers.shift));
+        let swap = if straight {
+            self.prefs.knife_swap
+        } else {
+            self.tool == Tool::ShapeBuilder && self.prefs.builder_shift
+        };
+        let (shift, alt) = ui.input(|i| crate::shortcuts::modifier_pair(i.modifiers, swap));
         if resp.drag_started_by(egui::PointerButton::Primary)
             && let Some(at) = ui.input(|i| i.pointer.press_origin())
         {
@@ -313,14 +318,15 @@ impl Studio {
                 self.finish_knife(&cut);
             }
         }
+        let (angle, straight) = crate::shortcuts::modifier_names(self.prefs.knife_swap);
         self.hud(
             painter,
             rect,
-            if self.sel_indices().is_empty() {
-                tr("Draw a cut right across a filled shape · Alt for a straight cut (Shift: 45° steps)")
-            } else {
-                tr("Draw a cut right across the selected shapes · Alt for a straight cut (Shift: 45° steps)")
-            },
+            &tr!(
+                "Draw a cut across the shape · {straight}: straight cut · {angle}: 45° steps",
+                straight = straight,
+                angle = angle
+            ),
         );
     }
 
@@ -881,7 +887,7 @@ impl Studio {
         let erase = if dragging {
             b.alt
         } else {
-            ui.input(|i| i.modifiers.alt)
+            ui.input(|i| crate::shortcuts::modifier_pair(i.modifiers, self.prefs.builder_shift).1)
         };
         let color = if erase { RED } else { BLUE };
         // The faces the drag has reached; or with nothing held, the one
@@ -927,7 +933,7 @@ impl Studio {
         self.hud(
             painter,
             rect,
-            tr("Drag across parts to make one shape of them · click a part to make it a shape of its own · Alt takes parts away"),
+            &tr!("Drag across parts to join · click a part to separate it · {subtract} takes parts away", subtract = crate::shortcuts::modifier_names(self.prefs.builder_shift).1),
         );
     }
 
@@ -1257,6 +1263,34 @@ mod tests {
         drag(&mut h, &[P::new(-200.0, 400.0), P::new(0.0, 400.0)]);
         assert_eq!(h.state().undo.len(), undo);
         assert_eq!(h.state().doc.shapes.len(), 3);
+    }
+
+    #[test]
+    fn shape_builder_uses_shift_to_remove_parts_when_configured() {
+        let mut h = studio(&[(-300.0, -200.0, 400.0), (-100.0, -200.0, 400.0)]);
+        h.state_mut().set_tool(Tool::ShapeBuilder);
+        h.state_mut().prefs.builder_shift = true;
+        h.state_mut().set_selection(&[0, 1]);
+        h.run_steps(2);
+        drag(&mut h, &[P::new(-200.0, 0.0), P::new(0.0, 0.0)]);
+        h.event(egui::Event::ModifiersChanged(egui::Modifiers::SHIFT));
+        click(&mut h, P::new(200.0, 0.0));
+        assert_eq!(h.state().doc.shapes.len(), 1);
+        assert_eq!(h.state().doc.shapes[0].color, [200, 0, 0]);
+    }
+
+    #[test]
+    fn knife_uses_shift_to_cut_straight_when_configured() {
+        let mut h = studio(&[(-200.0, -200.0, 400.0)]);
+        h.state_mut().set_tool(Tool::Knife);
+        h.state_mut().prefs.knife_swap = true;
+        h.run_steps(1);
+        h.event(egui::Event::ModifiersChanged(egui::Modifiers::SHIFT));
+        drag(&mut h, &[P::new(0.0, -260.0), P::new(120.0, 0.0), P::new(0.0, 260.0)]);
+        assert_eq!(h.state().doc.shapes.len(), 2);
+        for i in 0..2 {
+            assert!((mm2(&h, i) - 800.0).abs() < 12.0);
+        }
     }
 
     #[test]

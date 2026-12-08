@@ -1937,7 +1937,7 @@ msgstr "Otra cosa"
 msgid "ZigZag"
 msgstr "ZigZag"
 
-#: src/studio/support.rs
+#: src/studio/shortcuts.rs src/studio/support.rs
 msgid "System"
 msgstr "Sistema"
 
@@ -3011,12 +3011,8 @@ msgid "How much of the hand's wobble is taken out"
 msgstr "Cuánto temblor de la mano se elimina"
 
 #: src/studio/build_tools.rs
-msgid "Draw a cut right across a filled shape · Alt for a straight cut (Shift: 45° steps)"
-msgstr "Dibuja un corte que atraviese una forma rellena · Alt para un corte recto (Mayúsculas: pasos de 45°)"
-
-#: src/studio/build_tools.rs
-msgid "Draw a cut right across the selected shapes · Alt for a straight cut (Shift: 45° steps)"
-msgstr "Dibuja un corte que atraviese las formas seleccionadas · Alt para un corte recto (Mayúsculas: pasos de 45°)"
+msgid "Draw a cut across the shape · {straight}: straight cut · {angle}: 45° steps"
+msgstr "Dibuja un corte en la forma · {straight}: corte recto · {angle}: pasos de 45°"
 
 #: src/studio/build_tools.rs
 msgid "Cut into {n} piece."
@@ -3113,8 +3109,8 @@ msgid "Select overlapping shapes first (V), then drag across their parts here"
 msgstr "Primero selecciona formas superpuestas (V) y luego arrastra aquí por sus partes"
 
 #: src/studio/build_tools.rs
-msgid "Drag across parts to make one shape of them · click a part to make it a shape of its own · Alt takes parts away"
-msgstr "Arrastra por las partes para hacer una sola forma · haz clic en una parte para convertirla en una forma propia · Alt quita partes"
+msgid "Drag across parts to join · click a part to separate it · {subtract} takes parts away"
+msgstr "Arrastra por las partes para unirlas · haz clic para separar · {subtract} elimina partes"
 
 #: src/studio/build_tools.rs
 msgid "Took those parts away."
@@ -3324,6 +3320,18 @@ msgid "The fabric to preview on, in that color (saved with the design; doesn't c
 msgstr "La tela de la vista previa, en ese color (se guarda con el diseño; no cambia las puntadas)"
 
 #: src/studio/column.rs
+msgid "Platform default"
+msgstr "Predeterminado de la plataforma"
+
+#: src/studio/column.rs
+msgid "Left click: corner; right click: curve"
+msgstr "Clic izquierdo: esquina; derecho: curva"
+
+#: src/studio/column.rs
+msgid "Left click: curve; Alt-click: corner; right click: finish"
+msgstr "Clic izquierdo: curva; Alt-clic: esquina; derecho: terminar"
+
+#: src/studio/column.rs
 msgid "Click one edge of the column, then the other: each pair is a stitch across it · click for a corner, right-click for a curve"
 msgstr "Haz clic en un borde de la columna y luego en el otro: cada par es una puntada que la cruza · clic para una esquina, clic derecho para una curva"
 
@@ -3433,6 +3441,34 @@ msgstr "Ahora no"
 msgid "Show Log"
 msgstr "Mostrar registro"
 
+#: src/studio/curvature.rs
+msgid "Left click"
+msgstr "Clic izquierdo"
+
+#: src/studio/curvature.rs
+msgid "Alt + left click"
+msgstr "Alt + clic izquierdo"
+
+#: src/studio/curvature.rs
+msgid "Right click"
+msgstr "Clic derecho"
+
+#: src/studio/curvature.rs
+msgid "Place smooth point"
+msgstr "Colocar punto suave"
+
+#: src/studio/curvature.rs
+msgid "Place corner point"
+msgstr "Colocar punto de esquina"
+
+#: src/studio/curvature.rs
+msgid "Choosing an assigned click swaps the two controls."
+msgstr "Elegir un clic ya asignado intercambia los dos controles."
+
+#: src/studio/curvature.rs
+msgid "{smooth}: smooth · {corner}: corner · Enter ends the line"
+msgstr "{smooth}: curva · {corner}: esquina · Intro termina la línea"
+
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."
 msgstr "Punto añadido."
@@ -3515,7 +3551,7 @@ msgstr "Esquinas"
 msgid "Drag the corners."
 msgstr "Arrastra las esquinas."
 
-#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/simplify.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shortcuts.rs src/studio/simplify.rs
 msgid "Reset"
 msgstr "Restablecer"
 
@@ -5000,6 +5036,10 @@ msgstr "El agente está trabajando: abre un chat anterior cuando termine."
 #: src/studio/history.rs
 msgid "This chat was with {agent}: {now} will start a new session from here."
 msgstr "Este chat era con {agent}: {now} empezará una sesión nueva desde aquí."
+
+#: src/studio/lasso.rs
+msgid "Draw a loop to select · {add} adds · {subtract} takes away"
+msgstr "Dibuja un lazo para seleccionar · {add} añade · {subtract} quita"
 
 #: src/studio/lasso.rs
 msgid "{n} needle point selected."
@@ -6872,6 +6912,10 @@ msgstr "Máquinas"
 msgid "General"
 msgstr "General"
 
+#: src/studio/settings.rs src/studio/shortcuts.rs
+msgid "Keyboard Shortcuts"
+msgstr "Atajos de teclado"
+
 #: src/studio/settings.rs
 msgid "Default: {name}"
 msgstr "Predeterminada: {name}"
@@ -7812,8 +7856,8 @@ msgstr[0] "{size} de ancho · {n} punta"
 msgstr[1] "{size} de ancho · {n} puntas"
 
 #: src/studio/shapes.rs
-msgid "Drag to draw · Option: from the center · Shift: square, circle, upright or 45° · arrow keys while dragging: sides or points · click to type a size"
-msgstr "Arrastra para dibujar · Opción: desde el centro · Mayúsculas: cuadrado, círculo, vertical o a 45° · flechas mientras arrastras: lados o puntas · haz clic para escribir un tamaño"
+msgid "Drag to draw · {center}: from the center · {constrain}: square, circle or 45° · arrows: sides or points · click to type a size"
+msgstr "Arrastra para dibujar · {center}: desde el centro · {constrain}: cuadrado, círculo o 45° · flechas: lados o puntos · clic para introducir tamaño"
 
 #: src/studio/shapes.rs
 msgid "Drew a rectangle ({what})."
@@ -8163,6 +8207,74 @@ msgstr "Añadir una línea para tu cliente"
 #: src/studio/share.rs
 msgid "Link copied."
 msgstr "Enlace copiado."
+
+#: src/studio/shortcuts.rs
+msgid "Tools"
+msgstr "Herramientas"
+
+#: src/studio/shortcuts.rs
+msgid "This key is reserved."
+msgstr "Esta tecla está reservada."
+
+#: src/studio/shortcuts.rs
+msgid "Shortcut is already used by {action}."
+msgstr "El atajo ya está en uso por {action}."
+
+#: src/studio/shortcuts.rs
+msgid "Tool Controls"
+msgstr "Controles de herramientas"
+
+#: src/studio/shortcuts.rs
+msgid "Search"
+msgstr "Buscar"
+
+#: src/studio/shortcuts.rs
+msgid "Reset All"
+msgstr "Restablecer todo"
+
+#: src/studio/shortcuts.rs
+msgid "Click a shortcut to change it. Some system and contextual keys are reserved."
+msgstr "Haz clic en un atajo para cambiarlo. Algunas teclas del sistema y de contexto están reservadas."
+
+#: src/studio/shortcuts.rs
+msgid "All"
+msgstr "Todos"
+
+#: src/studio/shortcuts.rs
+msgid "Press keys…"
+msgstr "Pulsa las teclas…"
+
+#: src/studio/shortcuts.rs
+msgid "No matching shortcuts"
+msgstr "No hay atajos coincidentes"
+
+#: src/studio/shortcuts.rs
+msgid "Add to selection"
+msgstr "Añadir a la selección"
+
+#: src/studio/shortcuts.rs
+msgid "Remove from selection"
+msgstr "Quitar de la selección"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain proportions or angle"
+msgstr "Restringir proporciones o ángulo"
+
+#: src/studio/shortcuts.rs
+msgid "Draw from center"
+msgstr "Dibujar desde el centro"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain cut to 45°"
+msgstr "Restringir corte a 45°"
+
+#: src/studio/shortcuts.rs
+msgid "Straight cut"
+msgstr "Corte recto"
+
+#: src/studio/shortcuts.rs
+msgid "Remove parts"
+msgstr "Eliminar partes"
 
 #: src/studio/simplify.rs
 msgid "Simplify Design"

@@ -110,6 +110,13 @@ pub struct Prefs {
     /// Thread): on the GPU only, where its shader builds. Off, and on the
     /// CPU, they're drawn plainly. Kept from one launch to the next.
     pub realistic_thread: bool,
+    pub shortcuts: crate::shortcuts::Overrides,
+    pub curvature_clicks: crate::curvature::PointClicks,
+    pub column_corner_first: Option<bool>,
+    pub lasso_swap: bool,
+    pub shape_swap: bool,
+    pub knife_swap: bool,
+    pub builder_shift: bool,
     /// What draws the window, from the next launch.
     pub renderer: RendererChoice,
     /// The AI features: the Agent panel and the server agents connect to
@@ -198,6 +205,13 @@ impl Default for Prefs {
             compact: crate::platform::COMPACT_FIRST,
             gpu: true,
             realistic_thread: true,
+            shortcuts: Default::default(),
+            curvature_clicks: Default::default(),
+            column_corner_first: None,
+            lasso_swap: false,
+            shape_swap: false,
+            knife_swap: false,
+            builder_shift: false,
             renderer: RendererChoice::Automatic,
             ai: true,
             agent_server: true,
@@ -266,6 +280,13 @@ impl Prefs {
         else {
             return p;
         };
+        p.shortcuts = crate::shortcuts::load(&v["shortcuts"]);
+        p.curvature_clicks = crate::curvature::PointClicks::load(&v["curvature_clicks"]);
+        p.column_corner_first = v["column_corner_first"].as_bool();
+        p.lasso_swap = v["lasso_swap"].as_bool().unwrap_or(false);
+        p.shape_swap = v["shape_swap"].as_bool().unwrap_or(false);
+        p.knife_swap = v["knife_swap"].as_bool().unwrap_or(false);
+        p.builder_shift = v["builder_shift"].as_bool().unwrap_or(false);
         if let Some(code) = v["language"].as_str() {
             p.language = Some(code.to_string());
         }
@@ -402,6 +423,13 @@ impl Prefs {
             "layout": if self.compact { "compact" } else { "standard" },
             "gpu": self.gpu,
             "realistic_thread": self.realistic_thread,
+            "shortcuts": self.shortcuts,
+            "curvature_clicks": self.curvature_clicks.json(),
+            "column_corner_first": self.column_corner_first,
+            "lasso_swap": self.lasso_swap,
+            "shape_swap": self.shape_swap,
+            "knife_swap": self.knife_swap,
+            "builder_shift": self.builder_shift,
             "renderer": self.renderer.id(),
             "ai_features": self.ai,
             "agent_server": self.agent_server,
@@ -462,14 +490,16 @@ pub enum Section {
     #[default]
     Machines,
     General,
+    Shortcuts,
     Agent,
     Account,
 }
 
 impl Section {
-    pub(crate) const ALL: [Section; 4] = [
+    pub(crate) const ALL: [Section; 5] = [
         Section::Machines,
         Section::General,
+        Section::Shortcuts,
         Section::Agent,
         Section::Account,
     ];
@@ -484,6 +514,7 @@ impl Section {
         match self {
             Section::Machines => tr("Machines"),
             Section::General => tr("General"),
+            Section::Shortcuts => tr("Keyboard Shortcuts"),
             Section::Agent => tr("Agent"),
             Section::Account => tr("Account"),
         }
@@ -495,6 +526,12 @@ impl Section {
 pub struct SettingsUi {
     pub open: bool,
     pub section: Section,
+    pub shortcut_search: String,
+    pub shortcut_category: Option<&'static str>,
+    pub shortcut_tool: Option<crate::app::Tool>,
+    pub shortcut_show_tools: bool,
+    pub shortcut_capture: Option<crate::shortcuts::Target>,
+    pub shortcut_error: Option<String>,
     /// The machine shown in Machines (an id).
     pub machine: Option<String>,
     /// The hoop being typed in to add to it, mm.
@@ -534,7 +571,7 @@ const FIELD_W: f32 = 280.0;
 const HOOP_W: f32 = 260.0;
 
 /// One section in the list down the left.
-fn section_row(ui: &mut egui::Ui, label: &str, on: bool) -> egui::Response {
+pub(crate) fn section_row(ui: &mut egui::Ui, label: &str, on: bool) -> egui::Response {
     let p = pal_ui(ui);
     let (rect, resp) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), egui::Sense::click());
@@ -968,7 +1005,8 @@ impl Studio {
         let mut done = false;
         // (Escape while a machine's being renamed ends the renaming, not
         // Settings.)
-        let renaming = self.settings_ui.renaming.is_some();
+        let renaming =
+            self.settings_ui.renaming.is_some() || self.settings_ui.shortcut_capture.is_some();
         let modal = dialog::show(
             ctx,
             egui::Id::unique("settings"),
@@ -994,6 +1032,8 @@ impl Studio {
                                         .clicked()
                                     {
                                         self.settings_ui.section = s;
+                                        self.settings_ui.shortcut_capture = None;
+                                        self.settings_ui.shortcut_error = None;
                                     }
                                 }
                             });
@@ -1004,24 +1044,36 @@ impl Studio {
                     ui.vertical(|ui| {
                         ui.set_width(PANE_W);
                         ui.spacing_mut().item_spacing.y = 0.0;
-                        egui::ScrollArea::vertical()
-                            .id_salt(("settings-pane", self.settings_ui.section))
-                            .max_height(PANE_H)
-                            .min_scrolled_height(PANE_H)
-                            .auto_shrink([false, false])
-                            .show(ui, |ui| {
-                                ui.vertical(|ui| {
-                                    ui.set_width(PANE_W);
-                                    ui.spacing_mut().item_spacing.y = space::S;
-                                    match self.settings_ui.section {
-                                        Section::Machines => self.settings_machines(ui),
-                                        Section::General => self.settings_general(ui),
-                                        Section::Agent => self.settings_agent(ui),
-                                        Section::Account => self.settings_account(ui),
-                                    }
-                                    ui.add_space(space::S);
+                        if self.settings_ui.section == Section::Shortcuts {
+                            ui.allocate_ui_with_layout(
+                                Vec2::new(PANE_W, PANE_H),
+                                egui::Layout::top_down(egui::Align::Min),
+                                |ui| {
+                                    ui.set_min_height(PANE_H);
+                                    self.settings_shortcuts(ui, PANE_H);
+                                },
+                            );
+                        } else {
+                            egui::ScrollArea::vertical()
+                                .id_salt(("settings-pane", self.settings_ui.section))
+                                .max_height(PANE_H)
+                                .min_scrolled_height(PANE_H)
+                                .auto_shrink([false, false])
+                                .show(ui, |ui| {
+                                    ui.vertical(|ui| {
+                                        ui.set_width(PANE_W);
+                                        ui.spacing_mut().item_spacing.y = space::S;
+                                        match self.settings_ui.section {
+                                            Section::Machines => self.settings_machines(ui),
+                                            Section::General => self.settings_general(ui),
+                                            Section::Shortcuts => unreachable!(),
+                                            Section::Agent => self.settings_agent(ui),
+                                            Section::Account => self.settings_account(ui),
+                                        }
+                                        ui.add_space(space::S);
+                                    });
                                 });
-                            });
+                        }
                         ui.add_space(space::M);
                         hline(ui);
                         ui.add_space(space::M);
@@ -1036,6 +1088,8 @@ impl Studio {
         );
         if done || (modal.should_close() && !renaming) {
             self.settings_ui.open = false;
+            self.settings_ui.shortcut_capture = None;
+            self.settings_ui.shortcut_error = None;
         }
     }
 

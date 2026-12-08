@@ -643,12 +643,16 @@ impl Studio {
     /// frame, with the keyboard's tab shortcuts.
     pub fn apply_tab_op(&mut self, ctx: &egui::Context) {
         // ⌃Tab / ⌃⇧Tab: the next and previous tab (as in Illustrator).
-        let (next, prev) = ctx.input_mut(|i| {
-            (
-                i.consume_key(Modifiers::CTRL, Key::Tab),
-                i.consume_key(Modifiers::CTRL | Modifiers::SHIFT, Key::Tab),
-            )
-        });
+        let (next, prev) = if self.settings_ui.open {
+            (false, false)
+        } else {
+            ctx.input_mut(|i| {
+                (
+                    i.consume_key(Modifiers::CTRL, Key::Tab),
+                    i.consume_key(Modifiers::CTRL | Modifiers::SHIFT, Key::Tab),
+                )
+            })
+        };
         let n = self.tab_count();
         if self.pending_tab_op_none() && n > 1 {
             if next {

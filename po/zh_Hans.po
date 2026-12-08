@@ -1937,7 +1937,7 @@ msgstr "其他"
 msgid "ZigZag"
 msgstr "ZigZag"
 
-#: src/studio/support.rs
+#: src/studio/shortcuts.rs src/studio/support.rs
 msgid "System"
 msgstr "系统"
 
@@ -2999,12 +2999,8 @@ msgid "How much of the hand's wobble is taken out"
 msgstr "去除多少手抖"
 
 #: src/studio/build_tools.rs
-msgid "Draw a cut right across a filled shape · Alt for a straight cut (Shift: 45° steps)"
-msgstr "在填充形状上横向画一道切口 · Alt 画直线切口（Shift：45° 步进）"
-
-#: src/studio/build_tools.rs
-msgid "Draw a cut right across the selected shapes · Alt for a straight cut (Shift: 45° steps)"
-msgstr "在所选形状上横向画一道切口 · Alt 画直线切口（Shift：45° 步进）"
+msgid "Draw a cut across the shape · {straight}: straight cut · {angle}: 45° steps"
+msgstr "绘制穿过形状的切割线 · {straight}：直线切割 · {angle}：45°步进"
 
 #: src/studio/build_tools.rs
 msgid "Cut into {n} piece."
@@ -3098,8 +3094,8 @@ msgid "Select overlapping shapes first (V), then drag across their parts here"
 msgstr "先选择重叠的形状（V），然后在这里拖过它们的各部分"
 
 #: src/studio/build_tools.rs
-msgid "Drag across parts to make one shape of them · click a part to make it a shape of its own · Alt takes parts away"
-msgstr "拖过各部分将其合成一个形状 · 点按一个部分使其成为独立形状 · 按住 Alt 去除部分"
+msgid "Drag across parts to join · click a part to separate it · {subtract} takes parts away"
+msgstr "拖过各部分以合并 · 单击以分离 · {subtract} 移除部分"
 
 #: src/studio/build_tools.rs
 msgid "Took those parts away."
@@ -3306,6 +3302,18 @@ msgid "The fabric to preview on, in that color (saved with the design; doesn't c
 msgstr "以该颜色预览的面料（随设计保存，不会改变针迹）"
 
 #: src/studio/column.rs
+msgid "Platform default"
+msgstr "平台默认"
+
+#: src/studio/column.rs
+msgid "Left click: corner; right click: curve"
+msgstr "左键：角点；右键：曲线"
+
+#: src/studio/column.rs
+msgid "Left click: curve; Alt-click: corner; right click: finish"
+msgstr "左键：曲线；Alt 加点击：角点；右键：结束"
+
+#: src/studio/column.rs
 msgid "Click one edge of the column, then the other: each pair is a stitch across it · click for a corner, right-click for a curve"
 msgstr "先点按柱的一条边，再点按另一条边：每一对点就是横跨它的一针 · 点按为角点，右键点按为曲线点"
 
@@ -3414,6 +3422,34 @@ msgstr "以后再说"
 msgid "Show Log"
 msgstr "显示日志"
 
+#: src/studio/curvature.rs
+msgid "Left click"
+msgstr "左键点击"
+
+#: src/studio/curvature.rs
+msgid "Alt + left click"
+msgstr "Alt + 左键点击"
+
+#: src/studio/curvature.rs
+msgid "Right click"
+msgstr "右键点击"
+
+#: src/studio/curvature.rs
+msgid "Place smooth point"
+msgstr "添加平滑点"
+
+#: src/studio/curvature.rs
+msgid "Place corner point"
+msgstr "添加角点"
+
+#: src/studio/curvature.rs
+msgid "Choosing an assigned click swaps the two controls."
+msgstr "选择已分配的点击操作将交换两个控制方式。"
+
+#: src/studio/curvature.rs
+msgid "{smooth}: smooth · {corner}: corner · Enter ends the line"
+msgstr "{smooth}：曲线 · {corner}：角点 · Enter 结束线条"
+
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."
 msgstr "已添加一个点。"
@@ -3493,7 +3529,7 @@ msgstr "拐角"
 msgid "Drag the corners."
 msgstr "拖移各个角。"
 
-#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/simplify.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shortcuts.rs src/studio/simplify.rs
 msgid "Reset"
 msgstr "重置"
 
@@ -4959,6 +4995,10 @@ msgstr "智能体正在工作：等它完成后再打开早先的对话。"
 #: src/studio/history.rs
 msgid "This chat was with {agent}: {now} will start a new session from here."
 msgstr "此对话是与 {agent} 进行的：{now} 将从这里开始新的会话。"
+
+#: src/studio/lasso.rs
+msgid "Draw a loop to select · {add} adds · {subtract} takes away"
+msgstr "画圈选择 · {add} 添加 · {subtract} 移除"
 
 #: src/studio/lasso.rs
 msgid "{n} needle point selected."
@@ -6781,6 +6821,10 @@ msgstr "机器"
 msgid "General"
 msgstr "通用"
 
+#: src/studio/settings.rs src/studio/shortcuts.rs
+msgid "Keyboard Shortcuts"
+msgstr "键盘快捷键"
+
 #: src/studio/settings.rs
 msgid "Default: {name}"
 msgstr "默认：{name}"
@@ -7718,8 +7762,8 @@ msgid_plural "{size} across · {n} points"
 msgstr[0] "直径 {size} · {n} 个角"
 
 #: src/studio/shapes.rs
-msgid "Drag to draw · Option: from the center · Shift: square, circle, upright or 45° · arrow keys while dragging: sides or points · click to type a size"
-msgstr "拖移以绘制 · Option：从中心 · Shift：正方形、圆形、竖直或 45° · 拖移时按箭头键：调整边数或角数 · 点按以输入尺寸"
+msgid "Drag to draw · {center}: from the center · {constrain}: square, circle or 45° · arrows: sides or points · click to type a size"
+msgstr "拖动绘制 · {center}：从中心 · {constrain}：正方形、圆或 45° · 方向键：边或点 · 单击输入尺寸"
 
 #: src/studio/shapes.rs
 msgid "Drew a rectangle ({what})."
@@ -8067,6 +8111,74 @@ msgstr "添加给客户的一句话"
 #: src/studio/share.rs
 msgid "Link copied."
 msgstr "链接已拷贝。"
+
+#: src/studio/shortcuts.rs
+msgid "Tools"
+msgstr "工具"
+
+#: src/studio/shortcuts.rs
+msgid "This key is reserved."
+msgstr "此按键已保留。"
+
+#: src/studio/shortcuts.rs
+msgid "Shortcut is already used by {action}."
+msgstr "此快捷键已被{action}使用。"
+
+#: src/studio/shortcuts.rs
+msgid "Tool Controls"
+msgstr "工具控制"
+
+#: src/studio/shortcuts.rs
+msgid "Search"
+msgstr "搜索"
+
+#: src/studio/shortcuts.rs
+msgid "Reset All"
+msgstr "全部重置"
+
+#: src/studio/shortcuts.rs
+msgid "Click a shortcut to change it. Some system and contextual keys are reserved."
+msgstr "点击快捷键进行更改。部分系统按键和编辑按键已保留。"
+
+#: src/studio/shortcuts.rs
+msgid "All"
+msgstr "全部"
+
+#: src/studio/shortcuts.rs
+msgid "Press keys…"
+msgstr "按下按键…"
+
+#: src/studio/shortcuts.rs
+msgid "No matching shortcuts"
+msgstr "没有匹配的快捷键"
+
+#: src/studio/shortcuts.rs
+msgid "Add to selection"
+msgstr "添加到选区"
+
+#: src/studio/shortcuts.rs
+msgid "Remove from selection"
+msgstr "从选区移除"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain proportions or angle"
+msgstr "限制比例或角度"
+
+#: src/studio/shortcuts.rs
+msgid "Draw from center"
+msgstr "从中心绘制"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain cut to 45°"
+msgstr "将切割限制为 45° 步进"
+
+#: src/studio/shortcuts.rs
+msgid "Straight cut"
+msgstr "直线切割"
+
+#: src/studio/shortcuts.rs
+msgid "Remove parts"
+msgstr "移除部分"
 
 #: src/studio/simplify.rs
 msgid "Simplify Design"

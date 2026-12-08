@@ -1937,7 +1937,7 @@ msgstr "その他"
 msgid "ZigZag"
 msgstr "ZigZag"
 
-#: src/studio/support.rs
+#: src/studio/shortcuts.rs src/studio/support.rs
 msgid "System"
 msgstr "システム"
 
@@ -2999,12 +2999,8 @@ msgid "How much of the hand's wobble is taken out"
 msgstr "手ぶれをどれだけ取り除くか"
 
 #: src/studio/build_tools.rs
-msgid "Draw a cut right across a filled shape · Alt for a straight cut (Shift: 45° steps)"
-msgstr "塗りつぶしたシェイプを横切って切り線を描く · Alt で直線（Shift：45° 単位）"
-
-#: src/studio/build_tools.rs
-msgid "Draw a cut right across the selected shapes · Alt for a straight cut (Shift: 45° steps)"
-msgstr "選択したシェイプを横切って切り線を描く · Alt で直線（Shift：45° 単位）"
+msgid "Draw a cut across the shape · {straight}: straight cut · {angle}: 45° steps"
+msgstr "図形を横切るように切断線を描く · {straight}: 直線切断 · {angle}: 45°刻み"
 
 #: src/studio/build_tools.rs
 msgid "Cut into {n} piece."
@@ -3098,8 +3094,8 @@ msgid "Select overlapping shapes first (V), then drag across their parts here"
 msgstr "先に重なったシェイプを選択（V）してから、ここで各部分をドラッグ"
 
 #: src/studio/build_tools.rs
-msgid "Drag across parts to make one shape of them · click a part to make it a shape of its own · Alt takes parts away"
-msgstr "部分をドラッグして 1 つのシェイプに · 部分をクリックして独立したシェイプに · Alt で部分を削除"
+msgid "Drag across parts to join · click a part to separate it · {subtract} takes parts away"
+msgstr "部分をなぞって結合 · クリックで分離 · {subtract} で部分を除去"
 
 #: src/studio/build_tools.rs
 msgid "Took those parts away."
@@ -3306,6 +3302,18 @@ msgid "The fabric to preview on, in that color (saved with the design; doesn't c
 msgstr "プレビューに使う生地（選んだ色で表示。デザインに保存され、ステッチは変わりません）"
 
 #: src/studio/column.rs
+msgid "Platform default"
+msgstr "プラットフォームの既定値"
+
+#: src/studio/column.rs
+msgid "Left click: corner; right click: curve"
+msgstr "左クリック：角、右クリック：曲線"
+
+#: src/studio/column.rs
+msgid "Left click: curve; Alt-click: corner; right click: finish"
+msgstr "左クリック：曲線、Altクリック：角、右クリック：終了"
+
+#: src/studio/column.rs
 msgid "Click one edge of the column, then the other: each pair is a stitch across it · click for a corner, right-click for a curve"
 msgstr "コラムの片方の端をクリックし、次にもう片方をクリックします。1 組ごとに横切るステッチになります · クリックでコーナー、右クリックでカーブ"
 
@@ -3414,6 +3422,34 @@ msgstr "今はしない"
 msgid "Show Log"
 msgstr "ログを表示"
 
+#: src/studio/curvature.rs
+msgid "Left click"
+msgstr "左クリック"
+
+#: src/studio/curvature.rs
+msgid "Alt + left click"
+msgstr "Alt + 左クリック"
+
+#: src/studio/curvature.rs
+msgid "Right click"
+msgstr "右クリック"
+
+#: src/studio/curvature.rs
+msgid "Place smooth point"
+msgstr "曲線点を配置"
+
+#: src/studio/curvature.rs
+msgid "Place corner point"
+msgstr "角点を配置"
+
+#: src/studio/curvature.rs
+msgid "Choosing an assigned click swaps the two controls."
+msgstr "割り当て済みのクリックを選ぶと、2つの操作が入れ替わります。"
+
+#: src/studio/curvature.rs
+msgid "{smooth}: smooth · {corner}: corner · Enter ends the line"
+msgstr "{smooth}：曲線 · {corner}：角 · Enterで線を終了"
+
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."
 msgstr "ポイントを追加しました。"
@@ -3493,7 +3529,7 @@ msgstr "角"
 msgid "Drag the corners."
 msgstr "角をドラッグします。"
 
-#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/simplify.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shortcuts.rs src/studio/simplify.rs
 msgid "Reset"
 msgstr "リセット"
 
@@ -4959,6 +4995,10 @@ msgstr "エージェントが作業中です：終わってから以前のチャ
 #: src/studio/history.rs
 msgid "This chat was with {agent}: {now} will start a new session from here."
 msgstr "このチャットは {agent} とのものでした：{now} でここから新しいセッションを始めます。"
+
+#: src/studio/lasso.rs
+msgid "Draw a loop to select · {add} adds · {subtract} takes away"
+msgstr "囲んで選択 · {add} で追加 · {subtract} で除外"
 
 #: src/studio/lasso.rs
 msgid "{n} needle point selected."
@@ -6781,6 +6821,10 @@ msgstr "ミシン"
 msgid "General"
 msgstr "一般"
 
+#: src/studio/settings.rs src/studio/shortcuts.rs
+msgid "Keyboard Shortcuts"
+msgstr "キーボードショートカット"
+
 #: src/studio/settings.rs
 msgid "Default: {name}"
 msgstr "デフォルト：{name}"
@@ -7718,8 +7762,8 @@ msgid_plural "{size} across · {n} points"
 msgstr[0] "直径 {size} · {n} 点"
 
 #: src/studio/shapes.rs
-msgid "Drag to draw · Option: from the center · Shift: square, circle, upright or 45° · arrow keys while dragging: sides or points · click to type a size"
-msgstr "ドラッグで描画 · Option：中心から · Shift：正方形、正円、垂直、45° · ドラッグ中に矢印キー：辺または点の数 · クリックでサイズを入力"
+msgid "Drag to draw · {center}: from the center · {constrain}: square, circle or 45° · arrows: sides or points · click to type a size"
+msgstr "ドラッグして描画 · {center}: 中心から · {constrain}: 正方形、円、45° · 矢印: 辺または点 · クリックでサイズ入力"
 
 #: src/studio/shapes.rs
 msgid "Drew a rectangle ({what})."
@@ -8067,6 +8111,74 @@ msgstr "お客様への一言を追加"
 #: src/studio/share.rs
 msgid "Link copied."
 msgstr "リンクをコピーしました。"
+
+#: src/studio/shortcuts.rs
+msgid "Tools"
+msgstr "ツール"
+
+#: src/studio/shortcuts.rs
+msgid "This key is reserved."
+msgstr "このキーは予約されています。"
+
+#: src/studio/shortcuts.rs
+msgid "Shortcut is already used by {action}."
+msgstr "このショートカットは既に{action}で使われています。"
+
+#: src/studio/shortcuts.rs
+msgid "Tool Controls"
+msgstr "ツール操作"
+
+#: src/studio/shortcuts.rs
+msgid "Search"
+msgstr "検索"
+
+#: src/studio/shortcuts.rs
+msgid "Reset All"
+msgstr "すべてリセット"
+
+#: src/studio/shortcuts.rs
+msgid "Click a shortcut to change it. Some system and contextual keys are reserved."
+msgstr "ショートカットをクリックして変更します。一部のシステムキーと操作用キーは予約されています。"
+
+#: src/studio/shortcuts.rs
+msgid "All"
+msgstr "すべて"
+
+#: src/studio/shortcuts.rs
+msgid "Press keys…"
+msgstr "キーを押す…"
+
+#: src/studio/shortcuts.rs
+msgid "No matching shortcuts"
+msgstr "該当するショートカットなし"
+
+#: src/studio/shortcuts.rs
+msgid "Add to selection"
+msgstr "選択に追加"
+
+#: src/studio/shortcuts.rs
+msgid "Remove from selection"
+msgstr "選択から除外"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain proportions or angle"
+msgstr "比率または角度を固定"
+
+#: src/studio/shortcuts.rs
+msgid "Draw from center"
+msgstr "中心から描画"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain cut to 45°"
+msgstr "切断角度を45°刻みに固定"
+
+#: src/studio/shortcuts.rs
+msgid "Straight cut"
+msgstr "直線切断"
+
+#: src/studio/shortcuts.rs
+msgid "Remove parts"
+msgstr "部分を除去"
 
 #: src/studio/simplify.rs
 msgid "Simplify Design"

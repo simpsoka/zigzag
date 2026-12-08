@@ -416,7 +416,7 @@ fn shortcut_command(key: Key, shift: bool) -> Option<(Action, commands::Sc, Vec<
         }
         None
     }
-    let want = commands::Sc { key, cmd: true, shift };
+    let want = commands::Sc { key, cmd: true, shift, alt: false };
     commands::menus()
         .into_iter()
         .find_map(|(title, entries)| walk(&mut vec![tr(title)], &entries, want))

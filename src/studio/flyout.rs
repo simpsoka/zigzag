@@ -148,7 +148,7 @@ struct Item {
     /// Its name, "Pen Tool", and its label on a button, "Pen".
     name: String,
     label: &'static str,
-    key: &'static str,
+    key: String,
     /// The one the slot shows.
     in_slot: bool,
     /// The tool in use.
@@ -187,7 +187,7 @@ impl Studio {
                     // (`ShapeKind::name` is also a key: translated here.)
                     name: tr!("{tool} Tool", tool = tr(k.name())),
                     label: tr(k.name()),
-                    key: k.key(),
+                    key: self.shortcut_label(crate::shortcuts::Target::Shape(k)),
                     in_slot: self.shapes.kind == k,
                     active: self.tool == Tool::Shape && self.shapes.kind == k,
                 })
@@ -195,11 +195,13 @@ impl Studio {
             _ => g
                 .tools()
                 .iter()
-                .map(|&(t, name, key, icon)| Item {
+                .map(|&(t, name, _, icon)| Item {
                     icon,
                     name: tr!("{tool} Tool", tool = trc("tool", name)),
                     label: trc("tool", name),
-                    key,
+                    key: self.shortcut_label(crate::shortcuts::Target::Action(
+                        crate::commands::Action::Tool(t),
+                    )),
                     in_slot: in_slot == t,
                     active: self.tool == t,
                 })
@@ -275,7 +277,7 @@ impl Studio {
             tr!(
                 "{tool} ({key}) · hold or right-click for the group",
                 tool = label,
-                key = item.key
+                key = &item.key
             )
         };
         let r = icon_button(ui, item.icon, label, item.active, 30.0).on_hover_text(tip);
@@ -715,7 +717,7 @@ impl Studio {
         let key = crate::commands::all_actions()
             .into_iter()
             .find(|(x, _, _)| *x == a)
-            .and_then(|(_, _, sc)| sc)
+            .and_then(|(_, _, sc)| self.shortcut_for_action(a, sc))
             .map(|sc| ui.ctx().format_shortcut(&sc.egui()))
             .unwrap_or_default();
         let current = self.action_checked(a).unwrap_or(false);

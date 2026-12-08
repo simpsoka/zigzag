@@ -1937,7 +1937,7 @@ msgstr "기타"
 msgid "ZigZag"
 msgstr "ZigZag"
 
-#: src/studio/support.rs
+#: src/studio/shortcuts.rs src/studio/support.rs
 msgid "System"
 msgstr "시스템"
 
@@ -2999,12 +2999,8 @@ msgid "How much of the hand's wobble is taken out"
 msgstr "손떨림을 얼마나 없앨지"
 
 #: src/studio/build_tools.rs
-msgid "Draw a cut right across a filled shape · Alt for a straight cut (Shift: 45° steps)"
-msgstr "채운 모양을 완전히 가로질러 자를 선 그리기 · Alt로 직선 자르기(Shift: 45° 단위)"
-
-#: src/studio/build_tools.rs
-msgid "Draw a cut right across the selected shapes · Alt for a straight cut (Shift: 45° steps)"
-msgstr "선택한 모양을 완전히 가로질러 자를 선 그리기 · Alt로 직선 자르기(Shift: 45° 단위)"
+msgid "Draw a cut across the shape · {straight}: straight cut · {angle}: 45° steps"
+msgstr "도형을 가로질러 자르기 · {straight}: 직선 자르기 · {angle}: 45° 단위"
 
 #: src/studio/build_tools.rs
 msgid "Cut into {n} piece."
@@ -3098,8 +3094,8 @@ msgid "Select overlapping shapes first (V), then drag across their parts here"
 msgstr "먼저 겹친 모양을 선택한(V) 다음 여기서 부분을 가로질러 드래그"
 
 #: src/studio/build_tools.rs
-msgid "Drag across parts to make one shape of them · click a part to make it a shape of its own · Alt takes parts away"
-msgstr "부분을 가로질러 드래그하면 하나의 모양으로 · 부분을 클릭하면 별도의 모양으로 · Alt를 누르면 부분 제거"
+msgid "Drag across parts to join · click a part to separate it · {subtract} takes parts away"
+msgstr "부분을 드래그하여 합치기 · 클릭하여 분리 · {subtract}로 부분 제거"
 
 #: src/studio/build_tools.rs
 msgid "Took those parts away."
@@ -3306,6 +3302,18 @@ msgid "The fabric to preview on, in that color (saved with the design; doesn't c
 msgstr "이 색으로 미리 볼 원단(디자인과 함께 저장되며 스티치는 바뀌지 않음)"
 
 #: src/studio/column.rs
+msgid "Platform default"
+msgstr "플랫폼 기본값"
+
+#: src/studio/column.rs
+msgid "Left click: corner; right click: curve"
+msgstr "왼쪽 클릭: 모서리, 오른쪽 클릭: 곡선"
+
+#: src/studio/column.rs
+msgid "Left click: curve; Alt-click: corner; right click: finish"
+msgstr "왼쪽 클릭: 곡선, Alt 클릭: 모서리, 오른쪽 클릭: 완료"
+
+#: src/studio/column.rs
 msgid "Click one edge of the column, then the other: each pair is a stitch across it · click for a corner, right-click for a curve"
 msgstr "컬럼의 한쪽 가장자리를 클릭한 다음 반대쪽을 클릭하세요. 한 쌍마다 가로지르는 스티치가 됩니다 · 클릭은 모퉁이, 오른쪽 클릭은 곡선"
 
@@ -3414,6 +3422,34 @@ msgstr "나중에"
 msgid "Show Log"
 msgstr "로그 보기"
 
+#: src/studio/curvature.rs
+msgid "Left click"
+msgstr "왼쪽 클릭"
+
+#: src/studio/curvature.rs
+msgid "Alt + left click"
+msgstr "Alt + 왼쪽 클릭"
+
+#: src/studio/curvature.rs
+msgid "Right click"
+msgstr "오른쪽 클릭"
+
+#: src/studio/curvature.rs
+msgid "Place smooth point"
+msgstr "곡선점 배치"
+
+#: src/studio/curvature.rs
+msgid "Place corner point"
+msgstr "모서리점 배치"
+
+#: src/studio/curvature.rs
+msgid "Choosing an assigned click swaps the two controls."
+msgstr "이미 지정된 클릭을 선택하면 두 조작이 서로 바뀝니다."
+
+#: src/studio/curvature.rs
+msgid "{smooth}: smooth · {corner}: corner · Enter ends the line"
+msgstr "{smooth}: 곡선 · {corner}: 모서리 · Enter로 선 완료"
+
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."
 msgstr "점을 추가했습니다."
@@ -3493,7 +3529,7 @@ msgstr "모퉁이"
 msgid "Drag the corners."
 msgstr "모퉁이를 드래그하세요."
 
-#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/simplify.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shortcuts.rs src/studio/simplify.rs
 msgid "Reset"
 msgstr "재설정"
 
@@ -4959,6 +4995,10 @@ msgstr "에이전트 작업 중: 끝나면 이전 채팅을 여십시오."
 #: src/studio/history.rs
 msgid "This chat was with {agent}: {now} will start a new session from here."
 msgstr "이 채팅은 {agent}와 나눈 것입니다. {now}에서 여기부터 새 세션을 시작합니다."
+
+#: src/studio/lasso.rs
+msgid "Draw a loop to select · {add} adds · {subtract} takes away"
+msgstr "둘러 그려 선택 · {add}로 추가 · {subtract}로 제외"
 
 #: src/studio/lasso.rs
 msgid "{n} needle point selected."
@@ -6781,6 +6821,10 @@ msgstr "자수기"
 msgid "General"
 msgstr "일반"
 
+#: src/studio/settings.rs src/studio/shortcuts.rs
+msgid "Keyboard Shortcuts"
+msgstr "키보드 단축키"
+
 #: src/studio/settings.rs
 msgid "Default: {name}"
 msgstr "기본값: {name}"
@@ -7718,8 +7762,8 @@ msgid_plural "{size} across · {n} points"
 msgstr[0] "지름 {size} · 꼭짓점 {n}개"
 
 #: src/studio/shapes.rs
-msgid "Drag to draw · Option: from the center · Shift: square, circle, upright or 45° · arrow keys while dragging: sides or points · click to type a size"
-msgstr "드래그하여 그리기 · Option: 중앙에서 · Shift: 정사각형, 원, 수직 또는 45° · 드래그 중 화살표 키: 변 또는 꼭짓점 수 · 클릭하여 크기 입력"
+msgid "Drag to draw · {center}: from the center · {constrain}: square, circle or 45° · arrows: sides or points · click to type a size"
+msgstr "드래그하여 그리기 · {center}: 중심에서 · {constrain}: 정사각형, 원 또는 45° · 화살표: 변 또는 점 · 클릭하여 크기 입력"
 
 #: src/studio/shapes.rs
 msgid "Drew a rectangle ({what})."
@@ -8067,6 +8111,74 @@ msgstr "고객에게 한 줄 추가"
 #: src/studio/share.rs
 msgid "Link copied."
 msgstr "링크를 복사했습니다."
+
+#: src/studio/shortcuts.rs
+msgid "Tools"
+msgstr "도구"
+
+#: src/studio/shortcuts.rs
+msgid "This key is reserved."
+msgstr "이 키는 예약되어 있습니다."
+
+#: src/studio/shortcuts.rs
+msgid "Shortcut is already used by {action}."
+msgstr "이 단축키는 이미 {action}에서 사용 중입니다."
+
+#: src/studio/shortcuts.rs
+msgid "Tool Controls"
+msgstr "도구 조작"
+
+#: src/studio/shortcuts.rs
+msgid "Search"
+msgstr "검색"
+
+#: src/studio/shortcuts.rs
+msgid "Reset All"
+msgstr "모두 초기화"
+
+#: src/studio/shortcuts.rs
+msgid "Click a shortcut to change it. Some system and contextual keys are reserved."
+msgstr "단축키를 클릭하여 변경하세요. 일부 시스템 및 편집 키는 예약되어 있습니다."
+
+#: src/studio/shortcuts.rs
+msgid "All"
+msgstr "모두"
+
+#: src/studio/shortcuts.rs
+msgid "Press keys…"
+msgstr "키를 누르세요…"
+
+#: src/studio/shortcuts.rs
+msgid "No matching shortcuts"
+msgstr "일치하는 단축키 없음"
+
+#: src/studio/shortcuts.rs
+msgid "Add to selection"
+msgstr "선택에 추가"
+
+#: src/studio/shortcuts.rs
+msgid "Remove from selection"
+msgstr "선택에서 제외"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain proportions or angle"
+msgstr "비율 또는 각도 제한"
+
+#: src/studio/shortcuts.rs
+msgid "Draw from center"
+msgstr "중심에서 그리기"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain cut to 45°"
+msgstr "절단 각도를 45° 단위로 제한"
+
+#: src/studio/shortcuts.rs
+msgid "Straight cut"
+msgstr "직선 자르기"
+
+#: src/studio/shortcuts.rs
+msgid "Remove parts"
+msgstr "부분 제거"
 
 #: src/studio/simplify.rs
 msgid "Simplify Design"

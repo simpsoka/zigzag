@@ -216,9 +216,12 @@ impl Studio {
                     }
                 }
                 menu_separator(ui);
-                let fit_key = ui
-                    .ctx()
-                    .format_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::Num0));
+                let fit_key = self
+                    .shortcut_for_action(crate::commands::Action::ZoomFit, Some(crate::commands::Sc {
+                        key: egui::Key::Num0, cmd: true, shift: false, alt: false,
+                    }))
+                    .map(|sc| ui.ctx().format_shortcut(&sc.egui()))
+                    .unwrap_or_default();
                 if menu_row(ui, RowIcon::None, tr("Zoom to Fit"), &fit_key, false, true).clicked() {
                     fit = true;
                     ui.close();

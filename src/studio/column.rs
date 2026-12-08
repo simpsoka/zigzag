@@ -117,6 +117,32 @@ fn column_from(pts: &[(P, bool)]) -> Option<P> {
 }
 
 impl Studio {
+    pub(crate) fn column_control_settings(&mut self, ui: &mut egui::Ui) {
+        let original = self.prefs.column_corner_first;
+        let profile = |mode| match mode {
+            None => tr("Platform default"),
+            Some(true) => "Wilcom / Hatch",
+            Some(false) => "Embrilliance",
+        };
+        egui::ComboBox::from_id_salt("column-clicks").width(180.0)
+            .selected_text(profile(self.prefs.column_corner_first))
+            .show_ui(ui, |ui| {
+                for mode in [None, Some(true), Some(false)] {
+                    ui.selectable_value(&mut self.prefs.column_corner_first, mode, profile(mode));
+                }
+            });
+        ui.add_space(8.0);
+        ui.label(if self.column_corner_first() { tr("Left click: corner; right click: curve") }
+            else { tr("Left click: curve; Alt-click: corner; right click: finish") });
+        if original != self.prefs.column_corner_first {
+            self.prefs.save();
+        }
+    }
+
+    fn column_corner_first(&self) -> bool {
+        self.prefs.column_corner_first.unwrap_or_else(corner_first)
+    }
+
     /// Canvas input and drawing for the Satin Column tool.
     pub fn column_canvas(
         &mut self,
@@ -126,7 +152,7 @@ impl Studio {
         rect: Rect,
     ) {
         self.snap_targets(None, false);
-        let wilcom = corner_first();
+        let wilcom = self.column_corner_first();
         let (pressed, down, alt, shift, press_pos, pos) = ui.input(|i| {
             (
                 i.pointer.primary_pressed(),
@@ -294,7 +320,7 @@ impl Studio {
     /// not the canvas's menu: Wilcom's curve point, or the end of a column
     /// begun with Embrilliance's clicks.
     pub(crate) fn column_right_click(&self) -> bool {
-        self.tool == Tool::Column && (corner_first() || !self.view_tools.column.pts.is_empty())
+        self.tool == Tool::Column && (self.column_corner_first() || !self.view_tools.column.pts.is_empty())
     }
 
     /// A new point of the column at `at` on screen, snapped: a corner in
@@ -437,6 +463,16 @@ mod tests {
     fn ladder(h: &Harness<'_, Studio>) -> [[Pos2; 2]; 3] {
         let c = h.state().canvas_rect.center();
         [-150.0, 0.0, 150.0].map(|x| [c + Vec2::new(x, -20.0), c + Vec2::new(x + 15.0, 20.0)])
+    }
+
+    #[test]
+    fn user_profile_overrides_platform_clicks() {
+        let mut h = studio_with(false);
+        h.state_mut().prefs.column_corner_first = Some(true);
+        let at = ladder(&h);
+        click(&mut h, at[0][0]);
+        right_click(&mut h, at[0][1]);
+        assert_eq!(h.state().view_tools.column.pts.iter().map(|p| p.1).collect::<Vec<_>>(), [true, false]);
     }
 
     #[test]

@@ -108,9 +108,10 @@ impl Studio {
             ));
         }
         let mode = ui.input(|i| {
-            if i.modifiers.alt {
+            let (add, subtract) = crate::shortcuts::modifier_pair(i.modifiers, self.prefs.lasso_swap);
+            if subtract {
                 Mode::Subtract
-            } else if i.modifiers.shift {
+            } else if add {
                 Mode::Add
             } else {
                 Mode::Set
@@ -129,10 +130,11 @@ impl Studio {
             // (Let go off the canvas, or the tool left mid-loop.)
             self.view_tools.lasso.clear();
         }
+        let (add, subtract) = crate::shortcuts::modifier_names(self.prefs.lasso_swap);
         self.hud(
             painter,
             rect,
-            "Draw a loop round points or objects to select them · Shift adds · Alt takes away",
+            &zigzag::tr!("Draw a loop to select · {add} adds · {subtract} takes away", add = add, subtract = subtract),
         );
     }
 
@@ -435,6 +437,26 @@ mod tests {
             P::new(b.min.x - by, b.min.y - by),
             P::new(b.max.x + by, b.max.y + by),
         )
+    }
+
+    #[test]
+    fn swapped_modifiers_add_and_remove_selection() {
+        let mut h = studio();
+        h.state_mut().prefs.lasso_swap = true;
+        let (sun, swoosh) = (named(&h, "sun"), named(&h, "swoosh"));
+        let (lo, hi) = around(&h, sun, 8.0);
+        lasso(&mut h, lo, hi);
+        let end = h.state().doc.edit_path(swoosh).unwrap()[0].anchors[0].p;
+        let (lo, hi) = (
+            P::new(end.x - 5.0, end.y - 5.0),
+            P::new(end.x + 5.0, end.y + 5.0),
+        );
+        with_mods(&mut h, egui::Modifiers::ALT, |h| lasso(h, lo, hi));
+        let sel = h.state().sel_indices();
+        assert!(sel.contains(&sun) && sel.contains(&swoosh));
+        let (lo, hi) = around(&h, sun, 8.0);
+        with_mods(&mut h, egui::Modifiers::SHIFT, |h| lasso(h, lo, hi));
+        assert_eq!(h.state().sel_indices(), vec![swoosh]);
     }
 
     #[test]

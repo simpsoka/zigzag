@@ -2995,6 +2995,9 @@ impl Studio {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
+        if self.settings_ui.open {
+            return;
+        }
         if (self.picker.is_some()
             || self.layout.offset_dialog.is_some()
             || self.previewing()
@@ -3783,7 +3786,7 @@ impl Studio {
         // (Nor while text is being typed on the canvas: there Space is a
         // space, and it neither pans nor plays.)
         let typing = ctx.egui_wants_keyboard_input() || self.lettering.typing.is_some();
-        let space_down = !typing && ctx.input(|i| i.key_down(Key::Space));
+        let space_down = !typing && !self.settings_ui.open && ctx.input(|i| i.key_down(Key::Space));
         // (Not while the pen is placing a point: there Space moves the point.)
         if space_down
             && self.space_pan.is_none()
@@ -3796,6 +3799,8 @@ impl Studio {
         if !space_down {
             if !typing
                 && self.space_pan == Some(false)
+                && !self.settings_ui.open
+                && !self.prefs.shortcuts.contains_key("PlayPause")
                 && self.action_enabled(crate::commands::Action::PlayPause)
             {
                 self.toggle_play();
@@ -4161,6 +4166,7 @@ impl Studio {
         // (Not a right-click that's the Satin Column tool's.)
         if resp.secondary_clicked()
             && !self.column_right_click()
+            && !self.curvature_right_click()
             && self.stitch_edit_index().is_none()
             && let Some(i) = self.hovered
             && !self.sel_indices().contains(&i)
@@ -4263,7 +4269,7 @@ impl Studio {
 
         // (Not when the right-click is the Satin Column tool's: a curve
         // point, or the end of the column.)
-        if !self.column_right_click() {
+        if !self.column_right_click() && !self.curvature_right_click() {
             resp.context_menu(|ui| {
                 ui.set_min_width(240.0);
                 ui.spacing_mut().item_spacing.y = 0.0;

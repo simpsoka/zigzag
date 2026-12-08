@@ -261,7 +261,7 @@ impl Studio {
         ui.vertical_centered(|ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
             ui.add_space(8.0);
-            for (t, label, key) in TOOLS {
+            for (t, label, _) in TOOLS {
                 // Groups: the Pen's (Pen, Add / Delete Anchor Point, Anchor
                 // Point) and the shapes', each in one slot with a flyout.
                 match t {
@@ -289,7 +289,13 @@ impl Studio {
                             self.tool == Tool::Rotate,
                             30.0,
                         )
-                        .on_hover_text(format!("{} (Shift+R)", trc("tool", "Rotate")));
+                        .on_hover_text(format!(
+                            "{} ({})",
+                            trc("tool", "Rotate"),
+                            self.shortcut_label(crate::shortcuts::Target::Action(Action::Tool(
+                                Tool::Rotate
+                            )))
+                        ));
                         if r.clicked() {
                             self.set_tool(Tool::Rotate);
                         }
@@ -319,7 +325,10 @@ impl Studio {
                 };
                 // (The names in `TOOLS`, translated here: see its note.)
                 let label = trc("tool", label);
-                let tip = format!("{label} ({})", key.name());
+                let tip = format!(
+                    "{label} ({})",
+                    self.shortcut_label(crate::shortcuts::Target::Action(Action::Tool(t)))
+                );
                 let r = icon_button(ui, icon, label, self.tool == t, 30.0).on_hover_text(tip);
                 if r.clicked() {
                     self.set_tool(t);

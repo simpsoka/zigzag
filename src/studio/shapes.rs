@@ -224,7 +224,8 @@ impl Studio {
         rect: Rect,
     ) {
         self.want_cursor(crate::cursors::Glyph::Cross(Some(self.shapes.kind.icon())));
-        let (shift, alt) = ui.input(|i| (i.modifiers.shift, i.modifiers.alt));
+        let (shift, alt) =
+            ui.input(|i| crate::shortcuts::modifier_pair(i.modifiers, self.prefs.shape_swap));
         self.snap_targets(None, false);
         if resp.drag_started_by(egui::PointerButton::Primary)
             && let Some(at) = ui.input(|i| i.pointer.press_origin())
@@ -301,7 +302,8 @@ impl Studio {
         self.hud(
             painter,
             rect,
-            tr("Drag to draw · Option: from the center · Shift: square, circle, upright or 45° · arrow keys while dragging: sides or points · click to type a size"),
+            &zigzag::tr!("Drag to draw · {center}: from the center · {constrain}: square, circle or 45° · arrows: sides or points · click to type a size",
+                center = crate::shortcuts::modifier_names(self.prefs.shape_swap).1, constrain = crate::shortcuts::modifier_names(self.prefs.shape_swap).0),
         );
         self.shape_options(ui.ctx(), ui.make_persistent_id("shape-options"), rect);
     }
@@ -377,10 +379,11 @@ impl Studio {
                             ui.spacing_mut().item_spacing.x = space::XS;
                             for k in KINDS {
                                 let name = tr(k.name());
-                                let tip = if k.key().is_empty() {
+                                let key = self.shortcut_label(crate::shortcuts::Target::Shape(k));
+                                let tip = if key.is_empty() {
                                     name.to_string()
                                 } else {
-                                    format!("{} ({})", name, k.key())
+                                    format!("{} ({})", name, key)
                                 };
                                 if icon_button(ui, k.icon(), name, self.shapes.kind == k, 26.0)
                                     .on_hover_text(tip)
@@ -601,6 +604,21 @@ mod tests {
             (b.center() - mid).len() < 1.0,
             "centered where the drag began"
         );
+    }
+
+    #[test]
+    fn swapped_shape_modifier_draws_a_square_from_a_corner() {
+        let mut h = studio();
+        h.state_mut().prefs.smart_guides = false;
+        h.state_mut().prefs.shape_swap = true;
+        h.key_press(Key::M);
+        h.run_steps(1);
+        let c = h.state().canvas_rect.center();
+        let s = h.state().view.scale;
+        h.event(egui::Event::ModifiersChanged(egui::Modifiers::ALT));
+        drag(&mut h, c, c + Vec2::new(10.0 * s, 4.0 * s));
+        let b = shape_bounds(&h.state().doc.shapes[0]);
+        assert!((b.width() - 100.0).abs() < 2.0 && (b.height() - 100.0).abs() < 2.0, "{b:?}");
     }
 
     #[test]

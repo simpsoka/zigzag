@@ -45,6 +45,97 @@ const BLUE: Color32 = Color32::from_rgb(40, 140, 255);
 const REACH: f32 = 5.0;
 const DRAG: f32 = 3.0;
 
+/// Pointer bindings are local to a drawing tool, not global commands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PointClick {
+    Left,
+    AltLeft,
+    Right,
+}
+
+impl PointClick {
+    const ALL: [Self; 3] = [Self::Left, Self::AltLeft, Self::Right];
+
+    fn id(self) -> &'static str {
+        match self {
+            Self::Left => "left",
+            Self::AltLeft => "alt_left",
+            Self::Right => "right",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Left => tr("Left click"),
+            Self::AltLeft => tr("Alt + left click"),
+            Self::Right => tr("Right click"),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PointClicks {
+    pub smooth: PointClick,
+    pub corner: PointClick,
+}
+
+impl Default for PointClicks {
+    fn default() -> Self {
+        Self {
+            smooth: PointClick::Left,
+            corner: PointClick::AltLeft,
+        }
+    }
+}
+
+impl PointClicks {
+    pub fn load(value: &serde_json::Value) -> Self {
+        let get = |key| {
+            PointClick::ALL
+                .into_iter()
+                .find(|c| value[key].as_str() == Some(c.id()))
+        };
+        match (get("smooth"), get("corner")) {
+            (Some(smooth), Some(corner)) if smooth != corner => Self { smooth, corner },
+            _ => Self::default(),
+        }
+    }
+
+    pub fn json(self) -> serde_json::Value {
+        serde_json::json!({"smooth": self.smooth.id(), "corner": self.corner.id()})
+    }
+
+    pub fn corner_for(self, click: PointClick) -> Option<bool> {
+        if self.smooth == click {
+            Some(false)
+        } else if self.corner == click {
+            Some(true)
+        } else {
+            None
+        }
+    }
+
+    pub fn primary(self, alt: bool) -> Option<bool> {
+        self.corner_for(if alt {
+            PointClick::AltLeft
+        } else {
+            PointClick::Left
+        })
+    }
+
+    fn assign(&mut self, corner: bool, click: PointClick) {
+        let (own, other) = if corner {
+            (&mut self.corner, &mut self.smooth)
+        } else {
+            (&mut self.smooth, &mut self.corner)
+        };
+        if *other == click {
+            *other = *own;
+        }
+        *own = click;
+    }
+}
+
 /// The path being drawn.
 #[derive(Default)]
 pub struct CurveDraw {
@@ -125,6 +216,34 @@ fn trace(sp: &SubPath, to: impl Fn(P) -> Pos2) -> Vec<Pos2> {
 
 impl Studio {
     /// Canvas input and drawing for the Curvature tool.
+    pub(crate) fn curvature_control_settings(&mut self, ui: &mut egui::Ui) {
+        let previous = self.prefs.curvature_clicks;
+        let mut clicks = previous;
+        for (corner, label) in [(false, tr("Place smooth point")), (true, tr("Place corner point"))] {
+            crate::shortcuts::control_row(ui, label, |ui, id| {
+                let current = if corner { clicks.corner } else { clicks.smooth };
+                egui::ComboBox::from_id_salt(("point-click", corner)).width(130.0)
+                    .selected_text(current.label()).show_ui(ui, |ui| {
+                        for click in PointClick::ALL {
+                            if ui.selectable_label(click == current, click.label()).clicked() {
+                                clicks.assign(corner, click);
+                            }
+                        }
+                    }).response.labelled_by(id);
+            });
+        }
+        ui.weak(tr("Choosing an assigned click swaps the two controls."));
+        if previous != clicks {
+            self.prefs.curvature_clicks = clicks;
+            self.prefs.save();
+        }
+    }
+
+    /// Whether the canvas right-click is assigned to a curvature point.
+    pub(crate) fn curvature_right_click(&self) -> bool {
+        self.tool == Tool::Curvature && self.prefs.curvature_clicks.corner_for(PointClick::Right).is_some()
+    }
+
     pub fn curvature_canvas(
         &mut self,
         ui: &egui::Ui,
@@ -146,6 +265,13 @@ impl Studio {
                 i.time,
             )
         });
+        let clicks = self.prefs.curvature_clicks;
+        let secondary = resp.secondary_clicked().then(|| clicks.corner_for(PointClick::Right)).flatten();
+        let right = secondary.is_some();
+        let corner = secondary.or_else(|| clicks.primary(alt));
+        let pressed = pressed || right;
+        let alt = alt && !right;
+        let press_pos = if right { pos } else { press_pos };
         // With no path being drawn, the selected object's is the tool's.
         if self.view_tools.curve.pts.is_empty()
             && self.curvature_edit(ui, resp, painter, rect)
@@ -180,8 +306,10 @@ impl Studio {
                 Some(i) => {
                     let d = &mut self.view_tools.curve;
                     d.current = Some(i);
-                    let close = !alt && i == 0 && closable(&d.pts);
-                    if alt {
+                    let close = !right && !alt && i == 0 && closable(&d.pts);
+                    if right {
+                        d.pts[i].1 = corner.unwrap();
+                    } else if alt {
                         d.pts[i].1 = !d.pts[i].1;
                     } else if close {
                         d.closed_at = Some((at, now + 0.4));
@@ -192,15 +320,16 @@ impl Studio {
                         self.finish_curvature(true);
                     }
                 }
-                None => {
+                None if corner.is_some() => {
                     let raw = self.view.to_design(rect, at);
                     let own: Vec<P> = self.view_tools.curve.pts.iter().map(|p| p.0).collect();
                     let q = self.snap_point(raw, own.last().copied(), shift, &own);
                     let d = &mut self.view_tools.curve;
-                    d.pts.push((q, alt));
+                    d.pts.push((q, corner.unwrap()));
                     d.current = Some(d.pts.len() - 1);
-                    d.placed = true;
+                    d.placed = !right;
                 }
+                None => {}
             }
         }
         // ---- A point being dragged: the whole curve follows.
@@ -246,18 +375,19 @@ impl Studio {
             && !down
             && over.is_none()
             && let Some(at) = hover
+            && let Some(corner) = clicks.primary(alt)
         {
             let raw = self.view.to_design(rect, at);
             let own: Vec<P> = self.view_tools.curve.pts.iter().map(|p| p.0).collect();
-            Some(self.snap_point(raw, own.last().copied(), shift, &own))
+            Some((self.snap_point(raw, own.last().copied(), shift, &own), corner))
         } else {
             None
         };
         let d = &self.view_tools.curve;
         let dragging = d.grab.is_some_and(|g| g.2);
         let mut shown = d.pts.clone();
-        if let Some(q) = preview_pt {
-            shown.push((q, alt));
+        if let Some(point) = preview_pt {
+            shown.push(point);
         }
         if shown.len() >= 2 {
             let line = trace(&bezier::curvature_spline(&shown, false), to);
@@ -285,6 +415,12 @@ impl Studio {
             Some(0) if closable(&d.pts) && !dragging => "o",
             _ => "~",
         }));
+        if clicks != PointClicks::default() {
+            let hint = zigzag::tr!("{smooth}: smooth · {corner}: corner · Enter ends the line",
+                smooth = clicks.smooth.label(), corner = clicks.corner.label());
+            self.hud(painter, rect, &hint);
+            return;
+        }
         self.hud(
             painter,
             rect,
@@ -353,6 +489,13 @@ impl Studio {
                 i.time,
             )
         });
+        let clicks = self.prefs.curvature_clicks;
+        let secondary = resp.secondary_clicked().then(|| clicks.corner_for(PointClick::Right)).flatten();
+        let right = secondary.is_some();
+        let corner = secondary.or_else(|| clicks.primary(alt));
+        let pressed = pressed || right;
+        let alt = alt && !right;
+        let press_pos = if right { pos } else { press_pos };
         let tol = f64::from(REACH) * 10.0 / self.view.scale as f64;
         // ---- A point held: it follows the pointer, and is kept when let go.
         if let Some(h) = &self.view_tools.curve.held {
@@ -435,7 +578,7 @@ impl Studio {
             .filter(|_| resp.hovered())
             .map(|at| (at, bezier::hit_anchor(mine, design(at), tol)));
         let closes =
-            |q: P| end.filter(|e| !alt && line_at != Some(e.0) && e.2 >= 3 && e.3.dist(q) <= tol);
+            |q: P| end.filter(|e| !right && !alt && line_at != Some(e.0) && e.2 >= 3 && e.3.dist(q) <= tol);
 
         // ---- Double-click a point: a corner, or smooth again. (Not the
         // double-click that closed the shape.)
@@ -479,7 +622,11 @@ impl Studio {
                 self.path_edit.selected = vec![(s, k)];
                 // (Alt-click an end of an open path: it's the current
                 // point, as it is, for the path to go on from.)
-                if alt && !bezier::open_end(&path[s], k) {
+                if right {
+                    if bezier::curvature_is_smooth(&path[s], k) == corner.unwrap() {
+                        self.curvature_toggle((s, k));
+                    }
+                } else if alt && !bezier::open_end(&path[s], k) {
                     self.curvature_toggle((s, k));
                 } else if !alt {
                     self.view_tools.curve.held = Some(Held {
@@ -494,7 +641,7 @@ impl Studio {
                     });
                 }
                 used = true;
-            } else if let Some((s, start, n, _)) = end {
+            } else if let Some((s, start, n, _)) = end && let Some(corner) = corner {
                 // On from the end that's current.
                 let sp = &path[s];
                 let own: Vec<P> = sp.anchors.iter().map(|a| a.p).collect();
@@ -502,13 +649,13 @@ impl Studio {
                 let q = self.snap_point(q, from, shift, &own);
                 let how = self.curvature_end_curve(uid, s, start, n);
                 let mut p = (*path).clone();
-                bezier::curvature_extend(&mut p[s], start, q, how, alt);
+                bezier::curvature_extend(&mut p[s], start, q, how, corner);
                 self.view_tools.curve.went_on = Some(Placed {
                     uid,
                     sub: s,
                     start,
                     anchors: n + 1,
-                    corner: alt,
+                    corner,
                 });
                 self.path_edit.selected = vec![(s, if start { 0 } else { n })];
                 self.commit_path(
@@ -520,6 +667,9 @@ impl Studio {
                 // On the outline: a new point, which a drag moves at once.
                 let mut p = (*path).clone();
                 if let Some(k) = bezier::curvature_insert(&mut p[s], a, t) {
+                    if clicks != PointClicks::default() && corner == Some(true) {
+                        p[s].anchors[k] = Anchor::corner(p[s].anchors[k].p);
+                    }
                     self.path_edit.selected = vec![(s, k)];
                     self.view_tools.curve.held = Some(Held {
                         path: p.clone(),
@@ -568,13 +718,14 @@ impl Studio {
             && !down
             && !on_point
             && let Some((at, _)) = over
+            && let Some(corner) = clicks.primary(alt)
         {
             let how = self.curvature_end_curve(uid, s, start, n);
             let mut sp = path[s].clone();
             let own: Vec<P> = sp.anchors.iter().map(|a| a.p).collect();
             let from = if start { own.first() } else { own.last() }.copied();
             let q = self.snap_point(design(at), from, shift, &own);
-            bezier::curvature_extend(&mut sp, start, q, how, alt);
+            bezier::curvature_extend(&mut sp, start, q, how, corner);
             let k = if start { 0 } else { n - 1 };
             let c = sp.cubic(k, k + 1);
             let line: Vec<Pos2> = bezier::sample(&c, 20)
@@ -592,6 +743,12 @@ impl Studio {
             _ if on_outline => "+",
             _ => "~",
         }));
+        if going.is_some() && clicks != PointClicks::default() {
+            let hint = zigzag::tr!("{smooth}: smooth · {corner}: corner · Enter ends the line",
+                smooth = clicks.smooth.label(), corner = clicks.corner.label());
+            self.hud(painter, rect, &hint);
+            return true;
+        }
         self.hud(
             painter,
             rect,
@@ -840,6 +997,57 @@ mod tests {
             c + Vec2::new(0.0, -80.0),
             c + Vec2::new(150.0, 60.0),
         ]
+    }
+
+    #[test]
+    fn pointer_bindings_swap_and_bad_values_restore_defaults() {
+        let mut clicks = PointClicks::default();
+        clicks.assign(true, PointClick::Left);
+        assert_eq!(clicks.smooth, PointClick::AltLeft);
+        assert_eq!(clicks.corner, PointClick::Left);
+        clicks.assign(false, PointClick::Right);
+        assert_eq!(clicks.corner_for(PointClick::Right), Some(false));
+        assert_eq!(PointClicks::load(&clicks.json()), clicks);
+        assert_eq!(
+            PointClicks::load(&serde_json::json!({"smooth":"left","corner":"left"})),
+            PointClicks::default()
+        );
+    }
+
+    #[test]
+    fn configured_mouse_buttons_place_corners_and_curves_without_opening_a_menu() {
+        let mut h = studio();
+        h.state_mut().prefs.curvature_clicks = PointClicks { smooth: PointClick::Right, corner: PointClick::Left };
+        // A secondary drag still pans, rather than placing a point.
+        let from = h.state().canvas_rect.center();
+        let to = from + Vec2::new(60.0, 40.0);
+        let center = h.state().view.center;
+        h.hover_at(from);
+        h.run_steps(1);
+        h.event(egui::Event::PointerButton { pos: from, button: egui::PointerButton::Secondary,
+            pressed: true, modifiers: egui::Modifiers::NONE });
+        h.run_steps(1);
+        h.hover_at(to);
+        h.run_steps(2);
+        h.event(egui::Event::PointerButton { pos: to, button: egui::PointerButton::Secondary,
+            pressed: false, modifiers: egui::Modifiers::NONE });
+        h.run_steps(2);
+        assert!(h.state().view_tools.curve.pts.is_empty());
+        assert_ne!(h.state().view.center, center);
+        let at = three(&h);
+        click(&mut h, at[0]);
+        h.hover_at(at[1]);
+        h.run_steps(1);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton { pos: at[1], button: egui::PointerButton::Secondary,
+                pressed, modifiers: egui::Modifiers::NONE });
+            h.run_steps(1);
+        }
+        click(&mut h, at[2]);
+        assert_eq!(h.state().view_tools.curve.pts.iter().map(|p| p.1).collect::<Vec<_>>(), [true, false, true]);
+        click(&mut h, at[0]);
+        assert_eq!(h.state().doc.shapes.len(), 1);
+        assert!(h.state().doc.edit_path(0).unwrap()[0].closed);
     }
 
     #[test]

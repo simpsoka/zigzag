@@ -1937,7 +1937,7 @@ msgstr "Başka bir şey"
 msgid "ZigZag"
 msgstr "ZigZag"
 
-#: src/studio/support.rs
+#: src/studio/shortcuts.rs src/studio/support.rs
 msgid "System"
 msgstr "Sistem"
 
@@ -3011,12 +3011,8 @@ msgid "How much of the hand's wobble is taken out"
 msgstr "Elin titremesinin ne kadarının giderileceği"
 
 #: src/studio/build_tools.rs
-msgid "Draw a cut right across a filled shape · Alt for a straight cut (Shift: 45° steps)"
-msgstr "Dolgulu bir şeklin tam üzerinden bir kesik çizin · Düz kesik için Alt (Shift: 45°’lik adımlar)"
-
-#: src/studio/build_tools.rs
-msgid "Draw a cut right across the selected shapes · Alt for a straight cut (Shift: 45° steps)"
-msgstr "Seçili şekillerin tam üzerinden bir kesik çizin · Düz kesik için Alt (Shift: 45°’lik adımlar)"
+msgid "Draw a cut across the shape · {straight}: straight cut · {angle}: 45° steps"
+msgstr "Şekil boyunca bir kesim çiz · {straight}: düz kesim · {angle}: 45° adımlar"
 
 #: src/studio/build_tools.rs
 msgid "Cut into {n} piece."
@@ -3113,8 +3109,8 @@ msgid "Select overlapping shapes first (V), then drag across their parts here"
 msgstr "Önce örtüşen şekilleri seçin (V), sonra burada parçalarının üzerinde sürükleyin"
 
 #: src/studio/build_tools.rs
-msgid "Drag across parts to make one shape of them · click a part to make it a shape of its own · Alt takes parts away"
-msgstr "Parçalardan tek şekil yapmak için üzerlerinde sürükleyin · bir parçayı ayrı şekil yapmak için tıklayın · Alt parçaları çıkarır"
+msgid "Drag across parts to join · click a part to separate it · {subtract} takes parts away"
+msgstr "Birleştirmek için parçaların üzerinden sürükle · ayırmak için tıkla · {subtract} parçaları kaldırır"
 
 #: src/studio/build_tools.rs
 msgid "Took those parts away."
@@ -3324,6 +3320,18 @@ msgid "The fabric to preview on, in that color (saved with the design; doesn't c
 msgstr "Önizlemenin bu renkteki kumaşı (tasarımla kaydedilir; dikişleri değiştirmez)"
 
 #: src/studio/column.rs
+msgid "Platform default"
+msgstr "Platform varsayılanı"
+
+#: src/studio/column.rs
+msgid "Left click: corner; right click: curve"
+msgstr "Sol tık: köşe; sağ tık: eğri"
+
+#: src/studio/column.rs
+msgid "Left click: curve; Alt-click: corner; right click: finish"
+msgstr "Sol tık: eğri; Alt-tık: köşe; sağ tık: bitir"
+
+#: src/studio/column.rs
 msgid "Click one edge of the column, then the other: each pair is a stitch across it · click for a corner, right-click for a curve"
 msgstr "Sütunun bir kenarına, sonra ötekine tıklayın: her çift, sütunu geçen bir dikiştir · köşe için tıklayın, eğri için sağ tıklayın"
 
@@ -3433,6 +3441,34 @@ msgstr "Şimdi Değil"
 msgid "Show Log"
 msgstr "Kaydı Göster"
 
+#: src/studio/curvature.rs
+msgid "Left click"
+msgstr "Sol tık"
+
+#: src/studio/curvature.rs
+msgid "Alt + left click"
+msgstr "Alt + sol tık"
+
+#: src/studio/curvature.rs
+msgid "Right click"
+msgstr "Sağ tık"
+
+#: src/studio/curvature.rs
+msgid "Place smooth point"
+msgstr "Eğri noktası yerleştir"
+
+#: src/studio/curvature.rs
+msgid "Place corner point"
+msgstr "Köşe noktası yerleştir"
+
+#: src/studio/curvature.rs
+msgid "Choosing an assigned click swaps the two controls."
+msgstr "Atanmış bir tıklamayı seçmek iki denetimi değiştirir."
+
+#: src/studio/curvature.rs
+msgid "{smooth}: smooth · {corner}: corner · Enter ends the line"
+msgstr "{smooth}: eğri · {corner}: köşe · Enter çizgiyi bitirir"
+
 #: src/studio/curvature.rs src/studio/path_edit.rs
 msgid "Added a point."
 msgstr "Nokta eklendi."
@@ -3515,7 +3551,7 @@ msgstr "Köşeler"
 msgid "Drag the corners."
 msgstr "Köşeleri sürükleyin."
 
-#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/simplify.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shortcuts.rs src/studio/simplify.rs
 msgid "Reset"
 msgstr "Sıfırla"
 
@@ -5000,6 +5036,10 @@ msgstr "Ajan çalışıyor: bitince önceki bir sohbeti açın."
 #: src/studio/history.rs
 msgid "This chat was with {agent}: {now} will start a new session from here."
 msgstr "Bu sohbet {agent} ile yapılmıştı: {now} buradan yeni bir oturum başlatacak."
+
+#: src/studio/lasso.rs
+msgid "Draw a loop to select · {add} adds · {subtract} takes away"
+msgstr "Seçmek için bir halka çiz · {add} ekler · {subtract} çıkarır"
 
 #: src/studio/lasso.rs
 msgid "{n} needle point selected."
@@ -6872,6 +6912,10 @@ msgstr "Makineler"
 msgid "General"
 msgstr "Genel"
 
+#: src/studio/settings.rs src/studio/shortcuts.rs
+msgid "Keyboard Shortcuts"
+msgstr "Klavye kısayolları"
+
 #: src/studio/settings.rs
 msgid "Default: {name}"
 msgstr "Varsayılan: {name}"
@@ -7812,8 +7856,8 @@ msgstr[0] "Çapı {size} · {n} köşe"
 msgstr[1] "Çapı {size} · {n} köşe"
 
 #: src/studio/shapes.rs
-msgid "Drag to draw · Option: from the center · Shift: square, circle, upright or 45° · arrow keys while dragging: sides or points · click to type a size"
-msgstr "Çizmek için sürükleyin · Option: merkezden · Shift: kare, daire, dik ya da 45° · sürüklerken ok tuşları: kenar ya da köşe sayısı · boyut yazmak için tıklayın"
+msgid "Drag to draw · {center}: from the center · {constrain}: square, circle or 45° · arrows: sides or points · click to type a size"
+msgstr "Çizmek için sürükle · {center}: merkezden · {constrain}: kare, daire veya 45° · oklar: kenarlar veya noktalar · boyut girmek için tıkla"
 
 #: src/studio/shapes.rs
 msgid "Drew a rectangle ({what})."
@@ -8163,6 +8207,74 @@ msgstr "Müşterin için bir satır ekle"
 #: src/studio/share.rs
 msgid "Link copied."
 msgstr "Bağlantı kopyalandı."
+
+#: src/studio/shortcuts.rs
+msgid "Tools"
+msgstr "Araçlar"
+
+#: src/studio/shortcuts.rs
+msgid "This key is reserved."
+msgstr "Bu tuş ayrılmıştır."
+
+#: src/studio/shortcuts.rs
+msgid "Shortcut is already used by {action}."
+msgstr "Kısayol zaten {action} tarafından kullanılıyor."
+
+#: src/studio/shortcuts.rs
+msgid "Tool Controls"
+msgstr "Araç denetimleri"
+
+#: src/studio/shortcuts.rs
+msgid "Search"
+msgstr "Ara"
+
+#: src/studio/shortcuts.rs
+msgid "Reset All"
+msgstr "Tümünü sıfırla"
+
+#: src/studio/shortcuts.rs
+msgid "Click a shortcut to change it. Some system and contextual keys are reserved."
+msgstr "Değiştirmek için bir kısayola tıklayın. Bazı sistem ve bağlam tuşları ayrılmıştır."
+
+#: src/studio/shortcuts.rs
+msgid "All"
+msgstr "Tümü"
+
+#: src/studio/shortcuts.rs
+msgid "Press keys…"
+msgstr "Tuşlara basın…"
+
+#: src/studio/shortcuts.rs
+msgid "No matching shortcuts"
+msgstr "Eşleşen kısayol yok"
+
+#: src/studio/shortcuts.rs
+msgid "Add to selection"
+msgstr "Seçime ekle"
+
+#: src/studio/shortcuts.rs
+msgid "Remove from selection"
+msgstr "Seçimden çıkar"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain proportions or angle"
+msgstr "Oranları veya açıyı sınırla"
+
+#: src/studio/shortcuts.rs
+msgid "Draw from center"
+msgstr "Merkezden çiz"
+
+#: src/studio/shortcuts.rs
+msgid "Constrain cut to 45°"
+msgstr "Kesimi 45° ile sınırla"
+
+#: src/studio/shortcuts.rs
+msgid "Straight cut"
+msgstr "Düz kesim"
+
+#: src/studio/shortcuts.rs
+msgid "Remove parts"
+msgstr "Parçaları kaldır"
 
 #: src/studio/simplify.rs
 msgid "Simplify Design"
