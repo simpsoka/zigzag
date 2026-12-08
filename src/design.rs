@@ -3150,10 +3150,10 @@ fn shape_runs(
                     Some((rings.clone(), *rule)),
                 );
             };
-            // Its rows, sewn anew over its frame as that is now: each
-            // line of them in its order, as manual stitches are.
-            let o = crate::photo::FlashOptions::of(p);
-            match crate::photo::picture(source).and_then(|pic| crate::photo::sew_frame(&pic, rings, *rule, &o)) {
+            // Its rows (or its one line, as Reef), sewn anew over its frame
+            // as that is now: each line of them in its order, as manual
+            // stitches are.
+            match crate::photo::picture(source).and_then(|pic| crate::photo::sew(&pic, rings, *rule, p)) {
                 Ok(lines) => {
                     let mut sr = ShapeRuns::new(
                         lines.into_iter().map(|l| vec![Piece::fixed(l)]).collect(),

@@ -903,7 +903,7 @@ impl super::Document {
             Some(edited) => edited.placed(shape.origin),
             None => {
                 let picture = crate::photo::picture(source)?;
-                crate::photo::sew_frame(&picture, rings, *rule, &crate::photo::FlashOptions::of(&shape.params))?
+                crate::photo::sew(&picture, rings, *rule, &shape.params)?
             }
         };
         let (uid, color, own) = (shape.uid, shape.color, shape.params.clone());

@@ -3531,7 +3531,7 @@ msgstr "Links zieht die Punkte heraus und die Seiten nach innen; rechts wölbt d
 msgid "Bloat"
 msgstr "Aufblasen"
 
-#: src/studio/distort.rs src/studio/trace_ui.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/trace_ui.rs
 msgid "Detail"
 msgstr "Detail"
 
@@ -4267,13 +4267,46 @@ msgstr "Abstand"
 msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
 msgstr "Wie weit innerhalb des Rands die Unterlage verläuft; 0 legt sie auf den Rand"
 
+#: src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui.rs
+msgid "Style"
+msgstr "Stil"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Flash"
+msgstr "Flash"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Reef"
+msgstr "Reef"
+
 #: src/studio/dock.rs
 msgid "Which way the rows run across the picture"
 msgstr "In welcher Richtung die Reihen über das Bild laufen"
 
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgctxt "photo"
+msgid "Line"
+msgstr "Linie"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Coral"
+msgstr "Koralle"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Maze"
+msgstr "Labyrinth"
+
 #: src/studio/dock.rs
 msgid "Closer rows show more of the picture, in more stitches"
 msgstr "Engere Reihen zeigen mehr vom Bild, mit mehr Stichen"
+
+#: src/studio/dock.rs
+msgid "Closer loops show more of the picture, in more stitches"
+msgstr "Engere Schlaufen zeigen mehr vom Bild, mit mehr Stichen"
+
+#: src/studio/dock.rs
+msgid "How much the picture's features stand out of the shading around them"
+msgstr "Wie stark sich die Merkmale des Bildes von den Schattierungen um sie herum abheben"
 
 #: src/studio/dock.rs src/studio/trace_ui.rs
 msgid "Contrast"
@@ -4462,10 +4495,6 @@ msgstr "Längere Stiche teilen, damit breite Säulen nicht hängen bleiben"
 #: src/studio/dock.rs
 msgid "Split length"
 msgstr "Teilungslänge"
-
-#: src/studio/dock.rs src/studio/lettering.rs
-msgid "Style"
-msgstr "Stil"
 
 #: src/studio/dock.rs
 msgid "Rings"
@@ -9327,6 +9356,10 @@ msgstr "Konnte seine Linie nicht erstellen: {error}"
 #: src/studio/trace_ui.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
 msgstr "Ein Garn in Reihen über das Foto: breit, wo es dunkel ist, eine einzelne Linie, wo es hell ist. Ändere die Größe oder diese Einstellungen im Bereich „Stich“, und es wird neu gestickt."
+
+#: src/studio/trace_ui.rs
+msgid "One thread wandering over the photo and never crossing itself: its loops close where it's dark, open where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
+msgstr "Ein Garn, das über das Foto wandert und sich nie kreuzt: enge Schlaufen, wo es dunkel ist, weite, wo es hell ist. Ändere die Größe oder diese Einstellungen im Bereich „Stich“, und es wird neu gestickt."
 
 #: src/studio/trace_ui.rs
 msgid "Pasted image"

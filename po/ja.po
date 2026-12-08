@@ -3509,7 +3509,7 @@ msgstr "左でポイントが外に、辺が内に寄ります。右で辺が外
 msgid "Bloat"
 msgstr "膨張"
 
-#: src/studio/distort.rs src/studio/trace_ui.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/trace_ui.rs
 msgid "Detail"
 msgstr "ディテール"
 
@@ -4234,13 +4234,46 @@ msgstr "内寄せ"
 msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
 msgstr "下縫いが縁からどれだけ内側を通るか。0 で縁の上"
 
+#: src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui.rs
+msgid "Style"
+msgstr "スタイル"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Flash"
+msgstr "Flash"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Reef"
+msgstr "Reef"
+
 #: src/studio/dock.rs
 msgid "Which way the rows run across the picture"
 msgstr "列が画像を横切る向き"
 
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgctxt "photo"
+msgid "Line"
+msgstr "線"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Coral"
+msgstr "サンゴ"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Maze"
+msgstr "迷路"
+
 #: src/studio/dock.rs
 msgid "Closer rows show more of the picture, in more stitches"
 msgstr "列を詰めるほど画像が細かく現れ、ステッチ数が増えます"
+
+#: src/studio/dock.rs
+msgid "Closer loops show more of the picture, in more stitches"
+msgstr "ループを詰めるほど画像が細かく現れ、ステッチ数が増えます"
+
+#: src/studio/dock.rs
+msgid "How much the picture's features stand out of the shading around them"
+msgstr "画像の特徴が周囲の陰影からどれだけ際立つか"
 
 #: src/studio/dock.rs src/studio/trace_ui.rs
 msgid "Contrast"
@@ -4429,10 +4462,6 @@ msgstr "これより長い針目を分割し、太いコラムが引っかから
 #: src/studio/dock.rs
 msgid "Split length"
 msgstr "分割の長さ"
-
-#: src/studio/dock.rs src/studio/lettering.rs
-msgid "Style"
-msgstr "スタイル"
 
 #: src/studio/dock.rs
 msgid "Rings"
@@ -9217,6 +9246,10 @@ msgstr "線を作成できませんでした：{error}"
 #: src/studio/trace_ui.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
 msgstr "1本の糸で写真を横切る列を縫います。暗いところは幅広く、明るいところは1本の線になります。サイズを変えるか、「ステッチ」パネルでこれらの設定を変えると、縫い直されます。"
+
+#: src/studio/trace_ui.rs
+msgid "One thread wandering over the photo and never crossing itself: its loops close where it's dark, open where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
+msgstr "1本の糸が交差せずに写真の上をさまよいます。暗いところはループが詰まり、明るいところは開きます。サイズを変えるか、「ステッチ」パネルでこれらの設定を変えると、縫い直されます。"
 
 #: src/studio/trace_ui.rs
 msgid "Pasted image"

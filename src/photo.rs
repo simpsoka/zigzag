@@ -19,6 +19,12 @@
 //! [`flash`] sews an image file straight to needle points (a machine
 //! file's worth, as [`crate::formats::read`] reads one): a design of
 //! manual stitches.
+//!
+//! Reef ([`reef`]) is a second way to sew the same picture: one line of
+//! running stitch that wanders over it. A photo object says which it's
+//! sewn as ([`Style`]), and [`sew`] sews it so.
+
+pub mod reef;
 
 use crate::document::references::ReferenceSource;
 use crate::formats::read::{StitchBlock, StitchFile};
@@ -116,6 +122,51 @@ impl FlashOptions {
             no_background: Some(self.remove_background),
             tolerance: self.remove_background.then_some(self.background_tolerance),
             ..Default::default()
+        }
+    }
+}
+
+/// Which way a photo is sewn: `style=flash`, `style=reef` in an id.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Style {
+    /// One thread in rows, wide where the picture is dark (see
+    /// [`FlashOptions`]): what a photo is unless it says otherwise.
+    #[default]
+    Flash,
+    /// One line of running stitch wandering over the picture, its loops
+    /// close where it's dark (see [`reef::ReefOptions`]).
+    Reef,
+}
+
+impl Style {
+    pub const ALL: [Style; 2] = [Style::Flash, Style::Reef];
+
+    pub fn parse(s: &str) -> Option<Style> {
+        match s {
+            "flash" => Some(Style::Flash),
+            "reef" => Some(Style::Reef),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Style::Flash => "flash",
+            Style::Reef => "reef",
+        }
+    }
+
+    /// The way a photo object with these settings is sewn.
+    pub fn of(p: &crate::params::Params) -> Style {
+        p.photo_style.unwrap_or_default()
+    }
+
+    /// How far apart its rows (or its loops) are until it's said, and
+    /// how close and how far they can be: what `s=` is to it, mm.
+    pub fn spacing(self) -> (f64, std::ops::RangeInclusive<f64>) {
+        match self {
+            Style::Flash => (FlashOptions::default().spacing_mm, SPACING_MM),
+            Style::Reef => (reef::ReefOptions::default().loop_mm, reef::LOOP_MM),
         }
     }
 }
@@ -404,6 +455,55 @@ impl Tone {
         Tone { w, h, v, width_mm, height_mm: width_mm * h as f64 / w as f64 }
     }
 
+    /// The picture with what's darker or lighter than its surroundings
+    /// (as far as `radius_mm` around) made more so, by `amount` (1 doubles
+    /// the difference): an eye stands out from the face it's in, where
+    /// the face's own shading would lose it.
+    pub fn emphasized(&self, radius_mm: f64, amount: f64) -> Tone {
+        if amount <= 0.0 {
+            return self.clone();
+        }
+        let (w, h) = (self.w, self.h);
+        let r = ((radius_mm / self.width_mm * w as f64).round() as usize).clamp(1, w.max(h));
+        // The surroundings: a box blur, across then down, twice over.
+        let pass = |v: &[f32], n: usize, stride: usize, lines: usize, step: usize| -> Vec<f32> {
+            let mut out = vec![0f32; v.len()];
+            for l in 0..lines {
+                let at = |i: usize| v[l * step + i * stride];
+                let mut sum = 0f32;
+                let mut count = 0usize;
+                for i in 0..r.min(n) {
+                    sum += at(i);
+                    count += 1;
+                }
+                for i in 0..n {
+                    if i + r < n {
+                        sum += at(i + r);
+                        count += 1;
+                    }
+                    if i > r {
+                        sum -= at(i - r - 1);
+                        count -= 1;
+                    }
+                    out[l * step + i * stride] = sum / count as f32;
+                }
+            }
+            out
+        };
+        let mut around = self.v.clone();
+        for _ in 0..2 {
+            around = pass(&around, w, 1, h, w);
+            around = pass(&around, h, w, w, 1);
+        }
+        let v = self
+            .v
+            .iter()
+            .zip(&around)
+            .map(|(&v, &a)| (v + (v - a) * amount as f32).clamp(0.0, 1.0))
+            .collect();
+        Tone { v, ..self.clone() }
+    }
+
     /// The darkness at a point of the sewn picture (mm from its top left).
     pub fn at(&self, x: f64, y: f64) -> f64 {
         // (A cell's value is its middle's.)
@@ -439,12 +539,21 @@ pub struct Picture {
     /// Its tones at the sizes it was last sewn, the latest last: what a
     /// change of angle or contrast is sewn from.
     toned: Mutex<Vec<([u64; 4], Arc<Toned>)>>,
+    /// Its last Reef lines (see [`reef`]), the latest last, each by the
+    /// size and settings it was sewn at: a plan that changes neither has
+    /// them as they are.
+    reefs: Mutex<Vec<(reef::Key, Arc<Lines>)>>,
 }
 
 impl Picture {
     /// A decoded image as rows read it.
     pub fn of(img: &Image) -> Picture {
-        Picture { size: img.size(), grid: Grid::of(img), toned: Mutex::new(Vec::new()) }
+        Picture {
+            size: img.size(),
+            grid: Grid::of(img),
+            toned: Mutex::new(Vec::new()),
+            reefs: Mutex::new(Vec::new()),
+        }
     }
 
     /// The picture at an embedded image's address (`data:image/…;base64,`).
@@ -681,6 +790,31 @@ impl Placed {
 /// shape has the picture upright over the whole of it, at the picture's
 /// own proportions, and sews what's inside it.
 pub fn sew_frame(picture: &Picture, rings: &[Polyline], rule: FillRule, o: &FlashOptions) -> Result<Vec<Polyline>> {
+    framed(picture, rings, rule, |size_mm, inside| Ok(Arc::new(picture.lines(size_mm, o, inside)?.0)))
+}
+
+/// A photo object's stitches by its settings `p`: over its frame as
+/// [`sew_frame`] has it, in the style it says ([`Style`]).
+pub fn sew(picture: &Picture, rings: &[Polyline], rule: FillRule, p: &crate::params::Params) -> Result<Vec<Polyline>> {
+    match Style::of(p) {
+        Style::Flash => sew_frame(picture, rings, rule, &FlashOptions::of(p)),
+        Style::Reef => {
+            let o = reef::ReefOptions::of(p);
+            framed(picture, rings, rule, |size_mm, inside| picture.reef(size_mm, &o, inside))
+        }
+    }
+}
+
+/// The picture's `lines` of sewing (asked for at the frame's size in mm,
+/// and for what's inside its outline where that's some other shape) laid
+/// over the frame `rings`: each line's needle points where the frame
+/// puts them, in the design's units.
+fn framed(
+    picture: &Picture,
+    rings: &[Polyline],
+    rule: FillRule,
+    lines: impl FnOnce((f64, f64), Option<&dyn Fn(f64, f64) -> bool>) -> Result<Arc<Lines>>,
+) -> Result<Vec<Polyline>> {
     let Some(Placed { corner, top, left, whole }) = Placed::over(rings, picture.aspect()) else {
         bail!("it has no frame");
     };
@@ -698,12 +832,12 @@ pub fn sew_frame(picture: &Picture, rings: &[Polyline], rule: FillRule, o: &Flas
     let place = |x: f64, y: f64| corner + top * (x / size_mm.0) + left * (y / size_mm.1);
     let outline = (!whole).then(|| Banded::new(rings, rule));
     let inside = |x: f64, y: f64| outline.as_ref().is_some_and(|b| b.inside(place(x, y)));
-    let (lines, _) = picture.lines(size_mm, o, outline.is_some().then_some(&inside as &dyn Fn(f64, f64) -> bool))?;
+    let lines = lines(size_mm, outline.is_some().then_some(&inside as &dyn Fn(f64, f64) -> bool))?;
     // Needle points sit on whole 0.1 mm units.
     let mut runs: Vec<Polyline> = Vec::with_capacity(lines.len());
-    for line in lines {
+    for line in lines.iter() {
         let mut run: Polyline = Vec::with_capacity(line.len());
-        for (x, y) in line {
+        for &(x, y) in line {
             let q = place(x, y);
             let p = P::new(q.x.round(), q.y.round());
             if run.last() != Some(&p) {
@@ -752,13 +886,19 @@ impl Mask {
 /// How much of what a row can cover its thread should (0: the least, a
 /// running stitch; 1: all of it) where the picture is `dark` (0 to 1).
 fn cover(dark: f64, o: &FlashOptions) -> f64 {
+    shade(dark, o.contrast, o.dark_fabric, o.gamma)
+}
+
+/// [`cover`], for any way of sewing a photo: `dark` with more or less
+/// `contrast`, turned round for dark cloth, and weighted by `gamma`.
+fn shade(dark: f64, contrast: f64, dark_fabric: bool, gamma: f64) -> f64 {
     // Contrast, about the middle.
-    let k = if o.contrast >= 0.0 { 1.0 + o.contrast / 50.0 } else { 1.0 + o.contrast / 125.0 };
+    let k = if contrast >= 0.0 { 1.0 + contrast / 50.0 } else { 1.0 + contrast / 125.0 };
     let dark = ((0.5 + (dark - 0.5) * k) / SOLID_FROM).clamp(0.0, 1.0);
-    let d = if o.dark_fabric { 1.0 - dark } else { dark };
+    let d = if dark_fabric { 1.0 - dark } else { dark };
     // The light the cloth should still show is the photo's, as the eye
     // has it (`gamma` of 1) or as it's reflected (2.2).
-    1.0 - (1.0 - d).powf(o.gamma.clamp(0.5, 3.0))
+    1.0 - (1.0 - d).powf(gamma.clamp(0.5, 3.0))
 }
 
 /// How a row is sewn where it should `cover` (see [`cover`]): how far the
@@ -1094,11 +1234,17 @@ pub fn flash_preview(picture: &Picture, o: &FlashOptions) -> Result<(Photo, Vec<
     }
     let size_mm = (o.width_mm, o.width_mm * picture.aspect());
     let (lines, rows) = picture.lines(size_mm, o, None)?;
+    Ok(photo_of(&lines, o.thread, rows, size_mm))
+}
+
+/// Lines of sewing (mm) as a [`Photo`] with no SVG yet, and its runs of
+/// needle points: a trim between one line and the next.
+fn photo_of(lines: &[Vec<(f64, f64)>], thread: [u8; 3], rows: usize, size_mm: (f64, f64)) -> (Photo, Vec<Vec<P>>) {
     // Needle points sit on whole 0.1 mm units.
     let mut runs: Vec<Vec<P>> = Vec::with_capacity(lines.len());
     for line in lines {
         let mut run: Vec<P> = Vec::with_capacity(line.len());
-        for (x, y) in line {
+        for &(x, y) in line {
             let p = P::new((x * 10.0).round(), (y * 10.0).round());
             if run.last() != Some(&p) {
                 run.push(p);
@@ -1112,28 +1258,31 @@ pub fn flash_preview(picture: &Picture, o: &FlashOptions) -> Result<(Photo, Vec<
     let trims = runs.len().saturating_sub(1);
     let photo = Photo {
         svg: String::new(),
-        thread: o.thread,
+        thread,
         stitches,
         rows,
         trims,
         width_mm: size_mm.0,
         height_mm: size_mm.1,
     };
-    Ok((photo, runs))
+    (photo, runs)
+}
+
+/// A photo's runs written into it as an SVG of manual stitches.
+fn with_svg((mut photo, runs): (Photo, Vec<Vec<P>>)) -> Photo {
+    let cut = (0..runs.len()).map(|i| i > 0).collect();
+    let file = StitchFile {
+        name: String::new(),
+        blocks: vec![StitchBlock { color: photo.thread, runs, trims: cut }],
+        notes: Vec::new(),
+    };
+    photo.svg = crate::formats::read::to_svg(&file);
+    photo
 }
 
 /// Sew `img` as Flash rows.
 pub fn flash(img: &Image, o: &FlashOptions) -> Result<Photo> {
-    let picture = Picture::of(img);
-    let (mut photo, runs) = flash_preview(&picture, o)?;
-    let cut = (0..runs.len()).map(|i| i > 0).collect();
-    let file = StitchFile {
-        name: String::new(),
-        blocks: vec![StitchBlock { color: o.thread, runs, trims: cut }],
-        notes: Vec::new(),
-    };
-    photo.svg = crate::formats::read::to_svg(&file);
-    Ok(photo)
+    Ok(with_svg(flash_preview(&Picture::of(img), o)?))
 }
 
 #[cfg(test)]

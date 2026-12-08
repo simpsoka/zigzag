@@ -20,7 +20,8 @@
 //!   w=MM       satin width (overrides stroke width)
 //!   border     satin on a filled shape follows its outline instead of filling it
 //!   spiral     contour fill as one spiral from the center (Ink/Stitch's circular fill)
-//!   style=S    satin top stitches: satin, s (S-stitch) or zigzag
+//!   style=S    satin top stitches: satin, s (S-stitch) or zigzag;
+//!              photo: flash (rows, the default) or reef (one wandering line)
 //!   colors=LIST  multicolor satin: thread colors across the column (RRGGBB+RRGGBB…)
 //!   sett=LIST  tartan stripes: COLOR:MM+COLOR:MM… (mirrored to a symmetric sett)
 //!   cell=MM    cross-stitch cell size
@@ -30,6 +31,10 @@
 //!   nobg       photo: the picture's background is left bare (nobg=0: sewn)
 //!   tol=N      photo: how unlike its edges the picture can be and still be
 //!              background, 0 to 1
+//!   detail=N   photo as reef: how much what stands out of its surroundings
+//!              is sharpened, 0 (as the picture) to 2
+//!   line=L     photo as reef: coral (short twigs, the default) or maze (long
+//!              winding passages)
 //!   fade=PCT   fill: the rows open up across the shape, to bare cloth at 100
 //!              (negative: from the other side)
 //!   ss=0|1     short stitches on tight satin curves
@@ -408,6 +413,16 @@ pub struct Params {
     /// 1 (see [`crate::photo::FlashOptions::background_tolerance`]).
     /// `tol=0.3`.
     pub tolerance: Option<f64>,
+    /// Which way a photo is sewn (see [`crate::photo::Style`]): unset,
+    /// in Flash rows. `style=reef` (`style=flash`: rows, said outright).
+    pub photo_style: Option<crate::photo::Style>,
+    /// A photo sewn as Reef: how much what's darker or lighter than its
+    /// surroundings is made more so, 0 to 2 (see
+    /// [`crate::photo::reef::ReefOptions::detail`]). `detail=1`.
+    pub detail: Option<f64>,
+    /// A photo sewn as Reef: its line in short twigs or long winding
+    /// passages. `line=maze` (`line=coral`: twigs, said outright).
+    pub line: Option<crate::photo::reef::Line>,
     /// The way the thread comes to this object from the one sewn before
     /// it in the same thread, drawn by hand: points (mm, the design's
     /// coordinates) it's sewn through with running stitches, in place of
@@ -864,6 +879,9 @@ impl Params {
             dark: child.dark.or(self.dark),
             no_background: child.no_background.or(self.no_background),
             tolerance: child.tolerance.or(self.tolerance),
+            photo_style: child.photo_style.or(self.photo_style),
+            detail: child.detail.or(self.detail),
+            line: child.line.or(self.line),
             // (An object's own: not every object of a group it's set on.)
             via: child.via.clone(),
             agent_set: child.agent_set,
@@ -1000,7 +1018,12 @@ impl Params {
             "lock" => self.lock = flag.filter(|&on| on),
             "keep" => self.keep = flag.filter(|&on| on),
             "spiral" => self.spiral = flag,
-            "style" => self.style = crate::stitch::satin::SatinStyle::parse(v),
+            // (A satin's top stitches, or the way a photo is sewn: each
+            // has its own words.)
+            "style" => match crate::photo::Style::parse(v) {
+                Some(st) => self.photo_style = Some(st),
+                None => self.style = crate::stitch::satin::SatinStyle::parse(v),
+            },
             "colors" => {
                 let cs: Option<Vec<[u8; 3]>> = v.split('+').map(parse_hex).collect();
                 self.colors = cs.filter(|c| !c.is_empty());
@@ -1041,6 +1064,8 @@ impl Params {
             }
             "nobg" => self.no_background = flag,
             "tol" => self.tolerance = num.map(|v| v.clamp(0.0, 1.0)),
+            "detail" => self.detail = num.map(|v| v.clamp(0.0, 2.0)),
+            "line" => self.line = crate::photo::reef::Line::parse(v),
             "join" => self.join = Join::parse(v),
             "step" => self.step = AppliqueStep::parse(v),
             "set" => self.agent_set = (v == "agent").then_some(true),
@@ -1197,6 +1222,15 @@ impl Params {
         }
         if let Some(tol) = self.tolerance {
             t.push(format!("tol={}", fmt_num(tol)));
+        }
+        if let Some(st) = self.photo_style {
+            t.push(format!("style={}", st.name()));
+        }
+        if let Some(d) = self.detail {
+            t.push(format!("detail={}", fmt_num(d)));
+        }
+        if let Some(l) = self.line {
+            t.push(format!("line={}", l.name()));
         }
         if let Some(via) = &self.via {
             t.push(if via.is_empty() {
@@ -1421,6 +1455,31 @@ mod tests {
         // Out of range, or not a number: within it, or not set.
         let r = Params::parse("contrast=250_tol=7_sews=sideways");
         assert_eq!((r.contrast, r.tolerance, r.dark), (Some(100.0), Some(1.0), None));
+    }
+
+    #[test]
+    fn a_photos_style_and_its_reef_settings_are_kept_in_the_name() {
+        use crate::photo::{Style, reef::Line};
+        let p = Params::parse("photo_style=reef_s=0.9_detail=1.5_line=maze_contrast=10");
+        assert_eq!((p.kind, p.photo_style), (Some(Kind::Photo), Some(Style::Reef)));
+        assert_eq!((p.spacing, p.detail, p.line), (Some(0.9), Some(1.5), Some(Line::Maze)));
+        let back = p.tokens().join("_");
+        assert_eq!(Params::parse(&back), p, "{back}");
+        // Rows, said outright where a group says otherwise.
+        let q = Params::parse("photo_style=flash_line=coral");
+        assert_eq!((q.photo_style, q.line), (Some(Style::Flash), Some(Line::Coral)));
+        assert_eq!(Params::parse(&q.tokens().join("_")), q);
+        let both = Params::parse("style=reef_line=maze_detail=2").merged(&q);
+        assert_eq!((both.photo_style, both.line, both.detail), (Some(Style::Flash), Some(Line::Coral), Some(2.0)));
+        // A satin's style is its own, said beside a photo's or alone.
+        let s = Params::parse("satin_style=zigzag");
+        assert_eq!((s.style, s.photo_style), (Some(crate::stitch::satin::SatinStyle::Zigzag), None));
+        let two = Params::parse("style=s_style=reef");
+        assert_eq!((two.style, two.photo_style), (Some(crate::stitch::satin::SatinStyle::SStitch), Some(Style::Reef)));
+        assert_eq!(Params::parse(&two.tokens().join("_")), two);
+        // Out of range, or no word for it: within it, or not set.
+        let r = Params::parse("detail=9_line=knots_style=plaid");
+        assert_eq!((r.detail, r.line, r.photo_style, r.style), (Some(2.0), None, None, None));
     }
 
     #[test]

@@ -1204,6 +1204,23 @@ mod fits {
         s.select_index(Some(0));
     }
 
+    /// A photo in the design, sewn as `said`, selected.
+    fn photo(s: &mut Studio, said: &zigzag::params::Params) {
+        use base64::Engine;
+        let png = vectorcraft_trace::Raster::from_fn(60, 40, |x, _| {
+            let v = if x < 30 { 20 } else { 235 };
+            [v, v, v, 255]
+        })
+        .encode_png();
+        let picture = format!(
+            "data:image/png;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(png)
+        );
+        let photo = s.doc.add_photo(picture.into(), (60., 40.), (0., 0.), said, [0x1d, 0x22, 0x38]).unwrap();
+        s.prefs.advanced = true;
+        s.select_index(Some(photo));
+    }
+
     fn scenes() -> Vec<Scene> {
         use crate::app::Tool;
         vec![
@@ -1214,22 +1231,13 @@ mod fits {
                 design(s, "badge.svg");
                 s.set_selection(&[0, 1]);
             }),
+            // (Its background left out, so every row it has shows.)
             ("a photo selected (Stitch)", |s| {
-                use base64::Engine;
-                let png = vectorcraft_trace::Raster::from_fn(60, 40, |x, _| {
-                    let v = if x < 30 { 20 } else { 235 };
-                    [v, v, v, 255]
-                })
-                .encode_png();
-                let picture = format!(
-                    "data:image/png;base64,{}",
-                    base64::engine::general_purpose::STANDARD.encode(png)
-                );
-                // (Its background left out, so every row it has shows.)
-                let said = zigzag::photo::FlashOptions { remove_background: true, ..Default::default() }.params();
-                let photo = s.doc.add_photo(picture.into(), (60., 40.), (0., 0.), &said, [0x1d, 0x22, 0x38]).unwrap();
-                s.prefs.advanced = true;
-                s.select_index(Some(photo));
+                photo(s, &zigzag::photo::FlashOptions { remove_background: true, ..Default::default() }.params())
+            }),
+            ("a photo sewn as Reef selected (Stitch)", |s| {
+                use zigzag::photo::reef::ReefOptions;
+                photo(s, &ReefOptions { remove_background: true, ..Default::default() }.params())
             }),
             ("lettering selected", |s| {
                 design(s, "lettering.svg");

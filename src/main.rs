@@ -60,22 +60,39 @@ enum Cmd {
     /// Sew a photo as it is, light and dark, where `convert` would trace
     /// it into flat shapes: one thread in rows across the picture, wide
     /// where the photo is dark and thinning to a running stitch where
-    /// it's light (Wilcom's Photo Flash). Output as for `convert`.
+    /// it's light (Wilcom's Photo Flash). With `--style reef`, one line
+    /// of running stitch wandering over the picture and never crossing
+    /// itself, its loops close where the photo is dark and open where
+    /// it's light (Wilcom's Reef PhotoStitch). Output as for `convert`.
     Photo {
         input: PathBuf,
         #[arg(short, long = "out", required = true)]
         out: Vec<PathBuf>,
+        /// How the photo is sewn: flash (in rows) or reef (in one
+        /// wandering line).
+        #[arg(long, value_name = "STYLE", default_value = "flash", value_parser = parse_photo_style)]
+        style: zigzag::photo::Style,
         /// Width of the sewn picture, mm. Default: as big as fits 80% of
         /// the hoop both ways.
         #[arg(long, value_name = "MM")]
         width: Option<f64>,
         /// Which way the rows run, degrees (0 = across, 90 = up and down).
+        /// Flash only.
         #[arg(long, value_name = "DEG", default_value_t = 0.0, allow_hyphen_values = true)]
         angle: f64,
-        /// How far apart the rows are, mm (0.8 to 4): closer shows more
-        /// of the photo, in more stitches.
-        #[arg(long, value_name = "MM", default_value_t = 1.6)]
-        spacing: f64,
+        /// How far apart the rows are, mm (0.8 to 4, 1.6 unless said), or
+        /// Reef's loops where the photo is darkest (0.6 to 3, 0.8 unless
+        /// said): closer shows more of the photo, in more stitches.
+        #[arg(long, value_name = "MM")]
+        spacing: Option<f64>,
+        /// Reef: how its line goes, coral (short twigs branching every
+        /// way) or maze (long winding passages).
+        #[arg(long, value_name = "LINE", default_value = "coral", value_parser = parse_reef_line)]
+        line: zigzag::photo::reef::Line,
+        /// Reef: how much the photo's features stand out of the shading
+        /// around them, 0 (as the photo) to 2.
+        #[arg(long, default_value_t = 1.0)]
+        detail: f64,
         /// Starker (to 100) or flatter (to -100) than the photo.
         #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         contrast: f64,
@@ -86,11 +103,11 @@ enum Cmd {
         /// Thread color, RRGGBB.
         #[arg(long, value_name = "RRGGBB")]
         thread: Option<String>,
-        /// The zigzag's spacing along a row, mm (a satin's).
+        /// The zigzag's spacing along a row, mm (a satin's). Flash only.
         #[arg(long, value_name = "MM", default_value_t = 0.45)]
         density: f64,
         /// How coverage follows the photo's darkness: 1 in proportion,
-        /// more sews the midtones heavier (to 3).
+        /// more sews the midtones heavier (to 3). Flash only.
         #[arg(long, default_value_t = 1.0)]
         gamma: f64,
         /// Leave the photo's background bare and sew its subject alone:
@@ -392,9 +409,12 @@ fn main() -> Result<()> {
         Cmd::Photo {
             input,
             out,
+            style,
             width,
             angle,
             spacing,
+            line,
+            detail,
             contrast,
             dark_fabric,
             thread,
@@ -405,9 +425,10 @@ fn main() -> Result<()> {
             hoop,
             settings,
         } => {
+            use zigzag::photo::{Style, reef};
             let mut o = zigzag::photo::FlashOptions {
                 angle,
-                spacing_mm: spacing,
+                spacing_mm: spacing.unwrap_or(Style::Flash.spacing().0),
                 contrast,
                 dark_fabric,
                 density_mm: density,
@@ -441,7 +462,25 @@ fn main() -> Result<()> {
                     None => settings.apply(Document::empty())?.settings.hoop,
                 }),
             };
-            let photo = zigzag::photo::flash(&img, &o)?;
+            let photo = match style {
+                Style::Flash => zigzag::photo::flash(&img, &o)?,
+                // (What the two have alike is said the same way.)
+                Style::Reef => reef::reef(
+                    &img,
+                    &reef::ReefOptions {
+                        width_mm: o.width_mm,
+                        loop_mm: spacing.unwrap_or(Style::Reef.spacing().0),
+                        contrast,
+                        dark_fabric,
+                        thread: o.thread,
+                        remove_background,
+                        background_tolerance,
+                        detail,
+                        winding: line.winding(),
+                        ..Default::default()
+                    },
+                )?,
+            };
             let name = input.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
             let doc = settings.apply(Document::from_svg(&photo.svg, &name, None)?)?;
             let hoop = hoop.unwrap_or(doc.settings.hoop);
@@ -449,10 +488,18 @@ fn main() -> Result<()> {
             for path in &out {
                 write_output(&doc, &d, path, hoop)?;
             }
-            eprintln!(
-                "photo: {:.1} × {:.1} mm, {} rows",
-                photo.width_mm, photo.height_mm, photo.rows
-            );
+            match style {
+                Style::Flash => eprintln!(
+                    "photo: {:.1} × {:.1} mm, {} rows",
+                    photo.width_mm, photo.height_mm, photo.rows
+                ),
+                Style::Reef => eprintln!(
+                    "photo: {:.1} × {:.1} mm, a {} line",
+                    photo.width_mm,
+                    photo.height_mm,
+                    line.name()
+                ),
+            }
             summary(&d);
             print_checks(&doc, &d, hoop);
         }
@@ -531,6 +578,16 @@ fn parse_hoop(v: &str) -> std::result::Result<(f64, f64), String> {
     zigzag::document::parse_hoop(v)
         .or_else(|| zigzag::document::parse_hoop(&square()?))
         .ok_or_else(|| "use WIDTHxHEIGHT in mm, e.g. 130x180, each side 10 to 1000".to_string())
+}
+
+/// `--style`, of a photo.
+fn parse_photo_style(v: &str) -> std::result::Result<zigzag::photo::Style, String> {
+    zigzag::photo::Style::parse(v).ok_or_else(|| "use flash or reef".to_string())
+}
+
+/// `--line`, of a photo sewn as Reef.
+fn parse_reef_line(v: &str) -> std::result::Result<zigzag::photo::reef::Line, String> {
+    zigzag::photo::reef::Line::parse(v).ok_or_else(|| "use coral or maze".to_string())
 }
 
 /// `--place`: `FILE`, or `FILE@X,Y` (mm from the hoop's center).
@@ -1037,6 +1094,28 @@ fn skitch(cmd: SkitchCmd, name: Option<String>, scan: u64) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A photo is sewn in rows unless Reef is asked for, each with its
+    /// own spacing when none is said.
+    #[test]
+    fn photo_takes_a_style_and_reefs_line() {
+        use zigzag::photo::{Style, reef::Line};
+        let parsed = |more: &[&str]| {
+            let args = ["zigzag", "photo", "in.png", "-o", "out.pes"].iter().chain(more).copied();
+            match Cli::try_parse_from(args).map(|c| c.cmd) {
+                Ok(Cmd::Photo { style, line, spacing, detail, .. }) => Ok((style, line, spacing, detail)),
+                Ok(_) => unreachable!(),
+                Err(e) => Err(e.to_string()),
+            }
+        };
+        assert_eq!(parsed(&[]).unwrap(), (Style::Flash, Line::Coral, None, 1.0));
+        assert_eq!(
+            parsed(&["--style", "reef", "--line", "maze", "--spacing", "1.2", "--detail", "0.5"]).unwrap(),
+            (Style::Reef, Line::Maze, Some(1.2), 0.5)
+        );
+        assert!(parsed(&["--style", "wave"]).unwrap_err().contains("use flash or reef"));
+        assert!(parsed(&["--line", "twig"]).unwrap_err().contains("use coral or maze"));
+    }
 
     #[test]
     fn machine_lines_says_nothing_extra_for_a_plain_profile() {

@@ -2,8 +2,9 @@
 //! traced into stitchable shapes (VectorCraft's Image Trace), with a live
 //! preview while you choose colours, size and how lines are sewn. A photo
 //! can be sewn as a photo instead ([`zigzag::photo`]): its light and dark
-//! in rows of one thread. It comes into the design as a photo object,
-//! its picture with it, to be resized and set otherwise there.
+//! in rows of one thread (Flash), or in one line wandering over it (Reef).
+//! It comes into the design as a photo object, its picture with it, to be
+//! resized and set otherwise there.
 
 use crate::app::Studio;
 use crate::theme::{self, space};
@@ -11,9 +12,10 @@ use eframe::egui::{self, Color32, Key, Vec2};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
-use zigzag::photo::{FlashOptions, LIGHT_THREAD, Photo};
+use zigzag::photo::reef::{self, ReefOptions};
+use zigzag::photo::{FlashOptions, LIGHT_THREAD, Photo, Style};
 use zigzag::trace::{Image, TraceOptions, Traced};
-use zigzag::{i18n::tr, tr, trn};
+use zigzag::{i18n::{tr, trc}, tr, trn};
 
 /// Open the trace as a new design, or place it in this one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,6 +54,9 @@ struct Want {
     opts: TraceOptions,
     use_threads: bool,
     flash: FlashOptions,
+    /// A photo sewn as Reef: the line's own settings, and what it shares
+    /// with the rows' (its width, its contrast, its cloth, its background).
+    reef: Option<ReefOptions>,
 }
 
 type Done = (u64, Result<(Made, egui::ColorImage), String>);
@@ -78,8 +83,12 @@ pub struct TraceUi {
     pub mode: Mode,
     /// For shapes; its width is the photo's too.
     pub opts: TraceOptions,
-    /// For a photo.
+    /// How a photo is sewn: in rows, or in one wandering line.
+    pub style: Style,
+    /// For a photo: what both ways of sewing one have, and the rows' own.
     pub flash: FlashOptions,
+    /// The line's own (the rest of it is as `flash` says: see [`Want`]).
+    pub reef: ReefOptions,
     /// Use the active palette's threads.
     pub use_threads: bool,
     /// Lock the height to the width (aspect kept): height from width.
@@ -102,11 +111,21 @@ impl TraceUi {
         if flash.dark_fabric {
             flash.thread = LIGHT_THREAD;
         }
+        let reef = (self.style == Style::Reef).then(|| ReefOptions {
+            width_mm: flash.width_mm,
+            contrast: flash.contrast,
+            dark_fabric: flash.dark_fabric,
+            thread: flash.thread,
+            remove_background: flash.remove_background,
+            background_tolerance: flash.background_tolerance,
+            ..self.reef.clone()
+        });
         Want {
             mode: self.mode,
             opts: self.opts.clone(),
             use_threads: self.use_threads,
             flash,
+            reef,
         }
     }
 }
@@ -269,25 +288,64 @@ fn embedded(bytes: &[u8], image: &Image) -> Arc<str> {
 
 /// The Photo side's options: `width_mm` wide (the shapes' width too),
 /// `aspect` times as tall.
-fn photo_options(ui: &mut egui::Ui, width_mm: &mut f64, fl: &mut FlashOptions, aspect: f64) {
+fn photo_options(
+    ui: &mut egui::Ui,
+    width_mm: &mut f64,
+    style: &mut Style,
+    fl: &mut FlashOptions,
+    rf: &mut ReefOptions,
+    aspect: f64,
+) {
     theme::form(ui, "photo-form", |f| {
+        f.row(tr("Style"), |ui, _| {
+            theme::segmented(
+                ui,
+                "photo-style",
+                style,
+                &[(Style::Flash, tr("Flash")), (Style::Reef, tr("Reef"))],
+            );
+        });
         f.row(tr("Width"), |ui, l| {
             ui.add(crate::units::drag_mm(width_mm, 5.0..=400.0, 0.5))
                 .labelled_by(l);
             theme::caption(ui, format!("× {}", crate::units::fmt_mm(*width_mm * aspect)));
         });
-        f.row(tr("Angle"), |ui, l| {
-            // (A bar and its value, as a fill's angle has in the Stitch panel.)
-            ui.add(egui::Slider::new(&mut fl.angle, -90.0..=90.0).show_value(false).step_by(1.0))
-                .labelled_by(l);
-            ui.add(egui::DragValue::new(&mut fl.angle).range(-90.0..=90.0).speed(1.0).fixed_decimals(0).suffix("°"));
-        });
-        // (As the Stitch panel has it: "Row spacing" was wider than the
-        // labels' column in four languages.)
-        f.row(tr("Spacing"), |ui, l| {
-            ui.add(crate::units::drag_mm(&mut fl.spacing_mm, zigzag::photo::SPACING_MM, 0.05))
-                .labelled_by(l);
-        });
+        match style {
+            Style::Flash => {
+                f.row(tr("Angle"), |ui, l| {
+                    // (A bar and its value, as a fill's angle has in the Stitch panel.)
+                    ui.add(egui::Slider::new(&mut fl.angle, -90.0..=90.0).show_value(false).step_by(1.0))
+                        .labelled_by(l);
+                    ui.add(egui::DragValue::new(&mut fl.angle).range(-90.0..=90.0).speed(1.0).fixed_decimals(0).suffix("°"));
+                });
+                // (As the Stitch panel has it: "Row spacing" was wider than the
+                // labels' column in four languages.)
+                f.row(tr("Spacing"), |ui, l| {
+                    ui.add(crate::units::drag_mm(&mut fl.spacing_mm, zigzag::photo::SPACING_MM, 0.05))
+                        .labelled_by(l);
+                });
+            }
+            Style::Reef => {
+                f.row(trc("photo", "Line"), |ui, _| {
+                    let mut line = reef::Line::of(rf.winding);
+                    if theme::segmented(
+                        ui,
+                        "photo-line",
+                        &mut line,
+                        &[(reef::Line::Coral, tr("Coral")), (reef::Line::Maze, tr("Maze"))],
+                    ) {
+                        rf.winding = line.winding();
+                    }
+                });
+                f.row(tr("Spacing"), |ui, l| {
+                    ui.add(crate::units::drag_mm(&mut rf.loop_mm, reef::LOOP_MM, 0.05))
+                        .labelled_by(l);
+                });
+                f.row(tr("Detail"), |ui, l| {
+                    ui.add(egui::Slider::new(&mut rf.detail, 0.0..=2.0).show_value(false)).labelled_by(l);
+                });
+            }
+        }
         f.row(tr("Contrast"), |ui, l| {
             ui.add(egui::Slider::new(&mut fl.contrast, -100.0..=100.0).show_value(false)).labelled_by(l);
         });
@@ -313,10 +371,15 @@ fn photo_options(ui: &mut egui::Ui, width_mm: &mut f64, fl: &mut FlashOptions, a
         }
     });
     ui.add_space(space::S);
-    theme::caption(
-        ui,
-        tr("One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."),
-    );
+    theme::caption(ui, photo_blurb(*style));
+}
+
+/// What the window says of a photo sewn this way, under its options.
+fn photo_blurb(style: Style) -> &'static str {
+    match style {
+        Style::Flash => tr("One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."),
+        Style::Reef => tr("One thread wandering over the photo and never crossing itself: its loops close where it's dark, open where it's light. Resize it or change these in the Stitch panel, and it's sewn again."),
+    }
 }
 
 impl Studio {
@@ -378,10 +441,12 @@ impl Studio {
             picture: Arc::default(),
             mode: Mode::Shapes,
             opts,
+            style: Style::default(),
             flash: FlashOptions {
                 dark_fabric: is_dark(self.doc.settings.cloth),
                 ..FlashOptions::default()
             },
+            reef: ReefOptions::default(),
             use_threads: false,
             aspect,
             result: None,
@@ -470,7 +535,10 @@ impl Studio {
                     }),
                 Mode::Photo => {
                     let pic = picture.get_or_init(|| zigzag::photo::Picture::of(&image));
-                    zigzag::photo::flash_preview(pic, &want.flash)
+                    match &want.reef {
+                        Some(reef) => reef::reef_preview(pic, reef),
+                        None => zigzag::photo::flash_preview(pic, &want.flash),
+                    }
                         .map_err(|e| format!("{e:#}"))
                         .and_then(|(p, runs)| {
                             let img = rasterize_photo(&runs, p.width_mm, p.height_mm, p.thread, PREVIEW)
@@ -649,7 +717,7 @@ impl Studio {
                         );
                         ui.add_space(space::S);
                         if t.mode == Mode::Photo {
-                            photo_options(ui, &mut t.opts.width_mm, &mut t.flash, t.aspect);
+                            photo_options(ui, &mut t.opts.width_mm, &mut t.style, &mut t.flash, &mut t.reef, t.aspect);
                             return;
                         }
                         let o = &mut t.opts;
@@ -757,11 +825,13 @@ impl Studio {
         // A photo comes in as an object that keeps its picture: the frame
         // it was sized to here, sewn as it was set here.
         if let Made::Photo(_) = made {
-            let flash = t.want().flash;
+            let want = t.want();
+            let flash = &want.flash;
+            let said = want.reef.as_ref().map_or_else(|| flash.params(), |reef| reef.params());
             let size = (flash.width_mm, flash.width_mm * t.aspect);
             let picture = embedded(&t.bytes, &t.image);
             let add = |d: &mut zigzag::document::Document| {
-                d.add_photo(picture, size, (0.0, 0.0), &flash.params(), flash.thread)
+                d.add_photo(picture, size, (0.0, 0.0), &said, flash.thread)
             };
             match target {
                 Target::Open => {
@@ -934,7 +1004,7 @@ mod tests {
             std::sync::OnceLock::new();
         // How far right of the window's Shapes | Photo choice its last
         // line starts, with every row there is above it.
-        let starts = |code: Option<&str>, mode: Mode| -> f32 {
+        let starts = |code: Option<&str>, (mode, style): (Mode, Style)| -> f32 {
             i18n::set_thread_language(None);
             let mut h = Harness::builder()
                 .with_size(Vec2::new(1400.0, 1000.0))
@@ -951,12 +1021,13 @@ mod tests {
             h.run_steps(2);
             let t = h.state_mut().trace.as_mut().unwrap();
             t.mode = mode;
+            t.style = style;
             t.opts.lines = true;
             t.flash.remove_background = true;
             h.run_steps(4);
             let last = match mode {
                 Mode::Shapes => tr("Flat logos trace best: a few solid colors, crisp edges. Photos are posterized."),
-                Mode::Photo => tr("One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."),
+                Mode::Photo => photo_blurb(style),
             };
             // (The choice's first: the status bar has a Shapes of its own,
             // lower down.)
@@ -969,7 +1040,7 @@ mod tests {
             i18n::set_thread_language(None);
             at
         };
-        for mode in [Mode::Shapes, Mode::Photo] {
+        for mode in [(Mode::Shapes, Style::Flash), (Mode::Photo, Style::Flash), (Mode::Photo, Style::Reef)] {
             let english = starts(None, mode);
             for l in i18n::LANGUAGES {
                 let at = starts(Some(l.code), mode);
@@ -1162,6 +1233,77 @@ mod tests {
         h.state_mut().pending_history = Some(crate::app::History::Undo);
         h.run_steps(2);
         assert_eq!(h.state().doc.shapes.len(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Reef is the photo's other style: chosen in the window, it has its
+    /// own rows there, and the object it opens as is sewn as the window
+    /// showed it, with the same rows in the Stitch panel.
+    #[test]
+    fn a_photo_opens_sewn_as_a_reef_line_when_thats_the_style_chosen() {
+        let dir = std::env::temp_dir().join(format!("tl-trace-reef-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let png = photo_png(&dir);
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        h.state_mut().open_image(&png, Target::Open);
+        wait_for_trace(&mut h);
+        h.get_by_label("Photo").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        let shown = |h: &Harness<'_, Studio>, row: &str| h.query_all_by_label(row).next().is_some();
+        let stitched = |h: &Harness<'_, Studio>| match &h.state().trace.as_ref().unwrap().result {
+            Some(Ok(Made::Photo(p))) => (p.stitches, p.trims, p.width_mm),
+            _ => panic!("not stitched as a photo"),
+        };
+        // In rows, until Reef is chosen.
+        assert_eq!(h.state().trace.as_ref().unwrap().style, Style::Flash);
+        assert!(shown(&h, "Angle") && !shown(&h, "Line") && !shown(&h, "Detail"));
+        let (rows, ..) = stitched(&h);
+        h.get_by_label("Reef").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        assert!(!shown(&h, "Angle") && shown(&h, "Line") && shown(&h, "Detail"));
+        let (coral, trims, width) = stitched(&h);
+        assert!(coral > 1000 && coral != rows, "{coral} stitches, {rows} in rows");
+        assert_eq!((trims, width), (0, h.state().trace.as_ref().unwrap().opts.width_mm));
+        // Its loops further apart are fewer stitches; as a maze, another line.
+        h.state_mut().trace.as_mut().unwrap().reef.loop_mm = 1.6;
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        let (fewer, ..) = stitched(&h);
+        assert!(fewer < coral * 3 / 4, "{fewer} of {coral}");
+        h.get_by_label("Maze").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        let (maze, ..) = stitched(&h);
+        assert_ne!(maze, fewer);
+        h.get_by_label("Open").click();
+        h.run_steps(3);
+        assert!(h.state().trace.is_none());
+        {
+            let doc = &h.state().doc;
+            assert_eq!(doc.shapes.len(), 1);
+            let p = &doc.shapes[0].params;
+            assert_eq!(p.kind, Some(zigzag::params::Kind::Photo));
+            assert_eq!((Style::of(p), p.spacing, p.line), (Style::Reef, Some(1.6), Some(reef::Line::Maze)));
+        }
+        // Sewn as the window showed it: one line, no trims.
+        h.state_mut().plan_now();
+        let d = h.state().design.clone();
+        assert_eq!((d.blocks.len(), d.trim_count()), (1, 0));
+        assert!(d.stitch_count().abs_diff(maze) < 20, "{} for {maze}", d.stitch_count());
+        // Selected, the Stitch panel has the window's rows for it.
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(3);
+        for row in ["Style", "Line", "Spacing", "Detail", "Contrast", "Fabric", "Remove background"] {
+            assert!(shown(&h, row), "{row}");
+        }
+        assert!(!shown(&h, "Angle"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

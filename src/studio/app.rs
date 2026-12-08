@@ -4817,10 +4817,13 @@ pub(crate) enum Setting {
     Sews,
     Background,
     Tolerance,
+    PhotoStyle,
+    Detail,
+    Line,
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 28] = [
+    pub(crate) const ALL: [Setting; 31] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
@@ -4849,6 +4852,9 @@ impl Setting {
         Setting::Sews,
         Setting::Background,
         Setting::Tolerance,
+        Setting::PhotoStyle,
+        Setting::Detail,
+        Setting::Line,
     ];
 
     /// Whether `a` and `b`, of one stitch type, are sewn with different
@@ -4860,18 +4866,25 @@ impl Setting {
         let kind = p.kind.unwrap_or(Kind::Fill);
         let filled = |s: &Shape| matches!(s.geometry, Geometry::Fill { .. });
         let both = |has: &dyn Fn(&Shape) -> bool| has(a) && has(b);
-        // (A satin's spacing unless it's said goes by how wide it is.)
+        // (A photo's, as it's sewn: what isn't said is as it comes in. The
+        // two ways of sewing one have what they share in the same settings.)
+        use zigzag::photo::{FlashOptions, Style, reef::ReefOptions};
+        let (flash, other) = (FlashOptions::of(p), FlashOptions::of(q));
+        let (reef, other_reef) = (ReefOptions::of(p), ReefOptions::of(q));
+        let style = Style::of(p);
+        // (What only one way of sewing a photo has, where both are sewn so.)
+        let photos = |st: Style| kind == Kind::Photo && style == st && Style::of(q) == st;
+        // (A satin's spacing unless it's said goes by how wide it is; rows
+        // across a photo and loops over one aren't the same distance.)
         let spacing = match kind {
             Kind::Fill | Kind::Tartan => Some(f.fill_spacing),
             Kind::Contour => Some(defaults::CONTOUR_SPACING),
             Kind::Blanket => Some(defaults::BLANKET_SPACING),
             Kind::Meander => Some(defaults::MEANDER_SPACING),
             Kind::Ripple => Some(defaults::RIPPLE_SPACING),
-            Kind::Photo => Some(zigzag::photo::FlashOptions::default().spacing_mm),
+            Kind::Photo => Some(style.spacing().0),
             _ => None,
         };
-        // (A photo's, as it's sewn: what isn't said is as it comes in.)
-        let (flash, other) = (zigzag::photo::FlashOptions::of(p), zigzag::photo::FlashOptions::of(q));
         let width = |s: &Shape| {
             s.params.width.unwrap_or(match kind {
                 Kind::Blanket => defaults::BLANKET_WIDTH,
@@ -4892,8 +4905,13 @@ impl Setting {
             _ => None,
         };
         match self {
-            Setting::Angle => p.fill_angle() != q.fill_angle(),
-            Setting::Spacing => p.spacing.or(spacing) != q.spacing.or(spacing),
+            Setting::Angle => {
+                (kind != Kind::Photo || photos(Style::Flash)) && p.fill_angle() != q.fill_angle()
+            }
+            Setting::Spacing => {
+                (kind != Kind::Photo || photos(style))
+                    && p.spacing.or(spacing) != q.spacing.or(spacing)
+            }
             Setting::Len => p.len.unwrap_or(len) != q.len.unwrap_or(len),
             Setting::Pull => p.pull.unwrap_or(pull) != q.pull.unwrap_or(pull),
             Setting::Repeats => p.run_repeats() != q.run_repeats(),
@@ -4940,6 +4958,9 @@ impl Setting {
                     && other.remove_background
                     && flash.background_tolerance != other.background_tolerance
             }
+            Setting::PhotoStyle => kind == Kind::Photo && style != Style::of(q),
+            Setting::Detail => photos(Style::Reef) && reef.detail != other_reef.detail,
+            Setting::Line => photos(Style::Reef) && reef.winding != other_reef.winding,
         }
     }
 }
@@ -5051,11 +5072,24 @@ pub(crate) fn share_changes_with(
         };
     }
     share!(
-        angle: Angle, spacing: Spacing, len: Len, pull: Pull, underlay_inset: UnderlayInset, repeats: Repeats,
+        angle: Angle, len: Len, pull: Pull, underlay_inset: UnderlayInset, repeats: Repeats,
         short_stitches: ShortStitches, split: Split, lean: Lean, even: Even, spiral: Spiral,
         style: Style, colors: Colors, sett: Sett, cell: Cell, fade: Fade,
-        contrast: Contrast, dark: Sews, no_background: Background, tolerance: Tolerance
+        contrast: Contrast, dark: Sews, no_background: Background, tolerance: Tolerance,
+        detail: Detail, line: Line
     );
+    // A photo sewn another way takes that way's spacing with it: rows
+    // across it aren't as far apart as loops over it. (One that was sewn
+    // that way already keeps its own.)
+    let style = zigzag::photo::Style::of;
+    if style(now) != style(was) || set == Some(Setting::PhotoStyle) {
+        if style(p) != style(now) {
+            p.spacing = now.spacing;
+        }
+        p.photo_style = now.photo_style;
+    } else {
+        share!(spacing: Spacing);
+    }
     // (A line drawn across it for its rows to follow is each one's own;
     // an angle set in its place is all of theirs.)
     if was.guide.is_some() && now.guide.is_none() {
@@ -7482,8 +7516,18 @@ mod tests {
         let motif = Params { motif: line.clone(), ..of(Kind::Fill) };
         let (fill, satin) = (of(Kind::Fill), of(Kind::Satin));
         let border = Params { border: Some(true), ..satin.clone() };
+        let photo = of(Kind::Photo);
+        let reef = Params { photo_style: Some(zigzag::photo::Style::Reef), ..photo.clone() };
         use Setting as S;
         let cases = [
+            (S::PhotoStyle, &photo, reef.clone()),
+            (S::PhotoStyle, &photo, Params { spacing: Some(1.2), ..reef.clone() }),
+            (S::Angle, &photo, Params { angle: Some(30.0), ..photo.clone() }),
+            (S::Spacing, &photo, Params { spacing: Some(2.0), ..photo.clone() }),
+            (S::Spacing, &reef, Params { spacing: Some(1.2), ..reef.clone() }),
+            (S::Contrast, &reef, Params { contrast: Some(30.0), ..reef.clone() }),
+            (S::Detail, &reef, Params { detail: Some(0.5), ..reef.clone() }),
+            (S::Line, &reef, Params { line: Some(zigzag::photo::reef::Line::Maze), ..reef.clone() }),
             (S::Angle, &fill, Params { angle: Some(30.0), ..fill.clone() }),
             (S::Spacing, &fill, Params { spacing: Some(0.7), ..fill.clone() }),
             (S::Spacing, &satin, Params { spacing: Some(f.satin_spacing), ..satin.clone() }),

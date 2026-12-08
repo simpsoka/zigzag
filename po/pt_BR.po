@@ -3531,7 +3531,7 @@ msgstr "À esquerda, os pontos saem e os lados entram; à direita, os lados infl
 msgid "Bloat"
 msgstr "Inflar"
 
-#: src/studio/distort.rs src/studio/trace_ui.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/trace_ui.rs
 msgid "Detail"
 msgstr "Detalhe"
 
@@ -4267,13 +4267,46 @@ msgstr "Recuo"
 msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
 msgstr "Quanto o reforço fica para dentro da borda; 0 põe o reforço na borda"
 
+#: src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui.rs
+msgid "Style"
+msgstr "Estilo"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Flash"
+msgstr "Flash"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Reef"
+msgstr "Reef"
+
 #: src/studio/dock.rs
 msgid "Which way the rows run across the picture"
 msgstr "Em que direção as fileiras atravessam a imagem"
 
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgctxt "photo"
+msgid "Line"
+msgstr "Traço"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Coral"
+msgstr "Coral"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Maze"
+msgstr "Labirinto"
+
 #: src/studio/dock.rs
 msgid "Closer rows show more of the picture, in more stitches"
 msgstr "Fileiras mais próximas mostram mais da imagem, com mais pontos"
+
+#: src/studio/dock.rs
+msgid "Closer loops show more of the picture, in more stitches"
+msgstr "Voltas mais próximas mostram mais da imagem, com mais pontos"
+
+#: src/studio/dock.rs
+msgid "How much the picture's features stand out of the shading around them"
+msgstr "Quanto os detalhes da imagem se destacam do sombreado em volta"
 
 #: src/studio/dock.rs src/studio/trace_ui.rs
 msgid "Contrast"
@@ -4462,10 +4495,6 @@ msgstr "Divide pontos mais longos que isto para que colunas largas não enrosque
 #: src/studio/dock.rs
 msgid "Split length"
 msgstr "Compr. de divisão"
-
-#: src/studio/dock.rs src/studio/lettering.rs
-msgid "Style"
-msgstr "Estilo"
 
 #: src/studio/dock.rs
 msgid "Rings"
@@ -9327,6 +9356,10 @@ msgstr "Não foi possível criar o traço: {error}"
 #: src/studio/trace_ui.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
 msgstr "Uma só linha em fileiras ao longo da foto: larga onde a foto é escura, um traço único onde é clara. Redimensione-a ou altere estes ajustes no painel Ponto, e ela é bordada de novo."
+
+#: src/studio/trace_ui.rs
+msgid "One thread wandering over the photo and never crossing itself: its loops close where it's dark, open where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
+msgstr "Uma só linha que passeia pela foto sem nunca se cruzar: voltas próximas onde a foto é escura, abertas onde é clara. Redimensione-a ou altere estes ajustes no painel Ponto, e ela é bordada de novo."
 
 #: src/studio/trace_ui.rs
 msgid "Pasted image"

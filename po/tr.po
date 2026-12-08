@@ -3531,7 +3531,7 @@ msgstr "Sol, noktaları dışarı ve kenarları içeri çeker; sağ, kenarları 
 msgid "Bloat"
 msgstr "Şişir"
 
-#: src/studio/distort.rs src/studio/trace_ui.rs
+#: src/studio/distort.rs src/studio/dock.rs src/studio/trace_ui.rs
 msgid "Detail"
 msgstr "Ayrıntı"
 
@@ -4267,13 +4267,46 @@ msgstr "İç pay"
 msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
 msgstr "Alt dikişin kenardan ne kadar içeriden geçtiği; 0 kenarın üstüne koyar"
 
+#: src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui.rs
+msgid "Style"
+msgstr "Stil"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Flash"
+msgstr "Flash"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Reef"
+msgstr "Reef"
+
 #: src/studio/dock.rs
 msgid "Which way the rows run across the picture"
 msgstr "Sıraların resim boyunca hangi yönde ilerlediği"
 
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgctxt "photo"
+msgid "Line"
+msgstr "Çizgi"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Coral"
+msgstr "Mercan"
+
+#: src/studio/dock.rs src/studio/trace_ui.rs
+msgid "Maze"
+msgstr "Labirent"
+
 #: src/studio/dock.rs
 msgid "Closer rows show more of the picture, in more stitches"
 msgstr "Daha sık sıralar resmi daha çok gösterir, daha fazla dikişle"
+
+#: src/studio/dock.rs
+msgid "Closer loops show more of the picture, in more stitches"
+msgstr "Daha sık kıvrımlar resmi daha çok gösterir, daha fazla dikişle"
+
+#: src/studio/dock.rs
+msgid "How much the picture's features stand out of the shading around them"
+msgstr "Resmin ayrıntılarının çevrelerindeki gölgelemeden ne kadar öne çıktığı"
 
 #: src/studio/dock.rs src/studio/trace_ui.rs
 msgid "Contrast"
@@ -4462,10 +4495,6 @@ msgstr "Geniş sütunlar takılmasın diye bundan uzun dikişleri böl"
 #: src/studio/dock.rs
 msgid "Split length"
 msgstr "Bölme uzunluğu"
-
-#: src/studio/dock.rs src/studio/lettering.rs
-msgid "Style"
-msgstr "Stil"
 
 #: src/studio/dock.rs
 msgid "Rings"
@@ -9327,6 +9356,10 @@ msgstr "Çizgisi oluşturulamadı: {error}"
 #: src/studio/trace_ui.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
 msgstr "Fotoğraf boyunca sıralar halinde tek iplik: koyu yerlerde geniş, açık yerlerde tek çizgi. Boyutunu veya bu ayarları Dikiş panelinde değiştirin, yeniden işlenir."
+
+#: src/studio/trace_ui.rs
+msgid "One thread wandering over the photo and never crossing itself: its loops close where it's dark, open where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
+msgstr "Fotoğrafın üzerinde dolaşan ve kendini hiç kesmeyen tek iplik: koyu yerlerde sık, açık yerlerde seyrek kıvrımlar. Boyutunu veya bu ayarları Dikiş panelinde değiştirin, yeniden işlenir."
 
 #: src/studio/trace_ui.rs
 msgid "Pasted image"

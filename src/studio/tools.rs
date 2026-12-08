@@ -1869,9 +1869,23 @@ impl Studio {
                 settings.insert("length_mm".into(), json!(p.run_len(&f)));
             }
             Kind::Photo => {
+                // (What both ways of sewing one have is said the same way.)
+                use zigzag::photo::{Style, reef};
                 let o = zigzag::photo::FlashOptions::of(p);
-                settings.insert("angle".into(), json!(o.angle));
-                settings.insert("row_spacing_mm".into(), json!(o.spacing_mm));
+                let style = Style::of(p);
+                settings.insert("style".into(), json!(style.name()));
+                match style {
+                    Style::Flash => {
+                        settings.insert("angle".into(), json!(o.angle));
+                        settings.insert("row_spacing_mm".into(), json!(o.spacing_mm));
+                    }
+                    Style::Reef => {
+                        let r = reef::ReefOptions::of(p);
+                        settings.insert("line".into(), json!(reef::Line::of(r.winding).name()));
+                        settings.insert("loop_spacing_mm".into(), json!(r.loop_mm));
+                        settings.insert("detail".into(), json!(r.detail));
+                    }
+                }
                 settings.insert("contrast".into(), json!(o.contrast));
                 settings.insert("dark_fabric".into(), json!(o.dark_fabric));
                 settings.insert("remove_background".into(), json!(o.remove_background));
@@ -4696,10 +4710,11 @@ impl Studio {
             let (least, most) = match p.kind {
                 Some(Kind::Meander) => (0.1, 8.0),
                 Some(Kind::Blanket | Kind::Ripple) => (0.1, 6.0),
-                Some(Kind::Photo) => (
-                    *zigzag::photo::SPACING_MM.start(),
-                    *zigzag::photo::SPACING_MM.end(),
-                ),
+                // (Its rows, or its loops: as far as each way's go.)
+                Some(Kind::Photo) => {
+                    let (_, range) = zigzag::photo::Style::of(&p).spacing();
+                    (*range.start(), *range.end())
+                }
                 _ => (0.1, 2.0),
             };
             p.spacing = v.map(|x| x.clamp(least, most));
@@ -4708,10 +4723,11 @@ impl Studio {
             let (least, most) = match p.kind {
                 Some(Kind::Meander) => (0.1, 8.0),
                 Some(Kind::Blanket | Kind::Ripple) => (0.1, 6.0),
-                Some(Kind::Photo) => (
-                    *zigzag::photo::SPACING_MM.start(),
-                    *zigzag::photo::SPACING_MM.end(),
-                ),
+                // (Its rows, or its loops: as far as each way's go.)
+                Some(Kind::Photo) => {
+                    let (_, range) = zigzag::photo::Style::of(&p).spacing();
+                    (*range.start(), *range.end())
+                }
                 _ => (0.1, 2.0),
             };
             p.spacing = p.spacing.map(|x: f64| x.clamp(least, most));
@@ -8384,6 +8400,46 @@ mod tests {
         s.clear_routes();
         assert!(s.doc.shapes[at(&s, "right")].params.via.is_none());
         assert_eq!(s.design.trim_count(), trims);
+    }
+
+    /// A photo says which way it's sewn, with that way's own settings,
+    /// and its spacing is kept to what that way can have.
+    #[test]
+    fn a_photos_style_is_said_and_its_spacing_kept_to_that_styles() {
+        use base64::Engine;
+        use zigzag::photo::{FlashOptions, reef::{Line, ReefOptions}};
+        let mut s = Studio::with_file(None, None);
+        let png = vectorcraft_trace::Raster::from_fn(60, 40, |x, _| {
+            let v = (x * 4) as u8;
+            [v, v, v, 255]
+        })
+        .encode_png();
+        let picture: std::sync::Arc<str> =
+            format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png)).into();
+        let reef = ReefOptions { winding: Line::Maze.winding(), ..Default::default() }.params();
+        let mut added = Vec::new();
+        s.structural(|d| {
+            for said in [FlashOptions::default().params(), reef.clone()] {
+                added.push(d.add_photo(picture.clone(), (60., 40.), (0., 0.), &said, [0x1d, 0x22, 0x38])?);
+            }
+            Ok(())
+        })
+        .unwrap();
+        let (rows, line) = (added[0], added[1]);
+        let r = ok(s.run_tool("set_object", &json!({ "object": rows, "spacing_mm": 0.1 })));
+        let said = &r["settings"];
+        assert_eq!((&said["style"], &said["row_spacing_mm"], &said["angle"]), (&json!("flash"), &json!(0.8), &json!(0.0)));
+        assert!(said.get("loop_spacing_mm").is_none() && said.get("line").is_none(), "{said}");
+        let r = ok(s.run_tool("set_object", &json!({ "object": line, "spacing_mm": 0.1 })));
+        let said = &r["settings"];
+        assert_eq!(
+            (&said["style"], &said["line"], &said["loop_spacing_mm"], &said["detail"]),
+            (&json!("reef"), &json!("maze"), &json!(0.6), &json!(1.0))
+        );
+        assert!(said.get("row_spacing_mm").is_none() && said.get("angle").is_none(), "{said}");
+        assert_eq!(said["contrast"], json!(0.0));
+        let r = ok(s.run_tool("set_object", &json!({ "object": line, "spacing_mm": 9 })));
+        assert_eq!(r["settings"]["loop_spacing_mm"], json!(3.0));
     }
 
     #[test]

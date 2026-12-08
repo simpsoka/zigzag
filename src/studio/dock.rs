@@ -6779,34 +6779,89 @@ impl Studio {
                     motif_rows(fm, pr, true, &mixed);
                 }
             }
-            // The rows the Trace Image window brings a photo in with.
+            // The rows the Trace Image window brings a photo in with: the
+            // way it's sewn, that way's own, and what both ways have.
             Kind::Photo => {
                 if fm.basic() {
+                    use zigzag::photo::{Style, reef};
                     let d = zigzag::photo::FlashOptions::default();
-                    set_row(
-                        fm,
-                        &mixed,
-                        Setting::Angle,
-                        tr("Angle"),
-                        &mut pr.angle,
-                        d.angle,
-                        -90.0..=90.0,
-                        "°",
-                        1.0,
-                        tr("Which way the rows run across the picture"),
-                    );
-                    set_row(
-                        fm,
-                        &mixed,
-                        Setting::Spacing,
-                        tr("Spacing"),
-                        &mut pr.spacing,
-                        d.spacing_mm,
-                        zigzag::photo::SPACING_MM,
-                        " mm",
-                        0.05,
-                        tr("Closer rows show more of the picture, in more stitches"),
-                    );
+                    let style = Style::of(pr);
+                    fm.row(tr("Style"), |ui, _| {
+                        let mut st = style;
+                        if mixed_choice(&mixed, Setting::PhotoStyle, |many| theme::segmented_of(
+                            ui,
+                            "photo-style",
+                            &mut st,
+                            &[(Style::Flash, tr("Flash")), (Style::Reef, tr("Reef"))], many)) {
+                            // (Rows aren't as far apart as loops: it starts
+                            // from its new way's own spacing.)
+                            if st != style {
+                                pr.spacing = None;
+                            }
+                            // (Flash, the default, is nothing set.)
+                            pr.photo_style = (st != Style::Flash).then_some(st);
+                        }
+                    });
+                    // (Sewn different ways, they've only what both ways have.)
+                    let own = (!mixed.has(Setting::PhotoStyle)).then_some(Style::of(pr));
+                    if own == Some(Style::Flash) {
+                        set_row(
+                            fm,
+                            &mixed,
+                            Setting::Angle,
+                            tr("Angle"),
+                            &mut pr.angle,
+                            d.angle,
+                            -90.0..=90.0,
+                            "°",
+                            1.0,
+                            tr("Which way the rows run across the picture"),
+                        );
+                    }
+                    if own == Some(Style::Reef) {
+                        fm.row(trc("photo", "Line"), |ui, _| {
+                            let mut line = pr.line.unwrap_or_default();
+                            if mixed_choice(&mixed, Setting::Line, |many| theme::segmented_of(
+                                ui,
+                                "photo-line",
+                                &mut line,
+                                &[(reef::Line::Coral, tr("Coral")), (reef::Line::Maze, tr("Maze"))], many)) {
+                                pr.line = (line != reef::Line::Coral).then_some(line);
+                            }
+                        });
+                    }
+                    if let Some(st) = own {
+                        let (spacing, range) = st.spacing();
+                        set_row(
+                            fm,
+                            &mixed,
+                            Setting::Spacing,
+                            tr("Spacing"),
+                            &mut pr.spacing,
+                            spacing,
+                            range,
+                            " mm",
+                            0.05,
+                            match st {
+                                Style::Flash => tr("Closer rows show more of the picture, in more stitches"),
+                                Style::Reef => tr("Closer loops show more of the picture, in more stitches"),
+                            },
+                        );
+                    }
+                    if own == Some(Style::Reef) {
+                        set_row(
+                            fm,
+                            &mixed,
+                            Setting::Detail,
+                            tr("Detail"),
+                            &mut pr.detail,
+                            reef::ReefOptions::default().detail,
+                            0.0..=2.0,
+                            "",
+                            0.05,
+                            tr("How much the picture's features stand out of the shading around them"),
+                        );
+                    }
                     set_row(
                         fm,
                         &mixed,
@@ -8769,6 +8824,53 @@ mod tests {
         h.get_by_label("Cut").click();
         h.run_steps(3);
         assert_eq!(p(&h), (None, None));
+    }
+
+    /// A photo's way of being sewn is chosen in its rows: each way has its
+    /// own rows, and starts from its own spacing.
+    #[test]
+    fn a_photos_style_is_chosen_with_its_own_rows() {
+        use base64::Engine;
+        use zigzag::photo::{Style, reef::Line};
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"/>"##;
+        let mut doc = zigzag::document::Document::from_svg(svg, "t", None).unwrap();
+        let png = vectorcraft_trace::Raster::from_fn(60, 40, |x, _| {
+            let v = (x * 4) as u8;
+            [v, v, v, 255]
+        })
+        .encode_png();
+        let picture = format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png));
+        let said = Params { spacing: Some(2.4), ..zigzag::photo::FlashOptions::default().params() };
+        let photo = doc.add_photo(picture.into(), (60., 40.), (0., 0.), &said, [0x1d, 0x22, 0x38]).unwrap();
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        h.state_mut().set_document(doc);
+        h.run_steps(3);
+        h.state_mut().set_selection(&[photo]);
+        h.run_steps(3);
+        let p = |h: &Harness<Studio>| h.state().doc.shapes[photo].params.clone();
+        let has = |h: &Harness<Studio>, label: &str| h.query_all_by_label(label).next().is_some();
+        assert_eq!(Style::of(&p(&h)), Style::Flash);
+        assert!(has(&h, "Angle") && !has(&h, "Line") && !has(&h, "Detail"));
+        // Reef: its line and its detail in place of the rows' angle, and
+        // loops as far apart as Reef's are, not as the rows were.
+        h.get_by_label("Reef").click();
+        h.run_steps(3);
+        assert_eq!((Style::of(&p(&h)), p(&h).spacing), (Style::Reef, None));
+        assert!(!has(&h, "Angle") && has(&h, "Line") && has(&h, "Detail"));
+        h.get_by_label("Maze").click();
+        h.run_steps(3);
+        assert_eq!(p(&h).line, Some(Line::Maze));
+        // And back: what's said of its line stays for the next time.
+        h.state_mut().doc.shapes[photo].params.spacing = Some(1.2);
+        h.get_by_label("Flash").click();
+        h.run_steps(3);
+        assert_eq!((p(&h).photo_style, p(&h).spacing, p(&h).line), (None, None, Some(Line::Maze)));
+        assert!(has(&h, "Angle") && !has(&h, "Line"));
     }
 
     #[test]
