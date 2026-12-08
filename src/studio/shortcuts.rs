@@ -378,19 +378,16 @@ impl Studio {
     pub fn settings_shortcuts(&mut self, ui: &mut egui::Ui, height: f32) {
         ui.spacing_mut().item_spacing.y = 6.0;
         let top = ui.cursor().top();
-        let controls = self.settings_ui.shortcut_show_tools;
-        ui.horizontal(|ui| {
-            if ui
-                .selectable_label(!controls, tr("Keyboard Shortcuts"))
-                .clicked()
-                && controls
-            {
-                self.settings_ui.shortcut_show_tools = false;
-            }
-            if ui.selectable_label(controls, tr("Tool Controls")).clicked() && !controls {
-                self.settings_ui.shortcut_show_tools = true;
-            }
-        });
+        let width = ui.available_width();
+        crate::theme::segmented(
+            ui,
+            "shortcut-view",
+            &mut self.settings_ui.shortcut_show_tools,
+            &[
+                (false, tr("Keyboard Shortcuts")),
+                (true, tr("Tool Controls")),
+            ],
+        );
         ui.separator();
         if self.settings_ui.shortcut_show_tools {
             self.settings_ui.shortcut_capture = None;
@@ -444,10 +441,11 @@ impl Studio {
 
         ui.horizontal(|ui| {
             let label = ui.label(tr("Search"));
+            let reset_width = 140.0;
             let search = ui
                 .add(
                     egui::TextEdit::singleline(&mut self.settings_ui.shortcut_search)
-                        .desired_width(180.0),
+                        .desired_width((width - label.rect.width() - reset_width).max(60.0)),
                 )
                 .labelled_by(label.id);
             if search.clicked() {
@@ -514,10 +512,12 @@ impl Studio {
             .id_salt("keyboard-shortcuts-list")
             .max_height(remaining)
             .min_scrolled_height(remaining)
+            .max_width(width)
+            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 let mut found = false;
-                let label_width = (ui.available_width() - 215.0).max(90.0);
+                let label_width = (ui.available_width() - 250.0).max(60.0);
                 for category in categories.iter().copied().filter(|c| show(c)) {
                     let rows: Vec<_> = all
                         .iter()
@@ -541,16 +541,13 @@ impl Studio {
                         .num_columns(3)
                         .striped(true)
                         .min_col_width(64.0)
-                        .spacing(egui::vec2(8.0, 6.0))
+                        .spacing(egui::vec2(8.0, 4.0))
                         .show(ui, |ui| {
                             for b in rows {
                                 let current = b.effective(&self.prefs.shortcuts);
                                 let key = ui.ctx().format_shortcut(&current.egui());
-                                ui.add_sized(
-                                    [label_width, 24.0],
-                                    egui::Label::new(b.label).truncate(),
-                                )
-                                .on_hover_text(b.label);
+                                ui.add_sized([label_width, 24.0], egui::Label::new(b.label).wrap())
+                                    .on_hover_text(b.label);
                                 let active = self.settings_ui.shortcut_capture == Some(b.target);
                                 let text = if active {
                                     tr("Press keys…").to_owned()
@@ -560,7 +557,7 @@ impl Studio {
                                 if ui
                                     .add_enabled(
                                         !b.fixed(),
-                                        egui::Button::new(text).min_size(egui::vec2(112.0, 0.0)),
+                                        egui::Button::new(text).min_size(egui::vec2(112.0, 0.0)).wrap(),
                                     )
                                     .clicked()
                                 {
@@ -628,90 +625,90 @@ impl Studio {
                 egui::vec2(width, height),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
+                    let name = trc("tool", crate::glossary::tool(selected).name);
                     let changed = match selected {
-                        Tool::Curvature => self.prefs.curvature_clicks != PointClicks::default(),
-                        Tool::Column => self.prefs.column_corner_first.is_some(),
-                        Tool::Lasso => self.prefs.lasso_swap,
-                        Tool::Shape => self.prefs.shape_swap,
-                        Tool::Knife => self.prefs.knife_swap,
-                        Tool::ShapeBuilder => self.prefs.builder_shift,
-                        _ => false,
-                    };
-                    ui.horizontal(|ui| {
-                        ui.strong(trc("tool", crate::glossary::tool(selected).name));
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui
-                                .add_enabled(changed, egui::Button::new(tr("Reset")))
-                                .clicked()
-                            {
-                                match selected {
-                                    Tool::Curvature => {
-                                        self.prefs.curvature_clicks = PointClicks::default()
-                                    }
-                                    Tool::Column => self.prefs.column_corner_first = None,
-                                    Tool::Lasso => self.prefs.lasso_swap = false,
-                                    Tool::Shape => self.prefs.shape_swap = false,
-                                    Tool::Knife => self.prefs.knife_swap = false,
-                                    Tool::ShapeBuilder => self.prefs.builder_shift = false,
-                                    _ => {}
-                                }
-                                self.prefs.save();
-                            }
-                        });
-                    });
-                    ui.separator();
-                    egui::ScrollArea::vertical()
-                        .id_salt(("tool-controls", selected))
-                        .show(ui, |ui| {
-                            let before = (
-                                self.prefs.lasso_swap,
-                                self.prefs.shape_swap,
-                                self.prefs.knife_swap,
-                                self.prefs.builder_shift,
-                            );
-                            match selected {
-                                Tool::Curvature => self.curvature_control_settings(ui),
-                                Tool::Column => self.column_control_settings(ui),
-                                Tool::Lasso => modifier_pair_settings(
-                                    ui,
-                                    tr("Add to selection"),
-                                    tr("Remove from selection"),
+                        Tool::Curvature => tool_preference(
+                            ui,
+                            name,
+                            &mut self.prefs.curvature_clicks,
+                            PointClicks::default(),
+                            PointClicks::settings,
+                        ),
+                        Tool::Column => tool_preference(
+                            ui,
+                            name,
+                            &mut self.prefs.column_corner_first,
+                            None,
+                            crate::column::column_control_settings,
+                        ),
+                        _ => {
+                            let (value, first, second) = match selected {
+                                Tool::Lasso => (
                                     &mut self.prefs.lasso_swap,
+                                    Some(tr("Add to selection")),
+                                    tr("Remove from selection"),
                                 ),
-                                Tool::Shape => modifier_pair_settings(
-                                    ui,
-                                    tr("Constrain proportions or angle"),
-                                    tr("Draw from center"),
+                                Tool::Shape => (
                                     &mut self.prefs.shape_swap,
+                                    Some(tr("Constrain proportions or angle")),
+                                    tr("Draw from center"),
                                 ),
-                                Tool::Knife => modifier_pair_settings(
-                                    ui,
-                                    tr("Constrain cut to 45°"),
-                                    tr("Straight cut"),
+                                Tool::Knife => (
                                     &mut self.prefs.knife_swap,
+                                    Some(tr("Constrain cut to 45°")),
+                                    tr("Straight cut"),
                                 ),
                                 Tool::ShapeBuilder => {
-                                    let mut alt = !self.prefs.builder_shift;
-                                    modifier_row(ui, tr("Remove parts"), &mut alt);
-                                    self.prefs.builder_shift = !alt;
+                                    (&mut self.prefs.builder_shift, None, tr("Remove parts"))
                                 }
-                                _ => {}
-                            }
-                            if before
-                                != (
-                                    self.prefs.lasso_swap,
-                                    self.prefs.shape_swap,
-                                    self.prefs.knife_swap,
-                                    self.prefs.builder_shift,
-                                )
-                            {
-                                self.prefs.save();
-                            }
-                        });
+                                _ => return,
+                            };
+                            tool_preference(ui, name, value, false, |ui, swap| {
+                                if let Some(first) = first {
+                                    modifier_row(ui, first, swap);
+                                }
+                                let mut alt = !*swap;
+                                modifier_row(ui, second, &mut alt);
+                                *swap = !alt;
+                            })
+                        }
+                    };
+                    if changed {
+                        self.prefs.save();
+                    }
                 },
             );
         });
     }
+}
+
+/// Common layout and reset behavior for a single tool preference.
+fn tool_preference<T: Copy + PartialEq>(
+    ui: &mut egui::Ui,
+    name: &str,
+    value: &mut T,
+    default: T,
+    edit: impl FnOnce(&mut egui::Ui, &mut T),
+) -> bool {
+    let before = *value;
+    ui.horizontal(|ui| {
+        ui.strong(name);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if ui
+                .add_enabled(*value != default, egui::Button::new(tr("Reset")))
+                .clicked()
+            {
+                *value = default;
+            }
+        });
+    });
+    ui.separator();
+    ui.add_space(4.0);
+    egui::ScrollArea::vertical()
+        .id_salt(("tool-controls", name))
+        .auto_shrink([false, false])
+        .show(ui, |ui| edit(ui, value));
+    before != *value
 }
 
 pub(crate) fn modifier_pair(mods: egui::Modifiers, swap: bool) -> (bool, bool) {
@@ -736,7 +733,7 @@ pub(crate) fn control_row(
     field: impl FnOnce(&mut egui::Ui, egui::Id),
 ) {
     ui.horizontal(|ui| {
-        let width = (ui.available_width() - 145.0).max(90.0);
+        let width = (ui.available_width() - 165.0).max(60.0);
         let response = ui.add_sized([width, 26.0], egui::Label::new(label).wrap());
         field(ui, response.id);
     });
@@ -755,13 +752,6 @@ fn modifier_row(ui: &mut egui::Ui, label: &str, alt: &mut bool) {
             .response
             .labelled_by(id);
     });
-}
-
-fn modifier_pair_settings(ui: &mut egui::Ui, first: &str, second: &str, swap: &mut bool) {
-    modifier_row(ui, first, swap);
-    let mut alt = !*swap;
-    modifier_row(ui, second, &mut alt);
-    *swap = !alt;
 }
 
 #[cfg(test)]
@@ -927,6 +917,31 @@ mod tests {
         h.run_steps(2);
         assert!(!h.state().prefs.lasso_swap);
         assert_eq!(h.state().prefs.curvature_clicks.corner, PointClick::Left);
+    }
+
+    #[test]
+    fn shortcut_views_keep_settings_position() {
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1400.0, 1000.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        h.state_mut().open_settings(crate::settings::Section::Shortcuts);
+        h.run_steps(5);
+        let initial = h.get_by_label("Done").rect();
+        h.state_mut().settings_ui.shortcut_search = "no matching command".into();
+        h.run_steps(5);
+        let filtered = h.get_by_label("Done").rect();
+        assert!((initial.center() - filtered.center()).length() <= 1.0, "{initial:?} {filtered:?}");
+        h.get_by_label("Tool Controls").click();
+        h.run_steps(5);
+        for tool in [Tool::Curvature, Tool::Column, Tool::Lasso, Tool::Shape, Tool::Knife, Tool::ShapeBuilder] {
+            h.state_mut().settings_ui.shortcut_tool = Some(tool);
+            h.run_steps(5);
+            let current = h.get_by_label("Done").rect();
+            assert!((initial.center() - current.center()).length() <= 1.0, "{tool:?}: {initial:?} {current:?}");
+        }
     }
 
     #[test]

@@ -214,11 +214,8 @@ fn trace(sp: &SubPath, to: impl Fn(P) -> Pos2) -> Vec<Pos2> {
     pts
 }
 
-impl Studio {
-    /// Canvas input and drawing for the Curvature tool.
-    pub(crate) fn curvature_control_settings(&mut self, ui: &mut egui::Ui) {
-        let previous = self.prefs.curvature_clicks;
-        let mut clicks = previous;
+impl PointClicks {
+    pub(crate) fn settings(ui: &mut egui::Ui, clicks: &mut Self) {
         for (corner, label) in [(false, tr("Place smooth point")), (true, tr("Place corner point"))] {
             crate::shortcuts::control_row(ui, label, |ui, id| {
                 let current = if corner { clicks.corner } else { clicks.smooth };
@@ -233,12 +230,10 @@ impl Studio {
             });
         }
         ui.weak(tr("Choosing an assigned click swaps the two controls."));
-        if previous != clicks {
-            self.prefs.curvature_clicks = clicks;
-            self.prefs.save();
-        }
     }
+}
 
+impl Studio {
     /// Whether the canvas right-click is assigned to a curvature point.
     pub(crate) fn curvature_right_click(&self) -> bool {
         self.tool == Tool::Curvature && self.prefs.curvature_clicks.corner_for(PointClick::Right).is_some()

@@ -116,29 +116,25 @@ fn column_from(pts: &[(P, bool)]) -> Option<P> {
     }
 }
 
-impl Studio {
-    pub(crate) fn column_control_settings(&mut self, ui: &mut egui::Ui) {
-        let original = self.prefs.column_corner_first;
-        let profile = |mode| match mode {
-            None => tr("Platform default"),
-            Some(true) => "Wilcom / Hatch",
-            Some(false) => "Embrilliance",
-        };
-        egui::ComboBox::from_id_salt("column-clicks").width(180.0)
-            .selected_text(profile(self.prefs.column_corner_first))
-            .show_ui(ui, |ui| {
-                for mode in [None, Some(true), Some(false)] {
-                    ui.selectable_value(&mut self.prefs.column_corner_first, mode, profile(mode));
-                }
-            });
-        ui.add_space(8.0);
-        ui.label(if self.column_corner_first() { tr("Left click: corner; right click: curve") }
-            else { tr("Left click: curve; Alt-click: corner; right click: finish") });
-        if original != self.prefs.column_corner_first {
-            self.prefs.save();
-        }
-    }
+pub(crate) fn column_control_settings(ui: &mut egui::Ui, value: &mut Option<bool>) {
+    let profile = |mode| match mode {
+        None => tr("Platform default"),
+        Some(true) => "Wilcom / Hatch",
+        Some(false) => "Embrilliance",
+    };
+    egui::ComboBox::from_id_salt("column-clicks").width(180.0)
+        .selected_text(profile(*value))
+        .show_ui(ui, |ui| {
+            for mode in [None, Some(true), Some(false)] {
+                ui.selectable_value(value, mode, profile(mode));
+            }
+        });
+    ui.add_space(8.0);
+    ui.label(if value.unwrap_or_else(corner_first) { tr("Left click: corner; right click: curve") }
+        else { tr("Left click: curve; Alt-click: corner; right click: finish") });
+}
 
+impl Studio {
     fn column_corner_first(&self) -> bool {
         self.prefs.column_corner_first.unwrap_or_else(corner_first)
     }
