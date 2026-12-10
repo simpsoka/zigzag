@@ -289,13 +289,17 @@ impl Document {
             .map(|s| (s.uid, s.params.fill_angle()))
             .collect();
         // A satin moved off an open line is on its left or right (see
-        // `Params::satin_position`): mirrored, the line runs the other way,
-        // so the side it keeps is the other number. (A closed line's is
-        // inside or out, which a mirror doesn't change.)
+        // `Params::satin_position`), and so is its underlay moved off it:
+        // mirrored, the line runs the other way, so the side each keeps is
+        // the other number. (A closed line's is inside or out, which a
+        // mirror doesn't change.)
         let flipped: HashSet<usize> = if m[0] * m[3] - m[1] * m[2] < 0.0 {
             self.shapes
                 .iter()
-                .filter(|s| affected.contains(s.id.as_str()) && s.params.satin_position.is_some())
+                .filter(|s| {
+                    let p = &s.params;
+                    affected.contains(s.id.as_str()) && (p.satin_position.is_some() || p.underlay_position.is_some())
+                })
                 .filter(|s| matches!(&s.geometry, Geometry::Stroke { lines, .. } if lines.iter().any(|(_, c)| !c)))
                 .map(|s| s.uid)
                 .collect()
@@ -367,6 +371,7 @@ impl Document {
             }
             if flipped.contains(&s.uid) {
                 s.params.satin_position = s.params.satin_position.map(|v| 100.0 - v);
+                s.params.underlay_position = s.params.underlay_position.map(|v| 100.0 - v);
             }
             if let Some(&a) = angles.get(&s.uid) {
                 let b = turned_angle(a, m);
@@ -897,13 +902,16 @@ mod tests {
     #[test]
     fn a_mirrored_line_keeps_its_satin_on_the_mirrored_side() {
         let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 60 40">
-            <path id="top_satin_pos=80" d="M5 10 L55 10" fill="none" stroke="#000" stroke-width="2"/>
+            <path id="top_satin_pos=80_upos=30" d="M5 10 L55 10" fill="none" stroke="#000" stroke-width="2"/>
+            <path id="low_satin_upos=10" d="M5 38 L55 38" fill="none" stroke="#000" stroke-width="2"/>
             <circle id="ring_satin_pos=80" cx="30" cy="28" r="8" fill="none" stroke="#000" stroke-width="2"/>
         </svg>"##;
         let mut d = Document::from_svg(svg, "t", None).unwrap();
-        d.transform(&[0, 1], scale_about(P::new(0.0, 0.0), -1.0, 1.0)).unwrap();
+        d.transform(&[0, 1, 2], scale_about(P::new(0.0, 0.0), -1.0, 1.0)).unwrap();
         assert_eq!(d.shapes[0].params.satin_position, Some(20.0));
-        assert_eq!(d.shapes[1].params.satin_position, Some(80.0));
+        assert_eq!(d.shapes[0].params.underlay_position, Some(70.0));
+        assert_eq!(d.shapes[1].params.underlay_position, Some(90.0));
+        assert_eq!(d.shapes[2].params.satin_position, Some(80.0));
         d.sync().unwrap();
         let again = Document::from_svg(&d.xml, "t", None).unwrap();
         assert_eq!(again.shapes[0].params.satin_position, Some(20.0));

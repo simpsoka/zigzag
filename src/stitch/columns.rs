@@ -1985,6 +1985,7 @@ fn stitched(r: &Rails) -> Polyline {
         underlay: p.satin_underlay_for(f, w),
         underlay_inset: p.underlay_inset_mm() * 10.0,
         run_len: 25.0,
+        underlay_shift: 0.0,
         short_stitches: p.short_stitches_on(),
         split: p.satin_split().map(|m| m * 10.0),
         style: p.satin_style(),

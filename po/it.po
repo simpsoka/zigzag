@@ -5224,10 +5224,6 @@ msgstr "Rimuovi l'ultimo filo"
 msgid "one"
 msgstr "uno"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "Posizione"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "Dove sta il raso rispetto al bordo: 0 tutto fuori, 50 centrato, 100 tutto dentro. Su una linea aperta, 100 è a sinistra del verso in cui è stata disegnata"
@@ -5360,6 +5356,10 @@ msgstr "Copertura"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "Larghezza copertura punto piatto"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "Dove sta la copertura rispetto al bordo: 0 tutta fuori, 50 centrata, 100 tutta dentro. La linea di posizionamento e l'imbastitura restano sul bordo"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5604,6 +5604,18 @@ msgstr "Nessuno"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "Automatico"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "Posizione"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "Sottopunto a"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "Dove sta la filza centrale rispetto al bordo, sulla stessa scala di Posizione: 50 sulla linea, ovunque sia il raso. Il sottopunto a contorno e a zigzag resta sotto il raso"
 
 #: src/studio/dock.rs
 msgid "Pattern"

@@ -3901,6 +3901,14 @@ mod tests {
         assert_eq!(s.ed.doc.shapes[0].params.satin_position, Some(0.0));
         ok(s.run_tool("set_object", &json!({ "object": 0, "satin_position_pct": null })));
         assert_eq!(s.ed.doc.shapes[0].params.satin_position, None);
+        // The underlay's own, apart from it.
+        assert_eq!(s.object_json(0)["settings"]["underlay_position_pct"], json!(50.0));
+        ok(s.run_tool("set_object", &json!({ "object": 0, "satin_position_pct": 100, "underlay_position_pct": 120 })));
+        assert_eq!(s.ed.doc.shapes[0].params.underlay_position, Some(100.0));
+        assert_eq!(s.object_json(0)["settings"]["underlay_position_pct"], json!(100.0));
+        ok(s.run_tool("set_object", &json!({ "object": 0, "underlay_position_pct": null })));
+        assert_eq!(s.ed.doc.shapes[0].params.underlay_position, None);
+        assert_eq!(s.ed.doc.shapes[0].params.satin_position, Some(100.0));
     }
 
     #[test]
@@ -4861,35 +4869,39 @@ mod tests {
         http_to(port, body, origin, kind, &format!("127.0.0.1:{port}"))
     }
 
+    /// An HTTP reply's head and body. A long body, the tool list for one,
+    /// comes in chunks, each after its length in hex on a line of its own;
+    /// they're joined as bytes, as a chunk can end inside a character.
+    fn read_reply(sock: &mut std::net::TcpStream) -> (String, String) {
+        let mut raw = Vec::new();
+        sock.read_to_end(&mut raw).unwrap();
+        let end = raw.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+        let head = String::from_utf8(raw[..end].to_vec()).unwrap();
+        let mut rest = &raw[end + 4..];
+        if !head.to_ascii_lowercase().contains("transfer-encoding: chunked") {
+            return (head, String::from_utf8(rest.to_vec()).unwrap());
+        }
+        let mut body = Vec::new();
+        loop {
+            let eol = rest.windows(2).position(|w| w == b"\r\n").unwrap();
+            let n = usize::from_str_radix(std::str::from_utf8(&rest[..eol]).unwrap().trim(), 16).unwrap();
+            if n == 0 {
+                break;
+            }
+            body.extend_from_slice(&rest[eol + 2..eol + 2 + n]);
+            rest = &rest[eol + 2 + n..];
+            rest = rest.strip_prefix(b"\r\n").unwrap_or(rest);
+        }
+        (head, String::from_utf8(body).unwrap())
+    }
+
     fn http_to(port: u16, body: &str, origin: Option<&str>, kind: &str, host: &str) -> (u16, String) {
         let mut sock = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
         let origin = origin
             .map(|o| format!("Origin: {o}\r\n"))
             .unwrap_or_default();
         write!(sock, "POST /mcp HTTP/1.1\r\nHost: {host}\r\nContent-Type: {kind}\r\n{origin}Content-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
-        let mut out = String::new();
-        sock.read_to_string(&mut out).unwrap();
-        let (head, body) = out.split_once("\r\n\r\n").unwrap();
-        // (A long reply, the tool list for one, comes in chunks: a length
-        // in hex, that much text, and so on until a length of zero.)
-        let chunked = head
-            .to_ascii_lowercase()
-            .contains("transfer-encoding: chunked");
-        let body = if chunked {
-            let mut text = String::new();
-            let mut rest = body;
-            while let Some((len, after)) = rest.split_once("\r\n") {
-                let n = usize::from_str_radix(len.trim(), 16).unwrap();
-                if n == 0 {
-                    break;
-                }
-                text.push_str(&after[..n]);
-                rest = after[n..].trim_start_matches("\r\n");
-            }
-            text
-        } else {
-            body.to_string()
-        };
+        let (head, body) = read_reply(&mut sock);
         (
             head.split_whitespace().nth(1).unwrap().parse().unwrap(),
             body,
@@ -5195,7 +5207,7 @@ mod tests {
     #[test]
     fn the_teacher_and_the_work_agent_are_given_their_own_tools() {
         use crate::agent::Role;
-        use std::io::{Read, Write};
+        use std::io::Write;
         let all = tool_specs();
         let names = |v: &Value| -> Vec<String> {
             v.as_array().unwrap().iter().filter_map(|t| t["name"].as_str().map(str::to_string)).collect()
@@ -5239,25 +5251,7 @@ mod tests {
             let body = json!({"jsonrpc":"2.0","id":1,"method":method,"params":{}}).to_string();
             let mut sock = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
             write!(sock, "POST {to} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
-            let mut out = String::new();
-            sock.read_to_string(&mut out).unwrap();
-            // (The body alone: a long one comes in chunks, each after
-            // its length in hex on a line of its own.)
-            let (head, mut rest) = out.split_at(out.find("\r\n\r\n").unwrap() + 4);
-            let mut body = String::new();
-            if head.to_ascii_lowercase().contains("transfer-encoding: chunked") {
-                while let Some((len, after)) = rest.split_once("\r\n") {
-                    let n = usize::from_str_radix(len.trim(), 16).unwrap();
-                    if n == 0 {
-                        break;
-                    }
-                    body.push_str(&after[..n]);
-                    rest = &after[n + 2..];
-                }
-            } else {
-                body.push_str(rest);
-            }
-            serde_json::from_str(&body).unwrap()
+            serde_json::from_str(&read_reply(&mut sock).1).unwrap()
         };
         let listed = |to: &str| names(&ask(to, "tools/list")["result"]["tools"]);
         assert_eq!(listed("/mcp?panel=1&role=teacher"), teacher);

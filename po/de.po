@@ -5224,10 +5224,6 @@ msgstr "Das letzte Garn entfernen"
 msgid "one"
 msgstr "eines"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "Position"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "Wo der Satin auf dem Rand liegt: 0 ganz außen, 50 mittig, 100 ganz innen. Bei einer offenen Linie liegt 100 links von der Zeichenrichtung"
@@ -5360,6 +5356,10 @@ msgstr "Abdeckung"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "Breite der Satinabdeckung"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "Wo die Abdeckung auf dem Rand liegt: 0 ganz außen, 50 mittig, 100 ganz innen. Platzierungslinie und Heften bleiben auf dem Rand"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5604,6 +5604,18 @@ msgstr "Keine"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "Automatisch"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "Position"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "Unterlage bei"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "Wo der Mittellauf auf dem Rand liegt, auf derselben Skala wie Position: 50 auf der Linie, wo auch immer der Satin liegt. Kontur- und Zickzack-Unterlage bleiben unter dem Satin"
 
 #: src/studio/dock.rs
 msgid "Pattern"

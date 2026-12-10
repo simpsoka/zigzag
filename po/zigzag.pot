@@ -5221,10 +5221,6 @@ msgstr ""
 msgid "one"
 msgstr ""
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr ""
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr ""
@@ -5356,6 +5352,10 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
 msgstr ""
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
@@ -5600,6 +5600,18 @@ msgstr ""
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
+msgstr ""
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
 msgstr ""
 
 #: src/studio/dock.rs

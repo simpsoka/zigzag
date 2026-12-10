@@ -6665,18 +6665,7 @@ impl Studio {
                         );
                     }
                     if on_its_line && !mixed.has(Setting::Border) {
-                        set_row(
-                            fm,
-                            &mixed,
-                            Setting::Position,
-                            tr("Position"),
-                            &mut pr.satin_position,
-                            zigzag::params::defaults::SATIN_POSITION_PCT,
-                            0.0..=100.0,
-                            " %",
-                            1.0,
-                            tr("Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"),
-                        );
+                        position_row(fm, &mixed, pr, tr("Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"));
                     }
                     set_row(
                         fm,
@@ -6755,6 +6744,16 @@ impl Studio {
                         0.05,
                         tr("How far inside the edge the underlay runs; 0 puts it on the edge"),
                     );
+                }
+                // (Only once the satin is moved off its line: its center walk
+                // stays on the line unless it's moved too.)
+                if on_its_line
+                    && underlay_moves(pr, &mixed)
+                    && (pr.satin_underlay_for(&f, satin_width) & underlay::CENTER != 0
+                        || mixed.has(Setting::UnderlayPosition))
+                    && fm.advanced(pr.underlay_position.is_some() || mixed.has(Setting::UnderlayPosition))
+                {
+                    underlay_position_row(fm, &mixed, pr);
                 }
                 if fm.advanced(pr.short_stitches.is_some() || mixed.has(Setting::ShortStitches)) {
                     fm.row(tr("Curves"), |ui, _| {
@@ -6936,6 +6935,7 @@ impl Studio {
                         0.1,
                         tr("Satin cover width"),
                     );
+                    position_row(fm, &mixed, pr, tr("Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"));
                 }
                 if cover && fm.advanced(pr.spacing.is_some() || mixed.has(Setting::Spacing)) {
                     set_row(
@@ -6957,6 +6957,13 @@ impl Studio {
                         let clicked = underlay_box(ui, pr, tr("Under the cover"), many);
                         mixed.set(Setting::Underlay, clicked);
                     });
+                }
+                if cover
+                    && underlay_moves(pr, &mixed)
+                    && (pr.underlay_on() || mixed.has(Setting::UnderlayPosition))
+                    && fm.advanced(pr.underlay_position.is_some() || mixed.has(Setting::UnderlayPosition))
+                {
+                    underlay_position_row(fm, &mixed, pr);
                 }
             }
             Kind::Manual => {}
@@ -10483,6 +10490,35 @@ mod tests {
         h.drop_at(at);
         h.run_steps(3);
         assert!(h.query_by_label("Lean").is_none(), "let go: back to Basic");
+    }
+
+    #[test]
+    fn the_underlay_position_shows_once_the_satin_is_moved_off_its_line() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">
+              <path id="line_satin" d="M10 10 L90 10" fill="none" stroke="#000" stroke-width="3"/>
+              <rect id="patch_applique" x="20" y="30" width="40" height="40" fill="#123456"/>
+            </svg>"##;
+        let doc = zigzag::document::Document::from_svg(svg, "t", None).unwrap();
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        assert!(h.state().prefs.advanced, "every setting");
+        h.state_mut().set_document(doc);
+        h.run_steps(3);
+        let row = |h: &Harness<'_, Studio>| h.query_all_by_label("Underlay at").count() > 0;
+        for i in [0, 1] {
+            h.state_mut().set_selection(&[i]);
+            h.run_steps(3);
+            assert!(!row(&h), "{i}: centered, its underlay is where it always was");
+            h.state_mut().ed.doc.shapes[i].params.satin_position = Some(100.0);
+            h.run_steps(3);
+            assert!(row(&h), "{i}: moved, the underlay's own position is offered");
+        }
+        // A wide satin's contour and zigzag underlay stay under it: no row.
+        h.state_mut().set_selection(&[0]);
+        h.state_mut().ed.doc.shapes[0].params.width = Some(6.0);
+        h.run_steps(3);
+        assert!(!row(&h), "no center walk to move");
     }
 
     #[test]
@@ -14126,6 +14162,39 @@ fn set_row(
     let (_, set) =
         theme::value_row_of(fm, label, value, default, range, suffix, step, tip, many);
     mixed.set(s, set);
+}
+
+/// A satin's Position row (see [`Params::satin_position`]): a stroke's,
+/// a border's or an appliqué cover's.
+fn position_row(fm: &mut Form, mixed: &Mixed, pr: &mut Params, tip: &str) {
+    let def = zigzag::params::defaults::SATIN_POSITION_PCT;
+    set_row(fm, mixed, Setting::Position, tr("Position"), &mut pr.satin_position, def, 0.0..=100.0, " %", 1.0, tip);
+}
+
+/// Whether the underlay's own position is worth a row: the satin is moved
+/// off its line, or the underlay is.
+fn underlay_moves(pr: &Params, mixed: &Mixed) -> bool {
+    pr.satin_position_pct() != zigzag::params::defaults::SATIN_POSITION_PCT
+        || pr.underlay_position.is_some()
+        || mixed.has(Setting::Position)
+        || mixed.has(Setting::UnderlayPosition)
+}
+
+/// The underlay's own position on the line (see
+/// [`Params::underlay_position`]), whatever the satin's.
+fn underlay_position_row(fm: &mut Form, mixed: &Mixed, pr: &mut Params) {
+    set_row(
+        fm,
+        mixed,
+        Setting::UnderlayPosition,
+        tr("Underlay at"),
+        &mut pr.underlay_position,
+        zigzag::params::defaults::SATIN_POSITION_PCT,
+        0.0..=100.0,
+        " %",
+        1.0,
+        tr("Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"),
+    );
 }
 
 /// Whether one was chosen for setting `s` of everything selected, by

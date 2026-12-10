@@ -5161,10 +5161,6 @@ msgstr "最後の糸を削除"
 msgid "one"
 msgstr "1 本"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "位置"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "サテンを縁のどこに置くか。0 で完全に外側、50 で中央、100 で完全に内側。開いた線では、100 は描いた向きの左側"
@@ -5297,6 +5293,10 @@ msgstr "カバー"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "サテンカバーの幅"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "カバーを縁のどこに置くか。0 で完全に外側、50 で中央、100 で完全に内側。配置線と仮止めは縁の上のまま"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5538,6 +5538,18 @@ msgstr "なし"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "自動"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "位置"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "下縫いの位置"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "センターウォークを縁のどこに置くか。位置と同じ目盛りで、50 で線の上。サテンがどこにあっても変わりません。輪郭とジグザグの下縫いはサテンの下のまま"
 
 #: src/studio/dock.rs
 msgid "Pattern"

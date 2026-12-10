@@ -5224,10 +5224,6 @@ msgstr "Quitar el último hilo"
 msgid "one"
 msgstr "uno"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "Posición"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "Dónde queda el satén sobre el borde: 0 todo por fuera, 50 centrado, 100 todo por dentro. En una línea abierta, 100 queda a la izquierda del sentido en que se dibujó"
@@ -5360,6 +5356,10 @@ msgstr "Cubierta"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "Anchura de la cubierta de satén"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "Dónde queda la cubierta sobre el borde: 0 toda por fuera, 50 centrada, 100 toda por dentro. La línea de colocación y el hilvanado se quedan en el borde"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5604,6 +5604,18 @@ msgstr "Ninguno"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "Automático"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "Posición"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "Refuerzo en"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "Dónde queda el recorrido central sobre el borde, en la misma escala que Posición: 50 sobre la línea, esté donde esté el satén. El refuerzo de contorno y zigzag se queda bajo el satén"
 
 #: src/studio/dock.rs
 msgid "Pattern"

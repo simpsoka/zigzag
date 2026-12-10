@@ -5161,10 +5161,6 @@ msgstr "移除最后一种绣线"
 msgid "one"
 msgstr "一种"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "位置"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "缎面相对边缘的位置：0 完全在外侧，50 居中，100 完全在内侧。开放线条上，100 在绘制方向的左侧"
@@ -5297,6 +5293,10 @@ msgstr "覆盖"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "缎纹覆盖宽度"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "覆盖相对边缘的位置：0 完全在外侧，50 居中，100 完全在内侧。定位线和固定线留在边缘上"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5538,6 +5538,18 @@ msgstr "无"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "自动"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "位置"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "打底位置"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "中心走线相对边缘的位置，与“位置”同一刻度：50 在线上，不论缎面在哪里。轮廓和之字形打底留在缎面下"
 
 #: src/studio/dock.rs
 msgid "Pattern"

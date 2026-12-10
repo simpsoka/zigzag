@@ -1211,6 +1211,12 @@ mod fits {
             ("main window", |_| {}),
             ("a design, nothing selected", |s| design(s, "badge.svg")),
             ("an object selected (Stitch, Transform, task bar)", selected),
+            ("a satin moved off its line (Stitch: its underlay's own position)", |s| {
+                let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><path id="line_satin_pos=100" d="M10 10 L90 10" fill="none" stroke="#000" stroke-width="3"/></svg>"##;
+                s.set_document(zigzag::document::Document::from_svg(svg, "t", None).unwrap());
+                s.prefs.advanced = true;
+                s.select_index(Some(0));
+            }),
             ("two objects selected (Pathfinder)", |s| {
                 design(s, "badge.svg");
                 s.set_selection(&[0, 1]);

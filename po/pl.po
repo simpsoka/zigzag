@@ -5287,10 +5287,6 @@ msgstr "Usuń ostatnią nić"
 msgid "one"
 msgstr "jedna"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "Pozycja"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "Gdzie satyna leży względem krawędzi: 0 całkiem na zewnątrz, 50 na środku, 100 całkiem wewnątrz. Na otwartej linii 100 jest po lewej od kierunku, w którym ją narysowano"
@@ -5423,6 +5419,10 @@ msgstr "Pokrycie"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "Szerokość pokrycia satyną"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "Gdzie pokrycie leży względem krawędzi: 0 całkiem na zewnątrz, 50 na środku, 100 całkiem wewnątrz. Linia umieszczenia i fastryga zostają na krawędzi"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5670,6 +5670,18 @@ msgstr "Brak"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "Automatyczny"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "Pozycja"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "Podkład na"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "Gdzie ścieg środkowy leży względem krawędzi, w tej samej skali co Pozycja: 50 na linii, gdziekolwiek jest satyna. Podkład konturowy i zygzakowy zostaje pod satyną"
 
 #: src/studio/dock.rs
 msgid "Pattern"

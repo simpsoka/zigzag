@@ -5224,10 +5224,6 @@ msgstr "Son ipliği kaldır"
 msgid "one"
 msgstr "bir"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "Konum"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "Satenin kenara göre nerede durduğu: 0 tamamen dışarıda, 50 ortada, 100 tamamen içeride. Açık bir çizgide 100, çiziliş yönünün solundadır"
@@ -5360,6 +5356,10 @@ msgstr "Kaplama"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "Saten kaplama genişliği"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "Kaplamanın kenara göre nerede durduğu: 0 tamamen dışarıda, 50 ortada, 100 tamamen içeride. Yerleştirme çizgisi ve teyel kenarda kalır"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5604,6 +5604,18 @@ msgstr "Yok"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "Otomatik"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "Konum"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "Alt dikiş yeri"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "Orta yürütmenin kenara göre nerede durduğu, Konum ile aynı ölçekte: 50 çizginin üstünde, saten nerede olursa olsun. Kontur ve zikzak alt dikiş saten altında kalır"
 
 #: src/studio/dock.rs
 msgid "Pattern"

@@ -5224,10 +5224,6 @@ msgstr "Supprimer le dernier fil"
 msgid "one"
 msgstr "un"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "Position"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "Où le satin se place sur le bord : 0 tout à l'extérieur, 50 centré, 100 tout à l'intérieur. Sur une ligne ouverte, 100 est à gauche du sens dans lequel elle a été tracée"
@@ -5360,6 +5356,10 @@ msgstr "Recouvrement"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "Largeur du satin de recouvrement"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "Où le recouvrement se place sur le bord : 0 tout à l'extérieur, 50 centré, 100 tout à l'intérieur. La ligne de placement et le bâti restent sur le bord"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5604,6 +5604,18 @@ msgstr "Aucun"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "Automatique"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "Position"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "Sous-couche à"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "Où la piqûre centrale se place sur le bord, sur la même échelle que Position : 50 sur la ligne, où que soit le satin. Les sous-couches contour et zigzag restent sous le satin"
 
 #: src/studio/dock.rs
 msgid "Pattern"

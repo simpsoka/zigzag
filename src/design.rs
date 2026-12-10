@@ -1461,17 +1461,17 @@ fn untangled(rings: &[Polyline], rule: FillRule) -> Untangled<'_> {
     }
 }
 
-/// `at`, a satin's position on a closed line (see
-/// [`satin::rails_from_centerline_at`]), for `ring` among `rings`: the
-/// other way round on a hole, whose inside is outside the shape.
-fn ring_position(rings: &[&Polyline], ring: &Polyline, at: f64) -> f64 {
-    let Some(&q) = ring.first() else { return at };
+/// Whether `ring` is a hole among `rings`, inside an odd number of the
+/// others: a satin's position on it (see [`satin::rails_from_centerline_at`])
+/// goes the other way round, its inside being outside the shape.
+fn is_hole(rings: &[&Polyline], ring: &Polyline) -> bool {
+    let Some(&q) = ring.first() else { return false };
     let around = rings
         .iter()
         .filter(|r| !std::ptr::eq(**r, ring))
         .filter(|r| crate::geom::point_inside(std::slice::from_ref(**r), FillRule::EvenOdd, q))
         .count();
-    if around % 2 == 1 { 1.0 - at } else { at }
+    around % 2 == 1
 }
 
 /// The satin rails a shape will be sewn with, or why a part couldn't be.
@@ -1479,21 +1479,31 @@ fn ring_position(rings: &[&Polyline], ring: &Polyline, at: f64) -> f64 {
 pub fn satin_rails(shape: &Shape) -> Vec<Result<Rails, (Vec<Polyline>, String)>> {
     satin_rails_sewn(shape)
         .into_iter()
-        .map(|r| r.map(|(rails, _)| rails))
+        .map(|r| r.map(|(rails, ..)| rails))
         .collect()
 }
 
-/// A column, and where its stitches run on past its ends.
-type Sewn = (Rails, satin::Laps);
+/// A column, where its stitches run on past its ends, and how far its
+/// underlay is moved across it (see [`satin::SatinParams::underlay_shift`]).
+type Sewn = (Rails, satin::Laps, f64);
 
 /// [`satin_rails`], and where each column's stitches run on past its
 /// ends: one that ends against the side of another is sewn a little way
 /// under it (see [`laps`]). The columns themselves, which are what's
 /// shown, measured and planned with, end where they meet.
 fn satin_rails_sewn(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, String)>> {
-    let alone = |r: Rails| Ok((r, satin::NO_LAPS));
+    let alone = |r: Rails| Ok((r, satin::NO_LAPS, 0.0));
     let p = &shape.params;
     let at = p.satin_position_pct() / 100.0;
+    let under = p.underlay_position_pct() / 100.0;
+    // (A column laid along a line, at its position on it; its underlay
+    // where that's said to be, wherever the column is. On a hole both go
+    // the other way round: see `is_hole`.)
+    let on_line = |l: &Polyline, closed: bool, w: f64, flip: bool| {
+        let (at, under) = if flip { (1.0 - at, 1.0 - under) } else { (at, under) };
+        let r = satin::rails_from_centerline_at(l, closed, w, at);
+        (r.a.len() > 1).then(|| Ok((r, satin::NO_LAPS, satin::underlay_shift(l, closed, at, under))))
+    };
     match &shape.geometry {
         Geometry::Stroke { lines, width } => {
             // (Satin columns sewn as one satin: each its own subpaths',
@@ -1534,7 +1544,7 @@ fn satin_rails_sewn(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, String)>>
                     })
                 };
                 let laps = laps(&columns, &inside);
-                return columns.into_iter().zip(laps).map(Ok).collect();
+                return columns.into_iter().zip(laps).map(|(r, l)| Ok((r, l, 0.0))).collect();
             }
             let w = p.width.map(mm).unwrap_or(*width);
             // (A shape's outline is sewn along each of its edges: a shape
@@ -1550,12 +1560,7 @@ fn satin_rails_sewn(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, String)>>
             let closed: Vec<&Polyline> = lines.iter().filter(|(_, c)| *c).map(|(l, _)| l).collect();
             lines
                 .iter()
-                .map(|(l, c)| {
-                    let at = if *c { ring_position(&closed, l, at) } else { at };
-                    satin::rails_from_centerline_at(l, *c, w, at)
-                })
-                .filter(|r| r.a.len() > 1)
-                .map(alone)
+                .filter_map(|(l, c)| on_line(l, *c, w, *c && is_hole(&closed, l)))
                 .collect()
         }
         Geometry::Fill { rings, rule } => {
@@ -1564,12 +1569,7 @@ fn satin_rails_sewn(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, String)>>
                 let w = p.width.map(mm).unwrap_or(mm(defaults::OUTLINE_SATIN_WIDTH));
                 let all: Vec<&Polyline> =
                     plain.iter().chain(tangles.iter().flat_map(|(_, whole)| whole)).collect();
-                return all
-                    .iter()
-                    .map(|r| satin::rails_from_centerline_at(r, true, w, ring_position(&all, r, at)))
-                    .filter(|r| r.a.len() > 1)
-                    .map(alone)
-                    .collect();
+                return all.iter().filter_map(|r| on_line(r, true, w, is_hole(&all, r))).collect();
             }
             // Each part as one column if it is one; else as the columns
             // it can be cut into (a stem and a bowl, a bar and a stem); and
@@ -1914,7 +1914,7 @@ fn restore_component(
             }
             columns
                 .into_iter()
-                .map(|(mut r, mut laps)| {
+                .map(|(mut r, mut laps, shift)| {
                     // (A point of the outline is that point again, to the
                     // bit, not a rounding away from it: the columns were
                     // found for the outline on the grid, see
@@ -1929,7 +1929,7 @@ fn restore_component(
                     laps.iter_mut().flatten().for_each(|row| {
                         *row = (row.0 + origin, row.1 + origin);
                     });
-                    Ok((r, laps))
+                    Ok((r, laps, shift))
                 })
                 .collect()
         }
@@ -1959,7 +1959,7 @@ fn component_columns(
             let laps = laps(&columns, &|p| {
                 crate::geom::point_inside(&home, FillRule::EvenOdd, p)
             });
-            columns.into_iter().zip(laps).collect::<Vec<Sewn>>()
+            columns.into_iter().zip(laps).map(|(r, l)| (r, l, 0.0)).collect::<Vec<Sewn>>()
         });
         if let Ok(mut m) = memo.lock() {
             if m.0.len() >= 1024 {
@@ -2553,7 +2553,7 @@ fn satin_pieces_strip(
     };
     for r in sewn_list {
         match r {
-            Ok((rails, laps)) => {
+            Ok((rails, laps, shift)) => {
                 // (Part of a column, sewn for show, ends where it's cut.)
                 let (rails_cow, laps): (std::borrow::Cow<'_, Rails>, satin::Laps) = if whole {
                     (std::borrow::Cow::Borrowed(rails), *laps)
@@ -2586,6 +2586,9 @@ fn satin_pieces_strip(
                     underlay: p.satin_underlay_for(f, w / 10.0),
                     underlay_inset: mm(p.underlay_inset_mm()),
                     run_len: mm(2.5),
+                    // shortcut: a multicolor satin's strips keep their
+                    // underlay under each strip; move it too if asked for.
+                    underlay_shift: if whole { *shift } else { 0.0 },
                     short_stitches: p.short_stitches_on(),
                     split: p.satin_split().map(mm),
                     style: p.satin_style(),
@@ -2903,6 +2906,7 @@ fn applique_runs(rings: &[Polyline], shape: &Shape, opt: &PlanOptions) -> ShapeR
         underlay: 0,
         underlay_inset: satin::UNDERLAY_INSET,
         run_len: 25.0,
+        underlay_shift: 0.0,
         short_stitches: false,
         split: None,
         style: Default::default(),
@@ -2920,12 +2924,17 @@ fn applique_runs(rings: &[Polyline], shape: &Shape, opt: &PlanOptions) -> ShapeR
         })
         .collect();
     let w = mm(p.width.unwrap_or(defaults::APPLIQUE_WIDTH));
+    // (The cover at its position on the edge, its underlay at its own;
+    // the placement line and the tack-down stay on the edge, where the
+    // fabric is cut.)
+    let (at, under) = (p.satin_position_pct() / 100.0, p.underlay_position_pct() / 100.0);
     let cover_params = SatinParams {
         spacing: mm(p.satin_spacing_for(f, w / 10.0)),
         pull: mm(p.satin_pull(f)),
         underlay: if p.underlay_on() { underlay::CENTER } else { 0 },
         underlay_inset: satin::UNDERLAY_INSET,
         run_len: mm(2.5),
+        underlay_shift: 0.0,
         short_stitches: p.short_stitches_on(),
         split: None,
         style: Default::default(),
@@ -2936,10 +2945,9 @@ fn applique_runs(rings: &[Polyline], shape: &Shape, opt: &PlanOptions) -> ShapeR
     let cover: Vec<Piece> = closed
         .iter()
         .map(|r| {
-            Piece::fixed(satin::column(
-                &satin::rails_from_centerline(r, true, w),
-                &cover_params,
-            ))
+            let (at, under) = if is_hole(&closed, r) { (1.0 - at, 1.0 - under) } else { (at, under) };
+            let sp = SatinParams { underlay_shift: satin::underlay_shift(r, true, at, under), ..cover_params.clone() };
+            Piece::fixed(satin::column(&satin::rails_from_centerline_at(r, true, w, at), &sp))
         })
         .collect();
     // (One step alone, once the appliqué is broken apart: its stops are
@@ -3468,7 +3476,7 @@ impl KeptSatin {
         let columns: Vec<Vec<Polyline>> = sewn
             .iter()
             .map(|r| match r {
-                Ok((rails, _)) => rails.outline(),
+                Ok((rails, ..)) => rails.outline(),
                 Err((comp, _)) => comp.clone(),
             })
             .map(wound_alike)
@@ -3476,7 +3484,7 @@ impl KeptSatin {
         let filled = sewn.iter().map(|r| r.is_err()).collect();
         let thin: Vec<Option<Polyline>> = sewn
             .iter()
-            .map(|r| r.as_ref().ok().and_then(|(rails, _)| thin_ground(rails)))
+            .map(|r| r.as_ref().ok().and_then(|(rails, ..)| thin_ground(rails)))
             .collect();
         let column_keys = columns
             .iter()
@@ -3737,7 +3745,11 @@ impl Kept {
 pub fn line_reach(s: &Shape) -> f64 {
     let p = &s.params;
     let moved = |w: f64| {
-        if p.kind == Some(Kind::Satin) { w * (p.satin_position_pct() / 100.0 - 0.5).abs() } else { 0.0 }
+        if matches!(p.kind, Some(Kind::Satin | Kind::Applique)) {
+            w * (p.satin_position_pct() / 100.0 - 0.5).abs()
+        } else {
+            0.0
+        }
     };
     match &s.geometry {
         Geometry::Stroke { width, .. } => {
@@ -3759,7 +3771,8 @@ pub fn line_reach(s: &Shape) -> f64 {
         }
         // (A Blanket round a shape points its prongs in: nothing outside.)
         Geometry::Fill { .. } if p.kind == Some(Kind::Applique) => {
-            p.width.map(mm).unwrap_or(mm(defaults::APPLIQUE_WIDTH)) / 2.0
+            let w = p.width.map(mm).unwrap_or(mm(defaults::APPLIQUE_WIDTH));
+            w / 2.0 + moved(w)
         }
         Geometry::Fill { .. } => 0.0,
     }
@@ -11079,6 +11092,60 @@ mod tests {
     }
 
     #[test]
+    fn a_moved_satins_underlay_stays_where_its_own_position_says() {
+        // A 3 mm satin along y = 50, moved all to one side of it: y 20 to 50.
+        let mut line = stroke(&[(0.0, 50.0), (200.0, 50.0)], 30.0, Kind::Satin);
+        line.params.satin_position = Some(100.0);
+        line.params.underlay = Some(true);
+        line.params.satin_underlay = Some(underlay::CENTER);
+        let under_ys = |s: &Shape| -> Vec<f64> {
+            let (pieces, ..) = satin_pieces(s, &PlanOptions::default(), &mut Vec::new(), None);
+            let p = &pieces[0];
+            p.pts[..p.under.0].iter().map(|q| q.y).collect()
+        };
+        let ys = under_ys(&line);
+        assert!(!ys.is_empty() && ys.iter().all(|&y| (y - 50.0).abs() < 1e-6), "on the line: {ys:?}");
+        line.params.underlay_position = Some(100.0);
+        let ys = under_ys(&line);
+        assert!(ys.iter().all(|&y| (y - 35.0).abs() < 1e-6), "under the column: {ys:?}");
+        line.params.underlay_position = Some(0.0);
+        let ys = under_ys(&line);
+        assert!(ys.iter().all(|&y| (y - 65.0).abs() < 1e-6), "past the line: {ys:?}");
+    }
+
+    #[test]
+    fn an_applique_cover_takes_its_position_and_its_underlay_its_own() {
+        // A 30 mm square, its 3 mm cover all outside the edge.
+        let mut s = shape(fill(sq(0.0, 0.0, 300.0)), Kind::Applique, [0; 3]);
+        s.params.width = Some(3.0);
+        s.params.underlay = Some(true);
+        let opt = PlanOptions::default();
+        let runs = |s: &Shape| -> Vec<Vec<Polyline>> {
+            let Geometry::Fill { rings, .. } = &s.geometry else { unreachable!() };
+            applique_runs(rings, s, &opt).groups.iter().map(|g| g.iter().map(|p| p.pts.clone()).collect()).collect()
+        };
+        let centered = runs(&s);
+        s.params.satin_position = Some(0.0);
+        let outside = runs(&s);
+        // (The placement line and the tack-down stay on the cut edge.)
+        assert_eq!(centered[..2], outside[..2]);
+        // How far outside the square a point is (negative: inside).
+        let out = |q: &P| (-q.x).max(q.x - 300.0).max(-q.y).max(q.y - 300.0);
+        let cover: Vec<&P> = outside[2].iter().flatten().collect();
+        // (Its stitches pulled out past the edge, as every satin's are.)
+        let pull = mm(s.params.satin_pull(&opt.fabric));
+        let least = cover.iter().map(|q| out(q)).fold(f64::INFINITY, f64::min);
+        assert!(least > -pull - 0.5, "the cover is outside: {least}, pull {pull}");
+        assert!(cover.iter().any(|q| out(q) > 25.0));
+        s.params.underlay_position = Some(0.0);
+        assert_ne!(runs(&s)[2], outside[2], "its underlay moves on its own");
+        s.params.underlay = Some(false);
+        let bare = runs(&s);
+        s.params.underlay_position = None;
+        assert_eq!(runs(&s)[2], bare[2], "nothing to move without one");
+    }
+
+    #[test]
     fn a_moved_satin_reaches_as_far_as_its_column() {
         let mut line = stroke(&[(0.0, 50.0), (200.0, 50.0)], 30.0, Kind::Satin);
         assert_eq!(line_reach(&line), 15.0);
@@ -13287,7 +13354,7 @@ mod tests {
             .collect();
         let rows: Vec<(P, P)> = sewn
             .iter()
-            .flat_map(|(_, laps)| laps)
+            .flat_map(|(_, laps, _)| laps)
             .flatten()
             .copied()
             .collect();
@@ -13299,7 +13366,7 @@ mod tests {
         // measured and planned with is as it was.
         let stem = sewn
             .iter()
-            .find(|(_, laps)| *laps != satin::NO_LAPS)
+            .find(|(_, laps, _)| *laps != satin::NO_LAPS)
             .unwrap();
         assert!(stem.0.a.iter().chain(&stem.0.b).all(|p| p.y >= 30.0 - 1e-6));
         // And so is the thread: one piece of it, with stitches of the

@@ -3557,6 +3557,7 @@ pub(crate) enum Setting {
     Corners,
     Width,
     Position,
+    UnderlayPosition,
     Motif,
     Tile,
     Layout,
@@ -3567,7 +3568,7 @@ pub(crate) enum Setting {
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 29] = [
+    pub(crate) const ALL: [Setting; 30] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
@@ -3590,6 +3591,7 @@ impl Setting {
         Setting::Corners,
         Setting::Width,
         Setting::Position,
+        Setting::UnderlayPosition,
         Setting::Motif,
         Setting::Tile,
         Setting::Layout,
@@ -3675,9 +3677,12 @@ impl Setting {
                     && width(a) != width(b)
             }
             Setting::Position => {
-                kind == Kind::Satin
-                    && both(&satin_on_its_line)
+                (kind == Kind::Applique || kind == Kind::Satin && both(&satin_on_its_line))
                     && p.satin_position_pct() != q.satin_position_pct()
+            }
+            Setting::UnderlayPosition => {
+                (kind == Kind::Applique || kind == Kind::Satin && both(&satin_on_its_line))
+                    && p.underlay_position_pct() != q.underlay_position_pct()
             }
             Setting::Motif => p.motif != q.motif,
             Setting::Tile => both(&|s| s.params.motif.is_some()) && p.tile != q.tile,
@@ -3838,7 +3843,7 @@ pub(crate) fn share_changes_with(
     }
     // (A filled satin's columns are as wide as the shape.)
     if !satin || !filled || p.is_border() {
-        share!(width: Width, satin_position: Position);
+        share!(width: Width, satin_position: Position, underlay_position: UnderlayPosition);
     }
     if now.motif.is_none() && (was.motif.is_some() || set == Some(Setting::Motif)) {
         p.motif = None;

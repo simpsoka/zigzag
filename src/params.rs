@@ -346,6 +346,11 @@ pub struct Params {
     /// outside (right of the way an open line runs), 50 centered, 100 all
     /// inside (left); None: 50. `pos=80` in an id.
     pub satin_position: Option<f64>,
+    /// Where that satin's center walk underlay sits on the same line, on
+    /// the same scale, whatever its position: None: 50, on the line. (Its
+    /// contour and zigzag underlay stay under the column.) `upos=80` in
+    /// an id.
+    pub underlay_position: Option<f64>,
     pub repeats: Option<u32>,
     pub width: Option<f64>,
     pub border: Option<bool>,
@@ -702,6 +707,7 @@ impl Params {
             pull,
             underlay_inset,
             satin_position,
+            underlay_position,
             repeats,
             width,
             border,
@@ -753,6 +759,7 @@ impl Params {
         hopt_f64(*pull, h);
         hopt_f64(*underlay_inset, h);
         hopt_f64(*satin_position, h);
+        hopt_f64(*underlay_position, h);
         repeats.hash(h);
         hopt_f64(*width, h);
         border.hash(h);
@@ -900,6 +907,11 @@ impl Params {
     pub fn satin_position_pct(&self) -> f64 {
         self.satin_position.unwrap_or(defaults::SATIN_POSITION_PCT)
     }
+    /// Its underlay's position on the line, percent: what's said, or 50
+    /// (on the line, wherever the satin is).
+    pub fn underlay_position_pct(&self) -> f64 {
+        self.underlay_position.unwrap_or(defaults::SATIN_POSITION_PCT)
+    }
     pub fn underlay_on(&self) -> bool {
         self.underlay.unwrap_or(defaults::UNDERLAY)
     }
@@ -1016,6 +1028,7 @@ impl Params {
             pull: child.pull.or(self.pull),
             underlay_inset: child.underlay_inset.or(self.underlay_inset),
             satin_position: child.satin_position.or(self.satin_position),
+            underlay_position: child.underlay_position.or(self.underlay_position),
             repeats: child.repeats.or(self.repeats),
             width: child.width.or(self.width),
             border: child.border.or(self.border),
@@ -1157,6 +1170,7 @@ impl Params {
             "pc" | "pull" => self.pull = num.filter(|v| *v >= 0.0),
             "ui" => self.underlay_inset = num.map(|v| v.clamp(0.0, MAX_UNDERLAY_INSET_MM)),
             "pos" => self.satin_position = num.map(|v| v.clamp(0.0, 100.0)),
+            "upos" => self.underlay_position = num.map(|v| v.clamp(0.0, 100.0)),
             "r" | "repeats" => self.repeats = num.map(|v| v.clamp(1.0, 9.0) as u32),
             "w" | "width" => self.width = num.filter(|v| *v > 0.0),
             "border" => self.border = flag,
@@ -1306,6 +1320,7 @@ impl Params {
         num("pc", self.pull);
         num("ui", self.underlay_inset);
         num("pos", self.satin_position);
+        num("upos", self.underlay_position);
         num("w", self.width);
         num("r", self.repeats.map(|r| r as f64));
         num("split", self.split);
@@ -1877,6 +1892,19 @@ mod tests {
         assert_eq!(parent.merged(&Params::default()).satin_position, Some(20.0));
         let own = Params { satin_position: Some(70.0), ..Params::default() };
         assert_eq!(parent.merged(&own).satin_position, Some(70.0));
+    }
+
+    #[test]
+    fn underlay_position_is_its_own_setting() {
+        let p = Params::parse("satin_pos=80");
+        assert_eq!((p.underlay_position, p.underlay_position_pct()), (None, 50.0));
+        assert!(!p.tokens().iter().any(|t| t.starts_with("upos=")));
+        let p = Params::parse("satin_pos=80_upos=30");
+        assert_eq!((p.satin_position, p.underlay_position), (Some(80.0), Some(30.0)));
+        assert!(p.tokens().contains(&"upos=30".to_string()), "{:?}", p.tokens());
+        assert_eq!(Params::parse("upos=150").underlay_position, Some(100.0));
+        let parent = Params { underlay_position: Some(20.0), ..Params::default() };
+        assert_eq!(parent.merged(&Params::default()).underlay_position, Some(20.0));
     }
 
     #[test]

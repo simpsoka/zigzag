@@ -5224,10 +5224,6 @@ msgstr "Remover a última linha"
 msgid "one"
 msgstr "uma"
 
-#: src/studio/dock.rs src/studio/layout.rs
-msgid "Position"
-msgstr "Posição"
-
 #: src/studio/dock.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
 msgstr "Onde o cetim fica em relação à borda: 0 todo para fora, 50 centrado, 100 todo para dentro. Numa linha aberta, 100 fica à esquerda do sentido em que ela foi desenhada"
@@ -5360,6 +5356,10 @@ msgstr "Cobertura"
 #: src/studio/dock.rs
 msgid "Satin cover width"
 msgstr "Largura do cetim de cobertura"
+
+#: src/studio/dock.rs
+msgid "Where the cover sits on the edge: 0 all outside, 50 centered, 100 all inside. The placement line and the tack-down stay on the edge"
+msgstr "Onde a cobertura fica em relação à borda: 0 toda para fora, 50 centrada, 100 toda para dentro. A linha de posicionamento e o alinhavo ficam na borda"
 
 #: src/studio/dock.rs src/studio/stitch_edit.rs
 msgid "Underlay"
@@ -5604,6 +5604,18 @@ msgstr "Nenhum"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Automatic"
 msgstr "Automático"
+
+#: src/studio/dock.rs src/studio/layout.rs
+msgid "Position"
+msgstr "Posição"
+
+#: src/studio/dock.rs
+msgid "Underlay at"
+msgstr "Reforço em"
+
+#: src/studio/dock.rs
+msgid "Where the center walk underlay sits on the edge, on the same scale as Position: 50 on the line, wherever the satin is. Contour and zigzag underlay stay under the satin"
+msgstr "Onde o reforço central fica em relação à borda, na mesma escala da Posição: 50 sobre a linha, esteja o cetim onde estiver. O contorno e o zigue-zague do reforço ficam sob o cetim"
 
 #: src/studio/dock.rs
 msgid "Pattern"
