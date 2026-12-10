@@ -1,0 +1,274 @@
+//! Edits of an outline-based satin stay in the SVG and normal undo history.
+use super::Document;
+use crate::params::Kind;
+use crate::stitch::satin_guides::SatinGuides;
+use crate::svg::{Geometry, Part};
+use anyhow::{Result, anyhow, bail};
+
+impl Document {
+    pub(super) fn require_unguided_outlines(&self, indices: &[usize]) -> Result<()> {
+        if indices
+            .iter()
+            .filter_map(|&i| self.shapes.get(i))
+            .any(|s| s.satin_guides.is_some())
+        {
+            bail!(
+                "this operation replaces outline topology; use Direct Selection and virtual divisions for guided satin"
+            );
+        }
+        Ok(())
+    }
+
+    /// Prepare a closed outline, without automatically inventing stitch angles.
+    pub fn prepare_satin_path(&mut self, index: usize) -> Result<()> {
+        let s = self
+            .shapes
+            .get(index)
+            .ok_or_else(|| anyhow!("no object {index}"))?;
+        if s.part != Part::Fill || !matches!(s.geometry, Geometry::Fill { .. }) {
+            bail!("select a filled outline to prepare guided satin");
+        }
+        let outline = self.edit_path(index)?;
+        if outline.is_empty() || outline.iter().any(|s| !s.closed) {
+            bail!("guided satin needs closed outlines");
+        }
+        let s = &mut self.shapes[index];
+        s.params.kind = Some(Kind::Satin);
+        s.params.border = None;
+        s.stitches = None;
+        s.satin_guides
+            .get_or_insert_with(|| SatinGuides::new(outline));
+        self.sync()?;
+        self.plan_rev = super::next_rev();
+        Ok(())
+    }
+
+    /// Switch between the two authoring modes. Normal satin has no authorial
+    /// guides, so its automatic/rail-based generation remains independent.
+    pub fn set_satin_path(&mut self, index: usize, path: bool) -> Result<()> {
+        if path {
+            return self.prepare_satin_path(index);
+        }
+        let s = self
+            .shapes
+            .get_mut(index)
+            .ok_or_else(|| anyhow!("no object {index}"))?;
+        s.params.kind = Some(Kind::Satin);
+        s.satin_guides = None;
+        s.stitches = None;
+        self.sync()?;
+        self.plan_rev = super::next_rev();
+        Ok(())
+    }
+
+    pub fn set_satin_guides(&mut self, index: usize, mut guides: SatinGuides) -> Result<()> {
+        let outline = self.edit_path(index)?;
+        let s = self
+            .shapes
+            .get_mut(index)
+            .ok_or_else(|| anyhow!("no object {index}"))?;
+        if s.satin_guides.is_none() {
+            bail!("prepare this outline as guided satin first");
+        }
+        guides.outline = outline;
+        s.stitches = None;
+        s.satin_guides = Some(guides);
+        self.sync()?;
+        self.plan_rev = super::next_rev();
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::design::{self, PlanCache};
+    use crate::geom::{P, affine_apply, rotate_about, scale_about, translation};
+    const SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="4mm" height="10mm" viewBox="0 0 40 100"><path id="band" fill="#123456" d="M0 0H40V100H0Z"/></svg>"##;
+    fn prepared() -> Document {
+        let mut d = Document::from_svg(SVG, "satin", None).unwrap();
+        d.prepare_satin_path(0).unwrap();
+        d
+    }
+    fn direction(d: &mut Document, y: f64) {
+        let mut g = d.shapes[0].satin_guides.clone().unwrap();
+        g.add(
+            false,
+            [
+                g.nearest(P::new(-20.0, y)).unwrap().0,
+                g.nearest(P::new(20.0, y)).unwrap().0,
+            ],
+        );
+        d.set_satin_guides(0, g).unwrap();
+    }
+    fn point(d: &Document) -> P {
+        let g = d.shapes[0].satin_guides.as_ref().unwrap();
+        g.line(&g.angle_lines[0]).unwrap()[0]
+    }
+    #[test]
+    fn satin_guides_document_roundtrip_and_no_fallback() {
+        let mut d = prepared();
+        assert_eq!(d.plan().stitch_count(), 0);
+        assert!(design::coverage(&d.shapes[0]).is_none());
+        let mut reopened = Document::from_svg(&d.to_svg().unwrap(), "saved", None).unwrap();
+        assert!(reopened.shapes[0].satin_guides.is_some());
+        assert_eq!(reopened.plan().stitch_count(), 0);
+        direction(&mut reopened, 0.0);
+        assert!(reopened.plan().stitch_count() > 0);
+        let xml = reopened.to_svg().unwrap();
+        let r = Document::from_svg(&xml, "saved", None).unwrap();
+        assert_eq!(r.plan().stitch_count(), reopened.plan().stitch_count());
+        assert!(point(&r).dist(point(&reopened)) < 0.001);
+        // Repeated sync must not gradually change the payload or name.
+        for _ in 0..4 {
+            reopened.sync().unwrap();
+        }
+        assert_eq!(xml, reopened.to_svg().unwrap());
+        let mut g = reopened.shapes[0].satin_guides.clone().unwrap();
+        g.invalid = true;
+        reopened.set_satin_guides(0, g).unwrap();
+        assert_eq!(reopened.plan().stitch_count(), 0);
+        assert!(reopened.break_into_columns(&[0]).is_err());
+        // Ordinary satin is still automatic.
+        d.shapes[0].satin_guides = None;
+        d.sync().unwrap();
+        assert!(d.plan().stitch_count() > 0);
+    }
+    #[test]
+    fn satin_guides_transforms_copy_and_reverse() {
+        let mut d = prepared();
+        direction(&mut d, 0.0);
+        for m in [
+            translation(P::new(12.0, 7.0)),
+            rotate_about(P::new(0.0, 0.0), 0.3),
+            scale_about(P::new(0.0, 0.0), -1.2, 0.8),
+        ] {
+            let before = point(&d);
+            d.transform(&[0], m).unwrap();
+            assert!(point(&d).dist(affine_apply(m, before)) < 0.01);
+            assert!(d.shapes[0].satin_guides.as_ref().unwrap().rails().is_ok());
+        }
+        let p = point(&d);
+        let copied = d.duplicate(&[0], P::new(80.0, 0.0)).unwrap()[0];
+        let g = d.shapes[copied].satin_guides.as_ref().unwrap();
+        assert!(g.line(&g.angle_lines[0]).unwrap()[0].dist(p + P::new(80.0, 0.0)) < 0.01);
+        let old = d.shapes[0].satin_guides.as_ref().unwrap().rails().unwrap();
+        let path = d
+            .edit_path(0)
+            .unwrap()
+            .iter()
+            .map(crate::bezier::reversed)
+            .collect();
+        d.set_path(0, &path).unwrap();
+        assert!(point(&d).dist(p) < 0.01);
+        let g = d.shapes[0].satin_guides.as_ref().unwrap();
+        assert!(g.reverse);
+        let new = g.rails().unwrap();
+        assert!(new[0].a[0].dist(*old[0].a.last().unwrap()) < 0.01);
+    }
+    #[test]
+    fn satin_guides_topology_edits_block_and_direction_edits_invalidate_cache() {
+        let mut d = prepared();
+        direction(&mut d, -10.0);
+        direction(&mut d, 10.0);
+        let mut cache = PlanCache::default();
+        let first = d.plan_cached(&mut cache);
+        let mut g = d.shapes[0].satin_guides.clone().unwrap();
+        g.angle_lines[1].beads[1] = g.nearest(P::new(20.0, 30.0)).unwrap().0;
+        d.set_satin_guides(0, g).unwrap();
+        let second = d.plan_cached(&mut cache);
+        assert_ne!(
+            format!("{:?}", first.blocks),
+            format!("{:?}", second.blocks)
+        );
+        assert_eq!(
+            format!("{:?}", second.blocks),
+            format!("{:?}", d.plan().blocks)
+        );
+        let mut path = d.edit_path(0).unwrap();
+        path[0].anchors.remove(1);
+        d.set_path(0, &path).unwrap();
+        assert!(d.shapes[0].satin_guides.as_ref().unwrap().invalid);
+        assert_eq!(d.plan().stitch_count(), 0);
+    }
+    #[test]
+    fn satin_guides_bad_metadata_never_becomes_automatic_satin() {
+        let svg = SVG.replace("id=\"band\"", "id=\"band_satin\" data-zigzag-satin=\"bad\"");
+        let d = Document::from_svg(&svg, "bad", None).unwrap();
+        assert_eq!(d.plan().stitch_count(), 0);
+        let r = Document::from_svg(&d.to_svg().unwrap(), "bad", None).unwrap();
+        assert_eq!(r.plan().stitch_count(), 0);
+    }
+    #[test]
+    fn satin_guides_authored_example_generates_two_regions() {
+        let d = Document::from_svg(include_str!("../../examples/satin-path.svg"), "elbow", None)
+            .unwrap();
+        assert_eq!(d.shapes.len(), 1);
+        assert_eq!(
+            d.shapes[0]
+                .satin_guides
+                .as_ref()
+                .unwrap()
+                .rails()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert!(d.plan().stitch_count() > 0);
+    }
+    #[test]
+    fn satin_guides_letters_round_save_and_reopen() {
+        let mut d = Document::from_svg(
+            include_str!("../../examples/satin-path-letters.svg"),
+            "letters",
+            None,
+        )
+        .unwrap();
+        assert_eq!(d.shapes.len(), 5);
+        for i in 0..4 {
+            let original = d.shapes[i].satin_guides.clone().unwrap();
+            assert!(
+                original.rails().is_ok(),
+                "{}: {:?}",
+                d.shapes[i].id,
+                original.rails()
+            );
+            assert!(d.plan().per_shape[i] > 0);
+            for radius in [3.0, 7.0, 0.0] {
+                d.round_corners(&[i], radius, crate::bezier::CornerKind::Round, &[])
+                    .unwrap();
+                let g = d.shapes[i].satin_guides.as_ref().unwrap();
+                assert!(!g.invalid);
+                assert_eq!(g.angle_lines.len(), original.angle_lines.len());
+                assert_eq!(g.slice_lines.len(), original.slice_lines.len());
+                assert!(
+                    g.rails().is_ok(),
+                    "{} radius {radius}: {:?}",
+                    d.shapes[i].id,
+                    g.rails()
+                );
+                assert!(d.plan().per_shape[i] > 0);
+            }
+        }
+        let saved = d.to_svg().unwrap();
+        let reopened = Document::from_svg(&saved, "letters", None).unwrap();
+        assert_eq!(reopened.plan().stitch_count(), d.plan().stitch_count());
+    }
+
+    #[test]
+    fn satin_guides_round_corners_preserves_directions_and_generation() {
+        let mut d = prepared();
+        direction(&mut d, 0.0);
+        d.round_corners(&[0], 5.0, crate::bezier::CornerKind::Round, &[])
+            .unwrap();
+        let g = d.shapes[0].satin_guides.as_ref().unwrap();
+        assert!(!g.invalid);
+        assert_eq!(g.angle_lines.len(), 1);
+        assert!(g.rails().is_ok(), "{:?}", g.rails());
+        assert!(d.plan().stitch_count() > 0);
+        d.round_corners(&[0], 0.0, crate::bezier::CornerKind::Round, &[])
+            .unwrap();
+        assert!(!d.shapes[0].satin_guides.as_ref().unwrap().invalid);
+        assert!(d.plan().stitch_count() > 0);
+    }
+}

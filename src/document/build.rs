@@ -382,10 +382,11 @@ impl Document {
     /// Whether object `i` is a filled shape these tools work on: an area
     /// that isn't text (which is its letters, and stays editable as text).
     pub fn builds(&self, i: usize) -> bool {
-        self.shapes
-            .get(i)
-            .is_some_and(|s| s.part == Part::Fill && matches!(s.geometry, Geometry::Fill { .. }))
-            && self.lettering(i).is_none()
+        self.shapes.get(i).is_some_and(|s| {
+            s.part == Part::Fill
+                && s.satin_guides.is_none()
+                && matches!(s.geometry, Geometry::Fill { .. })
+        }) && self.lettering(i).is_none()
     }
 
     /// The corners of object `i`'s outline: its points that aren't smooth.
@@ -843,6 +844,7 @@ impl Document {
         along: &[P],
         erase: bool,
     ) -> Result<Vec<usize>> {
+        self.require_unguided_outlines(indices)?;
         let uids: Vec<usize> = indices
             .iter()
             .filter(|&&i| self.builds(i))

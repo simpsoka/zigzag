@@ -1146,6 +1146,7 @@ fn satin_facts_key(tag: u8, s: &Shape, narrow_satin: f64) -> u64 {
     s.part.hash(&mut h);
     s.joined.hash(&mut h);
     s.params.hash_canonical(&mut h);
+    format!("{:?}", s.satin_guides).hash(&mut h);
     let ns = if narrow_satin == 0.0 { 0.0f64.to_bits() } else { narrow_satin.to_bits() };
     ns.hash(&mut h);
     h.finish()
@@ -1430,7 +1431,7 @@ pub fn check(
                 match s.params.satin_split() {
                     // (However its splitting is set: a filled shape's
                     // column that wide is sewn in rows.)
-                    _ if max > satin::AUTO_MAX_WIDTH / 10.0
+                    _ if s.satin_guides.is_none() && max > satin::AUTO_MAX_WIDTH / 10.0
                         && matches!(s.geometry, Geometry::Fill { .. }) =>
                     {
                         add(
@@ -1529,6 +1530,7 @@ mod tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         }
     }
 

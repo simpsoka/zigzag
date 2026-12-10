@@ -1333,7 +1333,7 @@ impl Studio {
             .copied()
             .filter(|&i| {
                 let s = &self.ed.doc.shapes[i];
-                s.params.kind != Some(kind) && allowed_kinds(s).contains(&kind)
+                (s.params.kind != Some(kind) || (kind==Kind::Satin && s.satin_guides.is_some())) && allowed_kinds(s).contains(&kind)
             })
             .collect();
         if idx.is_empty() {
@@ -1345,6 +1345,10 @@ impl Studio {
         // (A photo made manual stitches is its needle points, to be edited
         // one by one, not its frame's four corners: from then on it's no
         // longer sewn again from its picture.)
+        let leaving_satin_path = idx.iter().any(|&i| {
+            let s=&self.ed.doc.shapes[i];
+            s.satin_guides.is_some() && kind!=Kind::Skip && !(kind==Kind::Satin && s.params.kind==Some(Kind::Skip))
+        });
         let is_photo = |s: &zigzag::svg::Shape| s.params.kind == Some(Kind::Photo) && s.photo.is_some();
         let photos: Vec<usize> = idx
             .iter()
@@ -1355,7 +1359,12 @@ impl Studio {
         let done = self.structural(|d| {
             for i in idx {
                 if !photos.contains(&d.shapes[i].uid) {
-                    d.shapes[i].params.kind = Some(kind);
+                    if kind==Kind::Satin && d.shapes[i].satin_guides.is_some() && d.shapes[i].params.kind!=Some(Kind::Skip) {
+                        d.set_satin_path(i,false)?;
+                    } else {
+                        d.shapes[i].params.kind = Some(kind);
+                        if kind!=Kind::Satin && kind!=Kind::Skip {d.shapes[i].satin_guides=None;}
+                    }
                 }
             }
             for uid in &photos {
@@ -1374,6 +1383,10 @@ impl Studio {
             Err(why) => {
                 self.ws.status = tr!("Couldn't make the photo manual stitches: {why}.", why = why)
             }
+        }
+        if leaving_satin_path && self.ws.selected_satin_guides(&self.ed).is_none() {
+            self.ws.satin_guides=Default::default();
+            if self.ws.tool==Tool::Angle {self.set_tool(Tool::Select);}
         }
     }
 
@@ -2678,7 +2691,7 @@ impl Studio {
                 return;
             }
         }
-        if self.pen_keys(ctx)
+        if self.satin_guide_keys(ctx) || self.pen_keys(ctx)
             || self.curvature_keys(ctx)
             || self.column_keys(ctx)
             || self.lasso_keys(ctx)
@@ -3251,6 +3264,7 @@ impl Studio {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 if self.stitch_edit_index().is_some() {
                     self.stitch_point_menu(ui);
+                } else if self.satin_guide_context_menu(ui) {
                 } else if self.has_selection() {
                     self.object_menu_items(ui);
                 } else {
@@ -3475,7 +3489,9 @@ impl Studio {
             painter.circle_filled(n, 2.0, Color32::from_rgb(255, 60, 60));
         }
         if self.ws.tool == Tool::Angle && self.ws.borrowed.is_none() {
-            let msg = if self.selected_fill().is_some() {
+            let msg = if self.ws.selected_satin_guides(&self.ed).is_some() {
+                tr("Drag near the outline to add a line. Drag its handles to edit.")
+            } else if self.selected_fill().is_some() {
                 tr("Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish")
             } else {
                 tr("Select a Fill object, then drag to set its stitch direction")

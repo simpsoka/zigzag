@@ -1492,6 +1492,12 @@ type Sewn = (Rails, satin::Laps);
 /// shown, measured and planned with, end where they meet.
 fn satin_rails_sewn(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, String)>> {
     let alone = |r: Rails| Ok((r, satin::NO_LAPS));
+    if let Some(guides) = &shape.satin_guides {
+        return match guides.rails() {
+            Ok(rails) => rails.into_iter().map(alone).collect(),
+            Err(why) => vec![Err((Vec::new(), why))],
+        };
+    }
     let p = &shape.params;
     let at = p.satin_position_pct() / 100.0;
     match &shape.geometry {
@@ -2551,6 +2557,17 @@ fn satin_pieces_strip(
             &owned
         }
     };
+    let guided_width = (whole && shape.satin_guides.is_some())
+        .then(|| {
+            let mut sum = 0.0;
+            let mut n = 0usize;
+            for (rails, _) in sewn_list.iter().filter_map(|r| r.as_ref().ok()) {
+                sum += mean_width(rails);
+                n += 1;
+            }
+            (n > 0).then(|| sum / n as f64)
+        })
+        .flatten();
     for r in sewn_list {
         match r {
             Ok((rails, laps)) => {
@@ -2564,7 +2581,7 @@ fn satin_pieces_strip(
                     )
                 };
                 let rails: &Rails = &rails_cow;
-                let w = mean_width(rails);
+                let w = guided_width.unwrap_or_else(|| mean_width(rails));
                 // A column too wide for a stitch straight across is sewn
                 // in rows that turn with it (see `SatinParams::rows`): as
                 // closely as a fill's, unless its spacing is set, and of
@@ -2573,7 +2590,7 @@ fn satin_pieces_strip(
                 // would otherwise be a flat fill. A line's or drawn
                 // rails' is the width it was given: its long stitches
                 // are split, or not, as it's set.)
-                let rows = (satin::is_wide(rails)
+                let rows = (shape.satin_guides.is_none() && satin::is_wide(rails)
                     && matches!(shape.geometry, Geometry::Fill { .. }))
                 .then(|| mm(p.fill_len(f)));
                 let spacing = match (rows, p.spacing_set()) {
@@ -2628,6 +2645,10 @@ fn satin_pieces_strip(
                 });
             }
             Err((comp, why)) => {
+                if shape.satin_guides.is_some() {
+                    notes.push(why.clone());
+                    continue;
+                }
                 notes.push(format!("{}: part of this shape {why}.", crate::checks::SAID_FILLED));
                 fallback.extend(fill_runs(comp, FillRule::EvenOdd, shape, opt, None));
                 tops.push(fallback.len() - 1);
@@ -3258,9 +3279,13 @@ fn shape_runs(
             Kind::Meander | Kind::Ripple | Kind::Cross | Kind::Tartan,
         ) => pattern_runs(rings, *rule, shape, kind, opt),
         (_, Kind::Satin) => {
-            let area = match geometry {
-                Geometry::Fill { rings, rule } => Some((rings.clone(), *rule)),
-                _ => None,
+            let area = if shape.satin_guides.is_some() {
+                coverage(shape)
+            } else {
+                match geometry {
+                    Geometry::Fill { rings, rule } => Some((rings.clone(), *rule)),
+                    _ => None,
+                }
             };
             let cached_sewn = kept_satin.map(|ks| ks.sewn.as_slice());
             if let Some(colors) = p.colors.as_ref().filter(|c| c.len() >= 2) {
@@ -3347,6 +3372,14 @@ fn shape_runs(
 /// and for a fill that fades: what's under it shows through, so nothing
 /// is cut away for it or hidden by it).
 pub fn coverage(shape: &Shape) -> Option<(Vec<Polyline>, FillRule)> {
+    if shape.params.kind == Some(Kind::Satin)
+        && shape
+            .satin_guides
+            .as_ref()
+            .is_some_and(|guides| guides.rails().is_err())
+    {
+        return None;
+    }
     if shape.params.fill_fade() != 0.0 && shape.params.kind.unwrap_or(Kind::Fill) == Kind::Fill {
         return None;
     }
@@ -3580,6 +3613,7 @@ fn satin_key(shape: &Shape) -> u64 {
     shape.part.hash(&mut h);
     shape.outline.hash(&mut h);
     shape.joined.hash(&mut h);
+    shape.satin_guides.hash(&mut h);
     h.finish()
 }
 
@@ -3882,6 +3916,7 @@ fn joined_satin(shapes: &[Shape], order: &[usize], pos: usize) -> Option<(Vec<us
             joined,
             stitches: None,
             photo: None,
+            satin_guides: None,
             params,
             ..first.clone()
         },
@@ -4452,6 +4487,7 @@ fn effective_geometry_cached(
             if kind == Kind::Satin {
                 s.params.hash_canonical(&mut h);
                 (s.outline, s.part, &s.joined).hash(&mut h);
+                s.satin_guides.hash(&mut h);
             }
             h.finish()
         })
@@ -4717,6 +4753,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
             if kind == Kind::Satin {
                 s.params.hash_canonical(&mut h);
                 (s.outline, s.part, &s.joined).hash(&mut h);
+                s.satin_guides.hash(&mut h);
             }
         }
         h.finish()
@@ -4816,6 +4853,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 .map_or(geo_keys[si], |s| geometry_key(&s.geometry))
                 .hash(&mut h);
             shape.joined.hash(&mut h);
+            shape.satin_guides.hash(&mut h);
             shape.outline.hash(&mut h);
             shape.origin.x.to_bits().hash(&mut h);
             shape.origin.y.to_bits().hash(&mut h);
@@ -5662,7 +5700,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 let reach = next_reach
                     .is_some()
                     .then_some(&reaches_next as &dyn Fn(P) -> bool);
-                let drawn = joined.is_some();
+                let drawn = joined.is_some() || shape.satin_guides.is_some();
                 // (A linked text's letters: the glyph each piece is of, by
                 // where the middle of its stitches is, as sewing tells
                 // them; and how far on from each the thread may go uncut.)
@@ -6031,6 +6069,61 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                     piece.alt_sewn = None;
                 }
                 planned = true;
+            } else if is_satin
+                && shape.satin_guides.is_some()
+                && gi == last_group
+                && (start_at.is_some() || end_at.is_some())
+                && !group.is_empty()
+            {
+                let fwd_score = {
+                    let s_cost = start_at
+                        .or(cursor)
+                        .and_then(|st| group.first()?.pts.first().map(|p| st.dist(*p)))
+                        .unwrap_or(0.0);
+                    let e_cost = end_at
+                        .and_then(|e| group.last()?.pts.last().map(|p| p.dist(e)))
+                        .unwrap_or(0.0);
+                    s_cost + e_cost
+                };
+                let rev_score = {
+                    let s_cost = start_at
+                        .or(cursor)
+                        .and_then(|st| {
+                            group
+                                .last()?
+                                .alt
+                                .as_ref()
+                                .and_then(|a| a.first())
+                                .map(|p| st.dist(*p))
+                        })
+                        .unwrap_or(f64::INFINITY);
+                    let e_cost = end_at
+                        .and_then(|e| {
+                            group
+                                .first()?
+                                .alt
+                                .as_ref()
+                                .and_then(|a| a.last())
+                                .map(|p| p.dist(e))
+                        })
+                        .unwrap_or(0.0);
+                    s_cost + e_cost
+                };
+                if rev_score < fwd_score {
+                    group.reverse();
+                    for p in &mut group {
+                        if let Some(alt) = p.alt.take() {
+                            p.alt = Some(std::mem::replace(&mut p.pts, alt));
+                            std::mem::swap(&mut p.sewn, &mut p.alt_sewn);
+                            std::mem::swap(&mut p.under.0, &mut p.under.1);
+                            if let Some((_, t)) = &mut p.column {
+                                *t = !*t;
+                            }
+                        }
+                    }
+                }
+                planned = true;
+                ender = None;
             }
             // Greedy nearest-neighbour ordering within the group.
             while !group.is_empty() {
@@ -6274,6 +6367,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 // its outline (a satin or run just starts at its nearest
                 // end).
                 if from_start
+                    && shape.satin_guides.is_none()
                     && let Some(st) = start_at
                     && let Some(g) = covered.get_or_init(|| sr.area.as_ref().map(grown)).as_ref()
                     && st.dist(pts[0]) > opt.min_stitch
@@ -6299,6 +6393,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 // straight across the rows sewn: round the inside of the
                 // outline instead, where it can go.)
                 if last_piece
+                    && shape.satin_guides.is_none()
                     && gi == last_group
                     && let Some(e) = end_at
                     && let Some(&q) = pts.last()
@@ -9304,6 +9399,7 @@ mod tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         }
     }
 
@@ -9399,6 +9495,7 @@ mod tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         };
         let shapes = [sq(0.0), sq(105.0), sq(210.0)];
         let whole = plan("t", &shapes, &PlanOptions::default());
@@ -13680,6 +13777,7 @@ mod concave_fill_tests {
                 joined: Vec::new(),
                 stitches: None,
                 photo: None,
+                satin_guides: None,
             };
             let d = plan("t", &[s], &PlanOptions::default());
             // (Rows widened for pull reach that far past the outline, a
@@ -13756,6 +13854,7 @@ mod concave_fill_tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         };
         let shapes = vec![sq(0.0, 0), sq(80.0, 1)];
         let mut cache = PlanCache::default();
@@ -13845,6 +13944,7 @@ mod concave_fill_tests {
                     joined: Vec::new(),
                     stitches: None,
                     photo: None,
+                    satin_guides: None,
                 }
             })
             .collect();
@@ -13904,6 +14004,7 @@ mod concave_fill_tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         };
         let box_shape = |uid: usize, x: f64| Shape {
             id: format!("box_{uid}"),
@@ -13928,6 +14029,7 @@ mod concave_fill_tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         };
         let d = plan("t", &[empty, box_shape(2, 0.0), box_shape(3, 120.0)], &PlanOptions::default());
         assert_eq!(d.blocks.len(), 1, "empty block dropped");

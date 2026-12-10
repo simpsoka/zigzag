@@ -18,12 +18,12 @@ use crate::icons::Icon;
 impl Studio {
     /// The tool's bar on the canvas, if it has one.
     pub fn tool_bar(&self) -> Option<Bar> {
-        self.ws.tool_bar()
+        self.satin_guide_bar().or_else(|| self.ws.tool_bar())
     }
 
     /// Take a change made in the tool's bar.
     pub fn set_tool_option(&mut self, change: &Change) {
-        self.ws.set_tool_option(change);
+        if !self.set_satin_guide_option(change) { self.ws.set_tool_option(change); }
     }
 }
 

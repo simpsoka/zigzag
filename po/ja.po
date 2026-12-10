@@ -151,11 +151,11 @@ msgstr "背面へペースト"
 msgid "Paste in Place"
 msgstr "同じ位置にペースト"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr "複製"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr "削除"
 
@@ -363,7 +363,7 @@ msgstr "単純化…"
 msgid "Round Corners…"
 msgstr "角を丸くする…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr "方向を反転"
 
@@ -2722,6 +2722,10 @@ msgstr "{list}を削除しました。"
 msgid "Shape or Line"
 msgstr "シェイプまたは線"
 
+#: src/editor/tools/pen.rs src/studio/dock.rs
+msgid "Satin Path"
+msgstr "サテンパス"
+
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
 msgstr "パスを延長できませんでした：{error}"
@@ -2752,6 +2756,14 @@ msgstr "オブジェクトをクリックして回転"
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
 msgstr "クリックで基準点を設定 · ドラッグで回転 · Shift：45° 単位 · Option：コピー · Option-クリックで正確な角度"
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr "スタート"
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
+msgstr "終点"
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -3854,6 +3866,10 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr "文字はポイント単位ではなく、テキスト設定で編集します。"
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr "輪郭の近くをドラッグして線を追加します。ハンドルをドラッグして編集します。"
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "フィルの上をドラッグしてステッチ方向を設定 · 線をクリックしてポイントを追加、ポイントをドラッグして曲げる · Shift：15°刻み · Escで終了"
 
@@ -4072,6 +4088,14 @@ msgstr "Skitch で縫う"
 msgctxt "tool"
 msgid "Rotate"
 msgstr "回転"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+msgid "Virtual Divisions"
+msgstr "仮想分割"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+msgid "Stitch Direction"
+msgstr "ステッチ方向"
 
 #: src/studio/chrome.rs
 msgid "Thread Color: several"
@@ -5095,6 +5119,14 @@ msgid "Longest stitch along the motif"
 msgstr "モチーフに沿った最長の針目"
 
 #: src/studio/dock.rs
+msgid "Mode"
+msgstr "モード"
+
+#: src/studio/dock.rs
+msgid "Add a direction to generate stitches."
+msgstr "ステッチを生成するには方向を追加してください。"
+
+#: src/studio/dock.rs
 msgid "Shape"
 msgstr "形状"
 
@@ -5374,10 +5406,6 @@ msgstr "このステッチの種類を生地のデフォルトに戻します"
 msgctxt "marker"
 msgid "Start"
 msgstr "始点"
-
-#: src/studio/dock.rs
-msgid "End"
-msgstr "終点"
 
 #: src/studio/dock.rs
 msgid "Let the planner choose where to start and end"
@@ -8279,10 +8307,6 @@ msgstr "再開"
 #: src/studio/sew.rs
 msgid "Sew Again"
 msgstr "もう一度縫う"
-
-#: src/studio/sew.rs
-msgid "Start"
-msgstr "スタート"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"

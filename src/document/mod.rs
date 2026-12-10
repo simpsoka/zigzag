@@ -27,6 +27,7 @@ mod pathfinder;
 mod paths;
 pub mod personalise;
 pub mod references;
+mod satin_guides;
 mod simplify;
 mod stitches;
 pub use stitches::NoStitchEdit;
@@ -1249,6 +1250,22 @@ impl Document {
                 used.insert(id.to_string());
                 continue;
             }
+            if let Some(i) = fill {
+                let attr = crate::stitch::satin_guides::ATTR;
+                let text = self.shapes[i].satin_guides.as_ref().map(|g| g.text());
+                match (n.attributes().find(|a| a.name() == attr), text) {
+                    (Some(a), Some(text)) => edits.push((a.range_value(), xml_escape(&text))),
+                    (Some(a), None) => edits.push((a.range(), String::new())),
+                    (None, Some(text)) => {
+                        let at = n.range().start
+                            + 1
+                            + n.tag_name().name().len()
+                            + root_prefix_len(&self.xml, n.range().start);
+                        edits.push((at..at, format!(" {attr}=\"{}\"", xml_escape(&text))));
+                    }
+                    _ => {}
+                }
+            }
             let own = |i: usize| -> Params {
                 let s = &self.shapes[i];
                 Params {
@@ -1748,6 +1765,9 @@ pub(super) fn insert_before_root_close(xml: &mut String, snippet: &str) -> Resul
 pub(super) fn translate(shapes: &mut [Shape], d: P) {
     for s in shapes {
         s.origin = s.origin + d;
+        if let Some(g) = &mut s.satin_guides {
+            g.transform(crate::geom::translation(d));
+        }
         match &mut s.geometry {
             Geometry::Fill { rings, .. } => rings.iter_mut().flatten().for_each(|p| *p = *p + d),
             Geometry::Stroke { lines, .. } => lines

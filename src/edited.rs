@@ -422,6 +422,7 @@ mod tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         }
     }
 

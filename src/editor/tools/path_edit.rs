@@ -108,6 +108,9 @@ pub struct Corners {
     pub from: Vec<Vec<usize>>,
 }
 
+/// Geometry and authorial controls restored together after a live preview.
+pub type CornerPreview = (u64, Vec<(usize, Geometry, Option<crate::stitch::satin_guides::SatinGuides>)>);
+
 /// A point, handle or segment drag in progress.
 pub struct PointDrag {
     pub base_path: BezPath,
@@ -129,8 +132,8 @@ pub struct PointDrag {
     pub moved: bool,
     /// A corner drag shows its result in the document's shapes as it goes
     /// (the stitches follow); this is what to put back when it ends: the
-    /// document revision it was shown in, and each shape's geometry by uid.
-    pub shown: Option<(u64, Vec<(usize, Geometry)>)>,
+    /// document revision, and each shape's geometry and satin controls by uid.
+    pub shown: Option<CornerPreview>,
     /// The path's points that stay put, which the dragged one snaps to:
     /// the same for the whole of a drag, so found at its first move.
     pub others: Option<Arc<[P]>>,
@@ -1424,9 +1427,16 @@ impl Workspace {
                 .iter()
                 .enumerate()
                 .filter(|(i, s)| *i == d.index || (!id.is_empty() && s.id == id))
-                .map(|(_, s)| (s.uid, s.geometry.clone()))
+                .map(|(_, s)| (s.uid, s.geometry.clone(), s.satin_guides.clone()))
                 .collect();
             d.shown = Some((ed.doc.rev(), was));
+        }
+        if let Some((_, was)) = &d.shown {
+            for (uid, _, guides) in was {
+                if let Some(s) = ed.doc.shapes.iter_mut().find(|s| s.uid == *uid) {
+                    s.satin_guides = guides.clone();
+                }
+            }
         }
         ed.doc.preview_path(d.index, &d.path);
         if !ed.planner.slow && !self.stitches_can_wait() {
@@ -1437,14 +1447,15 @@ impl Workspace {
 
     /// Put back the shapes a corner drag showed its result in. (Not into
     /// a document that has changed since: its shapes were read afresh.)
-    pub fn unshow_corner_drag(&mut self, ed: &mut Editor, shown: Option<(u64, Vec<(usize, Geometry)>)>) {
+    pub fn unshow_corner_drag(&mut self, ed: &mut Editor, shown: Option<CornerPreview>) {
         let Some((rev, was)) = shown else { return };
         if ed.doc.rev() != rev {
             return;
         }
-        for (uid, geometry) in was {
+        for (uid, geometry, guides) in was {
             if let Some(s) = ed.doc.shapes.iter_mut().find(|s| s.uid == uid) {
                 s.geometry = geometry;
+                s.satin_guides = guides;
             }
         }
         ed.dirty = true;

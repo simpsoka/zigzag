@@ -7,3 +7,5 @@ pub mod satin;
 mod skeleton;
 pub mod stroke;
 pub mod turning;
+
+pub mod satin_guides;

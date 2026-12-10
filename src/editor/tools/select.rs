@@ -583,6 +583,13 @@ impl Workspace {
                 // An object with no group left to go into: into its
                 // stitches, its needle points to edit one by one.
                 match self.hovered {
+                    Some(i) if ed.in_scope(i) && ed.click_group(i).is_none()
+                        && ed.doc.shapes[i].params.kind == Some(Kind::Satin)
+                        && ed.doc.shapes[i].satin_guides.is_some() => {
+                        self.click_select(ed, i, false, false);
+                        self.change_tool(ed, Tool::Angle);
+                        self.satin_guides.slice = false;
+                    }
                     Some(i) if ed.in_scope(i) && ed.click_group(i).is_none() => {
                         self.click_select(ed, i, false, false);
                         self.enter_stitch_edit(ed);
@@ -641,7 +648,8 @@ impl Workspace {
                 self.view.center - P::new(d.x as f64, d.y as f64) * (10.0 / self.view.scale as f64);
         }
 
-        if self.tool == Tool::Angle {
+        self.satin_guide_canvas(ed,input,rect,pan || space);
+        if self.tool == Tool::Angle && self.selected_satin_guides(ed).is_none() {
             self.want_cursor(crate::editor::cursor::Glyph::Cross(Some(
                 crate::editor::icon::Icon::Angle,
             )));
@@ -881,6 +889,7 @@ impl Workspace {
         let key = {
             let mut h = std::collections::hash_map::DefaultHasher::new();
             (s.uid, rev).hash(&mut h);
+            format!("{:?}",s.satin_guides).hash(&mut h);
             s.params.hash_canonical(&mut h);
             // Moved without the SVG changing (a drag): the first point says so.
             let first = match &s.geometry {
@@ -975,6 +984,13 @@ impl Workspace {
     ) {
         use crate::editor::canvas::{draw_outline, draw_rails};
         let accent = self.look.accent;
+        for (i,s) in ed.doc.shapes.iter().enumerate() {
+            if s.satin_guides.is_some() && !s.params.hidden()
+                && (ed.dirty || ed.planner.pending || ed.design.per_shape.get(i).copied().unwrap_or(0)==0) {
+                draw_outline(overlay,rect,clip,&self.view,s,Stroke::new(1.0,accent.gamma_multiply(0.6)));
+            }
+        }
+        self.draw_satin_guides(ed,overlay,rect,accent);
         // (One that's still there: an edit can take the hovered object
         // away before the pointer next moves.)
         if let Some(shape) = self
@@ -1036,7 +1052,7 @@ impl Workspace {
                     }
                     // (Not while typing into it: the rails of every letter
                     // would be found again at each keystroke.)
-                    Kind::Satin if self.window().typing_uid != Some(s.uid) => {
+                    Kind::Satin if s.satin_guides.is_none() && self.window().typing_uid != Some(s.uid) => {
                         if let Some(info) = self.satin_info_shown(ed, i) {
                             draw_rails(overlay, rect, &self.view, &info);
                         }

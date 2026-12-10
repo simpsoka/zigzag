@@ -151,11 +151,11 @@ msgstr "뒤에 붙여넣기"
 msgid "Paste in Place"
 msgstr "제자리에 붙여넣기"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr "복제"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr "삭제"
 
@@ -363,7 +363,7 @@ msgstr "단순화…"
 msgid "Round Corners…"
 msgstr "모퉁이 둥글게…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr "방향 반전"
 
@@ -2722,6 +2722,10 @@ msgstr "제거함: {list}."
 msgid "Shape or Line"
 msgstr "모양 또는 선"
 
+#: src/editor/tools/pen.rs src/studio/dock.rs
+msgid "Satin Path"
+msgstr "새틴 경로"
+
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
 msgstr "패스를 연장할 수 없습니다: {error}"
@@ -2752,6 +2756,14 @@ msgstr "회전할 오브젝트를 클릭하십시오"
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
 msgstr "클릭하여 기준점 설정 · 드래그하여 회전 · Shift: 45° 단위 · Option: 복사본 · Option-클릭으로 정확한 각도"
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr "시작"
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
+msgstr "끝"
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -3854,6 +3866,10 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr "레터링은 점 단위가 아니라 텍스트 설정으로 편집합니다."
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr "윤곽선 근처에서 드래그하여 선을 추가하세요. 핸들을 드래그하여 편집하세요."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "채우기 위를 드래그해 스티치 방향 설정 · 선을 클릭해 점 추가, 점을 드래그해 구부리기 · Shift: 15° 단위 · Esc로 마침"
 
@@ -4072,6 +4088,14 @@ msgstr "Skitch로 수놓기"
 msgctxt "tool"
 msgid "Rotate"
 msgstr "회전"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+msgid "Virtual Divisions"
+msgstr "가상 분할"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+msgid "Stitch Direction"
+msgstr "스티치 방향"
 
 #: src/studio/chrome.rs
 msgid "Thread Color: several"
@@ -5095,6 +5119,14 @@ msgid "Longest stitch along the motif"
 msgstr "모티프를 따라 가장 긴 스티치"
 
 #: src/studio/dock.rs
+msgid "Mode"
+msgstr "모드"
+
+#: src/studio/dock.rs
+msgid "Add a direction to generate stitches."
+msgstr "스티치를 생성하려면 방향을 추가하세요."
+
+#: src/studio/dock.rs
 msgid "Shape"
 msgstr "모양"
 
@@ -5374,10 +5406,6 @@ msgstr "이 스티치 유형의 원단 기본값으로 되돌리기"
 msgctxt "marker"
 msgid "Start"
 msgstr "시작"
-
-#: src/studio/dock.rs
-msgid "End"
-msgstr "끝"
 
 #: src/studio/dock.rs
 msgid "Let the planner choose where to start and end"
@@ -8279,10 +8307,6 @@ msgstr "다시 시작"
 #: src/studio/sew.rs
 msgid "Sew Again"
 msgstr "다시 수놓기"
-
-#: src/studio/sew.rs
-msgid "Start"
-msgstr "시작"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"

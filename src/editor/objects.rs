@@ -661,6 +661,7 @@ mod tests {
             origin: P::default(),
             joined: Vec::new(),
             photo: None,
+            satin_guides: None,
             stitches: None,
         }
     }

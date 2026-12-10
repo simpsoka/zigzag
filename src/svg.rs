@@ -70,6 +70,8 @@ pub struct Shape {
     /// many of the geometry's subpaths are each column's, one after
     /// another. Only the planner makes these; empty for every element read.
     pub joined: Vec<usize>,
+    /// Outline-based satin, distinct from automatic and explicit two-rail satin.
+    pub satin_guides: Option<crate::stitch::satin_guides::SatinGuides>,
     /// Its stitches as edited by hand, sewn instead of the ones its
     /// outline and settings would be given (see [`crate::edited`]).
     pub stitches: Option<std::sync::Arc<crate::edited::Stitches>>,
@@ -852,6 +854,44 @@ pub fn load_with_tree_and<T>(
         s.groups.retain(|g| !layers.contains(g));
         s.uid = i;
     }
+    if let Some(doc) = &parsed {
+        let guides: std::collections::HashMap<_, _> = doc
+            .descendants()
+            .filter_map(|n| {
+                Some((
+                    n.attribute("id")?,
+                    n.attribute(crate::stitch::satin_guides::ATTR)?,
+                ))
+            })
+            .collect();
+        for s in &mut shapes {
+            if s.part != Part::Fill {
+                continue;
+            }
+            if let Some(text) = guides.get(s.id.as_str()) {
+                let outline = match tree.node_by_id(&s.id) {
+                    Some(usvg::Node::Path(p)) => {
+                        let t = p.abs_transform();
+                        crate::bezier::from_usvg(
+                            p.data(),
+                            [
+                                t.sx as f64 * PX_TO_UNITS,
+                                t.ky as f64 * PX_TO_UNITS,
+                                t.kx as f64 * PX_TO_UNITS,
+                                t.sy as f64 * PX_TO_UNITS,
+                                t.tx as f64 * PX_TO_UNITS,
+                                t.ty as f64 * PX_TO_UNITS,
+                            ],
+                        )
+                    }
+                    _ => Vec::new(),
+                };
+                s.satin_guides = Some(crate::stitch::satin_guides::SatinGuides::read(
+                    text, outline,
+                ));
+            }
+        }
+    }
     // Saved sewing order (`o=N`) wins over document order.
     if shapes.iter().any(|s| s.params.order.is_some()) {
         shapes.sort_by_key(|s| s.params.order.unwrap_or(u32::MAX));
@@ -1206,6 +1246,7 @@ fn push<'a>(
         joined: Vec::new(),
         stitches: None,
         photo: None,
+        satin_guides: None,
     });
     out.last_mut()
 }
@@ -1313,6 +1354,9 @@ pub fn center_shapes(shapes: &mut [Shape]) {
     let c = shapes_bounds(shapes).center();
     for s in shapes {
         s.origin = s.origin - c;
+        if let Some(g) = &mut s.satin_guides {
+            g.transform(crate::geom::translation(-c));
+        }
         match &mut s.geometry {
             Geometry::Fill { rings, .. } => rings.iter_mut().flatten().for_each(|p| *p = *p - c),
             Geometry::Stroke { lines, .. } => lines

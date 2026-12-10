@@ -151,11 +151,11 @@ msgstr "Pegar detrás"
 msgid "Paste in Place"
 msgstr "Pegar en su lugar"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -363,7 +363,7 @@ msgstr "Simplificar…"
 msgid "Round Corners…"
 msgstr "Redondear esquinas…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr "Invertir dirección"
 
@@ -2750,6 +2750,10 @@ msgstr "Quitado: {list}."
 msgid "Shape or Line"
 msgstr "Forma o línea"
 
+#: src/editor/tools/pen.rs src/studio/dock.rs
+msgid "Satin Path"
+msgstr "Trayecto de satén"
+
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
 msgstr "No se pudo alargar el trazado: {error}"
@@ -2783,6 +2787,14 @@ msgstr "Haz clic en un objeto para rotarlo"
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
 msgstr "Haz clic para fijar el punto de referencia · arrastra para rotar · Mayúsculas: pasos de 45° · Opción: una copia · Opción-clic para un ángulo exacto"
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Iniciar"
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
+msgstr "Fin"
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -3899,6 +3911,10 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr "Las letras se editan con sus ajustes de texto, no punto por punto."
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr "Arrastra cerca del contorno para añadir una línea. Arrastra sus controles para editarla."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Arrastra sobre el relleno para fijar la dirección de las puntadas · Haz clic en la línea para añadir un punto, arrastra un punto para curvarla · Mayús: pasos de 15° · Esc para terminar"
 
@@ -4124,6 +4140,14 @@ msgstr "Bórdalo en tu Skitch"
 msgctxt "tool"
 msgid "Rotate"
 msgstr "Rotar"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+msgid "Virtual Divisions"
+msgstr "Divisiones virtuales"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+msgid "Stitch Direction"
+msgstr "Dirección de puntada"
 
 #: src/studio/chrome.rs
 msgid "Thread Color: several"
@@ -5158,6 +5182,14 @@ msgid "Longest stitch along the motif"
 msgstr "Puntada más larga a lo largo del motivo"
 
 #: src/studio/dock.rs
+msgid "Mode"
+msgstr "Modo"
+
+#: src/studio/dock.rs
+msgid "Add a direction to generate stitches."
+msgstr "Añade una dirección para generar puntadas."
+
+#: src/studio/dock.rs
 msgid "Shape"
 msgstr "Forma"
 
@@ -5437,10 +5469,6 @@ msgstr "Vuelve a los valores predeterminados de la tela para este tipo de puntad
 msgctxt "marker"
 msgid "Start"
 msgstr "Inicio"
-
-#: src/studio/dock.rs
-msgid "End"
-msgstr "Fin"
 
 #: src/studio/dock.rs
 msgid "Let the planner choose where to start and end"
@@ -8384,10 +8412,6 @@ msgstr "Reanudar"
 #: src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Volver a bordar"
-
-#: src/studio/sew.rs
-msgid "Start"
-msgstr "Iniciar"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"

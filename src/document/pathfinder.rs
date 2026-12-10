@@ -230,6 +230,7 @@ impl Document {
     /// Illustrator's Pathfinder Shape Modes, each object one shape:
     /// [`Document::shape_mode`] with an operand per object.
     pub fn pathfinder(&mut self, indices: &[usize], op: PathOp) -> Result<usize> {
+        self.require_unguided_outlines(indices)?;
         let operands: Vec<Vec<usize>> = indices.iter().map(|&i| vec![i]).collect();
         self.shape_mode(&operands, op)
     }
@@ -242,6 +243,7 @@ impl Document {
         operands: &[Vec<usize>],
         op: Pathfinder,
     ) -> Result<Vec<usize>> {
+        self.require_unguided_outlines(&operands.iter().flatten().copied().collect::<Vec<_>>())?;
         if let Some(mode) = op.shape_op() {
             return Ok(vec![self.shape_mode(operands, mode)?]);
         }
@@ -281,6 +283,7 @@ impl Document {
     /// frontmost (for Minus Front, the backmost; for a group, its member
     /// sewn last). Returns its index.
     pub fn shape_mode(&mut self, operands: &[Vec<usize>], op: PathOp) -> Result<usize> {
+        self.require_unguided_outlines(&operands.iter().flatten().copied().collect::<Vec<_>>())?;
         let operands: Vec<Vec<usize>> = operands
             .iter()
             .map(|o| {

@@ -148,11 +148,11 @@ msgstr ""
 msgid "Paste in Place"
 msgstr ""
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr ""
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr ""
 
@@ -360,7 +360,7 @@ msgstr ""
 msgid "Round Corners…"
 msgstr ""
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr ""
 
@@ -2747,6 +2747,10 @@ msgstr ""
 msgid "Shape or Line"
 msgstr ""
 
+#: src/editor/tools/pen.rs src/studio/dock.rs
+msgid "Satin Path"
+msgstr ""
+
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
 msgstr ""
@@ -2779,6 +2783,14 @@ msgstr ""
 
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
+msgstr ""
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr ""
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
 msgstr ""
 
 #: src/editor/tools/select.rs
@@ -3896,6 +3908,10 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr ""
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr ""
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr ""
 
@@ -4120,6 +4136,14 @@ msgstr ""
 #: src/studio/chrome.rs src/studio/flyout.rs
 msgctxt "tool"
 msgid "Rotate"
+msgstr ""
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+msgid "Virtual Divisions"
+msgstr ""
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+msgid "Stitch Direction"
 msgstr ""
 
 #: src/studio/chrome.rs
@@ -5155,6 +5179,14 @@ msgid "Longest stitch along the motif"
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "Mode"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Add a direction to generate stitches."
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "Shape"
 msgstr ""
 
@@ -5433,10 +5465,6 @@ msgstr ""
 #: src/studio/dock.rs
 msgctxt "marker"
 msgid "Start"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "End"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -8380,10 +8408,6 @@ msgstr ""
 
 #: src/studio/sew.rs
 msgid "Sew Again"
-msgstr ""
-
-#: src/studio/sew.rs
-msgid "Start"
 msgstr ""
 
 #: src/studio/sew.rs

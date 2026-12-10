@@ -108,6 +108,7 @@ pub struct Workspace {
     pub shapes: super::tools::shapes::ShapeState,
     /// The Satin Column tool: the column being drawn.
     pub column: super::tools::column::ColumnDraw,
+    pub satin_guides: super::tools::satin_guides::GuideEditor,
     /// Whose clicks the Satin Column tool takes: Wilcom's (a click is a
     /// corner) or Embrilliance's (a click is a curve point).
     pub wilcom_clicks: bool,
@@ -207,6 +208,7 @@ impl Default for Workspace {
             repaint: false,
             shapes: Default::default(),
             column: Default::default(),
+            satin_guides: Default::default(),
             wilcom_clicks: super::tools::column::wilcom_clicks_here(),
             route_edit: None,
             route_active: None,
@@ -301,6 +303,7 @@ impl Workspace {
         self.brush.call_off();
         self.shapes.cancel();
         self.column = Default::default();
+        self.satin_guides = Default::default();
         self.view_tools.pen.clear();
         self.view_tools.pen_press = None;
         self.view_tools.pen_base.clear();
@@ -391,6 +394,9 @@ impl Workspace {
         // and the other way round.)
         let keep_points = matches!((self.tool, t), (Tool::Lasso, Tool::Direct) | (Tool::Direct, Tool::Lasso));
         self.tool = t;
+        self.satin_guides.drag=None;
+        self.satin_guides.hover=None;
+        self.satin_guides.snap=None;
         // (A tool chosen is kept: not handed back for the Selection tool
         // when the drag it lent Direct Selection for is over.)
         self.borrowed = None;

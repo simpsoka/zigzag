@@ -444,6 +444,9 @@ impl Document {
         let ids: HashSet<String> = self.element_ids(indices).into_iter().collect();
         for s in self.shapes.iter_mut().filter(|s| ids.contains(&s.id)) {
             transform_geometry(&mut s.geometry, m);
+            if let Some(g) = &mut s.satin_guides {
+                g.transform(m);
+            }
         }
     }
 
@@ -468,7 +471,11 @@ impl Document {
         for (s, b) in self.shapes.iter_mut().zip(&base.shapes) {
             if ids.contains(&s.id) {
                 s.geometry = b.geometry.clone();
+                s.satin_guides = b.satin_guides.clone();
                 transform_geometry(&mut s.geometry, m);
+                if let Some(g) = &mut s.satin_guides {
+                    g.transform(m);
+                }
             }
         }
     }
