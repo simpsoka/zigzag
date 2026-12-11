@@ -15,13 +15,13 @@ Stitches are regenerated when the guides form valid regions. The toolbar can swa
 
 ## Try the letters
 
-Open [`examples/satin-path-letters.svg`](../examples/satin-path-letters.svg): a tapered **I**, curved **C**, **L** with a virtual division, **S** with changing directions, and **R** with a hole, three divisions, and seven directions. The paths are independent of installed fonts. [`examples/satin-path.svg`](../examples/satin-path.svg) is a smaller elbow example.
+Open [`examples/satin-path-letters.svg`](../examples/satin-path-letters.svg): a tapered **I**, curved **C**, **L** with a virtual division, **S** with changing directions, and **R** with a hole, three divisions, and seven directions. The R's sewing direction keeps its regions in one thread. The paths are independent of installed fonts. [`examples/satin-path.svg`](../examples/satin-path.svg) is a smaller elbow example. [`examples/satin-path-wide.svg`](../examples/satin-path-wide.svg) is an irregular 30 × 60 mm area for trying turning rows and direction edits at a larger scale.
 
 Round Corners and the native corner controls reproject guide endpoints onto the rounded outline. A cancelled corner preview or Undo restores both outline and guides. Moving, rotating, mirroring, and scaling preserve guide positions.
 
 ## Scope
 
-Directions must advance along both sides without crossing. Virtual divisions must form a connected sequence of regions; ambiguous decomposition and stitches that would leave a region are rejected. The example R demonstrates one bridged hole, not automatic decomposition of arbitrary lettering with holes. Branching, automatic breakup, variable density per direction, elastic or turning satin, complex satin, and new underlay are outside this mode. Satin Path uses the existing satin styles, spacing, pull compensation, and underlay.
+Directions must advance along both sides without crossing. Virtual divisions must form a connected sequence of regions; ambiguous decomposition and stitches that would leave a region are rejected. The example R demonstrates one bridged hole, not automatic decomposition of arbitrary lettering with holes. Branching, automatic breakup, variable density per direction, elastic satin, complex satin, and new underlay are outside this mode. Satin Path uses the existing satin styles, spacing, pull compensation, and underlay. Regions wider than 8 mm use ZigZag's turning rows, following their authored directions, so large areas do not rely on long satin stitches.
 
 Topology-changing commands that cannot safely remap guides block them until **Reset satin controls** is used. The Fill Angle and Knife tools keep their existing behavior and shortcuts. Normal Satin remains independent and continues using its automatic rails and breakup.
 

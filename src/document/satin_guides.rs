@@ -135,6 +135,81 @@ mod tests {
         assert!(d.plan().stitch_count() > 0);
     }
     #[test]
+    fn satin_guides_loaded_inside_transformed_group() {
+        let mut base = prepared();
+        direction(&mut base, 0.0);
+        let base_svg = base.to_svg().unwrap();
+        let attr = base_svg
+            .split("data-zigzag-satin=\"")
+            .nth(1)
+            .and_then(|s| s.split('\"').next())
+            .unwrap();
+        let grouped_svg = format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="4mm" height="10mm" viewBox="0 0 40 100"><g transform="translate(15, 25) rotate(12)"><path id="band" fill="#123456" d="M0 0H40V100H0Z" data-zigzag-satin="{attr}"/></g></svg>"##
+        );
+        let d = Document::from_svg(&grouped_svg, "grouped", None).unwrap();
+        let g = d.shapes[0].satin_guides.as_ref().unwrap();
+        assert!(g.rails().is_ok());
+        assert!(d.plan().stitch_count() > 0);
+        let before = g.line(&g.angle_lines[0]).unwrap();
+        let saved = d.to_svg().unwrap();
+        let reopened = Document::from_svg(&saved, "reopened", None).unwrap();
+        let again = reopened.shapes[0].satin_guides.as_ref().unwrap();
+        let after = again.line(&again.angle_lines[0]).unwrap();
+        assert!(before[0].dist(after[0]) < 0.001);
+        assert!(before[1].dist(after[1]) < 0.001);
+        assert_eq!(reopened.plan().stitch_count(), d.plan().stitch_count());
+    }
+    #[test]
+    fn large_irregular_satin_path_uses_short_turning_rows() {
+        let mut d = Document::from_svg(
+            include_str!("../../examples/satin-path-wide.svg"),
+            "wide",
+            None,
+        )
+        .unwrap();
+        d.shapes[0].params.underlay = Some(false);
+        let g = d.shapes[0].satin_guides.clone().unwrap();
+        assert_eq!(g.angle_lines.len(), 1);
+        assert!(g.rails().is_ok(), "{:?}", g.rails());
+        let plan = d.plan();
+        assert!(plan.stitch_count() > 0);
+        assert!(plan.notes.is_empty(), "{:?}", plan.notes);
+        let longest = plan
+            .blocks
+            .iter()
+            .flat_map(|b| &b.runs)
+            .flat_map(|r| r.pts.windows(2).map(|w| w[0].dist(w[1])))
+            .fold(0.0, f64::max);
+        assert!(
+            longest < 100.0,
+            "wide guided region has a {longest} unit stitch"
+        );
+        let options = design::PlanOptions::default();
+        let checks = crate::checks::check(&d.shapes, &plan, &options, None, options.cloth);
+        assert!(
+            checks
+                .iter()
+                .any(|item| item.message.starts_with(crate::checks::SAID_ROWS))
+        );
+    }
+    #[test]
+    fn guided_r_stays_in_one_thread_without_exposed_travel() {
+        let mut d = Document::from_svg(
+            include_str!("../../examples/satin-path-letters.svg"),
+            "letters",
+            None,
+        )
+        .unwrap();
+        for shape in &mut d.shapes[..4] {
+            shape.params.kind = Some(Kind::Skip);
+        }
+        let plan = d.plan();
+        assert!(plan.per_shape[4] > 0);
+        assert_eq!(plan.trim_count(), 0);
+        assert!(crate::checks::exposed_travel(&plan).is_empty());
+    }
+    #[test]
     fn satin_guides_transforms_copy_and_reverse() {
         let mut d = prepared();
         direction(&mut d, 0.0);

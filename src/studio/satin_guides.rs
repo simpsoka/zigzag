@@ -67,6 +67,52 @@ pub(crate) fn guide_control(
     response
 }
 
+pub(crate) fn satin_path_warning_message(
+    doc: &zigzag::document::Document,
+    design: &zigzag::design::Design,
+    sel_index: Option<usize>,
+    typing_uid: Option<usize>,
+) -> Option<&'static str> {
+    let i = sel_index?;
+    let s = doc.shapes.get(i)?;
+    if typing_uid == Some(s.uid) {
+        return None;
+    }
+    if s.params.kind.unwrap_or(zigzag::params::Kind::Fill) != zigzag::params::Kind::Satin {
+        return None;
+    }
+    let g = s.satin_guides.as_ref()?;
+    let has_stitches = s.stitches.as_ref().is_some_and(|st| st.count() > 0)
+        || design.per_shape.get(i).copied().unwrap_or(0) > 0;
+    if has_stitches {
+        return None;
+    }
+    if g.invalid {
+        return Some(tr("Fix or reset satin guides to generate stitches."));
+    }
+    match g.rails() {
+        // A valid column can still contribute no points when it is covered
+        // by later objects or filtered by the plan settings. Do not blame
+        // the authored directions for that result.
+        Ok(_) => None,
+        Err(err) => {
+            if err.starts_with("Division ")
+                || err.starts_with("Divisions ")
+                || err.contains("virtual division across the hole")
+                || err.contains("virtual division")
+            {
+                Some(tr("Reposition divisions so regions stay valid."))
+            } else if g.angle_lines.is_empty() || err.contains("add a stitch direction") {
+                Some(tr("Add a direction to generate stitches."))
+            } else if err.starts_with("Direction ") || err.starts_with("Region ") {
+                Some(tr("Adjust directions across each region."))
+            } else {
+                Some(tr("Fix directions or divisions to generate stitches."))
+            }
+        }
+    }
+}
+
 impl Studio {
     pub(crate) fn activate_satin_editor(&mut self, slice: bool) {
         if self.ws.satin_guides.slice != slice {
@@ -235,6 +281,63 @@ impl Studio {
             }
         }
         true
+    }
+    pub(crate) fn draw_satin_path_warning(
+        &self,
+        painter: &egui::Painter,
+        canvas: egui::Rect,
+        typing_uid: Option<usize>,
+    ) {
+        let Some(i) = self.ed.sel_index() else { return };
+        let Some(shape) = self.ed.doc.shapes.get(i) else {
+            return;
+        };
+        let waiting = self.ed.planner.pending || self.ed.planner.is_held();
+        let key = (
+            self.ed.doc.rev(),
+            self.ed.doc.plan_rev(),
+            if waiting {
+                0
+            } else {
+                self.ed.design.per_shape.get(i).copied().unwrap_or(0)
+            },
+            shape.stitches.as_ref().map_or(0, |s| s.count()),
+            typing_uid,
+            waiting,
+        );
+        let id = egui::Id::unique("satin-path-warning")
+            .with(self.active_tab())
+            .with(shape.uid);
+        let msg = match painter.ctx().data(|data| {
+            data.get_temp::<(
+                (u64, u64, usize, usize, Option<usize>, bool),
+                Option<&'static str>,
+            )>(id)
+        }) {
+            Some((old, msg)) if old == key => msg,
+            _ => {
+                let empty_design = zigzag::design::Design::default();
+                let design = if waiting {
+                    &empty_design
+                } else {
+                    &self.ed.design
+                };
+                let msg = satin_path_warning_message(&self.ed.doc, design, Some(i), typing_uid);
+                painter
+                    .ctx()
+                    .data_mut(|data| data.insert_temp(id, (key, msg)));
+                msg
+            }
+        };
+        let Some(msg) = msg else {
+            return;
+        };
+        let extra_lift = if self.ws.tool == Tool::Angle && self.ws.borrowed.is_none() {
+            34.0
+        } else {
+            0.0
+        };
+        self.warning_hud_lifted(painter, canvas, msg, self.hud_lift + extra_lift);
     }
 }
 
@@ -824,6 +927,51 @@ mod tests {
                 .angle_lines
                 .len(),
             before - 1
+        );
+    }
+
+    #[test]
+    fn satin_path_warning_hides_when_shape_has_stitches_and_differentiates_divisions() {
+        let mut h = studio();
+        let idx = h.state().ed.sel_index().unwrap();
+        let uid = h.state().ed.doc.shapes[idx].uid;
+        let mut with_stitches = h.state().ed.design.clone();
+        if with_stitches.per_shape.len() <= idx {
+            with_stitches.per_shape.resize(idx + 1, 0);
+        }
+        with_stitches.per_shape[idx] = 24;
+        assert_eq!(
+            satin_path_warning_message(&h.state().ed.doc, &with_stitches, Some(idx), None),
+            None
+        );
+        let empty_design = zigzag::design::Design::default();
+        assert_eq!(
+            satin_path_warning_message(&h.state().ed.doc, &empty_design, Some(idx), None),
+            Some(tr("Add a direction to generate stitches."))
+        );
+        let mut g = h.state().ed.doc.shapes[idx].satin_guides.clone().unwrap();
+        let a = g.nearest(P::new(-20.0, 0.0)).unwrap().0;
+        let b = g.nearest(P::new(500.0, 500.0)).unwrap().0;
+        g.add(true, [a, b]);
+        h.state_mut()
+            .structural(|d| d.set_satin_guides(idx, g))
+            .unwrap();
+        assert_eq!(
+            satin_path_warning_message(&h.state().ed.doc, &empty_design, Some(idx), None),
+            Some(tr("Add a direction to generate stitches."))
+        );
+        let mut g = h.state().ed.doc.shapes[idx].satin_guides.clone().unwrap();
+        g.add(true, [a, a]);
+        h.state_mut()
+            .structural(|d| d.set_satin_guides(idx, g))
+            .unwrap();
+        assert_eq!(
+            satin_path_warning_message(&h.state().ed.doc, &empty_design, Some(idx), None),
+            Some(tr("Reposition divisions so regions stay valid."))
+        );
+        assert_eq!(
+            satin_path_warning_message(&h.state().ed.doc, &empty_design, Some(idx), Some(uid)),
+            None
         );
     }
 }
