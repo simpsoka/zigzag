@@ -203,7 +203,7 @@ msgstr "Stichart"
 msgid "Fill"
 msgstr "Füllstich"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satinstich"
 
@@ -2090,6 +2090,14 @@ msgstr "Maschine"
 msgid "Language"
 msgstr "Sprache"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "Als Füllung statt als Satinstich genäht"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "Ungültige Satinstichführungen; automatischer Satinstich wird verwendet"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Neueste"
@@ -2877,10 +2885,6 @@ msgstr "Entfernt: {list}."
 #: src/editor/tools/pen.rs
 msgid "Shape or Line"
 msgstr "Form oder Linie"
-
-#: src/editor/tools/pen.rs src/studio/dock.rs
-msgid "Satin Path"
-msgstr "Satinpfad"
 
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
@@ -4051,6 +4055,10 @@ msgid "Drag near the outline to add a line. Drag its handles to edit."
 msgstr "Nahe dem Umriss ziehen, um eine Linie hinzuzufügen. Zum Bearbeiten die Griffe ziehen."
 
 #: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "Über den Satinstich ziehen, um die Stichrichtung festzulegen. Zum Bearbeiten an den Griffen ziehen."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Über die Füllung ziehen, um die Stichrichtung festzulegen · Auf die Linie klicken fügt einen Punkt hinzu, Punkt ziehen biegt sie · Umschalt: 15°-Schritte · Esc beendet"
 
@@ -4377,11 +4385,11 @@ msgctxt "tool"
 msgid "Rotate"
 msgstr "Drehen"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Virtual Divisions"
 msgstr "Virtuelle Teilungen"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Stitch Direction"
 msgstr "Stichrichtung"
 
@@ -5508,14 +5516,6 @@ msgstr "Wie viel vom Bild als Hintergrund zählt: mehr, wenn er nicht ganz einfa
 #: src/studio/dock.rs
 msgid "Longest stitch along the motif"
 msgstr "Längster Stich entlang des Motivs"
-
-#: src/studio/dock.rs
-msgid "Mode"
-msgstr "Modus"
-
-#: src/studio/dock.rs src/studio/satin_guides.rs
-msgid "Add a direction to generate stitches."
-msgstr "Eine Richtung hinzufügen, um Stiche zu erzeugen."
 
 #: src/studio/dock.rs
 msgid "Shape"
@@ -7915,22 +7915,6 @@ msgstr "Kopieren (transformierte Kopie erstellen)"
 #: src/studio/rotate.rs
 msgid "Preview"
 msgstr "Vorschau"
-
-#: src/studio/satin_guides.rs
-msgid "Fix or reset satin guides to generate stitches."
-msgstr "Satin-Führungen anpassen oder zurücksetzen."
-
-#: src/studio/satin_guides.rs
-msgid "Reposition divisions so regions stay valid."
-msgstr "Teilungen versetzen, damit Regionen gültig bleiben."
-
-#: src/studio/satin_guides.rs
-msgid "Adjust directions across each region."
-msgstr "Richtungen in jedem Bereich anpassen."
-
-#: src/studio/satin_guides.rs
-msgid "Fix directions or divisions to generate stitches."
-msgstr "Richtungen oder Teilungen anpassen."
 
 #: src/studio/session.rs
 msgid "your {n} document"

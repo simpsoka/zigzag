@@ -203,7 +203,7 @@ impl Workspace {
                 options: vec![
                     option(Icon::PenPath, tr("Shape or Line")),
                     option(Icon::NeedlePoints, tr("Manual Stitches")),
-                    option(Icon::PenPath, tr("Satin Path")),
+                    option(Icon::PenPath, tr("Satin")),
                 ],
                 chosen: match self.view_tools.pen_mode { PenMode::Shape=>0, PenMode::Manual=>1, PenMode::Satin=>2 },
             }],
@@ -686,8 +686,8 @@ impl Workspace {
     /// End the path being drawn: a new object, or (when continuing) the
     /// selected path, extended.
     pub fn finish_pen(&mut self, ed: &mut Editor, closed: bool) {
-        let guided = self.view_tools.pen_mode == PenMode::Satin;
-        let closed = closed || guided;
+        let satin = self.view_tools.pen_mode == PenMode::Satin;
+        let closed = closed || satin;
         let pts = std::mem::take(&mut self.view_tools.pen);
         self.view_tools.pen_press = None;
         let cont = self.view_tools.pen_continue.take();
@@ -756,12 +756,14 @@ impl Workspace {
         let path = vec![sub];
         match self.edit(ed, |d| {
             idx = d.add_drawing_path(&path, color, kind)?;
-            if guided {d.prepare_satin_path(idx)?;}
             Ok(())
         }) {
             Ok(()) => {
                 ed.set_selection(&[idx]);
-                if guided { self.satin_guides=Default::default(); self.request_tool(crate::editor::tool::Tool::Angle); }
+                if satin {
+                    self.satin_guides = Default::default();
+                    self.request_tool(crate::editor::tool::Tool::Angle);
+                }
                 self.status = if closed {
                     trn!("Drew a shape ({n} point).", "Drew a shape ({n} points).", n = n)
                 } else {

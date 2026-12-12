@@ -203,7 +203,7 @@ msgstr "ステッチの種類"
 msgid "Fill"
 msgstr "タタミ"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "サテン"
 
@@ -2090,6 +2090,14 @@ msgstr "ミシン"
 msgid "Language"
 msgstr "言語"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "サテン縫いではなく塗りつぶし縫いで処理"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "サテンガイドが無効です。自動サテンを使用します"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "最近"
@@ -2847,10 +2855,6 @@ msgstr "{list}を削除しました。"
 #: src/editor/tools/pen.rs
 msgid "Shape or Line"
 msgstr "シェイプまたは線"
-
-#: src/editor/tools/pen.rs src/studio/dock.rs
-msgid "Satin Path"
-msgstr "サテンパス"
 
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
@@ -4004,6 +4008,10 @@ msgid "Drag near the outline to add a line. Drag its handles to edit."
 msgstr "輪郭の近くをドラッグして線を追加します。ハンドルをドラッグして編集します。"
 
 #: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "サテンを横切るようにドラッグして縫い目の方向を設定します。ハンドルをドラッグして編集します。"
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "フィルの上をドラッグしてステッチ方向を設定 · 線をクリックしてポイントを追加、ポイントをドラッグして曲げる · Shift：15°刻み · Escで終了"
 
@@ -4323,11 +4331,11 @@ msgctxt "tool"
 msgid "Rotate"
 msgstr "回転"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Virtual Divisions"
 msgstr "仮想分割"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Stitch Direction"
 msgstr "ステッチ方向"
 
@@ -5441,14 +5449,6 @@ msgstr "画像のどこまでを背景とみなすか。背景が完全な無地
 #: src/studio/dock.rs
 msgid "Longest stitch along the motif"
 msgstr "モチーフに沿った最長の針目"
-
-#: src/studio/dock.rs
-msgid "Mode"
-msgstr "モード"
-
-#: src/studio/dock.rs src/studio/satin_guides.rs
-msgid "Add a direction to generate stitches."
-msgstr "ステッチを生成するには方向を追加してください。"
 
 #: src/studio/dock.rs
 msgid "Shape"
@@ -7810,22 +7810,6 @@ msgstr "コピー（変形したコピーを作成）"
 #: src/studio/rotate.rs
 msgid "Preview"
 msgstr "プレビュー"
-
-#: src/studio/satin_guides.rs
-msgid "Fix or reset satin guides to generate stitches."
-msgstr "Satin-Führungen anpassen oder zurücksetzen."
-
-#: src/studio/satin_guides.rs
-msgid "Reposition divisions so regions stay valid."
-msgstr "Teilungen versetzen, damit Regionen gültig bleiben."
-
-#: src/studio/satin_guides.rs
-msgid "Adjust directions across each region."
-msgstr "Richtungen in jedem Bereich anpassen."
-
-#: src/studio/satin_guides.rs
-msgid "Fix directions or divisions to generate stitches."
-msgstr "Richtungen oder Teilungen anpassen."
 
 #: src/studio/session.rs
 msgid "your {n} document"

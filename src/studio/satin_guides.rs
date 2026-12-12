@@ -1,122 +1,17 @@
-//! Satin Path's panel and keyboard; pointer gestures live in Workspace.
+//! Satin guides' toolbar and keyboard; pointer gestures live in Workspace.
 use crate::app::{Studio, Tool};
+use crate::commands::Action;
 use crate::icons::Icon;
+use crate::shortcuts::{Target, bindings, key_text};
 use eframe::egui::{self, Key};
 use zigzag::editor::tools::satin_guides::GuideAction;
 use zigzag::i18n::tr;
 
-/// Full-width guide control for the Stitch inspector. Its shape and colors
-/// follow the existing stitch tiles; the whole row is a pointer target.
-pub(crate) fn guide_control(
-    ui: &mut egui::Ui,
-    icon: Icon,
-    label: &str,
-    count: usize,
-    active: bool,
-) -> egui::Response {
-    let (rect, response) =
-        ui.allocate_exact_size(egui::vec2(ui.available_width(), 30.0), egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, active, label));
-    let p = crate::theme::pal_ui(ui);
-    let painter = ui.painter();
-    let (background, border) = if active {
-        (
-            p.accent.gamma_multiply(if p.dark { 0.28 } else { 0.14 }),
-            egui::Stroke::new(1.2, p.accent),
-        )
-    } else if response.hovered() {
-        (p.hover, egui::Stroke::new(1.0, p.control_border))
-    } else {
-        (
-            egui::Color32::TRANSPARENT,
-            egui::Stroke::new(1.0, p.separator),
-        )
-    };
-    painter.rect_filled(rect, 6.0, background);
-    painter.rect_stroke(rect, 6.0, border, egui::StrokeKind::Inside);
-    let ink = if active { p.accent } else { p.text };
-    crate::icons::paint(
-        painter,
-        egui::Rect::from_center_size(
-            rect.left_center() + egui::vec2(17.0, 0.0),
-            egui::vec2(17.0, 17.0),
-        ),
-        icon,
-        ink,
-    );
-    let text_rect = egui::Rect::from_min_max(
-        rect.min + egui::vec2(33.0, 0.0),
-        rect.max - egui::vec2(30.0, 0.0),
-    );
-    if text_rect.is_positive() {
-        painter.with_clip_rect(text_rect).text(
-            text_rect.left_center(),
-            egui::Align2::LEFT_CENTER,
-            label,
-            egui::FontId::proportional(12.0),
-            ink,
-        );
-    }
-    painter.text(
-        rect.right_center() - egui::vec2(10.0, 0.0),
-        egui::Align2::RIGHT_CENTER,
-        count.to_string(),
-        egui::FontId::proportional(11.0),
-        if active { p.accent } else { p.secondary },
-    );
-    response
-}
-
-pub(crate) fn satin_path_warning_message(
-    doc: &zigzag::document::Document,
-    design: &zigzag::design::Design,
-    sel_index: Option<usize>,
-    typing_uid: Option<usize>,
-) -> Option<&'static str> {
-    let i = sel_index?;
-    let s = doc.shapes.get(i)?;
-    if typing_uid == Some(s.uid) {
-        return None;
-    }
-    if s.params.kind.unwrap_or(zigzag::params::Kind::Fill) != zigzag::params::Kind::Satin {
-        return None;
-    }
-    let g = s.satin_guides.as_ref()?;
-    let has_stitches = s.stitches.as_ref().is_some_and(|st| st.count() > 0)
-        || design.per_shape.get(i).copied().unwrap_or(0) > 0;
-    if has_stitches {
-        return None;
-    }
-    if g.invalid {
-        return Some(tr("Fix or reset satin guides to generate stitches."));
-    }
-    match g.rails() {
-        // A valid column can still contribute no points when it is covered
-        // by later objects or filtered by the plan settings. Do not blame
-        // the authored directions for that result.
-        Ok(_) => None,
-        Err(err) => {
-            if err.starts_with("Division ")
-                || err.starts_with("Divisions ")
-                || err.contains("virtual division across the hole")
-                || err.contains("virtual division")
-            {
-                Some(tr("Reposition divisions so regions stay valid."))
-            } else if g.angle_lines.is_empty() || err.contains("add a stitch direction") {
-                Some(tr("Add a direction to generate stitches."))
-            } else if err.starts_with("Direction ") || err.starts_with("Region ") {
-                Some(tr("Adjust directions across each region."))
-            } else {
-                Some(tr("Fix directions or divisions to generate stitches."))
-            }
-        }
-    }
-}
-
 impl Studio {
     pub(crate) fn activate_satin_editor(&mut self, slice: bool) {
         if self.ws.satin_guides.slice != slice {
-            self.ws.satin_guides.selected = None;
+            self.ws.satin_guides.selected.clear();
+            self.ws.satin_guides.hover = None;
         }
         self.ws.satin_guides.slice = slice;
         self.ws.satin_guides.drag = None;
@@ -126,34 +21,24 @@ impl Studio {
     pub(crate) fn satin_guide_bar(&self) -> Option<crate::tool_options::Bar> {
         use crate::tool_options::{Bar, Item};
         let i = self.ws.selected_satin_guides(&self.ed)?;
-        if self.ws.tool != Tool::Angle {
-            return None;
-        }
+        let slice = self.ws.active_satin_guide_tool(&self.ed, i)?;
+        let [directions, divisions] = self.ed.doc.shapes[i]
+            .satin_guides
+            .as_ref()
+            .map_or([0, 0], |g| [g.angle_lines.len(), g.slice_lines.len()]);
         let mut items = vec![Item::Words {
             id: "satin-editor",
             options: vec![
-                tr("Stitch Direction").into(),
-                tr("Virtual Divisions").into(),
+                format!("{} ({directions})", tr("Stitch Direction")),
+                format!("{} ({divisions})", tr("Virtual Divisions")),
             ],
-            chosen: usize::from(self.ws.satin_guides.slice),
+            chosen: usize::from(slice),
         }];
-        if self
+        if !self
             .ws
             .satin_guides
-            .selected
-            .is_some_and(|(uid, slice, id)| {
-                let shape = &self.ed.doc.shapes[i];
-                uid == shape.uid
-                    && slice == self.ws.satin_guides.slice
-                    && shape.satin_guides.as_ref().is_some_and(|g| {
-                        let lines = if slice {
-                            &g.slice_lines
-                        } else {
-                            &g.angle_lines
-                        };
-                        lines.iter().any(|l| l.id == id)
-                    })
-            })
+            .selected_for(&self.ed.doc.shapes[i])
+            .is_empty()
         {
             items.push(Item::Separator);
             for (id, icon, name) in [
@@ -190,16 +75,23 @@ impl Studio {
             Change::Press("satin-delete") => GuideAction::Delete,
             _ => return false,
         };
-        if let (Some(i), Some((uid, slice, id))) = (
-            self.ws.selected_satin_guides(&self.ed),
-            self.ws.satin_guides.selected,
-        ) {
-            if self.ed.doc.shapes[i].uid == uid {
-                self.ws
-                    .change_satin_guide(&mut self.ed, i, slice, id, action);
-            }
+        if let Some(i) = self.ws.selected_satin_guides(&self.ed) {
+            let targets = self.ws.satin_guides.selected_for(&self.ed.doc.shapes[i]);
+            self.ws
+                .change_satin_guides(&mut self.ed, i, &targets, action);
         }
         true
+    }
+
+    fn satin_guide_targets(&self, i: usize) -> Vec<(bool, u64)> {
+        let editor = &self.ws.satin_guides;
+        let mut targets = editor.selected_for(&self.ed.doc.shapes[i]);
+        if targets.is_empty()
+            && let Some(hit) = editor.hover
+        {
+            targets.push((editor.slice, hit.id()));
+        }
+        targets
     }
 
     pub fn satin_guide_keys(&mut self, ctx: &egui::Context) -> bool {
@@ -215,31 +107,32 @@ impl Studio {
             }
             return true;
         }
-        if ctx.input_mut(|i| {
-            i.consume_key(egui::Modifiers::NONE, Key::Delete)
-                || i.consume_key(egui::Modifiers::NONE, Key::Backspace)
-        }) {
-            if let Some(i) = self.ws.selected_satin_guides(&self.ed) {
-                let target = self
-                    .ws
-                    .satin_guides
-                    .selected
-                    .filter(|(uid, _, _)| self.ed.doc.shapes[i].uid == *uid)
-                    .map(|(_, slice, id)| (slice, id))
-                    .or_else(|| {
-                        self.ws
-                            .satin_guides
-                            .hover
-                            .map(|h| (self.ws.satin_guides.slice, h.id()))
-                    });
-                if let Some((slice, id)) = target {
-                    self.ws
-                        .change_satin_guide(&mut self.ed, i, slice, id, GuideAction::Delete);
-                }
-            }
-            return true;
-        }
         false
+    }
+
+    /// The regular command dispatcher resolves the user's assigned keys,
+    /// including disabled bindings and aliases for unchanged defaults.
+    pub(crate) fn run_satin_guide_action(&mut self, action: Action) -> bool {
+        let guide_action = match action {
+            Action::ReversePath => GuideAction::Swap,
+            Action::Duplicate => GuideAction::Duplicate,
+            Action::Delete => GuideAction::Delete,
+            _ => return false,
+        };
+        let Some(i) = self.ws.selected_satin_guides(&self.ed) else {
+            return false;
+        };
+        if self.ws.active_satin_guide_tool(&self.ed, i).is_none() {
+            return false;
+        }
+        let targets = self.satin_guide_targets(i);
+        if targets.is_empty() {
+            // Delete in the guide editor must never delete the satin shape.
+            return action == Action::Delete;
+        }
+        self.ws
+            .change_satin_guides(&mut self.ed, i, &targets, guide_action);
+        true
     }
 
     pub(crate) fn satin_guide_context_menu(&mut self, ui: &mut egui::Ui) -> bool {
@@ -250,94 +143,44 @@ impl Studio {
         let Some(i) = self.ws.selected_satin_guides(&self.ed) else {
             return false;
         };
-        let target = self
-            .ws
-            .satin_guides
-            .selected
-            .filter(|(uid, _, _)| self.ed.doc.shapes[i].uid == *uid)
-            .map(|(_, slice, id)| (slice, id))
-            .or_else(|| {
-                self.ws
-                    .satin_guides
-                    .hover
-                    .map(|h| (self.ws.satin_guides.slice, h.id()))
-            });
-        let Some((slice, id)) = target else {
+        let targets = self.satin_guide_targets(i);
+        if targets.is_empty() {
             return false;
-        };
-        let del = ui.ctx().format_shortcut(&egui::KeyboardShortcut::new(
-            egui::Modifiers::NONE,
-            Key::Delete,
-        ));
-        for (action, icon, label, shortcut) in [
-            (GuideAction::Swap, Icon::FlipH, tr("Reverse Direction"), ""),
-            (GuideAction::Duplicate, Icon::Duplicate, tr("Duplicate"), ""),
-            (GuideAction::Delete, Icon::Trash, tr("Delete"), del.as_str()),
+        }
+        let shortcuts = bindings();
+        for (action, command, icon, label) in [
+            (
+                GuideAction::Swap,
+                Action::ReversePath,
+                Icon::FlipH,
+                tr("Reverse Direction"),
+            ),
+            (
+                GuideAction::Duplicate,
+                Action::Duplicate,
+                Icon::Duplicate,
+                tr("Duplicate"),
+            ),
+            (
+                GuideAction::Delete,
+                Action::Delete,
+                Icon::Trash,
+                tr("Delete"),
+            ),
         ] {
-            if menu_row(ui, RowIcon::Icon(icon), label, shortcut, false, true).clicked() {
+            let shortcut = shortcuts
+                .iter()
+                .find(|binding| binding.target == Target::Action(command))
+                .and_then(|binding| binding.effective(&self.prefs.shortcuts))
+                .map(|sc| key_text(ui.ctx(), sc))
+                .unwrap_or_default();
+            if menu_row(ui, RowIcon::Icon(icon), label, &shortcut, false, true).clicked() {
                 self.ws
-                    .change_satin_guide(&mut self.ed, i, slice, id, action);
+                    .change_satin_guides(&mut self.ed, i, &targets, action);
                 ui.close();
             }
         }
         true
-    }
-    pub(crate) fn draw_satin_path_warning(
-        &self,
-        painter: &egui::Painter,
-        canvas: egui::Rect,
-        typing_uid: Option<usize>,
-    ) {
-        let Some(i) = self.ed.sel_index() else { return };
-        let Some(shape) = self.ed.doc.shapes.get(i) else {
-            return;
-        };
-        let waiting = self.ed.planner.pending || self.ed.planner.is_held();
-        let key = (
-            self.ed.doc.rev(),
-            self.ed.doc.plan_rev(),
-            if waiting {
-                0
-            } else {
-                self.ed.design.per_shape.get(i).copied().unwrap_or(0)
-            },
-            shape.stitches.as_ref().map_or(0, |s| s.count()),
-            typing_uid,
-            waiting,
-        );
-        let id = egui::Id::unique("satin-path-warning")
-            .with(self.active_tab())
-            .with(shape.uid);
-        let msg = match painter.ctx().data(|data| {
-            data.get_temp::<(
-                (u64, u64, usize, usize, Option<usize>, bool),
-                Option<&'static str>,
-            )>(id)
-        }) {
-            Some((old, msg)) if old == key => msg,
-            _ => {
-                let empty_design = zigzag::design::Design::default();
-                let design = if waiting {
-                    &empty_design
-                } else {
-                    &self.ed.design
-                };
-                let msg = satin_path_warning_message(&self.ed.doc, design, Some(i), typing_uid);
-                painter
-                    .ctx()
-                    .data_mut(|data| data.insert_temp(id, (key, msg)));
-                msg
-            }
-        };
-        let Some(msg) = msg else {
-            return;
-        };
-        let extra_lift = if self.ws.tool == Tool::Angle && self.ws.borrowed.is_none() {
-            34.0
-        } else {
-            0.0
-        };
-        self.warning_hud_lifted(painter, canvas, msg, self.hud_lift + extra_lift);
     }
 }
 
@@ -374,17 +217,11 @@ mod tests {
     }
     fn choose_editor(h: &mut Harness<'_, Studio>, slice: bool) {
         let wanted = if slice {
-            "Virtual Divisions"
+            "Virtual Divisions ("
         } else {
-            "Stitch Direction"
+            "Stitch Direction ("
         };
-        // The inspector's explicit button also works when this mode was
-        // already chosen before leaving the tool. The canvas bar and strip
-        // may expose the same accessible name.
-        h.get_all_by_label(wanted)
-            .max_by(|a, b| a.rect().center().x.total_cmp(&b.rect().center().x))
-            .unwrap()
-            .click();
+        h.get_by_label_contains(wanted).click();
         h.run_steps(2);
     }
 
@@ -406,7 +243,7 @@ mod tests {
     #[test]
     fn satin_guides_canvas_direction_edits_and_history() {
         let mut h = studio();
-        assert_eq!(h.state().ed.design.stitch_count(), 0);
+        assert!(h.state().ed.design.stitch_count() > 0);
         drag(&mut h, P::new(-20.0, 0.0), P::new(20.0, 0.0));
         assert_eq!(
             h.state().ed.doc.shapes[0]
@@ -429,30 +266,13 @@ mod tests {
         assert!(g.line(&g.angle_lines[0]).unwrap()[0].y.abs() < 0.01);
         h.state_mut().apply_history(crate::app::History::Redo);
         h.run_steps(3);
-        assert!(
-            h.state().ed.doc.shapes[0]
-                .satin_guides
-                .as_ref()
-                .unwrap()
-                .line(
-                    &h.state().ed.doc.shapes[0]
-                        .satin_guides
-                        .as_ref()
-                        .unwrap()
-                        .angle_lines[0]
-                )
-                .unwrap()[0]
-                .y
-                < -19.0
-        );
+        let g = h.state().ed.doc.shapes[0].satin_guides.as_ref().unwrap();
+        assert!(g.line(&g.angle_lines[0]).unwrap()[0].y < -19.0);
         h.key_press(Key::Delete);
         h.run_steps(3);
-        assert_eq!(
-            h.state().ed.doc.shapes.len(),
-            1,
-            "Delete edits the selected guide, not the object"
-        );
-        assert_eq!(h.state().ed.design.stitch_count(), 0);
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        assert!(h.state().ed.doc.shapes[0].satin_guides.is_none());
+        assert!(h.state().ed.design.stitch_count() > 0);
     }
     #[test]
     fn satin_guides_canvas_virtual_regions_preserve_authorial_outline() {
@@ -471,10 +291,14 @@ mod tests {
         );
         choose_editor(&mut h, false);
         drag(&mut h, P::new(-20.0, -25.0), P::new(20.0, -25.0));
-        assert_eq!(
-            h.state().ed.design.stitch_count(),
-            0,
-            "every virtual region needs a direction"
+        assert!(h.state().ed.design.stitch_count() > 0);
+        assert!(
+            h.state()
+                .ed
+                .design
+                .notes
+                .iter()
+                .any(|(_, note)| { note.starts_with(zigzag::checks::SAID_SATIN_GUIDES) })
         );
         drag(&mut h, P::new(-20.0, 25.0), P::new(20.0, 25.0));
         assert!(h.state().ed.design.stitch_count() > 0);
@@ -519,11 +343,11 @@ mod tests {
                 .is_empty()
         );
         assert!(h.state().ed.undo.is_empty());
-        assert_eq!(h.state().ed.design.stitch_count(), 0);
+        assert!(h.state().ed.design.stitch_count() > 0);
     }
 
     #[test]
-    fn satin_guides_pen_creates_unstitched_segment() {
+    fn satin_guides_pen_creates_satin_ready_for_directions() {
         let mut h = studio();
         let s = h.state_mut();
         s.ws.view_tools.pen_mode = crate::view_tools::PenMode::Satin;
@@ -539,10 +363,11 @@ mod tests {
         s.ws.tool = Tool::Pen;
         s.finish_pen(false);
         let i = s.sel_index().unwrap();
-        assert!(s.ed.doc.shapes[i].satin_guides.is_some());
+        assert!(s.ed.doc.shapes[i].satin_guides.is_none());
+        assert_eq!(s.ed.doc.shapes[i].params.kind, Some(Kind::Satin));
         assert_eq!(s.ws.tool, Tool::Angle);
         s.plan_now();
-        assert_eq!(s.ed.design.stitch_count(), 0);
+        assert!(s.ed.design.per_shape[i] > 0);
     }
     #[test]
     fn satin_guides_capture_near_both_sides_of_the_outline() {
@@ -576,8 +401,13 @@ mod tests {
             };
             assert_eq!(own.len(), 1, "scale {scale}, inset {inset}");
             let [a, b] = g.line(&own[0]).unwrap();
-            assert!((a.x + 20.0).abs() < 0.01 && (b.x - 20.0).abs() < 0.01);
-            assert_eq!(h.state().ed.design.stitch_count() > 0, !slice);
+            let expected = if slice {
+                0.0
+            } else {
+                f64::from(inset) * 10.0 / f64::from(scale)
+            };
+            assert!((a.x + 20.0 - expected).abs() < 0.01 && (b.x - 20.0 + expected).abs() < 0.01);
+            assert!(h.state().ed.design.stitch_count() > 0);
             assert_eq!(h.state().ed.undo.len(), 1);
         }
     }
@@ -620,7 +450,7 @@ mod tests {
     }
 
     #[test]
-    fn satin_guides_visibility_follows_the_active_editor_and_preparation() {
+    fn satin_guides_visibility_follows_the_active_editor() {
         let mut h = studio();
         {
             let s = h.state_mut();
@@ -640,7 +470,10 @@ mod tests {
         }
         h.run_steps(3);
         for slice in [false, true] {
-            assert!(!h.state().ws.satin_guides_visible(&h.state().ed, 0, slice));
+            assert_eq!(
+                h.state().ws.satin_guides_visible(&h.state().ed, 0, slice),
+                !slice
+            );
         }
         for slice in [false, true] {
             h.state_mut().ws.satin_guides.slice = slice;
@@ -655,36 +488,71 @@ mod tests {
         s.structural(|d| d.set_satin_guides(0, g)).unwrap();
         s.set_tool(Tool::Select);
         s.plan_now();
-        for slice in [false, true] {
-            assert!(s.ws.satin_guides_visible(&s.ed, 0, slice));
-        }
+        assert!(!s.ws.satin_guides_visible(&s.ed, 0, true));
     }
 
     #[test]
-    fn satin_guides_normal_satin_is_an_independent_mode() {
+    fn satin_guides_arrows_stay_visible_during_density_replanning_outside_angle() {
         let mut h = studio();
-        h.state_mut().set_kind_selected(Kind::Satin);
+        drag(&mut h, P::new(-20.0, 0.0), P::new(20.0, 0.0));
+        let s = h.state_mut();
+        s.set_tool(Tool::Select);
+        let draw = |s: &Studio| {
+            let mut overlay = zigzag::editor::overlay::Overlay::default();
+            s.ws.draw_satin_guides(&s.ed, &mut overlay, s.ws.canvas_rect, egui::Color32::WHITE);
+            assert!(s.ws.satin_guides_visible(&s.ed, 0, false));
+            assert!(!s.ws.satin_guides_visible(&s.ed, 0, true));
+            overlay
+        };
+        let before = draw(s);
+        assert!(before.marks.iter().any(|mark| matches!(
+            mark,
+            zigzag::editor::overlay::Mark::Shape(egui::Shape::Path(arrow)) if arrow.closed
+        )));
+        s.ed.doc.shapes[0].params.spacing = Some(0.65);
+        s.ed.dirty = true;
+        assert_eq!(draw(s), before);
+        s.ed.dirty = false;
+        s.ed.planner.pending = true;
+        assert_eq!(draw(s), before);
+        s.ed.planner.pending = false;
+        s.ed.design.per_shape.clear();
+        assert_eq!(draw(s), before);
+        s.plan_now();
+        assert_eq!(draw(s), before);
+        s.select_index(None);
+        assert!(!s.ws.satin_guides_visible(&s.ed, 0, false));
+    }
+
+    #[test]
+    fn satin_guides_direction_tool_enables_guiding_on_ordinary_satin() {
+        let mut h = studio();
+        h.state_mut()
+            .structural(|d| d.set_satin_guides(0, d.satin_guide_outline(0)?))
+            .unwrap();
+        h.state_mut().set_tool(Tool::Select);
         h.run_steps(3);
         assert!(h.state().ed.doc.shapes[0].satin_guides.is_none());
         assert!(h.state().ed.design.stitch_count() > 0);
-        h.get_by_label("Satin Path").click();
+        assert!(h.query_by_label("Satin Path").is_none());
+        h.key_press(Key::G);
         h.run_steps(3);
-        assert_eq!(h.state().ed.design.stitch_count(), 0);
-        assert!(
-            h.state().ed.doc.shapes[0]
-                .satin_guides
-                .as_ref()
-                .unwrap()
-                .angle_lines
-                .is_empty()
-        );
+        assert_eq!(h.state().ws.tool, Tool::Angle);
+        h.get_by_label("Stitch Direction (0)");
+        h.get_by_label("Virtual Divisions (0)");
+        assert!(h.state().ed.doc.shapes[0].satin_guides.is_none());
+        drag(&mut h, P::new(-28.0, 0.0), P::new(29.0, 0.0));
+        let g = h.state().ed.doc.shapes[0].satin_guides.as_ref().unwrap();
+        assert!(g.rails().is_ok(), "{:?}", g.rails());
+        assert!((g.line(&g.angle_lines[0]).unwrap()[0].x + 28.0).abs() < 0.01);
         h.state_mut().apply_history(crate::app::History::Undo);
         h.run_steps(3);
         assert!(h.state().ed.doc.shapes[0].satin_guides.is_none());
         assert!(h.state().ed.design.stitch_count() > 0);
     }
+
     #[test]
-    fn satin_guides_letter_inspector_controls_fill_the_panel_at_window_sizes() {
+    fn satin_guides_mode_controls_are_only_in_angle_at_both_window_sizes() {
         let mut h = studio();
         h.state_mut().set_document(
             zigzag::document::Document::from_svg(
@@ -694,24 +562,26 @@ mod tests {
             )
             .unwrap(),
         );
-        h.state_mut().select_index(Some(1));
-        h.state_mut().set_tool(Tool::Select);
+        h.state_mut().select_index(Some(2));
         for width in [980.0, 1400.0] {
             h.set_size(egui::vec2(width, 1000.0));
+            h.state_mut().set_tool(Tool::Select);
             h.run_steps(4);
-            let panel_rect = |label: &str| {
-                h.get_all_by_label(label)
-                    .map(|n| n.rect())
-                    .max_by(|a, b| a.center().x.total_cmp(&b.center().x))
-                    .unwrap()
-            };
-            let a = panel_rect("Stitch Direction");
-            let b = panel_rect("Virtual Divisions");
-            assert!((a.left() - b.left()).abs() < 1.0);
-            assert!((a.height() - b.height()).abs() < 1.0);
-            assert!((a.width() - b.width()).abs() < 1.0);
-            assert!(b.top() >= a.bottom());
-            assert!(b.right() <= width);
+            // The tool strip may show the Angle tool's name. Mode buttons
+            // and counts appear only once that tool is open.
+            assert!(h.query_by_label("Virtual Divisions").is_none());
+            assert!(h.query_by_label_contains("Stitch Direction (").is_none());
+            assert!(h.query_by_label_contains("Virtual Divisions (").is_none());
+            h.key_press(Key::G);
+            h.run_steps(4);
+            let canvas = h.state().ws.canvas_rect;
+            for label in ["Stitch Direction (", "Virtual Divisions (1)"] {
+                let control = h.get_by_label_contains(label).rect();
+                assert!(
+                    canvas.contains_rect(control),
+                    "{control:?} outside {canvas:?}"
+                );
+            }
         }
     }
 
@@ -755,17 +625,15 @@ mod tests {
         drag(&mut h, P::new(-20.0, 0.0), P::new(20.0, 0.0));
         h.state_mut().set_tool(Tool::Select);
         h.run_steps(2);
-        h.get_all_by_label("Virtual Divisions")
-            .next()
-            .unwrap()
-            .click();
-        h.run_steps(2);
+        h.key_press(Key::G);
+        h.run_steps(3);
         assert_eq!(h.state().ws.tool, Tool::Angle);
+        h.get_by_label("Stitch Direction (1)");
+        h.get_by_label("Virtual Divisions (0)");
+        choose_editor(&mut h, true);
         assert!(h.state().ws.satin_guides.slice);
         assert_eq!(h.state().tool_bar().unwrap().id, "satin-guides");
-        h.state_mut()
-            .set_tool_option(&Change::Choose("satin-editor", 0));
-        h.run_steps(2);
+        choose_editor(&mut h, false);
         assert!(!h.state().ws.satin_guides.slice);
         // A body click selects the existing direction, without creating one.
         let at = h
@@ -778,17 +646,140 @@ mod tests {
         h.run_steps(1);
         h.drop_at(at);
         h.run_steps(2);
-        h.state_mut()
-            .set_tool_option(&Change::Press("satin-delete"));
-        h.run_steps(2);
-        assert!(
-            h.state().ed.doc.shapes[0]
+        let direction = |s: &Studio| {
+            s.ed.doc.shapes[0]
                 .satin_guides
                 .as_ref()
                 .unwrap()
-                .angle_lines
-                .is_empty()
+                .angle_lines[0]
+                .beads
+        };
+        let before = direction(h.state());
+        h.state_mut().set_tool_option(&Change::Press("satin-swap"));
+        h.run_steps(2);
+        assert_eq!(direction(h.state()), [before[1], before[0]]);
+        h.state_mut()
+            .set_tool_option(&Change::Press("satin-duplicate"));
+        h.run_steps(2);
+        h.get_by_label("Stitch Direction (2)");
+        h.key_press(Key::Backspace);
+        h.run_steps(2);
+        h.get_by_label("Stitch Direction (1)");
+        h.hover_at(at);
+        h.drag_at(at);
+        h.run_steps(1);
+        h.drop_at(at);
+        h.run_steps(2);
+        h.state_mut()
+            .set_tool_option(&Change::Press("satin-delete"));
+        h.run_steps(2);
+        assert!(h.state().ed.doc.shapes[0].satin_guides.is_none());
+        assert!(h.state().ed.design.stitch_count() > 0);
+        h.get_by_label("Stitch Direction (0)");
+        h.key_press(Key::Escape);
+        h.run_steps(2);
+        assert_eq!(h.state().ws.tool, Tool::Select);
+        assert!(h.query_by_label_contains("Stitch Direction (").is_none());
+    }
+
+    #[test]
+    fn satin_guides_shift_click_and_shortcuts_apply_only_to_the_active_mode() {
+        let mut h = studio();
+        let ids = {
+            let s = h.state_mut();
+            let mut g = s.ed.doc.shapes[0].satin_guides.clone().unwrap();
+            let ids =
+                [(false, -34.0), (true, -12.0), (true, 12.0), (false, 34.0)].map(|(slice, y)| {
+                    let a = g.nearest(P::new(-20.0, y)).unwrap().0;
+                    let b = g.nearest(P::new(20.0, y)).unwrap().0;
+                    (slice, g.add(slice, [a, b]))
+                });
+            s.structural(|d| d.set_satin_guides(0, g)).unwrap();
+            ids
+        };
+        h.run_steps(3);
+        let click = |h: &mut Harness<'_, Studio>, y, modifiers| {
+            let s = h.state();
+            let at = s.ws.view.to_screen(s.ws.canvas_rect, P::new(0.0, y));
+            h.hover_at(at);
+            h.event(egui::Event::ModifiersChanged(modifiers));
+            for pressed in [true, false] {
+                h.event(egui::Event::PointerButton {
+                    pos: at,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers,
+                });
+                h.run_steps(1);
+            }
+            h.event(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
+            h.run_steps(2);
+        };
+        let selection = |s: &Studio| s.ws.satin_guides.selected_for(&s.ed.doc.shapes[0]);
+        click(&mut h, -34.0, egui::Modifiers::NONE);
+        click(&mut h, -12.0, egui::Modifiers::SHIFT);
+        assert_eq!(selection(h.state()), [ids[0]]);
+        click(&mut h, 34.0, egui::Modifiers::SHIFT);
+        assert_eq!(selection(h.state()), [ids[0], ids[3]]);
+        click(&mut h, -34.0, egui::Modifiers::SHIFT);
+        assert_eq!(selection(h.state()), [ids[3]]);
+
+        choose_editor(&mut h, true);
+        assert!(selection(h.state()).is_empty());
+        click(&mut h, -34.0, egui::Modifiers::SHIFT);
+        assert!(selection(h.state()).is_empty());
+        click(&mut h, -12.0, egui::Modifiers::NONE);
+        click(&mut h, 12.0, egui::Modifiers::SHIFT);
+        assert_eq!(selection(h.state()), ids[1..3]);
+
+        let shortcuts = &mut h.state_mut().prefs.shortcuts;
+        shortcuts.insert(Target::Action(Action::Delete).id(), "Alt+Shift+K".into());
+        shortcuts.insert(Target::Action(Action::Duplicate).id(), "Alt+Shift+J".into());
+        shortcuts.insert(
+            Target::Action(Action::ReversePath).id(),
+            "Alt+Shift+U".into(),
         );
+        let mods = egui::Modifiers::ALT | egui::Modifiers::SHIFT;
+        let first_division = |s: &Studio| {
+            s.ed.doc.shapes[0]
+                .satin_guides
+                .as_ref()
+                .unwrap()
+                .slice_lines[0]
+                .beads
+        };
+        let before = first_division(h.state());
+        let undo = h.state().ed.undo.len();
+        h.key_press_modifiers(mods, Key::U);
+        h.run_steps(3);
+        assert_eq!(first_division(h.state()), [before[1], before[0]]);
+        assert_eq!(h.state().ed.undo.len(), undo + 1);
+
+        h.key_press_modifiers(mods, Key::J);
+        h.run_steps(3);
+        h.get_by_label("Stitch Direction (2)");
+        h.get_by_label("Virtual Divisions (4)");
+        let duplicates = selection(h.state());
+        assert_eq!(duplicates.len(), 2);
+        assert!(duplicates.iter().all(|id| id.0 && !ids.contains(id)));
+        assert_eq!(h.state().ed.undo.len(), undo + 2);
+
+        for key in [Key::Backspace, Key::Delete] {
+            h.key_press(key);
+            h.run_steps(2);
+        }
+        assert_eq!(selection(h.state()), duplicates);
+        assert_eq!(h.state().ed.undo.len(), undo + 2);
+        h.key_press_modifiers(mods, Key::K);
+        h.run_steps(3);
+        h.get_by_label("Stitch Direction (2)");
+        h.get_by_label("Virtual Divisions (2)");
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        assert!(selection(h.state()).is_empty());
+        assert_eq!(h.state().ed.undo.len(), undo + 3);
+        h.state_mut().apply_history(crate::app::History::Undo);
+        h.run_steps(3);
+        h.get_by_label("Virtual Divisions (4)");
     }
 
     #[test]
@@ -927,51 +918,6 @@ mod tests {
                 .angle_lines
                 .len(),
             before - 1
-        );
-    }
-
-    #[test]
-    fn satin_path_warning_hides_when_shape_has_stitches_and_differentiates_divisions() {
-        let mut h = studio();
-        let idx = h.state().ed.sel_index().unwrap();
-        let uid = h.state().ed.doc.shapes[idx].uid;
-        let mut with_stitches = h.state().ed.design.clone();
-        if with_stitches.per_shape.len() <= idx {
-            with_stitches.per_shape.resize(idx + 1, 0);
-        }
-        with_stitches.per_shape[idx] = 24;
-        assert_eq!(
-            satin_path_warning_message(&h.state().ed.doc, &with_stitches, Some(idx), None),
-            None
-        );
-        let empty_design = zigzag::design::Design::default();
-        assert_eq!(
-            satin_path_warning_message(&h.state().ed.doc, &empty_design, Some(idx), None),
-            Some(tr("Add a direction to generate stitches."))
-        );
-        let mut g = h.state().ed.doc.shapes[idx].satin_guides.clone().unwrap();
-        let a = g.nearest(P::new(-20.0, 0.0)).unwrap().0;
-        let b = g.nearest(P::new(500.0, 500.0)).unwrap().0;
-        g.add(true, [a, b]);
-        h.state_mut()
-            .structural(|d| d.set_satin_guides(idx, g))
-            .unwrap();
-        assert_eq!(
-            satin_path_warning_message(&h.state().ed.doc, &empty_design, Some(idx), None),
-            Some(tr("Add a direction to generate stitches."))
-        );
-        let mut g = h.state().ed.doc.shapes[idx].satin_guides.clone().unwrap();
-        g.add(true, [a, a]);
-        h.state_mut()
-            .structural(|d| d.set_satin_guides(idx, g))
-            .unwrap();
-        assert_eq!(
-            satin_path_warning_message(&h.state().ed.doc, &empty_design, Some(idx), None),
-            Some(tr("Reposition divisions so regions stay valid."))
-        );
-        assert_eq!(
-            satin_path_warning_message(&h.state().ed.doc, &empty_design, Some(idx), Some(uid)),
-            None
         );
     }
 }

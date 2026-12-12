@@ -203,7 +203,7 @@ msgstr "Tipo de puntada"
 msgid "Fill"
 msgstr "Relleno"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satén"
 
@@ -2090,6 +2090,14 @@ msgstr "Máquina"
 msgid "Language"
 msgstr "Idioma"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "Se bordó con relleno en lugar de satén"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "Guías de satén no válidas; se usa el satén automático"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Recientes"
@@ -2877,10 +2885,6 @@ msgstr "Quitado: {list}."
 #: src/editor/tools/pen.rs
 msgid "Shape or Line"
 msgstr "Forma o línea"
-
-#: src/editor/tools/pen.rs src/studio/dock.rs
-msgid "Satin Path"
-msgstr "Trayecto de satén"
 
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
@@ -4051,6 +4055,10 @@ msgid "Drag near the outline to add a line. Drag its handles to edit."
 msgstr "Arrastra cerca del contorno para añadir una línea. Arrastra sus controles para editarla."
 
 #: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "Arrastra sobre el satén para definir la dirección de las puntadas. Arrastra los tiradores para editarla."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Arrastra sobre el relleno para fijar la dirección de las puntadas · Haz clic en la línea para añadir un punto, arrastra un punto para curvarla · Mayús: pasos de 15° · Esc para terminar"
 
@@ -4377,11 +4385,11 @@ msgctxt "tool"
 msgid "Rotate"
 msgstr "Rotar"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Virtual Divisions"
 msgstr "Divisiones virtuales"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Stitch Direction"
 msgstr "Dirección de puntada"
 
@@ -5508,14 +5516,6 @@ msgstr "Cuánto de la imagen cuenta como fondo: más, cuando no es del todo liso
 #: src/studio/dock.rs
 msgid "Longest stitch along the motif"
 msgstr "Puntada más larga a lo largo del motivo"
-
-#: src/studio/dock.rs
-msgid "Mode"
-msgstr "Modo"
-
-#: src/studio/dock.rs src/studio/satin_guides.rs
-msgid "Add a direction to generate stitches."
-msgstr "Añade una dirección para generar puntadas."
 
 #: src/studio/dock.rs
 msgid "Shape"
@@ -7915,22 +7915,6 @@ msgstr "Copiar (hacer una copia transformada)"
 #: src/studio/rotate.rs
 msgid "Preview"
 msgstr "Vista previa"
-
-#: src/studio/satin_guides.rs
-msgid "Fix or reset satin guides to generate stitches."
-msgstr "Satin-Führungen anpassen oder zurücksetzen."
-
-#: src/studio/satin_guides.rs
-msgid "Reposition divisions so regions stay valid."
-msgstr "Teilungen versetzen, damit Regionen gültig bleiben."
-
-#: src/studio/satin_guides.rs
-msgid "Adjust directions across each region."
-msgstr "Richtungen in jedem Bereich anpassen."
-
-#: src/studio/satin_guides.rs
-msgid "Fix directions or divisions to generate stitches."
-msgstr "Richtungen oder Teilungen anpassen."
 
 #: src/studio/session.rs
 msgid "your {n} document"

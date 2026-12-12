@@ -5938,7 +5938,7 @@ impl Studio {
                                             });
                                         });
                                         ui.add(
-                                            egui::Label::new(egui::RichText::new(&issue.message).size(12.0).color(text_c))
+                                            egui::Label::new(egui::RichText::new(zigzag::checks::display_message(&issue.message)).size(12.0).color(text_c))
                                                 .wrap()
                                                 .selectable(false),
                                         );
@@ -6203,7 +6203,9 @@ impl Studio {
             }
             if !said.is_empty() {
                 let of = (self.ed.doc.shapes[i].uid, zigzag::checks::SAID_FILLED);
-                theme::callout_brief(ui, of, p.warning, Icon::Warning, &said.join("\n"));
+                let message = said.into_iter().map(zigzag::checks::display_message)
+                    .collect::<Vec<_>>().join("\n");
+                theme::callout_brief(ui, of, p.warning, Icon::Warning, &message);
             }
             // And one sewn in rows that turn with it (wider than a satin
             // stitch goes), with the way to a stitch right across it: only
@@ -6314,26 +6316,6 @@ impl Studio {
             Mixed::of(&shapes[i], &rest, &f)
         };
         let guided_satin = self.ed.doc.shapes[i].satin_guides.is_some();
-        let satin_guides_snap =
-            (count == 1 && current == Kind::Satin).then(|| self.ed.doc.shapes[i].satin_guides.clone()).flatten();
-        // The guide geometry changes only with the document revision. Keep
-        // its validation out of the inspector's per-frame drawing path.
-        let satin_rails_status = satin_guides_snap.as_ref().map(|g| {
-            let key = (self.active_tab(), self.ed.doc.shapes[i].uid, self.ed.doc.rev());
-            let id = ui.scope_id().with("satin-rails-status");
-            match ui.data(|data| data.get_temp::<((usize, usize, u64), Result<(), String>)>(id)) {
-                Some((old, status)) if old == key => status,
-                _ => {
-                    let status = g.rails().map(|_| ());
-                    ui.data_mut(|data| data.insert_temp(id, (key, status.clone())));
-                    status
-                }
-            }
-        });
-        let active_guide_tool = (self.ws.tool == Tool::Angle).then_some(self.ws.satin_guides.slice);
-        let mut satin_path_toggle: Option<bool> = None;
-        let mut activate_satin_guide: Option<bool> = None;
-        let mut reset_satin_guides = false;
         let pr = &mut self.ed.doc.shapes[i].params;
         let mut rows = |fm: &mut Form| match current {
             Kind::Fill => {
@@ -6683,59 +6665,6 @@ impl Studio {
                 }
             }
             Kind::Satin => {
-                // The choice between automatic Satin and Satin Path is the
-                // first Satin setting, available without opening Advanced.
-                // Both use Kind::Satin and the same stitch parameters.
-                if filled && count == 1 && fm.basic() {
-                    fm.row(tr("Mode"), |ui, _| {
-                        let mut path = guided_satin;
-                        if theme::segmented(
-                            ui,
-                            "satin-mode-choice",
-                            &mut path,
-                            &[(false, tr("Satin")), (true, tr("Satin Path"))],
-                        ) && path != guided_satin
-                        {
-                            satin_path_toggle = Some(path);
-                        }
-                    });
-                    if let Some(g) = &satin_guides_snap {
-                        fm.wide(|ui| {
-                            for (slice, icon, label, n) in [
-                                (false, Icon::Angle, tr("Stitch Direction"), g.angle_lines.len()),
-                                (true, Icon::ShapeLine, tr("Virtual Divisions"), g.slice_lines.len()),
-                            ] {
-                                if crate::satin_guides::guide_control(
-                                    ui,
-                                    icon,
-                                    label,
-                                    n,
-                                    active_guide_tool == Some(slice),
-                                )
-                                .clicked()
-                                {
-                                    activate_satin_guide = Some(slice);
-                                }
-                            }
-                            if g.invalid && ui.small_button(tr("Reset")).clicked() {
-                                reset_satin_guides = true;
-                            }
-                        });
-                        match &satin_rails_status {
-                            Some(Ok(())) | None => {}
-                            Some(Err(_)) if g.angle_lines.is_empty() => {
-                                fm.wide(|ui| {
-                                    caption(ui, tr("Add a direction to generate stitches."));
-                                });
-                            }
-                            Some(Err(e)) => {
-                                fm.wide(|ui| {
-                                    caption(ui, e);
-                                });
-                            }
-                        }
-                    }
-                }
                 if fm.basic() {
                     if filled && !guided_satin {
                         fm.row(tr("Shape"), |ui, _| {
@@ -7438,26 +7367,6 @@ impl Studio {
         if to_angle_tool {
             self.set_tool(Tool::Angle);
         }
-        if let Some(path) = satin_path_toggle {
-            match self.structural(|d| d.set_satin_path(i, path)) {
-                Ok(()) => {
-                    self.ws.satin_guides = Default::default();
-                    self.set_tool(if path { Tool::Angle } else { Tool::Select });
-                }
-                Err(e) => self.ws.status = e.to_string(),
-            }
-        }
-        if let Some(slice) = activate_satin_guide {
-            self.activate_satin_editor(slice);
-        }
-        if reset_satin_guides
-            && let Some(g) = self.ed.doc.shapes[i].satin_guides.as_ref().map(|g| g.outline.clone())
-        {
-            let _ = self.structural(|d| {
-                d.set_satin_guides(i, zigzag::stitch::satin_guides::SatinGuides::new(g))
-            });
-            self.ws.satin_guides = Default::default();
-        }
         if follow_shape {
             self.follow_shape_selected();
         }
@@ -7491,7 +7400,7 @@ impl Studio {
                 .filter(|c| !c.is_ascii_digit())
                 .collect();
             let of = (self.ed.doc.shapes[i].uid, about);
-            theme::callout_brief(ui, of, c, icon, &issue.message);
+            theme::callout_brief(ui, of, c, icon, &zigzag::checks::display_message(&issue.message));
         }
         // (In the controls' column, under the rows it resets, not out in
         // the labels'. Where all it says doesn't fit there, it's only

@@ -885,25 +885,23 @@ pub fn load_with_tree_and<T>(
                 continue;
             }
             if let Some(text) = guides.get(s.id.as_str()) {
-                let outline = match tree.node_by_id(&s.id) {
+                let (outline, frame) = match tree.node_by_id(&s.id) {
                     Some(usvg::Node::Path(p)) => {
                         let t = p.abs_transform();
-                        crate::bezier::from_usvg(
-                            p.data(),
-                            [
-                                t.sx as f64 * PX_TO_UNITS,
-                                t.ky as f64 * PX_TO_UNITS,
-                                t.kx as f64 * PX_TO_UNITS,
-                                t.sy as f64 * PX_TO_UNITS,
-                                t.tx as f64 * PX_TO_UNITS,
-                                t.ty as f64 * PX_TO_UNITS,
-                            ],
-                        )
+                        let frame = [
+                            t.sx as f64 * PX_TO_UNITS,
+                            t.ky as f64 * PX_TO_UNITS,
+                            t.kx as f64 * PX_TO_UNITS,
+                            t.sy as f64 * PX_TO_UNITS,
+                            t.tx as f64 * PX_TO_UNITS,
+                            t.ty as f64 * PX_TO_UNITS,
+                        ];
+                        (crate::bezier::from_usvg(p.data(), frame), frame)
                     }
-                    _ => Vec::new(),
+                    _ => (Vec::new(), crate::geom::IDENTITY),
                 };
-                s.satin_guides = Some(crate::stitch::satin_guides::SatinGuides::read(
-                    text, outline,
+                s.satin_guides = Some(crate::stitch::satin_guides::SatinGuides::read_in_frame(
+                    text, outline, frame,
                 ));
             }
         }

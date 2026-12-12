@@ -42,10 +42,38 @@ pub enum GuideAction {
 #[derive(Default)]
 pub struct GuideEditor {
     pub slice: bool,
-    pub selected: Option<(usize, bool, u64)>,
+    pub selected: Vec<(usize, bool, u64)>,
     pub drag: Option<GuideDrag>,
     pub hover: Option<GuideHit>,
     pub snap: Option<P>,
+}
+
+impl GuideEditor {
+    fn select(&mut self, guide: (usize, bool, u64), extend: bool) {
+        if !extend {
+            self.selected.clear();
+        }
+        if let Some(at) = self.selected.iter().position(|&item| item == guide) {
+            self.selected.remove(at);
+        } else {
+            self.selected.push(guide);
+        }
+    }
+
+    pub fn selected_for(&self, shape: &crate::svg::Shape) -> Vec<(bool, u64)> {
+        let Some(guides) = &shape.satin_guides else {
+            return Vec::new();
+        };
+        self.selected
+            .iter()
+            .filter_map(|&(uid, slice, id)| {
+                (uid == shape.uid
+                    && slice == self.slice
+                    && lines(guides, slice).iter().any(|line| line.id == id))
+                .then_some((slice, id))
+            })
+            .collect()
+    }
 }
 
 pub struct GuideDrag {
@@ -86,6 +114,11 @@ impl GuideDrag {
                     .iter_mut()
                     .find(|l| l.id == id)
                 {
+                    if !self.slice
+                        && let Some(points) = self.base.line(l)
+                    {
+                        l.beads = points.map(Bead::free);
+                    }
                     l.beads[k] = self.end;
                 }
             }
@@ -95,8 +128,13 @@ impl GuideDrag {
                     let beads = l.beads.map(|b| {
                         self.base
                             .point(b)
-                            .and_then(|p| self.base.nearest_for(p + delta, !self.slice))
-                            .map(|x| x.0)
+                            .and_then(|p| {
+                                if self.slice {
+                                    self.base.nearest(p + delta).map(|(bead, _)| bead)
+                                } else {
+                                    Some(Bead::free(p + delta))
+                                }
+                            })
                             .unwrap_or(b)
                     });
                     if let Some(l) = lines_mut(&mut g, self.slice)
@@ -142,25 +180,38 @@ impl Workspace {
     pub fn selected_satin_guides(&self, ed: &Editor) -> Option<usize> {
         ed.sel_index().filter(|&i| {
             ed.doc.shapes[i].params.kind == Some(Kind::Satin)
-                && ed.doc.shapes[i].satin_guides.is_some()
+                && ed.doc.shapes[i].part == crate::svg::Part::Fill
+                && matches!(ed.doc.shapes[i].geometry, crate::svg::Geometry::Fill { .. })
+                && !ed.doc.shapes[i].params.is_border()
+                && !ed.doc.shapes[i].params.hidden()
         })
     }
 
-    pub fn satin_guides_visible(&self, ed: &Editor, i: usize, slice: bool) -> bool {
-        let s = &ed.doc.shapes[i];
-        if s.params.hidden() || s.params.kind != Some(Kind::Satin) || s.satin_guides.is_none() {
-            return false;
-        }
-        let preparing =
-            ed.dirty || ed.planner.pending || ed.design.per_shape.get(i).copied().unwrap_or(0) == 0;
-        preparing
-            || (ed.sel_index() == Some(i)
-                && self.tool == Tool::Angle
-                && self.satin_guides.slice == slice)
+    pub fn active_satin_guide_tool(&self, ed: &Editor, i: usize) -> Option<bool> {
+        (self.tool == Tool::Angle
+            && self.borrowed.is_none()
+            && self.selected_satin_guides(ed) == Some(i))
+        .then_some(self.satin_guides.slice)
     }
 
-    fn satin_guide_hit(&self, g: &SatinGuides, rect: Rect, at: Pos2) -> Option<GuideHit> {
-        let own = lines(g, self.satin_guides.slice);
+    pub fn satin_guides_visible(&self, ed: &Editor, i: usize, slice: bool) -> bool {
+        if self.selected_satin_guides(ed) != Some(i) || ed.doc.shapes[i].satin_guides.is_none() {
+            return false;
+        }
+        match self.active_satin_guide_tool(ed, i) {
+            Some(active_slice) => active_slice == slice,
+            None => !slice,
+        }
+    }
+
+    fn satin_guide_hit(
+        &self,
+        g: &SatinGuides,
+        rect: Rect,
+        at: Pos2,
+        slice: bool,
+    ) -> Option<GuideHit> {
+        let own = lines(g, slice);
         let mut ends = Vec::new();
         let mut bodies = Vec::new();
         for l in own {
@@ -198,72 +249,92 @@ impl Workspace {
         bodies.first().or_else(|| ends.first()).map(|&(_, hit)| hit)
     }
 
-    pub fn change_satin_guide(
+    pub fn change_satin_guides(
         &mut self,
         ed: &mut Editor,
         i: usize,
-        slice: bool,
-        id: u64,
+        targets: &[(bool, u64)],
         action: GuideAction,
     ) {
-        let Some(mut g) = ed.doc.shapes[i].satin_guides.clone() else {
+        let shape = &ed.doc.shapes[i];
+        let uid = shape.uid;
+        let Some(mut g) = shape.satin_guides.clone() else {
             return;
         };
-        let Some(at) = lines(&g, slice).iter().position(|l| l.id == id) else {
+        if targets.is_empty() {
             return;
-        };
-        match action {
-            GuideAction::Swap => lines_mut(&mut g, slice)[at].beads.swap(0, 1),
-            GuideAction::Delete => {
-                if slice {
-                    let removed = lines(&g, true)[at].clone();
-                    let pts = g.line(&removed);
-                    lines_mut(&mut g, true).remove(at);
-                    let mut angles = std::mem::take(&mut g.angle_lines);
-                    for a in &mut angles {
-                        for k in 0..2 {
-                            if a.beads[k].slice == Some(id)
-                                && let Some([pa, pb]) = pts
-                                && let Some((b, _)) = g.nearest(pa.lerp(pb, a.beads[k].t))
-                            {
-                                a.beads[k] = b;
-                            }
-                        }
-                    }
-                    g.angle_lines = angles;
-                } else {
-                    lines_mut(&mut g, false).remove(at);
+        }
+        let mut next_selection = Vec::new();
+        // Resolve legacy directions attached to a division before removing
+        // any divisions, while both endpoints can still be looked up.
+        if matches!(action, GuideAction::Delete) {
+            let mut angles = std::mem::take(&mut g.angle_lines);
+            for line in &mut angles {
+                if line
+                    .beads
+                    .iter()
+                    .any(|b| b.slice.is_some_and(|id| targets.contains(&(true, id))))
+                    && let Some(points) = g.line(line)
+                {
+                    line.beads = points.map(Bead::free);
                 }
-                self.satin_guides.selected = None;
             }
-            GuideAction::Duplicate => {
-                let original = lines(&g, slice)[at].clone();
-                let mut beads = original.beads;
-                if let Some([a, b]) = g.line(&original) {
-                    let d = b - a;
-                    if d.len() > 1e-6 {
-                        let delta = P::new(-d.y, d.x)
-                            * (12.0 * 10.0 / self.view.scale.max(1.0) as f64 / d.len());
-                        for sign in [1.0, -1.0] {
-                            let shifted = [a, b].map(|p| g.nearest(p + delta * sign).unwrap().0);
-                            if shifted
-                                .iter()
-                                .zip(original.beads)
-                                .all(|(x, y)| g.point(*x).unwrap().dist(g.point(y).unwrap()) > 0.6)
-                            {
-                                beads = shifted;
-                                break;
+            g.angle_lines = angles;
+        }
+        for &(slice, id) in targets {
+            let Some(at) = lines(&g, slice).iter().position(|line| line.id == id) else {
+                continue;
+            };
+            match action {
+                GuideAction::Swap => {
+                    lines_mut(&mut g, slice)[at].beads.swap(0, 1);
+                    next_selection.push((uid, slice, id));
+                }
+                GuideAction::Delete => {
+                    lines_mut(&mut g, slice).remove(at);
+                }
+                GuideAction::Duplicate => {
+                    let original = &lines(&g, slice)[at];
+                    let mut beads = original.beads;
+                    if let Some([a, b]) = g.line(original) {
+                        let d = b - a;
+                        if d.len() > 1e-6 {
+                            let delta = P::new(-d.y, d.x)
+                                * (12.0 * 10.0 / self.view.scale.max(1.0) as f64 / d.len());
+                            for sign in [1.0, -1.0] {
+                                let shifted = [a, b].map(|p| {
+                                    let q = p + delta * sign;
+                                    if slice {
+                                        g.nearest(q).map(|(bead, _)| bead)
+                                    } else {
+                                        Some(Bead::free(q))
+                                    }
+                                });
+                                let [Some(first), Some(last)] = shifted else {
+                                    continue;
+                                };
+                                let shifted = [first, last];
+                                if shifted.iter().zip(original.beads).all(|(x, y)| {
+                                    g.point(*x).unwrap().dist(g.point(y).unwrap()) > 0.6
+                                }) {
+                                    beads = shifted;
+                                    break;
+                                }
                             }
                         }
                     }
+                    let id = g.add(slice, beads);
+                    next_selection.push((uid, slice, id));
                 }
-                let id = g.add(slice, beads);
-                self.satin_guides.selected = Some((ed.doc.shapes[i].uid, slice, id));
             }
         }
+        if shape.satin_guides.as_ref() == Some(&g) {
+            return;
+        }
         self.satin_guides.drag = None;
-        if let Err(e) = self.structural(ed, |d| d.set_satin_guides(i, g)) {
-            self.status = e.to_string();
+        match self.structural(ed, |d| d.set_satin_guides(i, g)) {
+            Ok(()) => self.satin_guides.selected = next_selection,
+            Err(e) => self.status = e.to_string(),
         }
     }
 
@@ -285,6 +356,10 @@ impl Workspace {
             return;
         }
         let uid = ed.doc.shapes[i].uid;
+        self.satin_guides
+            .selected
+            .retain(|&(owner, _, _)| owner == uid);
+        let slice = self.satin_guides.slice;
         if self
             .satin_guides
             .drag
@@ -293,27 +368,44 @@ impl Workspace {
         {
             self.satin_guides.drag = None;
         }
-        let Some(g) = ed.doc.shapes[i].satin_guides.clone() else {
-            return;
-        };
+        let saved = ed.doc.shapes[i].satin_guides.as_ref();
+        let empty = saved.is_none() || saved.is_some_and(|g| g.invalid);
         self.want_cursor(crate::editor::cursor::Glyph::Cross(Some(
             crate::editor::icon::Icon::Angle,
         )));
         if let Some(at) = input.hover_pos() {
-            self.satin_guides.hover = self.satin_guide_hit(&g, rect, at);
-            self.satin_guides.snap = g
-                .nearest_for(self.view.to_design(rect, at), !self.satin_guides.slice)
-                .filter(|(_, d)| *d * self.view.scale as f64 / 10.0 <= OUTLINE_HIT as f64)
-                .and_then(|(b, _)| g.point(b));
+            self.satin_guides.hover = saved.and_then(|g| self.satin_guide_hit(g, rect, at, slice));
+            if self.satin_guides.slice {
+                self.satin_guides.snap = saved
+                    .and_then(|g| {
+                        g.nearest(self.view.to_design(rect, at))
+                            .map(|near| (g, near))
+                    })
+                    .filter(|(_, (_, d))| *d * self.view.scale as f64 / 10.0 <= OUTLINE_HIT as f64)
+                    .and_then(|(g, (bead, _))| g.point(bead));
+            }
             if self.satin_guides.hover.is_some() {
                 self.system_cursor = Some(SystemCursor::Grab);
             }
         }
         if input.secondary_clicked()
             && let Some(at) = input.interact_pointer_pos().or_else(|| input.hover_pos())
-            && let Some(hit) = self.satin_guide_hit(&g, rect, at)
+            && let Some(hit) = saved.and_then(|g| self.satin_guide_hit(g, rect, at, slice))
         {
-            self.satin_guides.selected = Some((uid, self.satin_guides.slice, hit.id()));
+            let guide = (uid, slice, hit.id());
+            if !self.satin_guides.selected.contains(&guide) {
+                self.satin_guides.select(guide, false);
+            }
+        }
+        if input.mods.shift && self.satin_guides.drag.is_none() {
+            if input.clicked()
+                && let Some(at) = input.interact_pointer_pos().or_else(|| input.hover_pos())
+                && let Some(g) = saved
+                && let Some(hit) = self.satin_guide_hit(g, rect, at, slice)
+            {
+                self.satin_guides.select((uid, slice, hit.id()), true);
+            }
+            return;
         }
         // Capture the actual press, with drag-start as a fallback for window
         // backends that deliver the press and first move together.
@@ -322,12 +414,24 @@ impl Workspace {
             && self.satin_guides.drag.is_none()
             && let Some(at) = input.press_origin.or(input.interact_pointer_pos())
         {
+            let g = if empty {
+                ed.doc.satin_guide_outline(i).ok()
+            } else {
+                saved.cloned()
+            };
+            let Some(g) = g else { return };
             let q = self.view.to_design(rect, at);
-            let hit = self.satin_guide_hit(&g, rect, at);
-            let nearest = g.nearest_for(q, !self.satin_guides.slice).filter(|(_, d)| {
-                hit.is_some() || *d * self.view.scale as f64 / 10.0 <= OUTLINE_HIT as f64
-            });
-            if let Some((bead, _)) = nearest {
+            let hit = self.satin_guide_hit(&g, rect, at, slice);
+            let start = if self.satin_guides.slice {
+                g.nearest(q)
+                    .filter(|(_, d)| {
+                        hit.is_some() || *d * self.view.scale as f64 / 10.0 <= OUTLINE_HIT as f64
+                    })
+                    .map(|(bead, _)| bead)
+            } else {
+                Some(Bead::free(q))
+            };
+            if let Some(bead) = start {
                 let start = match hit {
                     Some(GuideHit::End(id, k)) => {
                         lines(&g, self.satin_guides.slice)
@@ -338,7 +442,10 @@ impl Workspace {
                     }
                     _ => bead,
                 };
-                self.satin_guides.selected = hit.map(|h| (uid, self.satin_guides.slice, h.id()));
+                self.satin_guides.selected.clear();
+                if let Some(hit) = hit {
+                    self.satin_guides.select((uid, slice, hit.id()), false);
+                }
                 self.satin_guides.drag = Some(GuideDrag {
                     uid,
                     revision: ed.doc.rev(),
@@ -359,7 +466,9 @@ impl Workspace {
         {
             d.at = at;
             d.to = self.view.to_design(rect, at);
-            if let Some((b, _)) = d.base.nearest_for(d.to, !d.slice) {
+            if !d.slice {
+                d.end = Bead::free(d.to);
+            } else if let Some((b, _)) = d.base.nearest(d.to) {
                 d.end = b;
             }
             self.system_cursor = Some(SystemCursor::Grabbing);
@@ -383,7 +492,7 @@ impl Workspace {
                     .map(GuideHit::id)
                     .unwrap_or_else(|| lines(&preview, d.slice).last().unwrap().id);
                 match self.structural(ed, |doc| doc.set_satin_guides(i, preview)) {
-                    Ok(()) => self.satin_guides.selected = Some((uid, d.slice, id)),
+                    Ok(()) => self.satin_guides.select((uid, d.slice, id), false),
                     Err(e) => self.status = e.to_string(),
                 }
             }
@@ -397,111 +506,111 @@ impl Workspace {
         rect: Rect,
         _color: Color32,
     ) {
-        for (i, s) in ed.doc.shapes.iter().enumerate() {
-            let Some(saved) = s.satin_guides.as_ref() else {
+        let Some(i) = self.selected_satin_guides(ed) else {
+            return;
+        };
+        let s = &ed.doc.shapes[i];
+        let active_tool = self.active_satin_guide_tool(ed, i);
+        let preview = self
+            .satin_guides
+            .drag
+            .as_ref()
+            .filter(|d| d.uid == s.uid && d.revision == ed.doc.rev())
+            .map(GuideDrag::preview);
+        let Some(g) = preview.as_ref().or(s.satin_guides.as_ref()) else {
+            return;
+        };
+        for (slice, own) in [(false, &g.angle_lines), (true, &g.slice_lines)] {
+            let editing = active_tool == Some(slice);
+            let peer_hint = active_tool.is_some() && !editing;
+            if !editing && !peer_hint && !self.satin_guides_visible(ed, i, slice) {
                 continue;
+            }
+            let ink = if slice {
+                crate::editor::snap::MAGENTA
+            } else {
+                self.look.accent
             };
-            let selected = ed.sel_index() == Some(i);
-            let preview = self
-                .satin_guides
-                .drag
-                .as_ref()
-                .filter(|d| d.uid == s.uid && d.revision == ed.doc.rev())
-                .map(GuideDrag::preview);
-            let g = preview.as_ref().unwrap_or(saved);
-            for (slice, own) in [(false, &g.angle_lines), (true, &g.slice_lines)] {
-                let peer_hint =
-                    selected && self.tool == Tool::Angle && self.satin_guides.slice != slice;
-                if !self.satin_guides_visible(ed, i, slice) && !peer_hint {
+            let ink = if editing {
+                ink
+            } else if peer_hint {
+                ink.gamma_multiply(0.45)
+            } else {
+                ink.gamma_multiply(0.65)
+            };
+            for l in own {
+                let Some(p) = g.line(l) else {
                     continue;
+                };
+                let p = p.map(|q| self.view.to_screen(rect, q));
+                let selected =
+                    editing && self.satin_guides.selected.contains(&(s.uid, slice, l.id));
+                let hovered = editing && self.satin_guides.hover.is_some_and(|h| h.id() == l.id);
+                let hot = selected || hovered;
+                let stroke = Stroke::new(if hot { 2.5 } else { 1.8 }, ink);
+                let halo = Stroke::new(stroke.width + 2.5, self.look.toolbar);
+                if slice {
+                    overlay.extend(Shape::dashed_line(&p, halo, 7.0, 4.0));
+                    overlay.extend(Shape::dashed_line(&p, stroke, 7.0, 4.0));
+                } else {
+                    overlay.line_segment(p, halo);
+                    overlay.line_segment(p, stroke);
+                    let v = p[1] - p[0];
+                    if v.length() > 1.0 {
+                        let d = v.normalized();
+                        let n = Vec2::new(-d.y, d.x);
+                        let head = (v.length() * 0.3).clamp(4.0, 9.0);
+                        overlay.circle(p[0], 2.5, self.look.toolbar, stroke);
+                        overlay.add(Shape::convex_polygon(
+                            vec![
+                                p[1],
+                                p[1] - d * head + n * (head * 0.55),
+                                p[1] - d * head - n * (head * 0.55),
+                            ],
+                            ink,
+                            halo,
+                        ));
+                    }
                 }
-                let editing =
-                    selected && self.tool == Tool::Angle && self.satin_guides.slice == slice;
-                let ink = if slice {
-                    crate::editor::snap::MAGENTA
-                } else {
-                    self.look.accent
-                };
-                let ink = if editing {
-                    ink
-                } else if peer_hint {
-                    ink.gamma_multiply(0.45)
-                } else {
-                    ink.gamma_multiply(0.65)
-                };
-                for l in own {
-                    let Some(p) = g.line(l) else {
-                        continue;
-                    };
-                    let p = p.map(|q| self.view.to_screen(rect, q));
-                    let hot = editing
-                        && (self.satin_guides.selected == Some((s.uid, slice, l.id))
-                            || self.satin_guides.hover.is_some_and(|h| h.id() == l.id));
-                    let stroke = Stroke::new(if hot { 2.5 } else { 1.8 }, ink);
-                    let halo = Stroke::new(stroke.width + 2.5, self.look.toolbar);
-                    if slice {
-                        overlay.extend(Shape::dashed_line(&p, halo, 7.0, 4.0));
-                        overlay.extend(Shape::dashed_line(&p, stroke, 7.0, 4.0));
-                    } else {
-                        overlay.line_segment(p, halo);
-                        overlay.line_segment(p, stroke);
-                        let v = p[1] - p[0];
-                        if v.length() > 1.0 {
-                            let d = v.normalized();
-                            let n = Vec2::new(-d.y, d.x);
-                            let head = (v.length() * 0.3).clamp(4.0, 9.0);
-                            overlay.circle(p[0], 2.5, self.look.toolbar, stroke);
+                if editing && hot {
+                    for (k, p) in p.into_iter().enumerate() {
+                        if slice {
+                            let points = vec![
+                                p + Vec2::new(0.0, -5.0),
+                                p + Vec2::new(5.0, 0.0),
+                                p + Vec2::new(0.0, 5.0),
+                                p + Vec2::new(-5.0, 0.0),
+                            ];
                             overlay.add(Shape::convex_polygon(
-                                vec![
-                                    p[1],
-                                    p[1] - d * head + n * (head * 0.55),
-                                    p[1] - d * head - n * (head * 0.55),
-                                ],
-                                ink,
-                                halo,
+                                points,
+                                if k == 0 { ink } else { self.look.toolbar },
+                                Stroke::new(1.5, ink),
                             ));
+                        } else {
+                            overlay.circle(
+                                p,
+                                5.0,
+                                if k == 0 { self.look.toolbar } else { ink },
+                                Stroke::new(1.5, ink),
+                            );
                         }
                     }
-                    if editing && hot {
-                        for (k, p) in p.into_iter().enumerate() {
-                            if slice {
-                                let points = vec![
-                                    p + Vec2::new(0.0, -5.0),
-                                    p + Vec2::new(5.0, 0.0),
-                                    p + Vec2::new(0.0, 5.0),
-                                    p + Vec2::new(-5.0, 0.0),
-                                ];
-                                overlay.add(Shape::convex_polygon(
-                                    points,
-                                    if k == 0 { ink } else { self.look.toolbar },
-                                    Stroke::new(1.5, ink),
-                                ));
-                            } else {
-                                overlay.circle(
-                                    p,
-                                    5.0,
-                                    if k == 0 { self.look.toolbar } else { ink },
-                                    Stroke::new(1.5, ink),
-                                );
-                            }
-                        }
-                        if !slice {
-                            for (at, text) in [
-                                (p[0] + Vec2::new(8.0, -26.0), crate::i18n::tr("Start")),
-                                (p[1] + Vec2::new(8.0, 10.0), crate::i18n::tr("End")),
-                            ] {
-                                overlay.marks.push(Mark::Label {
-                                    at,
-                                    anchor: Align2::LEFT_TOP,
-                                    text: text.into(),
-                                    size: 11.0,
-                                    color: ink,
-                                    fill: self.look.toolbar,
-                                    pad: Vec2::new(8.0, 5.0),
-                                    radius: 4.0,
-                                    keep_in: Some(rect),
-                                });
-                            }
+                    if !slice && (hovered || self.satin_guides.selected.len() == 1) {
+                        for (at, text) in [
+                            (p[0] + Vec2::new(8.0, -26.0), crate::i18n::tr("Start")),
+                            (p[1] + Vec2::new(8.0, 10.0), crate::i18n::tr("End")),
+                        ] {
+                            overlay.marks.push(Mark::Label {
+                                at,
+                                anchor: Align2::LEFT_TOP,
+                                text: text.into(),
+                                size: 11.0,
+                                color: ink,
+                                fill: self.look.toolbar,
+                                pad: Vec2::new(8.0, 5.0),
+                                radius: 4.0,
+                                keep_in: Some(rect),
+                            });
                         }
                     }
                 }

@@ -1,9 +1,12 @@
 //! Authorial satin controls. The outline stays artwork; only derived rails
-//! reach the existing satin generator. References are to Bézier segments,
-//! so an affine transform never changes where a bead sits on its outline.
+//! reach the existing satin generator. Directions can be drawn freely;
+//! divisions and legacy direction endpoints can reference Bézier segments.
 use super::satin::{Rails, pairs};
 use crate::bezier::{self, BezPath};
-use crate::geom::{FillRule, P, Polyline, cross, point_inside, polyline_length};
+use crate::geom::{
+    Affine, FillRule, IDENTITY, P, Polyline, affine_apply, affine_inv, affine_mul, cross,
+    point_inside, polyline_length,
+};
 use std::hash::{Hash, Hasher};
 
 pub const ATTR: &str = "data-zigzag-satin";
@@ -13,13 +16,22 @@ pub struct Bead {
     pub segment: usize,
     pub t: f64,
     pub slice: Option<u64>,
+    pub free: Option<P>,
 }
 impl Bead {
+    pub fn free(point: P) -> Self {
+        Self {
+            free: Some(point),
+            ..Self::outline(0, 0.0)
+        }
+    }
+
     pub fn outline(segment: usize, t: f64) -> Self {
         Self {
             segment,
             t,
             slice: None,
+            free: None,
         }
     }
     pub fn on_slice(slice: u64, t: f64) -> Self {
@@ -27,6 +39,7 @@ impl Bead {
             segment: 0,
             t,
             slice: Some(slice),
+            free: None,
         }
     }
 }
@@ -41,11 +54,13 @@ pub struct GuideLine {
 pub struct SatinGuides {
     pub angle_lines: Vec<GuideLine>,
     pub slice_lines: Vec<GuideLine>,
-    /// Unsupported/corrupt metadata and unsafe topology edits stay blocked.
+    /// Unsupported or corrupt metadata falls back to automatic satin.
     pub invalid: bool,
     pub reverse: bool,
     /// Runtime outline, in the same units as Shape::geometry. Not serialized.
     pub outline: BezPath,
+    /// Element coordinates to runtime design coordinates.
+    frame: Affine,
 }
 
 fn hash_coord(value: f64, state: &mut impl Hasher) {
@@ -63,6 +78,9 @@ impl Hash for Bead {
         self.segment.hash(state);
         hash_coord(self.t, state);
         self.slice.hash(state);
+        if let Some(point) = self.free {
+            hash_point(point, state);
+        }
     }
 }
 
@@ -100,14 +118,25 @@ impl SatinGuides {
             invalid: false,
             reverse: false,
             outline,
+            frame: IDENTITY,
         }
     }
 
+    pub fn with_frame(mut self, frame: Affine) -> Self {
+        self.frame = frame;
+        self
+    }
+
     pub fn read(text: &str, outline: BezPath) -> Self {
-        let mut out = Self::new(outline);
+        Self::read_in_frame(text, outline, IDENTITY)
+    }
+
+    pub fn read_in_frame(text: &str, outline: BezPath, frame: Affine) -> Self {
+        let mut out = Self::new(outline).with_frame(frame);
         let parsed = (|| -> Option<()> {
             let v: serde_json::Value = serde_json::from_str(text).ok()?;
-            if v["version"].as_u64()? != 1 {
+            let version = v["version"].as_u64()?;
+            if version != 1 && version != 2 {
                 return None;
             }
             out.invalid = v["invalid"].as_bool()?;
@@ -119,12 +148,30 @@ impl SatinGuides {
             ] {
                 for row in v[key].as_array()? {
                     let a = row.as_array()?;
-                    if a.len() != 5 && a.len() != 7 {
+                    if a.len() != 5
+                        && a.len() != 7
+                        && !(version == 2 && key == "angles" && a.len() == 3)
+                    {
                         return None;
                     }
                     let id = a[0].as_u64()?;
                     if !ids.insert(id) {
                         return None;
+                    }
+                    if a.len() == 3 {
+                        let point = |i: usize| -> Option<Bead> {
+                            let p = a[i].as_array()?;
+                            if p.len() != 2 {
+                                return None;
+                            }
+                            let q = affine_apply(frame, P::new(p[0].as_f64()?, p[1].as_f64()?));
+                            (q.x.is_finite() && q.y.is_finite()).then_some(Bead::free(q))
+                        };
+                        target.push(GuideLine {
+                            id,
+                            beads: [point(1)?, point(2)?],
+                        });
+                        continue;
                     }
                     let bead = |i: usize, si: Option<usize>| -> Option<Bead> {
                         let segment = usize::try_from(a[i].as_u64()?).ok()?;
@@ -134,6 +181,7 @@ impl SatinGuides {
                             segment,
                             t,
                             slice,
+                            free: None,
                         })
                     };
                     let (s0, s1) = if a.len() == 7 {
@@ -156,10 +204,23 @@ impl SatinGuides {
     }
 
     pub fn text(&self) -> String {
+        let inv = affine_inv(self.frame);
         let rows = |lines: &[GuideLine]| {
             lines
                 .iter()
                 .map(|l| {
+                    if l.beads.iter().any(|b| b.free.is_some()) {
+                        let local = self.line(l).zip(inv).map(|(line, inv)| {
+                            line.map(|point| {
+                                let q = affine_apply(inv, point);
+                                [(q.x * 1e9).round() / 1e9, (q.y * 1e9).round() / 1e9]
+                            })
+                        });
+                        return match local {
+                            Some([a, b]) => serde_json::json!([l.id, a, b]),
+                            None => serde_json::json!([l.id, null, null]),
+                        };
+                    }
                     let t0 = (l.beads[0].t * 1e9).round() / 1e9;
                     let t1 = (l.beads[1].t * 1e9).round() / 1e9;
                     if l.beads[0].slice.is_some() || l.beads[1].slice.is_some() {
@@ -178,7 +239,16 @@ impl SatinGuides {
                 })
                 .collect::<Vec<_>>()
         };
-        serde_json::json!({"version":1,"invalid":self.invalid,"reverse":self.reverse,"angles":rows(&self.angle_lines),"slices":rows(&self.slice_lines)}).to_string()
+        let version = if self
+            .angle_lines
+            .iter()
+            .any(|l| l.beads.iter().any(|b| b.free.is_some()))
+        {
+            2
+        } else {
+            1
+        };
+        serde_json::json!({"version":version,"invalid":self.invalid,"reverse":self.reverse,"angles":rows(&self.angle_lines),"slices":rows(&self.slice_lines)}).to_string()
     }
 
     fn segment_cubic(&self, mut segment: usize) -> Option<[P; 4]> {
@@ -194,6 +264,9 @@ impl SatinGuides {
     }
 
     pub fn point(&self, b: Bead) -> Option<P> {
+        if let Some(p) = b.free {
+            return Some(p);
+        }
         if !b.t.is_finite() || !(0.0..=1.0).contains(&b.t) {
             return None;
         }
@@ -300,7 +373,7 @@ impl SatinGuides {
 
     /// Rounding changes segment counts but preserves the identity of the
     /// outline. Project authorial endpoints onto that known replacement.
-    /// Arbitrary topology edits still go through the stricter document checks.
+    /// Free directions are already in the authorial coordinate system.
     pub fn reproject(&mut self, outline: BezPath) {
         let slice_pts: Option<Vec<_>> = self.slice_lines.iter().map(|l| self.line(l)).collect();
         let angle_pts: Option<Vec<_>> = self.angle_lines.iter().map(|l| self.line(l)).collect();
@@ -325,12 +398,12 @@ impl SatinGuides {
             .iter()
             .zip(angle_pts)
             .map(|(line, p)| {
-                let b0 = if line.beads[0].slice.is_some() {
+                let b0 = if line.beads[0].slice.is_some() || line.beads[0].free.is_some() {
                     line.beads[0]
                 } else {
                     self.nearest(p[0])?.0
                 };
-                let b1 = if line.beads[1].slice.is_some() {
+                let b1 = if line.beads[1].slice.is_some() || line.beads[1].free.is_some() {
                     line.beads[1]
                 } else {
                     self.nearest(p[1])?.0
@@ -347,7 +420,11 @@ impl SatinGuides {
         }
     }
 
-    pub fn transform(&mut self, m: crate::geom::Affine) {
+    pub fn transform(&mut self, m: Affine) {
+        self.frame = affine_mul(m, self.frame);
+        for bead in self.angle_lines.iter_mut().flat_map(|line| &mut line.beads) {
+            bead.free = bead.free.map(|p| affine_apply(m, p));
+        }
         self.outline = bezier::transform(&self.outline, m);
     }
 
@@ -444,16 +521,21 @@ impl SatinGuides {
             let p = self
                 .line(l)
                 .ok_or_else(|| format!("Direction {} has an invalid bead.", l.id))?;
-            let owners: Vec<_> = regions
-                .iter()
-                .enumerate()
-                .filter(|(_, r)| angle_chord(r, p))
-                .map(|(i, _)| i)
-                .collect();
-            if owners.len() != 1 {
-                return Err(format!("Direction {} must lie inside one region.", l.id));
-            }
-            let owner = owners[0];
+            let free = l.beads.iter().any(|b| b.free.is_some());
+            let mut owners = regions.iter().enumerate().flat_map(|(i, r)| {
+                if free {
+                    free_chords(r, p)
+                } else if angle_chord(r, p) {
+                    vec![p]
+                } else {
+                    Vec::new()
+                }
+                .into_iter()
+                .map(move |chord| (i, chord))
+            });
+            let Some((owner, p)) = owners.next().filter(|_| owners.next().is_none()) else {
+                return Err(format!("Direction {} must cross exactly one region.", l.id));
+            };
             if assigned[owner]
                 .iter()
                 .any(|(_, s): &(u64, [P; 2])| intersects(s[0], s[1], p[0], p[1]))
@@ -500,6 +582,40 @@ impl SatinGuides {
         }
         Ok(rails)
     }
+}
+
+/// Find the interior span indicated by the drawn line. Extending its ends
+/// lets a digitizer grab and move either handle without snapping it to an edge.
+fn free_chords(ring: &Polyline, [a, b]: [P; 2]) -> Vec<[P; 2]> {
+    let d = b - a;
+    let len = d.len();
+    if len <= 1e-6 || !len.is_finite() {
+        return Vec::new();
+    }
+    let mut hits = Vec::new();
+    for (&p, &q) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+        let edge = q - p;
+        let denom = cross(d, edge);
+        if denom.abs() <= 1e-9 {
+            continue;
+        }
+        let u = cross(p - a, d) / denom;
+        if (-1e-9..=1.0 + 1e-9).contains(&u) {
+            hits.push(cross(p - a, edge) / denom);
+        }
+    }
+    hits.sort_by(f64::total_cmp);
+    hits.dedup_by(|x, y| (*x - *y).abs() * len < 1e-6);
+    hits.windows(2)
+        .filter_map(|span| {
+            let (lo, hi) = (span[0], span[1]);
+            if hi.min(1.0) - lo.max(0.0) <= 1e-6 {
+                return None;
+            }
+            let p = [a + d * lo, a + d * hi];
+            angle_chord(ring, p).then_some(p)
+        })
+        .collect()
 }
 
 fn intersects(a: P, b: P, c: P, d: P) -> bool {

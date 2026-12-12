@@ -171,10 +171,6 @@ impl Studio {
             name: name.into(),
             tip: tip.map(Into::into),
         };
-        if self.ws.selected_satin_guides(&self.ed).is_some() {
-            top.push(action("satin-direction", Icon::Angle, tr("Stitch Direction"), None));
-            top.push(action("satin-divisions", Icon::ShapeLine, tr("Virtual Divisions"), None));
-        }
         if single.is_some() {
             top.push(action("edit-points", Icon::Direct, tr("Edit Points"), Some(tr("Edit points (Direct Selection, A)"))));
         }
@@ -329,8 +325,6 @@ impl Studio {
                     self.ws.status = tr!("Couldn't update the text: {error}", error = format!("{e:#}"));
                 }
             }
-            Change::Press("satin-direction") => self.activate_satin_editor(false),
-            Change::Press("satin-divisions") => self.activate_satin_editor(true),
             Change::Press("edit-points") => act = Some(Action::Tool(Tool::Direct)),
             Change::Press("round-corners") => act = Some(Action::RoundCorners),
             Change::Press("simplify") => act = Some(Action::SimplifyPath),

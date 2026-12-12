@@ -200,7 +200,7 @@ msgstr ""
 msgid "Fill"
 msgstr ""
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr ""
 
@@ -2087,6 +2087,14 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr ""
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr ""
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr ""
@@ -2873,10 +2881,6 @@ msgstr ""
 
 #: src/editor/tools/pen.rs
 msgid "Shape or Line"
-msgstr ""
-
-#: src/editor/tools/pen.rs src/studio/dock.rs
-msgid "Satin Path"
 msgstr ""
 
 #: src/editor/tools/pen.rs
@@ -4048,6 +4052,10 @@ msgid "Drag near the outline to add a line. Drag its handles to edit."
 msgstr ""
 
 #: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr ""
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr ""
 
@@ -4374,11 +4382,11 @@ msgctxt "tool"
 msgid "Rotate"
 msgstr ""
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Virtual Divisions"
 msgstr ""
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Stitch Direction"
 msgstr ""
 
@@ -5504,14 +5512,6 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Longest stitch along the motif"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Mode"
-msgstr ""
-
-#: src/studio/dock.rs src/studio/satin_guides.rs
-msgid "Add a direction to generate stitches."
 msgstr ""
 
 #: src/studio/dock.rs
@@ -7911,22 +7911,6 @@ msgstr ""
 
 #: src/studio/rotate.rs
 msgid "Preview"
-msgstr ""
-
-#: src/studio/satin_guides.rs
-msgid "Fix or reset satin guides to generate stitches."
-msgstr ""
-
-#: src/studio/satin_guides.rs
-msgid "Reposition divisions so regions stay valid."
-msgstr ""
-
-#: src/studio/satin_guides.rs
-msgid "Adjust directions across each region."
-msgstr ""
-
-#: src/studio/satin_guides.rs
-msgid "Fix directions or divisions to generate stitches."
 msgstr ""
 
 #: src/studio/session.rs

@@ -1490,13 +1490,23 @@ type Sewn = (Rails, satin::Laps);
 /// under it (see [`laps`]). The columns themselves, which are what's
 /// shown, measured and planned with, end where they meet.
 fn satin_rails_sewn(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, String)>> {
-    let alone = |r: Rails| Ok((r, satin::NO_LAPS));
-    if let Some(guides) = &shape.satin_guides {
-        return match guides.rails() {
-            Ok(rails) => rails.into_iter().map(alone).collect(),
-            Err(why) => vec![Err((Vec::new(), why))],
-        };
+    satin_rails_with_guide_status(shape).0
+}
+
+fn satin_rails_with_guide_status(shape: &Shape) -> (Vec<Result<Sewn, (Vec<Polyline>, String)>>, bool, Option<String>) {
+    match shape.satin_guides.as_ref().map(|g| g.rails()) {
+        Some(Ok(rails)) => (
+            rails.into_iter().map(|r| Ok((r, satin::NO_LAPS))).collect(),
+            true,
+            None,
+        ),
+        Some(Err(why)) => (automatic_satin_rails(shape), false, Some(why)),
+        None => (automatic_satin_rails(shape), false, None),
     }
+}
+
+fn automatic_satin_rails(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, String)>> {
+    let alone = |r: Rails| Ok((r, satin::NO_LAPS));
     let p = &shape.params;
     let at = p.satin_position_pct() / 100.0;
     match &shape.geometry {
@@ -2633,10 +2643,6 @@ fn satin_pieces_strip(
                 });
             }
             Err((comp, why)) => {
-                if shape.satin_guides.is_some() {
-                    notes.push(why.clone());
-                    continue;
-                }
                 notes.push(format!("{}: part of this shape {why}.", crate::checks::SAID_FILLED));
                 fallback.extend(fill_runs(comp, FillRule::EvenOdd, shape, opt, None));
                 tops.push(fallback.len() - 1);
@@ -3271,32 +3277,35 @@ fn shape_runs(
             Kind::Meander | Kind::Ripple | Kind::Cross | Kind::Tartan,
         ) => pattern_runs(rings, *rule, shape, kind, opt),
         (_, Kind::Satin) => {
-            let area = if shape.satin_guides.is_some() {
-                coverage(shape)
+            let local;
+            let kept_satin = match kept_satin {
+                Some(kept) => kept,
+                None => {
+                    local = KeptSatin::new(shape);
+                    &local
+                }
+            };
+            if let Some(why) = &kept_satin.guide_error {
+                notes.push(format!("{}: {why}", crate::checks::SAID_SATIN_GUIDES));
+            }
+            let area = if kept_satin.guided {
+                Some((kept_satin.columns.iter().flatten().cloned().collect(), FillRule::NonZero))
             } else {
                 match geometry {
                     Geometry::Fill { rings, rule } => Some((rings.clone(), *rule)),
                     _ => None,
                 }
             };
-            let cached_sewn = kept_satin.map(|ks| ks.sewn.as_slice());
+            let cached_sewn = Some(kept_satin.sewn.as_slice());
             if let Some(colors) = p.colors.as_ref().filter(|c| c.len() >= 2) {
                 // Multicolor: the column as side-by-side strips, one per
                 // thread, each its own color group.
-                let owned_sewn;
-                let sewn_slice = match cached_sewn {
-                    Some(s) => s,
-                    None => {
-                        owned_sewn = satin_rails_sewn(shape);
-                        &owned_sewn
-                    }
-                };
                 let mut sr = ShapeRuns::new(Vec::new(), area);
                 let n = colors.len();
                 for (k, &color) in colors.iter().enumerate() {
                     let (t0, t1) = (k as f64 / n as f64, (k + 1) as f64 / n as f64);
                     let (pieces, fallback, tops) =
-                        satin_pieces_strip(shape, opt, notes, t0, t1, Some(sewn_slice));
+                        satin_pieces_strip(shape, opt, notes, t0, t1, cached_sewn);
                     sr.tops.extend(tops.iter().map(|k| sr.groups.len() + k));
                     let mut groups = fallback;
                     if !pieces.is_empty() {
@@ -3364,14 +3373,6 @@ fn shape_runs(
 /// and for a fill that fades: what's under it shows through, so nothing
 /// is cut away for it or hidden by it).
 pub fn coverage(shape: &Shape) -> Option<(Vec<Polyline>, FillRule)> {
-    if shape.params.kind == Some(Kind::Satin)
-        && shape
-            .satin_guides
-            .as_ref()
-            .is_some_and(|guides| guides.rails().is_err())
-    {
-        return None;
-    }
     if shape.params.fill_fade() != 0.0 && shape.params.kind.unwrap_or(Kind::Fill) == Kind::Fill {
         return None;
     }
@@ -3476,6 +3477,8 @@ fn thin_ground(rails: &Rails) -> Option<Polyline> {
 /// Everything derived from a single `satin_rails_sewn` call for one satin
 /// shape, cached once in [`Kept`] and shared via `Arc`.
 struct KeptSatin {
+    guided: bool,
+    guide_error: Option<String>,
     sewn: Vec<Result<Sewn, (Vec<Polyline>, String)>>,
     columns: Vec<Vec<Polyline>>,
     filled: Vec<bool>,
@@ -3489,7 +3492,7 @@ struct KeptSatin {
 
 impl KeptSatin {
     fn new(shape: &Shape) -> Self {
-        let sewn = satin_rails_sewn(shape);
+        let (sewn, guided, guide_error) = satin_rails_with_guide_status(shape);
         let columns: Vec<Vec<Polyline>> = sewn
             .iter()
             .map(|r| match r {
@@ -3515,6 +3518,8 @@ impl KeptSatin {
             })
             .collect();
         KeptSatin {
+            guided,
+            guide_error,
             sewn,
             columns,
             filled,
@@ -4979,6 +4984,8 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
         let is_satin = shape.params.kind == Some(Kind::Satin);
         let satin_data: std::cell::OnceCell<std::sync::Arc<KeptSatin>> =
             std::cell::OnceCell::new();
+        let guided_satin = is_satin && shape.satin_guides.is_some()
+            && satin_data.get_or_init(|| kept.satin(shape)).guided;
         let satin_sewn: std::cell::RefCell<Vec<usize>> = std::cell::RefCell::new(Vec::new());
         // (The column of the piece in hand: sewn once the way to it has
         // been found, which may be under it.)
@@ -5699,7 +5706,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 let reach = next_reach
                     .is_some()
                     .then_some(&reaches_next as &dyn Fn(P) -> bool);
-                let drawn = joined.is_some() || shape.satin_guides.is_some();
+                let drawn = joined.is_some() || ks.guided;
                 // (A linked text's letters: the glyph each piece is of, by
                 // where the middle of its stitches is, as sewing tells
                 // them; and how far on from each the thread may go uncut.)
@@ -6068,7 +6075,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 }
                 planned = true;
             } else if is_satin
-                && shape.satin_guides.is_some()
+                && guided_satin
                 && gi == last_group
                 && (start_at.is_some() || end_at.is_some())
                 && !group.is_empty()
@@ -6364,7 +6371,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 // its outline (a satin or run just starts at its nearest
                 // end).
                 if from_start
-                    && shape.satin_guides.is_none()
+                    && !guided_satin
                     && let Some(st) = start_at
                     && let Some(g) = covered.get_or_init(|| sr.area.as_ref().map(grown)).as_ref()
                     && st.dist(pts[0]) > opt.min_stitch
@@ -6390,7 +6397,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 // straight across the rows sewn: round the inside of the
                 // outline instead, where it can go.)
                 if last_piece
-                    && shape.satin_guides.is_none()
+                    && !guided_satin
                     && gi == last_group
                     && let Some(e) = end_at
                     && let Some(&q) = pts.last()

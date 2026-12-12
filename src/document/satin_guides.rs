@@ -28,37 +28,23 @@ impl Document {
         if s.part != Part::Fill || !matches!(s.geometry, Geometry::Fill { .. }) {
             bail!("select a filled outline to prepare guided satin");
         }
-        let outline = self.edit_path(index)?;
-        if outline.is_empty() || outline.iter().any(|s| !s.closed) {
-            bail!("guided satin needs closed outlines");
-        }
+        let guides = self.satin_guide_outline(index)?;
         let s = &mut self.shapes[index];
         s.params.kind = Some(Kind::Satin);
         s.params.border = None;
         s.stitches = None;
-        s.satin_guides
-            .get_or_insert_with(|| SatinGuides::new(outline));
+        s.satin_guides.get_or_insert(guides);
         self.sync()?;
         self.plan_rev = super::next_rev();
         Ok(())
     }
 
-    /// Switch between the two authoring modes. Normal satin has no authorial
-    /// guides, so its automatic/rail-based generation remains independent.
-    pub fn set_satin_path(&mut self, index: usize, path: bool) -> Result<()> {
-        if path {
-            return self.prepare_satin_path(index);
+    pub fn satin_guide_outline(&self, index: usize) -> Result<SatinGuides> {
+        let (outline, frame) = self.usvg_path(self.parsed()?.as_ref(), index)?;
+        if outline.is_empty() || outline.iter().any(|sub| !sub.closed) {
+            bail!("guided satin needs closed outlines");
         }
-        let s = self
-            .shapes
-            .get_mut(index)
-            .ok_or_else(|| anyhow!("no object {index}"))?;
-        s.params.kind = Some(Kind::Satin);
-        s.satin_guides = None;
-        s.stitches = None;
-        self.sync()?;
-        self.plan_rev = super::next_rev();
-        Ok(())
+        Ok(SatinGuides::new(outline).with_frame(frame))
     }
 
     pub fn set_satin_guides(&mut self, index: usize, mut guides: SatinGuides) -> Result<()> {
@@ -67,12 +53,14 @@ impl Document {
             .shapes
             .get_mut(index)
             .ok_or_else(|| anyhow!("no object {index}"))?;
-        if s.satin_guides.is_none() {
-            bail!("prepare this outline as guided satin first");
+        if s.params.kind != Some(Kind::Satin) || s.part != Part::Fill {
+            bail!("select a filled satin outline to edit directions");
         }
         guides.outline = outline;
         s.stitches = None;
-        s.satin_guides = Some(guides);
+        s.satin_guides =
+            (guides.invalid || !guides.angle_lines.is_empty() || !guides.slice_lines.is_empty())
+                .then_some(guides);
         self.sync()?;
         self.plan_rev = super::next_rev();
         Ok(())
@@ -94,10 +82,7 @@ mod tests {
         let mut g = d.shapes[0].satin_guides.clone().unwrap();
         g.add(
             false,
-            [
-                g.nearest(P::new(-20.0, y)).unwrap().0,
-                g.nearest(P::new(20.0, y)).unwrap().0,
-            ],
+            [P::new(-26.0, y), P::new(28.0, y)].map(crate::stitch::satin_guides::Bead::free),
         );
         d.set_satin_guides(0, g).unwrap();
     }
@@ -105,16 +90,36 @@ mod tests {
         let g = d.shapes[0].satin_guides.as_ref().unwrap();
         g.line(&g.angle_lines[0]).unwrap()[0]
     }
+    fn assert_satin_fallback(d: &Document) {
+        let plan = d.plan();
+        assert!(plan.per_shape[0] > 0);
+        let opt = d.plan_options();
+        let issues = crate::checks::check(&d.shapes, &plan, &opt, None, opt.cloth);
+        assert!(
+            issues.iter().any(|issue| issue.shape == Some(0)
+                && issue.level == crate::checks::Level::Warning
+                && issue.message.starts_with(crate::checks::SAID_SATIN_GUIDES)),
+            "{issues:?}"
+        );
+        let mut automatic = d.clone();
+        automatic.shapes[0].satin_guides = None;
+        let expected = automatic.plan();
+        assert_eq!(plan.stitch_count(), expected.stitch_count());
+        assert_eq!(plan.trim_count(), expected.trim_count());
+    }
+
     #[test]
-    fn satin_guides_document_roundtrip_and_no_fallback() {
+    fn satin_guides_document_roundtrip_and_fallback() {
         let mut d = prepared();
-        assert_eq!(d.plan().stitch_count(), 0);
-        assert!(design::coverage(&d.shapes[0]).is_none());
+        assert_satin_fallback(&d);
+        assert!(design::coverage(&d.shapes[0]).is_some());
         let mut reopened = Document::from_svg(&d.to_svg().unwrap(), "saved", None).unwrap();
         assert!(reopened.shapes[0].satin_guides.is_some());
-        assert_eq!(reopened.plan().stitch_count(), 0);
+        assert_satin_fallback(&reopened);
         direction(&mut reopened, 0.0);
-        assert!(reopened.plan().stitch_count() > 0);
+        let guided_plan = reopened.plan();
+        assert!(guided_plan.stitch_count() > 0);
+        assert!(guided_plan.notes.is_empty(), "{:?}", guided_plan.notes);
         let xml = reopened.to_svg().unwrap();
         let r = Document::from_svg(&xml, "saved", None).unwrap();
         assert_eq!(r.plan().stitch_count(), reopened.plan().stitch_count());
@@ -125,9 +130,14 @@ mod tests {
         }
         assert_eq!(xml, reopened.to_svg().unwrap());
         let mut g = reopened.shapes[0].satin_guides.clone().unwrap();
+        g.angle_lines[0].beads = [P::new(-26.0, 150.0), P::new(28.0, 150.0)]
+            .map(crate::stitch::satin_guides::Bead::free);
+        assert!(g.rails().is_err());
+        reopened.set_satin_guides(0, g.clone()).unwrap();
+        assert_satin_fallback(&reopened);
         g.invalid = true;
         reopened.set_satin_guides(0, g).unwrap();
-        assert_eq!(reopened.plan().stitch_count(), 0);
+        assert_satin_fallback(&reopened);
         assert!(reopened.break_into_columns(&[0]).is_err());
         // Ordinary satin is still automatic.
         d.shapes[0].satin_guides = None;
@@ -169,9 +179,12 @@ mod tests {
         )
         .unwrap();
         d.shapes[0].params.underlay = Some(false);
-        let g = d.shapes[0].satin_guides.clone().unwrap();
+        let mut g = d.shapes[0].satin_guides.clone().unwrap();
         assert_eq!(g.angle_lines.len(), 1);
+        let points = g.line(&g.angle_lines[0]).unwrap();
+        g.angle_lines[0].beads = points.map(crate::stitch::satin_guides::Bead::free);
         assert!(g.rails().is_ok(), "{:?}", g.rails());
+        d.set_satin_guides(0, g).unwrap();
         let plan = d.plan();
         assert!(plan.stitch_count() > 0);
         assert!(plan.notes.is_empty(), "{:?}", plan.notes);
@@ -242,14 +255,14 @@ mod tests {
         assert!(new[0].a[0].dist(*old[0].a.last().unwrap()) < 0.01);
     }
     #[test]
-    fn satin_guides_topology_edits_block_and_direction_edits_invalidate_cache() {
+    fn satin_guides_survive_point_insertion_and_invalidate_the_plan_cache() {
         let mut d = prepared();
         direction(&mut d, -10.0);
         direction(&mut d, 10.0);
         let mut cache = PlanCache::default();
         let first = d.plan_cached(&mut cache);
         let mut g = d.shapes[0].satin_guides.clone().unwrap();
-        g.angle_lines[1].beads[1] = g.nearest(P::new(20.0, 30.0)).unwrap().0;
+        g.angle_lines[1].beads[1] = crate::stitch::satin_guides::Bead::free(P::new(26.0, 30.0));
         d.set_satin_guides(0, g).unwrap();
         let second = d.plan_cached(&mut cache);
         assert_ne!(
@@ -261,18 +274,29 @@ mod tests {
             format!("{:?}", d.plan().blocks)
         );
         let mut path = d.edit_path(0).unwrap();
-        path[0].anchors.remove(1);
+        let before = d.shapes[0]
+            .satin_guides
+            .as_ref()
+            .unwrap()
+            .angle_lines
+            .clone();
+        let midpoint = path[0].anchors[0].p.lerp(path[0].anchors[1].p, 0.5);
+        path[0]
+            .anchors
+            .insert(1, crate::bezier::Anchor::corner(midpoint));
         d.set_path(0, &path).unwrap();
-        assert!(d.shapes[0].satin_guides.as_ref().unwrap().invalid);
-        assert_eq!(d.plan().stitch_count(), 0);
+        let guides = d.shapes[0].satin_guides.as_ref().unwrap();
+        assert_eq!(guides.angle_lines, before);
+        assert!(guides.rails().is_ok(), "{:?}", guides.rails());
+        assert!(d.plan().stitch_count() > 0);
     }
     #[test]
-    fn satin_guides_bad_metadata_never_becomes_automatic_satin() {
+    fn satin_guides_bad_metadata_falls_back_and_reports_an_issue_after_reopen() {
         let svg = SVG.replace("id=\"band\"", "id=\"band_satin\" data-zigzag-satin=\"bad\"");
         let d = Document::from_svg(&svg, "bad", None).unwrap();
-        assert_eq!(d.plan().stitch_count(), 0);
+        assert_satin_fallback(&d);
         let r = Document::from_svg(&d.to_svg().unwrap(), "bad", None).unwrap();
-        assert_eq!(r.plan().stitch_count(), 0);
+        assert_satin_fallback(&r);
     }
     #[test]
     fn satin_guides_authored_example_generates_two_regions() {
@@ -333,7 +357,15 @@ mod tests {
     #[test]
     fn satin_guides_round_corners_preserves_directions_and_generation() {
         let mut d = prepared();
-        direction(&mut d, 0.0);
+        let mut guides = d.shapes[0].satin_guides.clone().unwrap();
+        guides.add(
+            false,
+            [
+                guides.nearest(P::new(-20.0, 0.0)).unwrap().0,
+                guides.nearest(P::new(20.0, 0.0)).unwrap().0,
+            ],
+        );
+        d.set_satin_guides(0, guides).unwrap();
         d.round_corners(&[0], 5.0, crate::bezier::CornerKind::Round, &[])
             .unwrap();
         let g = d.shapes[0].satin_guides.as_ref().unwrap();

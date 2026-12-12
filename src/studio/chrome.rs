@@ -995,45 +995,6 @@ impl Studio {
         painter.rect_filled(bg, size.y.min(30.0) / 2.0, p.hud);
         painter.galley(bg.min + Vec2::new(14.0, 6.0), galley, Color32::WHITE);
     }
-
-    pub fn warning_hud_lifted(&self, painter: &egui::Painter, canvas: Rect, msg: &str, lift: f32) {
-        let p = crate::theme::pal(painter.ctx());
-        let fill = if p.dark {
-            Color32::from_rgb(92, 68, 12)
-        } else {
-            Color32::from_rgb(254, 240, 138)
-        };
-        let stroke = if p.dark {
-            Color32::from_rgb(234, 179, 8)
-        } else {
-            Color32::from_rgb(202, 138, 4)
-        };
-        let text_color = if p.dark {
-            Color32::from_rgb(254, 249, 195)
-        } else {
-            Color32::from_rgb(66, 32, 6)
-        };
-        let galley = painter.layout(
-            msg.into(),
-            egui::FontId::proportional(12.0),
-            text_color,
-            canvas.width() - 120.0,
-        );
-        let size = galley.size() + Vec2::new(30.0, 12.0);
-        let pos = Pos2::new(
-            canvas.center().x - size.x / 2.0,
-            canvas.bottom() - lift - size.y - 18.0,
-        );
-        let bg = Rect::from_min_size(pos, size);
-        painter.rect_filled(bg, size.y.min(30.0) / 2.0, fill);
-        painter.rect_stroke(
-            bg,
-            size.y.min(30.0) / 2.0,
-            Stroke::new(1.2, stroke),
-            egui::StrokeKind::Inside,
-        );
-        painter.galley(bg.min + Vec2::new(15.0, 6.0), galley, text_color);
-    }
 }
 
 impl Studio {

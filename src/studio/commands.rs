@@ -1244,6 +1244,9 @@ impl Studio {
         if self.file_dialog_open() || !self.action_enabled(a) {
             return;
         }
+        if self.run_satin_guide_action(a) {
+            return;
+        }
         let c = self.selection_bounds().center();
         match a {
             Action::New => {

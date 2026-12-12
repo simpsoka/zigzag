@@ -203,7 +203,7 @@ msgstr "Steeksoort"
 msgid "Fill"
 msgstr "Vulsteek"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satijnsteek"
 
@@ -2090,6 +2090,14 @@ msgstr "Machine"
 msgid "Language"
 msgstr "Taal"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "Als vulling geborduurd in plaats van satijn"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "Ongeldige satijnhulplijnen; automatisch satijn wordt gebruikt"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Recent"
@@ -2877,10 +2885,6 @@ msgstr "{list} verwijderd."
 #: src/editor/tools/pen.rs
 msgid "Shape or Line"
 msgstr "Vorm of lijn"
-
-#: src/editor/tools/pen.rs src/studio/dock.rs
-msgid "Satin Path"
-msgstr "Satijnpad"
 
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
@@ -4051,6 +4055,10 @@ msgid "Drag near the outline to add a line. Drag its handles to edit."
 msgstr "Sleep bij de omtrek om een lijn toe te voegen. Sleep de handgrepen om deze te bewerken."
 
 #: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "Sleep over het satijn om de steekrichting in te stellen. Sleep de handgrepen om deze te wijzigen."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Sleep over de vulling om de steekrichting in te stellen · Klik op de lijn om een punt toe te voegen, sleep een punt om hem te buigen · Shift: stappen van 15° · Esc om te stoppen"
 
@@ -4377,11 +4385,11 @@ msgctxt "tool"
 msgid "Rotate"
 msgstr "Roteer"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Virtual Divisions"
 msgstr "Virtuele verdelingen"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Stitch Direction"
 msgstr "Steekrichting"
 
@@ -5508,14 +5516,6 @@ msgstr "Hoeveel van de afbeelding als achtergrond telt: meer, als die niet helem
 #: src/studio/dock.rs
 msgid "Longest stitch along the motif"
 msgstr "Langste steek langs het motief"
-
-#: src/studio/dock.rs
-msgid "Mode"
-msgstr "Modus"
-
-#: src/studio/dock.rs src/studio/satin_guides.rs
-msgid "Add a direction to generate stitches."
-msgstr "Voeg een richting toe om steken te genereren."
 
 #: src/studio/dock.rs
 msgid "Shape"
@@ -7915,22 +7915,6 @@ msgstr "Kopieer (maak een getransformeerde kopie)"
 #: src/studio/rotate.rs
 msgid "Preview"
 msgstr "Voorvertoning"
-
-#: src/studio/satin_guides.rs
-msgid "Fix or reset satin guides to generate stitches."
-msgstr "Satin-Führungen anpassen oder zurücksetzen."
-
-#: src/studio/satin_guides.rs
-msgid "Reposition divisions so regions stay valid."
-msgstr "Teilungen versetzen, damit Regionen gültig bleiben."
-
-#: src/studio/satin_guides.rs
-msgid "Adjust directions across each region."
-msgstr "Richtungen in jedem Bereich anpassen."
-
-#: src/studio/satin_guides.rs
-msgid "Fix directions or divisions to generate stitches."
-msgstr "Richtungen oder Teilungen anpassen."
 
 #: src/studio/session.rs
 msgid "your {n} document"

@@ -203,7 +203,7 @@ msgstr "Dikiş Türü"
 msgid "Fill"
 msgstr "Dolgu"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Saten"
 
@@ -2090,6 +2090,14 @@ msgstr "Makine"
 msgid "Language"
 msgstr "Dil"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "Saten yerine dolgu olarak işlendi"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "Saten kılavuzları geçersiz; otomatik saten kullanılıyor"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Son"
@@ -2877,10 +2885,6 @@ msgstr "Kaldırıldı: {list}."
 #: src/editor/tools/pen.rs
 msgid "Shape or Line"
 msgstr "Şekil veya Çizgi"
-
-#: src/editor/tools/pen.rs src/studio/dock.rs
-msgid "Satin Path"
-msgstr "Saten yolu"
 
 #: src/editor/tools/pen.rs
 msgid "Couldn't extend the path: {error}"
@@ -4051,6 +4055,10 @@ msgid "Drag near the outline to add a line. Drag its handles to edit."
 msgstr "Çizgi eklemek için konturun yakınında sürükleyin. Düzenlemek için tutamaçları sürükleyin."
 
 #: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "Dikiş yönünü ayarlamak için satenin üzerinden sürükleyin. Düzenlemek için tutamaçları sürükleyin."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Dikiş yönünü ayarlamak için dolgunun üzerinde sürükleyin · Nokta eklemek için çizgiye tıklayın, bükmek için bir noktayı sürükleyin · Shift: 15° adımlar · Bitirmek için Esc"
 
@@ -4377,11 +4385,11 @@ msgctxt "tool"
 msgid "Rotate"
 msgstr "Döndür"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Virtual Divisions"
 msgstr "Sanal bölmeler"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/satin_guides.rs src/studio/taskbar.rs
+#: src/studio/chrome.rs src/studio/satin_guides.rs
 msgid "Stitch Direction"
 msgstr "Dikiş yönü"
 
@@ -5508,14 +5516,6 @@ msgstr "Resmin ne kadarının arka plan sayılacağı: tam düz değilse daha fa
 #: src/studio/dock.rs
 msgid "Longest stitch along the motif"
 msgstr "Motif boyunca en uzun dikiş"
-
-#: src/studio/dock.rs
-msgid "Mode"
-msgstr "Mod"
-
-#: src/studio/dock.rs src/studio/satin_guides.rs
-msgid "Add a direction to generate stitches."
-msgstr "Dikişleri oluşturmak için bir yön ekleyin."
 
 #: src/studio/dock.rs
 msgid "Shape"
@@ -7915,22 +7915,6 @@ msgstr "Kopya (dönüştürülmüş bir kopya oluştur)"
 #: src/studio/rotate.rs
 msgid "Preview"
 msgstr "Önizleme"
-
-#: src/studio/satin_guides.rs
-msgid "Fix or reset satin guides to generate stitches."
-msgstr "Satin-Führungen anpassen oder zurücksetzen."
-
-#: src/studio/satin_guides.rs
-msgid "Reposition divisions so regions stay valid."
-msgstr "Teilungen versetzen, damit Regionen gültig bleiben."
-
-#: src/studio/satin_guides.rs
-msgid "Adjust directions across each region."
-msgstr "Richtungen in jedem Bereich anpassen."
-
-#: src/studio/satin_guides.rs
-msgid "Fix directions or divisions to generate stitches."
-msgstr "Richtungen oder Teilungen anpassen."
 
 #: src/studio/session.rs
 msgid "your {n} document"

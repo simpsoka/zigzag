@@ -317,6 +317,9 @@ impl Document {
                     g.reverse = !g.reverse;
                     for line in g.angle_lines.iter_mut().chain(&mut g.slice_lines) {
                         for b in &mut line.beads {
+                            if b.free.is_some() || b.slice.is_some() {
+                                continue;
+                            }
                             if b.segment >= n {
                                 g.invalid = true;
                                 continue;
@@ -325,13 +328,6 @@ impl Document {
                             b.t = 1.0 - b.t;
                         }
                     }
-                } else if old.len() != path.len()
-                    || old
-                        .iter()
-                        .zip(path)
-                        .any(|(a, b)| a.closed != b.closed || a.anchors.len() != b.anchors.len())
-                {
-                    g.invalid = true;
                 }
             }
         }
@@ -484,7 +480,7 @@ impl Document {
                         .zip(path)
                         .any(|(a, b)| a.closed != b.closed || a.anchors.len() != b.anchors.len())
                 {
-                    g.invalid = true;
+                    g.reproject(path.clone());
                 }
             }
             wanted.push((uid, path, *live));
