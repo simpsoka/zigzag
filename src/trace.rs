@@ -489,6 +489,7 @@ fn satin_sews(rings: &[crate::geom::Polyline], width: f64, length_mm: f64) -> bo
         joined: Vec::new(),
         stitches: None,
         photo: None,
+        satin_guides: None,
     };
     let rails = crate::design::satin_rails(&shape);
     let most = ((length_mm / (width * 4.0)).ceil() as usize).clamp(4, 12);

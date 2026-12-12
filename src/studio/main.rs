@@ -85,6 +85,7 @@ mod reference_images;
 mod render_bench;
 mod review;
 mod rotate;
+mod satin_guides;
 mod session;
 mod language;
 mod settings;

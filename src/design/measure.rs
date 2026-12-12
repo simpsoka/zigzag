@@ -554,6 +554,7 @@ mod tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         };
         // A drawn satin column placed strictly inside the EvenOdd hole (> OUTSIDE from hole edge).
         let stray_col = Shape {
@@ -580,6 +581,7 @@ mod tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         };
         let m = measured(&[stray_col], &[frame], &PlanOptions::default());
         assert!(m.outside > 0, "stitches in EvenOdd hole must count as outside");

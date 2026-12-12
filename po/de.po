@@ -149,11 +149,11 @@ msgstr "Dahinter einfügen"
 msgid "Paste in Place"
 msgstr "An Position einfügen"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr "Löschen"
 
@@ -201,7 +201,7 @@ msgstr "Stichart"
 msgid "Fill"
 msgstr "Füllstich"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satinstich"
 
@@ -361,7 +361,7 @@ msgstr "Vereinfachen…"
 msgid "Round Corners…"
 msgstr "Ecken abrunden…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr "Richtung umkehren"
 
@@ -2088,6 +2088,14 @@ msgstr "Maschine"
 msgid "Language"
 msgstr "Sprache"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "Als Füllung statt als Satinstich genäht"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "Ungültige Satinstichführungen; automatischer Satinstich wird verwendet"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Neueste"
@@ -2909,6 +2917,14 @@ msgstr "Klick auf ein Objekt, um es zu drehen"
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
 msgstr "Klicken setzt den Bezugspunkt · Ziehen dreht · Umschalt: 45°-Schritte · Alt: eine Kopie · Alt-Klick für einen genauen Winkel"
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Start"
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
+msgstr "Ende"
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -4033,6 +4049,14 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr "Beschriftungen werden über ihre Texteinstellungen bearbeitet, nicht Punkt für Punkt."
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr "Nahe dem Umriss ziehen, um eine Linie hinzuzufügen. Zum Bearbeiten die Griffe ziehen."
+
+#: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "Über den Satinstich ziehen, um die Stichrichtung festzulegen. Zum Bearbeiten an den Griffen ziehen."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Über die Füllung ziehen, um die Stichrichtung festzulegen · Auf die Linie klicken fügt einen Punkt hinzu, Punkt ziehen biegt sie · Umschalt: 15°-Schritte · Esc beendet"
 
@@ -4358,6 +4382,14 @@ msgstr "Auf deiner Skitch sticken"
 msgctxt "tool"
 msgid "Rotate"
 msgstr "Drehen"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Virtual Divisions"
+msgstr "Virtuelle Teilungen"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Stitch Direction"
+msgstr "Stichrichtung"
 
 #: src/studio/chrome.rs
 msgid "Thread Color: several"
@@ -5763,10 +5795,6 @@ msgstr "Zurück zu den Standardwerten des Stoffs für diese Stichart"
 msgctxt "marker"
 msgid "Start"
 msgstr "Anfang"
-
-#: src/studio/dock.rs
-msgid "End"
-msgstr "Ende"
 
 #: src/studio/dock.rs
 msgid "Let the planner choose where to start and end"
@@ -8782,10 +8810,6 @@ msgstr "Fortsetzen"
 #: src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Erneut sticken"
-
-#: src/studio/sew.rs
-msgid "Start"
-msgstr "Start"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"

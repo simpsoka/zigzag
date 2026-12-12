@@ -22,3 +22,5 @@ pub mod path_edit;
 pub mod path_text;
 pub mod path_tools;
 pub mod select;
+
+pub mod satin_guides;

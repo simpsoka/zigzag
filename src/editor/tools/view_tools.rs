@@ -17,6 +17,8 @@ pub enum PenMode {
     /// Closed → filled shape, open → running line.
     #[default]
     Shape,
+    /// Closed outline, with no stitches until its directions are added.
+    Satin,
     /// Every click is a needle point.
     Manual,
 }

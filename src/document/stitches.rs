@@ -99,7 +99,7 @@ impl Document {
                 // (Edits made or turned in this step are as they should be.)
                 old.stitches.as_ref().is_some_and(|then| **then == **now)
                     && (sewing_settings(&s.params, &old.params) != sewing_settings(&old.params, &s.params)
-                        || !same_outline(s, old))
+                        || s.satin_guides != old.satin_guides || !same_outline(s, old))
             })
             .map(|(i, _)| i)
             .collect();

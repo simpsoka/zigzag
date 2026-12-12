@@ -3,6 +3,7 @@
 
 use crate::design::{Design, PlanOptions, satin_rails};
 use crate::geom::{Bounds, P, Polyline, polyline_length};
+use crate::i18n::tr;
 use crate::params::Kind;
 use crate::stitch::satin;
 use crate::svg::{Geometry, Shape};
@@ -289,6 +290,25 @@ pub const SAID_FILLED: &str = "Sewn as a fill, not satin";
 /// And how the note begins on a satin stroke too wide for one stitch
 /// across it, sewn in rows of shorter ones that turn with it.
 pub const SAID_ROWS: &str = "Sewn in rows that turn with it";
+/// The authored directions were skipped and regular satin planning took over.
+pub const SAID_SATIN_GUIDES: &str = "Invalid satin guides; using automatic satin";
+
+/// Localize satin fallback headings at display time so issue matching and
+/// the detailed planner diagnostics keep their canonical text.
+pub fn display_message(message: &str) -> std::borrow::Cow<'_, str> {
+    let (heading, translated, detail) = if let Some(detail) = message.strip_prefix(SAID_FILLED) {
+        (SAID_FILLED, tr("Sewn as a fill, not satin"), detail)
+    } else if let Some(detail) = message.strip_prefix(SAID_SATIN_GUIDES) {
+        (SAID_SATIN_GUIDES, tr("Invalid satin guides; using automatic satin"), detail)
+    } else {
+        return message.into();
+    };
+    if translated == heading {
+        message.into()
+    } else {
+        format!("{translated}{detail}").into()
+    }
+}
 
 /// What a check's message is about, in a few words, where there isn't
 /// room for all of it. Each message says that first, then, after a colon,
@@ -1851,6 +1871,7 @@ fn satin_facts_key(tag: u8, s: &Shape, opt: &PlanOptions) -> u64 {
     s.part.hash(&mut h);
     s.joined.hash(&mut h);
     s.params.hash_canonical(&mut h);
+    format!("{:?}", s.satin_guides).hash(&mut h);
     let ns = if narrow_satin == 0.0 { 0.0f64.to_bits() } else { narrow_satin.to_bits() };
     ns.hash(&mut h);
     widest.to_bits().hash(&mut h);
@@ -2102,7 +2123,7 @@ pub fn check(
             if *si == i {
                 // An object the planner had to leave out is a warning, and
                 // so is one sewn in another stitch type than it's set to.
-                let level = if note.starts_with("Couldn't") || note.starts_with(SAID_FILLED) {
+                let level = if note.starts_with("Couldn't") || note.starts_with(SAID_FILLED) || note.starts_with(SAID_SATIN_GUIDES) {
                     Level::Warning
                 } else {
                     Level::Info
@@ -2295,6 +2316,7 @@ mod tests {
             joined: Vec::new(),
             stitches: None,
             photo: None,
+            satin_guides: None,
         }
     }
 
@@ -2305,6 +2327,17 @@ mod tests {
             P::new(x + w, y + h),
             P::new(x, y + h),
         ]
+    }
+
+    #[test]
+    fn satin_fallback_headings_are_localized_for_display() {
+        crate::i18n::set_thread_language(Some("pt_BR"));
+        let fill = display_message("Sewn as a fill, not satin: diagnostic detail.").into_owned();
+        let guides = display_message("Invalid satin guides; using automatic satin: diagnostic detail.")
+            .into_owned();
+        crate::i18n::set_thread_language(None);
+        assert_eq!(fill, "Bordado como preenchimento em vez de cetim: diagnostic detail.");
+        assert_eq!(guides, "Guias de cetim inválidas; usando cetim automático: diagnostic detail.");
     }
 
     fn issues(shapes: &[Shape], hoop: Option<(f64, f64)>) -> Vec<Issue> {

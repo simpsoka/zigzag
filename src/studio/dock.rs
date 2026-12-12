@@ -5938,7 +5938,7 @@ impl Studio {
                                             });
                                         });
                                         ui.add(
-                                            egui::Label::new(egui::RichText::new(&issue.message).size(12.0).color(text_c))
+                                            egui::Label::new(egui::RichText::new(zigzag::checks::display_message(&issue.message)).size(12.0).color(text_c))
                                                 .wrap()
                                                 .selectable(false),
                                         );
@@ -6203,7 +6203,9 @@ impl Studio {
             }
             if !said.is_empty() {
                 let of = (self.ed.doc.shapes[i].uid, zigzag::checks::SAID_FILLED);
-                theme::callout_brief(ui, of, p.warning, Icon::Warning, &said.join("\n"));
+                let message = said.into_iter().map(zigzag::checks::display_message)
+                    .collect::<Vec<_>>().join("\n");
+                theme::callout_brief(ui, of, p.warning, Icon::Warning, &message);
             }
             // And one sewn in rows that turn with it (wider than a satin
             // stitch goes), with the way to a stitch right across it: only
@@ -6313,6 +6315,7 @@ impl Studio {
             let rest: Vec<_> = subjects[1..].iter().map(|&j| &shapes[j]).collect();
             Mixed::of(&shapes[i], &rest, &f)
         };
+        let guided_satin = self.ed.doc.shapes[i].satin_guides.is_some();
         let pr = &mut self.ed.doc.shapes[i].params;
         let mut rows = |fm: &mut Form| match current {
             Kind::Fill => {
@@ -6663,7 +6666,7 @@ impl Studio {
             }
             Kind::Satin => {
                 if fm.basic() {
-                    if filled {
+                    if filled && !guided_satin {
                         fm.row(tr("Shape"), |ui, _| {
                             let mut border = pr.is_border();
                             if mixed_choice(&mixed, Setting::Border, |many| theme::segmented_of(
@@ -6679,6 +6682,7 @@ impl Studio {
                     // with seams and satin piled three deep than columns do. An
                     // object that has them can be put back.)
                     if filled
+                        && !guided_satin
                         && !pr.is_border()
                         && !mixed.has(Setting::Border)
                         && (pr.satin_overlap() || mixed.has(Setting::Overlap))
@@ -6704,6 +6708,7 @@ impl Studio {
                 // or mitred, each stroke a column (its chordal axis), where
                 // that sews cleanly (Auto) or everywhere.
                 if filled
+                    && !guided_satin
                     && !pr.is_border()
                     && !pr.satin_overlap()
                     && !mixed.has(Setting::Border)
@@ -7395,7 +7400,7 @@ impl Studio {
                 .filter(|c| !c.is_ascii_digit())
                 .collect();
             let of = (self.ed.doc.shapes[i].uid, about);
-            theme::callout_brief(ui, of, c, icon, &issue.message);
+            theme::callout_brief(ui, of, c, icon, &zigzag::checks::display_message(&issue.message));
         }
         // (In the controls' column, under the rows it resets, not out in
         // the labels'. Where all it says doesn't fit there, it's only

@@ -151,11 +151,11 @@ msgstr "Arkaya Yapıştır"
 msgid "Paste in Place"
 msgstr "Yerine Yapıştır"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr "Çoğalt"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr "Sil"
 
@@ -203,7 +203,7 @@ msgstr "Dikiş Türü"
 msgid "Fill"
 msgstr "Dolgu"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Saten"
 
@@ -363,7 +363,7 @@ msgstr "Basitleştir…"
 msgid "Round Corners…"
 msgstr "Köşeleri Yuvarla…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr "Yönü Ters Çevir"
 
@@ -2090,6 +2090,14 @@ msgstr "Makine"
 msgid "Language"
 msgstr "Dil"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "Saten yerine dolgu olarak işlendi"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "Saten kılavuzları geçersiz; otomatik saten kullanılıyor"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Son"
@@ -2911,6 +2919,14 @@ msgstr "Döndürmek için bir nesneyi tıklayın"
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
 msgstr "Referans noktasını ayarlamak için tıklayın · döndürmek için sürükleyin · Shift: 45°’lik adımlar · Option: kopya · tam açı için Option ile tıklayın"
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Başlat"
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
+msgstr "Bitiş"
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -4035,6 +4051,14 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr "Yazı nokta nokta değil, metin ayarlarıyla düzenlenir."
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr "Çizgi eklemek için konturun yakınında sürükleyin. Düzenlemek için tutamaçları sürükleyin."
+
+#: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "Dikiş yönünü ayarlamak için satenin üzerinden sürükleyin. Düzenlemek için tutamaçları sürükleyin."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Dikiş yönünü ayarlamak için dolgunun üzerinde sürükleyin · Nokta eklemek için çizgiye tıklayın, bükmek için bir noktayı sürükleyin · Shift: 15° adımlar · Bitirmek için Esc"
 
@@ -4360,6 +4384,14 @@ msgstr "Skitch’inizde dikin"
 msgctxt "tool"
 msgid "Rotate"
 msgstr "Döndür"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Virtual Divisions"
+msgstr "Sanal bölmeler"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Stitch Direction"
+msgstr "Dikiş yönü"
 
 #: src/studio/chrome.rs
 msgid "Thread Color: several"
@@ -5765,10 +5797,6 @@ msgstr "Bu dikiş türü için kumaşın varsayılanlarına dön"
 msgctxt "marker"
 msgid "Start"
 msgstr "Başlangıç"
-
-#: src/studio/dock.rs
-msgid "End"
-msgstr "Bitiş"
 
 #: src/studio/dock.rs
 msgid "Let the planner choose where to start and end"
@@ -8784,10 +8812,6 @@ msgstr "Sürdür"
 #: src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Yeniden Dik"
-
-#: src/studio/sew.rs
-msgid "Start"
-msgstr "Başlat"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"

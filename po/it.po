@@ -151,11 +151,11 @@ msgstr "Incolla dietro"
 msgid "Paste in Place"
 msgstr "Incolla in posizione"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr "Duplica"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr "Elimina"
 
@@ -203,7 +203,7 @@ msgstr "Tipo di punto"
 msgid "Fill"
 msgstr "Riempimento"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Piatto"
 
@@ -363,7 +363,7 @@ msgstr "Semplifica…"
 msgid "Round Corners…"
 msgstr "Arrotonda angoli…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr "Inverti direzione"
 
@@ -2090,6 +2090,14 @@ msgstr "Macchina"
 msgid "Language"
 msgstr "Lingua"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "Ricamato come riempimento anziché a punto raso"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "Guide del punto raso non valide; viene usato il punto raso automatico"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Recenti"
@@ -2911,6 +2919,14 @@ msgstr "Fai clic su un oggetto per ruotarlo"
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
 msgstr "Fai clic per impostare il punto di riferimento · trascina per ruotare · Maiusc: passi di 45° · Opzione: una copia · Opzione-clic per un angolo esatto"
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Avvia"
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
+msgstr "Fine"
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -4035,6 +4051,14 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr "Le scritte si modificano con le impostazioni del testo, non punto per punto."
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr "Trascina vicino al contorno per aggiungere una linea. Trascina le maniglie per modificarla."
+
+#: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "Trascina sul raso per impostare la direzione dei punti. Trascina le maniglie per modificarla."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Trascina sul riempimento per impostare la direzione dei punti · Fai clic sulla linea per aggiungere un punto, trascina un punto per curvarla · Maiusc: passi di 15° · Esc per finire"
 
@@ -4360,6 +4384,14 @@ msgstr "Ricamalo sulla tua Skitch"
 msgctxt "tool"
 msgid "Rotate"
 msgstr "Ruota"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Virtual Divisions"
+msgstr "Divisioni virtuali"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Stitch Direction"
+msgstr "Direzione dei punti"
 
 #: src/studio/chrome.rs
 msgid "Thread Color: several"
@@ -5765,10 +5797,6 @@ msgstr "Torna ai valori predefiniti del tessuto per questo tipo di punto"
 msgctxt "marker"
 msgid "Start"
 msgstr "Inizio"
-
-#: src/studio/dock.rs
-msgid "End"
-msgstr "Fine"
 
 #: src/studio/dock.rs
 msgid "Let the planner choose where to start and end"
@@ -8784,10 +8812,6 @@ msgstr "Riprendi"
 #: src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Ricama di nuovo"
-
-#: src/studio/sew.rs
-msgid "Start"
-msgstr "Avvia"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"

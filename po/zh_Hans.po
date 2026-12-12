@@ -151,11 +151,11 @@ msgstr "贴在后面"
 msgid "Paste in Place"
 msgstr "就地粘贴"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr "删除"
 
@@ -203,7 +203,7 @@ msgstr "针迹类型"
 msgid "Fill"
 msgstr "填充"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "缎纹"
 
@@ -363,7 +363,7 @@ msgstr "简化…"
 msgid "Round Corners…"
 msgstr "圆角…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr "反转方向"
 
@@ -2090,6 +2090,14 @@ msgstr "机器"
 msgid "Language"
 msgstr "语言"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "使用填充针迹代替缎面针迹"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "缎面引导线无效，已改用自动缎面针迹"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "最近"
@@ -2878,6 +2886,14 @@ msgstr "点按一个对象以旋转它"
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
 msgstr "点按设定参考点 · 拖移以旋转 · Shift：45° 步进 · Option：拷贝 · 按住 Option 点按可输入精确角度"
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr "开始"
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
+msgstr "终点"
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -3988,6 +4004,14 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr "文字通过文字设置编辑，而不是逐点编辑。"
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr "在轮廓附近拖动以添加线条。拖动控制点进行编辑。"
+
+#: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "横跨缎面拖动以设置针迹方向。拖动控制柄可编辑。"
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "在填充上拖动以设置针迹方向 · 点按线条添加一个点，拖动点使其弯曲 · Shift：15° 步进 · Esc 结束"
 
@@ -4306,6 +4330,14 @@ msgstr "在你的 Skitch 上绣"
 msgctxt "tool"
 msgid "Rotate"
 msgstr "旋转"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Virtual Divisions"
+msgstr "虚拟分区"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Stitch Direction"
+msgstr "针迹方向"
 
 #: src/studio/chrome.rs
 msgid "Thread Color: several"
@@ -5698,10 +5730,6 @@ msgstr "恢复此面料对该针迹类型的默认值"
 msgctxt "marker"
 msgid "Start"
 msgstr "起点"
-
-#: src/studio/dock.rs
-msgid "End"
-msgstr "终点"
 
 #: src/studio/dock.rs
 msgid "Let the planner choose where to start and end"
@@ -8675,10 +8703,6 @@ msgstr "继续"
 #: src/studio/sew.rs
 msgid "Sew Again"
 msgstr "再绣一次"
-
-#: src/studio/sew.rs
-msgid "Start"
-msgstr "开始"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"

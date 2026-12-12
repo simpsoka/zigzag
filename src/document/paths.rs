@@ -294,6 +294,43 @@ impl Document {
     /// [`Document::set_path`] for several objects at once: the SVG is read
     /// once, every outline written, and the result read back in once.
     pub fn set_paths(&mut self, edits: &[(usize, BezPath)]) -> Result<()> {
+        for (index, path) in edits {
+            if let Some(g) = self
+                .shapes
+                .get_mut(*index)
+                .and_then(|s| s.satin_guides.as_mut())
+            {
+                let old = &g.outline;
+                let reversed: BezPath = old.iter().map(bezier::reversed).collect();
+                let is_reversed = path.len() == reversed.len()
+                    && path.iter().zip(&reversed).all(|(a, b)| {
+                        a.closed == b.closed
+                            && a.anchors.len() == b.anchors.len()
+                            && a.anchors.iter().zip(&b.anchors).all(|(a, b)| {
+                                a.p.dist(b.p) < 1e-4
+                                    && a.h_in.dist(b.h_in) < 1e-4
+                                    && a.h_out.dist(b.h_out) < 1e-4
+                            })
+                    });
+                if is_reversed && old.len() == 1 {
+                    let n = old[0].anchors.len();
+                    g.reverse = !g.reverse;
+                    for line in g.angle_lines.iter_mut().chain(&mut g.slice_lines) {
+                        for b in &mut line.beads {
+                            if b.free.is_some() || b.slice.is_some() {
+                                continue;
+                            }
+                            if b.segment >= n {
+                                g.invalid = true;
+                                continue;
+                            }
+                            b.segment = (2 * n - 2 - b.segment) % n;
+                            b.t = 1.0 - b.t;
+                        }
+                    }
+                }
+            }
+        }
         let batch: Vec<(usize, BezPath, Option<&LiveCorners>)> = edits
             .iter()
             .map(|(i, p)| (*i, p.clone(), None))
@@ -407,10 +444,11 @@ impl Document {
     /// them live: the element keeps the uncut outline and the radii beside
     /// the path they draw. With no corner rounded it's a plain path again.
     pub fn set_live_corners(&mut self, index: usize, live: &LiveCorners) -> Result<()> {
-        if live.is_plain() {
-            return self.set_path(index, &live.base);
+        let path = live.path();
+        if let Some(g) = self.shapes.get_mut(index).and_then(|s| s.satin_guides.as_mut()) {
+            g.reproject(path.clone());
         }
-        self.write_paths(&[(index, live.path(), Some(live))])
+        self.write_paths(&[(index, path, (!live.is_plain()).then_some(live))])
     }
 
     /// Write outlines into their elements, each optionally keeping live corners.
@@ -432,6 +470,19 @@ impl Document {
                 .get(index)
                 .ok_or_else(|| anyhow!("no object {index}"))?
                 .uid;
+            // Live-corner edits also reach this writer directly, without set_paths.
+            if let Some(g) = self.shapes[index].satin_guides.as_mut() {
+                if live.is_some() && path.len() == 1 && path[0].closed {
+                    g.reproject(path.clone());
+                } else if g.outline.len() != path.len()
+                    || g.outline
+                        .iter()
+                        .zip(path)
+                        .any(|(a, b)| a.closed != b.closed || a.anchors.len() != b.anchors.len())
+                {
+                    g.reproject(path.clone());
+                }
+            }
             wanted.push((uid, path, *live));
         }
         self.sync()?;
@@ -540,6 +591,9 @@ impl Document {
         for (i, s) in self.shapes.iter_mut().enumerate() {
             if i != index && (id.is_empty() || s.id != id) {
                 continue;
+            }
+            if let Some(g) = &mut s.satin_guides {
+                g.reproject(path.clone());
             }
             match &mut s.geometry {
                 Geometry::Fill { rings, .. } => {
@@ -1116,6 +1170,7 @@ impl Document {
     /// Illustrator's Offset Path: a new filled shape `d` units outside each
     /// object (inside, if negative), behind it. Returns the new indices.
     pub fn offset_path(&mut self, indices: &[usize], d: f64) -> Result<Vec<usize>> {
+        self.require_unguided_outlines(indices)?;
         let uids: Vec<usize> = indices
             .iter()
             .filter_map(|&i| self.shapes.get(i))
@@ -1641,6 +1696,7 @@ impl Document {
     /// stays a ring). Returns the new objects' indices and the new groups'
     /// ids.
     pub fn release_compound(&mut self, indices: &[usize]) -> Result<(Vec<usize>, Vec<String>)> {
+        self.require_unguided_outlines(indices)?;
         self.sync()?;
         let mut ids: Vec<String> = Vec::new();
         let mut seen_ids = std::collections::HashSet::new();
@@ -1892,6 +1948,11 @@ impl Document {
                 } else {
                     batch.push((i, live.path(), Some(live)));
                 }
+            }
+        }
+        for (i, path, _) in &batch {
+            if let Some(g) = self.shapes[*i].satin_guides.as_mut() {
+                g.reproject(path.clone());
             }
         }
         self.write_paths(&batch)?;

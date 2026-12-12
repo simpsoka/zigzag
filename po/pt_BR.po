@@ -151,11 +151,11 @@ msgstr "Colar atrás"
 msgid "Paste in Place"
 msgstr "Colar no local"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/satin_guides.rs src/studio/taskbar.rs
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs
 msgid "Delete"
 msgstr "Apagar"
 
@@ -203,7 +203,7 @@ msgstr "Tipo de ponto"
 msgid "Fill"
 msgstr "Preenchimento"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Cetim"
 
@@ -363,7 +363,7 @@ msgstr "Simplificar…"
 msgid "Round Corners…"
 msgstr "Arredondar cantos…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/satin_guides.rs
 msgid "Reverse Direction"
 msgstr "Inverter direção"
 
@@ -2090,6 +2090,14 @@ msgstr "Máquina"
 msgid "Language"
 msgstr "Idioma"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin"
+msgstr "Bordado como preenchimento em vez de cetim"
+
+#: src/checks.rs
+msgid "Invalid satin guides; using automatic satin"
+msgstr "Guias de cetim inválidas; usando cetim automático"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Recentes"
@@ -2911,6 +2919,14 @@ msgstr "Clique num objeto para girá-lo"
 #: src/editor/tools/rotate.rs
 msgid "Click to set the reference point · drag to rotate · Shift: 45° steps · Option: a copy · Option-click for an exact angle"
 msgstr "Clique para definir o ponto de referência · arraste para girar · Shift: passos de 45° · Option: uma cópia · Option-clique para um ângulo exato"
+
+#: src/editor/tools/satin_guides.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Iniciar"
+
+#: src/editor/tools/satin_guides.rs src/studio/dock.rs
+msgid "End"
+msgstr "Fim"
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -4035,6 +4051,14 @@ msgid "Lettering is edited with its text settings, not point by point."
 msgstr "Letras são editadas pelos ajustes de texto, não ponto a ponto."
 
 #: src/studio/app.rs
+msgid "Drag near the outline to add a line. Drag its handles to edit."
+msgstr "Arraste perto do contorno para adicionar uma linha. Arraste suas alças para editar."
+
+#: src/studio/app.rs
+msgid "Drag across the satin to set its stitch direction. Drag its handles to edit."
+msgstr "Arraste sobre o cetim para definir a direção dos pontos. Arraste as alças para editar."
+
+#: src/studio/app.rs
 msgid "Drag across the fill to set its stitch direction · Click the line to add a point, drag a point to bend it · Shift: 15° steps · Esc to finish"
 msgstr "Arraste sobre o preenchimento para definir a direção dos pontos · Clique na linha para adicionar um ponto, arraste um ponto para curvá-la · Shift: passos de 15° · Esc para terminar"
 
@@ -4360,6 +4384,14 @@ msgstr "Borde na sua Skitch"
 msgctxt "tool"
 msgid "Rotate"
 msgstr "Girar"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Virtual Divisions"
+msgstr "Divisões virtuais"
+
+#: src/studio/chrome.rs src/studio/satin_guides.rs
+msgid "Stitch Direction"
+msgstr "Direção dos pontos"
 
 #: src/studio/chrome.rs
 msgid "Thread Color: several"
@@ -5765,10 +5797,6 @@ msgstr "Volta aos padrões do tecido para este tipo de ponto"
 msgctxt "marker"
 msgid "Start"
 msgstr "Início"
-
-#: src/studio/dock.rs
-msgid "End"
-msgstr "Fim"
 
 #: src/studio/dock.rs
 msgid "Let the planner choose where to start and end"
@@ -8784,10 +8812,6 @@ msgstr "Retomar"
 #: src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Bordar de novo"
-
-#: src/studio/sew.rs
-msgid "Start"
-msgstr "Iniciar"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12mm" height="12mm" viewBox="0 0 120 120">
+  <!-- Original example: one outline, one virtual division, two stitch directions. -->
+  <path id="elbow_satin" fill="#305d80" d="M0 0H120V40H40V120H0Z"
+    data-zigzag-satin="{&quot;version&quot;:1,&quot;invalid&quot;:false,&quot;reverse&quot;:false,&quot;angles&quot;:[[2,0,0.613036857,2,0.5],[3,5,0.386963143,3,0.5]],&quot;slices&quot;:[[1,0,0,2,1]]}"/>
+</svg>

@@ -203,8 +203,9 @@ impl Workspace {
                 options: vec![
                     option(Icon::PenPath, tr("Shape or Line")),
                     option(Icon::NeedlePoints, tr("Manual Stitches")),
+                    option(Icon::PenPath, tr("Satin")),
                 ],
-                chosen: usize::from(self.view_tools.pen_mode == PenMode::Manual),
+                chosen: match self.view_tools.pen_mode { PenMode::Shape=>0, PenMode::Manual=>1, PenMode::Satin=>2 },
             }],
         }
     }
@@ -212,7 +213,7 @@ impl Workspace {
     pub fn set_pen_option(&mut self, change: &crate::editor::bars::Change) {
         use crate::editor::tools::view_tools::PenMode;
         if let crate::editor::bars::Change::Choose("mode", k) = *change {
-            self.view_tools.pen_mode = if k == 0 { PenMode::Shape } else { PenMode::Manual };
+            self.view_tools.pen_mode = match k {0=>PenMode::Shape,1=>PenMode::Manual,_=>PenMode::Satin};
         }
     }
 
@@ -685,6 +686,8 @@ impl Workspace {
     /// End the path being drawn: a new object, or (when continuing) the
     /// selected path, extended.
     pub fn finish_pen(&mut self, ed: &mut Editor, closed: bool) {
+        let satin = self.view_tools.pen_mode == PenMode::Satin;
+        let closed = closed || satin;
         let pts = std::mem::take(&mut self.view_tools.pen);
         self.view_tools.pen_press = None;
         let cont = self.view_tools.pen_continue.take();
@@ -743,6 +746,7 @@ impl Workspace {
             return;
         }
         let kind = match (self.view_tools.pen_mode, closed) {
+            (PenMode::Satin, _) => Kind::Satin,
             (PenMode::Manual, _) => Kind::Manual,
             (PenMode::Shape, true) => Kind::Fill,
             (PenMode::Shape, false) => Kind::Run,
@@ -756,6 +760,10 @@ impl Workspace {
         }) {
             Ok(()) => {
                 ed.set_selection(&[idx]);
+                if satin {
+                    self.satin_guides = Default::default();
+                    self.request_tool(crate::editor::tool::Tool::Angle);
+                }
                 self.status = if closed {
                     trn!("Drew a shape ({n} point).", "Drew a shape ({n} points).", n = n)
                 } else {

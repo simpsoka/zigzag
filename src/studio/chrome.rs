@@ -320,11 +320,14 @@ impl Studio {
                 let icon = match t {
                     Tool::Select => Icon::Select,
                     Tool::Hand => Icon::Hand,
+                    Tool::Angle if self.ws.selected_satin_guides(&self.ed).is_some() && self.ws.satin_guides.slice => Icon::ShapeLine,
                     Tool::Angle => Icon::Angle,
                     _ => continue,
                 };
                 // (The names in `TOOLS`, translated here: see its note.)
-                let label = trc("tool", label);
+                let label = if t == Tool::Angle && self.ws.selected_satin_guides(&self.ed).is_some() {
+                    if self.ws.satin_guides.slice { tr("Virtual Divisions") } else { tr("Stitch Direction") }
+                } else { trc("tool", label) };
                 let tip = format!(
                     "{label} ({})",
                     self.shortcut_label(crate::shortcuts::Target::Action(Action::Tool(t)))
