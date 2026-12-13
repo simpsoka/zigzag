@@ -2106,6 +2106,110 @@ msgstr "새틴 대신 채우기 스티치로 작업됨"
 msgid "Some satin guides aren't used"
 msgstr "사용되지 않는 새틴 가이드가 있습니다"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column."
+msgstr "새틴 대신 채우기 스티치로 작업됨: 이 도형의 일부에 구멍이 여러 개 있어 새틴 기둥 하나에 담기에는 너무 많습니다."
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill."
+msgstr "새틴 대신 채우기 스티치로 작업됨: 이 도형의 일부가 갈라지거나 구부러져 새틴 스티치에 적합하지 않습니다. 단순한 선으로 나누거나 채우기를 사용하세요."
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape is {width} mm wide; satin stitches over {limit} mm snag. Narrow it, or use Fill."
+msgstr "새틴 대신 채우기 스티치로 작업됨: 이 도형의 일부 너비가 {width} mm이며, {limit} mm보다 긴 새틴 스티치는 걸릴 수 있습니다. 폭을 줄이거나 채우기를 사용하세요."
+
+#: src/checks.rs
+msgid "Long stitches split: up to {max} mm wide, split past {split} mm."
+msgstr "긴 스티치 분할: 최대 너비 {max} mm, {split} mm를 넘으면 분할합니다."
+
+#: src/checks.rs
+msgid "Sewn in rows that turn with it: up to {max} mm wide, so rows are split into stitches under {split} mm."
+msgstr "도형에 따라 방향이 바뀌는 행으로 재봉: 최대 너비 {max} mm이므로 행을 {split} mm 미만의 스티치로 분할합니다."
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill."
+msgstr "스티치가 너무 깁니다: 이 새틴의 너비는 최대 {max} mm이며 {limit} mm를 넘으면 걸릴 수 있습니다. 자동 분할을 켜거나 채우기를 사용하세요."
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. They're split only past {split} mm: split them sooner, or use Fill."
+msgstr "스티치가 너무 깁니다: 이 새틴의 너비는 최대 {max} mm이며 {limit} mm를 넘으면 걸릴 수 있습니다. 현재 {split} mm를 넘어서야 분할됩니다. 더 일찍 분할하거나 채우기를 사용하세요."
+
+#: src/checks.rs
+msgid "Satin only {mean} mm wide on average: too thin to look smooth. Use Run."
+msgstr "새틴의 평균 너비가 {mean} mm에 불과합니다. 매끄럽게 보이기에는 너무 얇습니다. 달리기를 사용하세요."
+
+#: src/checks.rs
+msgid "Needle holes bunched in {n} spot: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgid_plural "Needle holes bunched in {n} spots: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgstr[0] "바늘 구멍이 {n}곳에 밀집됨: {within} mm 안에 {limit}개 이상(최대 {max}개, 위치 {at}). 원단을 자를 수 있습니다. 짧은 스티치나 더 넓은 끝부분으로 분산하세요."
+
+#: src/checks.rs
+msgid "Thread piles up over {over} mm²: up to {max} mm of thread per mm² (at {at}). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map)."
+msgstr "{over} mm²가 넘는 영역에 실이 과도하게 쌓임: mm²당 최대 {max} mm(위치 {at}). 뻣뻣해지고 바늘에 무리가 갑니다. 간격을 넓히거나 겹침을 줄이세요(보기 › 밀도 맵)."
+
+#: src/checks.rs
+msgid "{n} piece hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgid_plural "{n} pieces hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgstr[0] "다듬기 어려운 구간 {n}개: 스티치 {stitches}개 미만 또는 절단 간격 {between} mm(최단 {shortest} mm, 위치 {at}). 연결로 합치거나 더 길게 만드세요."
+
+#: src/checks.rs
+msgid "Tiny stitches one after another in {n} place: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgid_plural "Tiny stitches one after another in {n} places: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgstr[0] "{n}곳에 아주 짧은 스티치가 연속됨: {under} mm 미만이 {stitches}개 이상 연속(최단 {shortest} mm, 위치 {at}). 실이 마모되어 끊어집니다. 최소 스티치를 {min} mm로 높이거나 더 크게 만드세요."
+
+#: src/checks.rs
+msgid "Long jump left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let it be trimmed, or sew closer."
+msgid_plural "Long jumps left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let them be trimmed, or sew closer."
+msgstr[0] "긴 점프 스티치가 잘리지 않음: {limit} mm 초과 {n}개(최장 {longest} mm, 위치 {at}). 잘리도록 허용하거나 더 가까이 재봉하세요."
+
+#: src/checks.rs
+msgid "Design fits the hoop but isn't centered in it."
+msgstr "디자인이 수틀에 들어가지만 중앙에 있지 않습니다."
+
+#: src/checks.rs
+msgid "Covered by objects on top; it won't be sewn."
+msgstr "위에 있는 개체에 가려져 재봉되지 않습니다."
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm."
+msgstr "디자인 크기는 {width} × {height} mm이고 수틀 재봉 영역은 {hoop_width} × {hoop_height} mm입니다."
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm. Turned a quarter turn, it fits."
+msgstr "디자인 크기는 {width} × {height} mm이고 수틀 재봉 영역은 {hoop_width} × {hoop_height} mm입니다. 4분의 1회전하면 들어갑니다."
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: turn it a quarter turn, which leaves that."
+msgstr "수틀 가장자리에 가까움: 거리가 {away} mm입니다. 노루발용으로 {room} mm를 남기세요. 4분의 1회전하면 해당 공간이 확보됩니다."
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: make it smaller, or use a bigger hoop."
+msgstr "수틀 가장자리에 가까움: 거리가 {away} mm입니다. 노루발용으로 {room} mm를 남기세요. 디자인을 작게 하거나 더 큰 수틀을 사용하세요."
+
+#: src/checks.rs
+msgid "Too small to fill: {size} mm across. Make it bigger, or use Run."
+msgstr "채우기에는 너무 작습니다: 너비 {size} mm. 더 크게 만들거나 달리기를 사용하세요."
+
+#: src/checks.rs
+msgid "Looks like small lettering (under {height} mm tall): fill won't read. Use Satin, or make it taller."
+msgstr "작은 글자처럼 보입니다(높이 {height} mm 미만). 채우기로는 알아보기 어렵습니다. 새틴을 사용하거나 더 높게 만드세요."
+
+#: src/checks.rs
+msgid "Narrow for a fill: {width} mm wide. Satin looks cleaner."
+msgstr "채우기에 너무 좁습니다: 너비 {width} mm. 새틴이 더 깔끔해 보입니다."
+
+#: src/checks.rs
+msgid "Gap under {width} mm: thread will close it up."
+msgstr "간격이 {width} mm 미만입니다. 실이 빈틈을 메웁니다."
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make the letters taller, or use a heavier font."
+msgstr "이 새틴의 {share}%가 {width} mm 미만입니다(가는 선, 끝부분). 해당 부분이 거칠어집니다. 글자를 더 높게 하거나 두꺼운 글꼴을 사용하세요."
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make it larger, or sew the thin parts as Run."
+msgstr "이 새틴의 {share}%가 {width} mm 미만입니다(가는 선, 끝부분). 해당 부분이 거칠어집니다. 더 크게 하거나 가는 부분을 달리기로 재봉하세요."
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "최근"

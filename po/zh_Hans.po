@@ -2106,6 +2106,110 @@ msgstr "使用填充针迹代替缎面针迹"
 msgid "Some satin guides aren't used"
 msgstr "部分缎纹引导线未被使用"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column."
+msgstr "采用填充针迹而非缎面针迹：此形状的一部分有多个孔，无法用单条缎面绣列容纳。"
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill."
+msgstr "采用填充针迹而非缎面针迹：此形状的一部分分叉或弯曲过度，无法使用缎面绣。请将其拆分为简单笔画，或使用填充。"
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape is {width} mm wide; satin stitches over {limit} mm snag. Narrow it, or use Fill."
+msgstr "采用填充针迹而非缎面针迹：此形状的一部分宽 {width} 毫米；超过 {limit} 毫米的缎面针会勾线。请将其收窄，或使用填充。"
+
+#: src/checks.rs
+msgid "Long stitches split: up to {max} mm wide, split past {split} mm."
+msgstr "已拆分长针：宽度可达 {max} 毫米，超过 {split} 毫米时拆分。"
+
+#: src/checks.rs
+msgid "Sewn in rows that turn with it: up to {max} mm wide, so rows are split into stitches under {split} mm."
+msgstr "沿形状转向逐行绣制：宽度可达 {max} 毫米，因此行被拆分为小于 {split} 毫米的针迹。"
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill."
+msgstr "针迹过长：此缎面绣宽度可达 {max} 毫米；超过 {limit} 毫米时针迹会勾线。请开启自动拆分，或使用填充。"
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. They're split only past {split} mm: split them sooner, or use Fill."
+msgstr "针迹过长：此缎面绣宽度可达 {max} 毫米；超过 {limit} 毫米时针迹会勾线。当前仅超过 {split} 毫米才拆分：请提前拆分，或使用填充。"
+
+#: src/checks.rs
+msgid "Satin only {mean} mm wide on average: too thin to look smooth. Use Run."
+msgstr "缎面绣平均仅宽 {mean} 毫米：过窄，无法呈现平滑效果。请使用走线。"
+
+#: src/checks.rs
+msgid "Needle holes bunched in {n} spot: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgid_plural "Needle holes bunched in {n} spots: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgstr[0] "针孔在 {n} 处密集：{within} 毫米内至少 {limit} 个（最多 {max} 个，位于 {at}）。这些针孔可能割破布料。请用短针或更宽的尖端分散针孔。"
+
+#: src/checks.rs
+msgid "Thread piles up over {over} mm²: up to {max} mm of thread per mm² (at {at}). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map)."
+msgstr "线量在 {over} 平方毫米以上区域堆积：每平方毫米最多 {max} 毫米线量（位于 {at}）。会导致僵硬并加重针头负担。请增大间距或减少重叠（查看 › 密度图）。"
+
+#: src/checks.rs
+msgid "{n} piece hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgid_plural "{n} pieces hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgstr[0] "{n} 段难以修剪：针数少于 {stitches} 或两次剪线之间仅 {between} 毫米（最短 {shortest} 毫米，位于 {at}）。请用连接合并，或将其加长。"
+
+#: src/checks.rs
+msgid "Tiny stitches one after another in {n} place: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgid_plural "Tiny stitches one after another in {n} places: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgstr[0] "{n} 处出现连续极短针迹：小于 {under} 毫米的针迹连续至少 {stitches} 针（最短 {shortest} 毫米，位于 {at}）。线会磨损并断裂。请将最小针距提高到 {min} 毫米，或将对象放大。"
+
+#: src/checks.rs
+msgid "Long jump left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let it be trimmed, or sew closer."
+msgid_plural "Long jumps left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let them be trimmed, or sew closer."
+msgstr[0] "长跳线未剪断：{limit} 毫米以上有 {n} 条（最长 {longest} 毫米，位于 {at}）。请允许修剪，或让缝制路径更近。"
+
+#: src/checks.rs
+msgid "Design fits the hoop but isn't centered in it."
+msgstr "设计可以放入绣框，但未在其中居中。"
+
+#: src/checks.rs
+msgid "Covered by objects on top; it won't be sewn."
+msgstr "被上层对象遮盖，不会被绣制。"
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm."
+msgstr "设计尺寸为 {width} × {height} 毫米；绣框可绣区域为 {hoop_width} × {hoop_height} 毫米。"
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm. Turned a quarter turn, it fits."
+msgstr "设计尺寸为 {width} × {height} 毫米；绣框可绣区域为 {hoop_width} × {hoop_height} 毫米。旋转四分之一圈后即可放入。"
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: turn it a quarter turn, which leaves that."
+msgstr "靠近绣框边缘：距离为 {away} 毫米；需为压脚留出 {room} 毫米。旋转四分之一圈可获得该空间。"
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: make it smaller, or use a bigger hoop."
+msgstr "靠近绣框边缘：距离为 {away} 毫米；需为压脚留出 {room} 毫米。请缩小设计或使用更大的绣框。"
+
+#: src/checks.rs
+msgid "Too small to fill: {size} mm across. Make it bigger, or use Run."
+msgstr "太小，无法填充：宽度为 {size} 毫米。请放大，或使用走线。"
+
+#: src/checks.rs
+msgid "Looks like small lettering (under {height} mm tall): fill won't read. Use Satin, or make it taller."
+msgstr "看起来是小号文字（高度小于 {height} 毫米）：填充针迹会难以辨认。请使用缎面绣，或增加高度。"
+
+#: src/checks.rs
+msgid "Narrow for a fill: {width} mm wide. Satin looks cleaner."
+msgstr "对于填充而言过窄：宽 {width} 毫米。使用缎面绣效果更清晰。"
+
+#: src/checks.rs
+msgid "Gap under {width} mm: thread will close it up."
+msgstr "间隙小于 {width} 毫米：线迹会将其封闭。"
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make the letters taller, or use a heavier font."
+msgstr "此缎面绣有 {share}% 窄于 {width} 毫米（细笔画、尖端）：这些位置会不齐整。请增加字高，或使用更粗的字体。"
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make it larger, or sew the thin parts as Run."
+msgstr "此缎面绣有 {share}% 窄于 {width} 毫米（细笔画、尖端）：这些位置会不齐整。请放大，或将细小部分改为走线。"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "最近"

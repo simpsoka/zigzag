@@ -2104,6 +2104,114 @@ msgstr "Als Füllung statt als Satinstich genäht"
 msgid "Some satin guides aren't used"
 msgstr "Einige Satinlinien werden nicht verwendet"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column."
+msgstr "Als Füllung statt als Satinstich genäht: Ein Teil dieser Form hat mehr als ein Loch – zu viele für eine Satinstichspalte."
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill."
+msgstr "Als Füllung statt als Satinstich genäht: Ein Teil dieser Form verzweigt oder krümmt sich zu stark für Satinstich. Teile ihn in einfache Linien auf oder verwende Füllstich."
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape is {width} mm wide; satin stitches over {limit} mm snag. Narrow it, or use Fill."
+msgstr "Als Füllung statt als Satinstich genäht: Ein Teil dieser Form ist {width} mm breit. Satinstiche über {limit} mm verhaken sich. Mache ihn schmaler oder verwende Füllstich."
+
+#: src/checks.rs
+msgid "Long stitches split: up to {max} mm wide, split past {split} mm."
+msgstr "Lange Stiche geteilt: bis zu {max} mm breit, ab {split} mm geteilt."
+
+#: src/checks.rs
+msgid "Sewn in rows that turn with it: up to {max} mm wide, so rows are split into stitches under {split} mm."
+msgstr "In mitlaufenden Reihen genäht: bis zu {max} mm breit, daher sind die Reihen in Stiche unter {split} mm aufgeteilt."
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill."
+msgstr "Stiche zu lang: Dieser Satinstich ist bis zu {max} mm breit. Über {limit} mm verhaken sich die Stiche. Aktiviere die automatische Teilung oder verwende Füllstich."
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. They're split only past {split} mm: split them sooner, or use Fill."
+msgstr "Stiche zu lang: Dieser Satinstich ist bis zu {max} mm breit; über {limit} mm verhaken sich die Stiche. Sie werden erst ab {split} mm geteilt: Teile sie früher oder verwende Füllstich."
+
+#: src/checks.rs
+msgid "Satin only {mean} mm wide on average: too thin to look smooth. Use Run."
+msgstr "Satinstich im Mittel nur {mean} mm breit: zu schmal für ein glattes Ergebnis. Verwende Geradstich."
+
+#: src/checks.rs
+msgid "Needle holes bunched in {n} spot: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgid_plural "Needle holes bunched in {n} spots: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgstr[0] "Nadeleinstiche an {n} Stelle gehäuft: {limit}+ innerhalb von {within} mm (bis zu {max}, bei {at}). Sie können den Stoff beschädigen. Verteile sie mit kurzen Stichen oder einer breiteren Spitze."
+msgstr[1] "Nadeleinstiche an {n} Stellen gehäuft: {limit}+ innerhalb von {within} mm (bis zu {max}, bei {at}). Sie können den Stoff beschädigen. Verteile sie mit kurzen Stichen oder einer breiteren Spitze."
+
+#: src/checks.rs
+msgid "Thread piles up over {over} mm²: up to {max} mm of thread per mm² (at {at}). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map)."
+msgstr "Fadenanhäufung auf über {over} mm²: bis zu {max} mm Faden pro mm² (bei {at}). Steif und belastend für Nadeln. Öffne den Abstand oder reduziere Überlappungen (Ansicht › Dichtekarte)."
+
+#: src/checks.rs
+msgid "{n} piece hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgid_plural "{n} pieces hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgstr[0] "{n} Abschnitt schwer zu schneiden: unter {stitches} Stichen oder {between} mm zwischen Schnitten (kürzester {shortest} mm, bei {at}). Mit „Verbinden“ zusammenführen oder verlängern."
+msgstr[1] "{n} Abschnitte schwer zu schneiden: unter {stitches} Stichen oder {between} mm zwischen Schnitten (kürzester {shortest} mm, bei {at}). Mit „Verbinden“ zusammenführen oder verlängern."
+
+#: src/checks.rs
+msgid "Tiny stitches one after another in {n} place: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgid_plural "Tiny stitches one after another in {n} places: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgstr[0] "Sehr kleine Stiche hintereinander an {n} Stelle: mindestens {stitches} hintereinander unter {under} mm (bis zu {shortest} mm, bei {at}). Der Faden scheuert und reißt. Erhöhe den Mindeststich auf {min} mm oder vergrößere das Objekt."
+msgstr[1] "Sehr kleine Stiche hintereinander an {n} Stellen: mindestens {stitches} hintereinander unter {under} mm (bis zu {shortest} mm, bei {at}). Der Faden scheuert und reißt. Erhöhe den Mindeststich auf {min} mm oder vergrößere das Objekt."
+
+#: src/checks.rs
+msgid "Long jump left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let it be trimmed, or sew closer."
+msgid_plural "Long jumps left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let them be trimmed, or sew closer."
+msgstr[0] "{n} langer Sprungstich nicht geschnitten: über {limit} mm (längster {longest} mm, bei {at}). Schneiden lassen oder näher sticken."
+msgstr[1] "{n} lange Sprungstiche nicht geschnitten: über {limit} mm (längster {longest} mm, bei {at}). Schneiden lassen oder näher sticken."
+
+#: src/checks.rs
+msgid "Design fits the hoop but isn't centered in it."
+msgstr "Das Design passt in den Rahmen, ist darin aber nicht zentriert."
+
+#: src/checks.rs
+msgid "Covered by objects on top; it won't be sewn."
+msgstr "Von darüber liegenden Objekten verdeckt; wird nicht gestickt."
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm."
+msgstr "Das Design ist {width} × {height} mm groß. Der Rahmen stickt {hoop_width} × {hoop_height} mm."
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm. Turned a quarter turn, it fits."
+msgstr "Das Design ist {width} × {height} mm groß. Der Rahmen stickt {hoop_width} × {hoop_height} mm. Um eine Vierteldrehung gedreht passt es."
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: turn it a quarter turn, which leaves that."
+msgstr "Nahe am Rahmenrand: {away} mm Abstand. Für den Stickfuß {room} mm freilassen: Eine Vierteldrehung schafft diesen Abstand."
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: make it smaller, or use a bigger hoop."
+msgstr "Nahe am Rahmenrand: {away} mm Abstand. Für den Stickfuß {room} mm freilassen: Verkleinere das Design oder verwende einen größeren Rahmen."
+
+#: src/checks.rs
+msgid "Too small to fill: {size} mm across. Make it bigger, or use Run."
+msgstr "Zu klein für Füllstich: {size} mm breit. Vergrößere das Objekt oder verwende Geradstich."
+
+#: src/checks.rs
+msgid "Looks like small lettering (under {height} mm tall): fill won't read. Use Satin, or make it taller."
+msgstr "Sieht nach kleiner Schrift aus (unter {height} mm hoch): Füllstich wird unleserlich. Verwende Satinstich oder mache die Schrift höher."
+
+#: src/checks.rs
+msgid "Narrow for a fill: {width} mm wide. Satin looks cleaner."
+msgstr "Schmal für Füllstich: {width} mm breit. Satinstich wirkt sauberer."
+
+#: src/checks.rs
+msgid "Gap under {width} mm: thread will close it up."
+msgstr "Abstand unter {width} mm: Der Faden wird ihn schließen."
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make the letters taller, or use a heavier font."
+msgstr "{share} % dieses Satinstichs sind schmaler als {width} mm (dünne Striche, Spitzen): Dort wird er ungleichmäßig. Mache die Buchstaben höher oder verwende eine fettere Schrift."
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make it larger, or sew the thin parts as Run."
+msgstr "{share} % dieses Satinstichs sind schmaler als {width} mm (dünne Striche, Spitzen): Dort wird er ungleichmäßig. Vergrößere das Objekt oder sticke die dünnen Bereiche mit Geradstich."
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Neueste"

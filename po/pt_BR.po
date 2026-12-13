@@ -2106,6 +2106,114 @@ msgstr "Bordado como preenchimento em vez de cetim"
 msgid "Some satin guides aren't used"
 msgstr "Algumas guias de cetim não são usadas"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column."
+msgstr "Bordado como preenchimento, não como cetim: parte desta forma tem mais de um furo, excesso para uma única coluna de cetim."
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill."
+msgstr "Bordado como preenchimento, não como cetim: parte desta forma se ramifica ou curva demais para o cetim. Divida-a em traços simples ou use Preenchimento."
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape is {width} mm wide; satin stitches over {limit} mm snag. Narrow it, or use Fill."
+msgstr "Bordado como preenchimento, não como cetim: parte desta forma tem {width} mm de largura; pontos de cetim com mais de {limit} mm enroscam. Estreite-a ou use Preenchimento."
+
+#: src/checks.rs
+msgid "Long stitches split: up to {max} mm wide, split past {split} mm."
+msgstr "Pontos longos divididos: até {max} mm de largura, divididos após {split} mm."
+
+#: src/checks.rs
+msgid "Sewn in rows that turn with it: up to {max} mm wide, so rows are split into stitches under {split} mm."
+msgstr "Bordado em fileiras que acompanham a forma: até {max} mm de largura, então as fileiras são divididas em pontos com menos de {split} mm."
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill."
+msgstr "Pontos muito longos: este cetim tem até {max} mm de largura; acima de {limit} mm os pontos enroscam. Ative a divisão automática ou use Preenchimento."
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. They're split only past {split} mm: split them sooner, or use Fill."
+msgstr "Pontos muito longos: este cetim tem até {max} mm de largura; acima de {limit} mm os pontos enroscam. Eles só são divididos após {split} mm: divida-os mais cedo ou use Preenchimento."
+
+#: src/checks.rs
+msgid "Satin only {mean} mm wide on average: too thin to look smooth. Use Run."
+msgstr "Cetim com apenas {mean} mm de largura em média: fino demais para ficar uniforme. Use Linha."
+
+#: src/checks.rs
+msgid "Needle holes bunched in {n} spot: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgid_plural "Needle holes bunched in {n} spots: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgstr[0] "Furos de agulha concentrados em {n} ponto: {limit}+ em {within} mm (até {max}, em {at}). Eles podem cortar o tecido. Distribua-os com pontos curtos ou uma ponta mais larga."
+msgstr[1] "Furos de agulha concentrados em {n} pontos: {limit}+ em {within} mm (até {max}, em {at}). Eles podem cortar o tecido. Distribua-os com pontos curtos ou uma ponta mais larga."
+
+#: src/checks.rs
+msgid "Thread piles up over {over} mm²: up to {max} mm of thread per mm² (at {at}). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map)."
+msgstr "Acúmulo de linha em mais de {over} mm²: até {max} mm de linha por mm² (em {at}). Fica rígido e exige muito das agulhas. Aumente o espaçamento ou reduza as sobreposições (Exibir › Mapa de densidade)."
+
+#: src/checks.rs
+msgid "{n} piece hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgid_plural "{n} pieces hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgstr[0] "{n} trecho difícil de aparar: menos de {stitches} pontos ou {between} mm entre cortes (o menor: {shortest} mm, em {at}). Una-o com Conectar ou aumente-o."
+msgstr[1] "{n} trechos difíceis de aparar: menos de {stitches} pontos ou {between} mm entre cortes (o menor: {shortest} mm, em {at}). Una-os com Conectar ou aumente-os."
+
+#: src/checks.rs
+msgid "Tiny stitches one after another in {n} place: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgid_plural "Tiny stitches one after another in {n} places: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgstr[0] "Pontos minúsculos consecutivos em {n} local: {stitches}+ seguidos com menos de {under} mm (até {shortest} mm, em {at}). A linha desfia e rompe. Aumente o ponto mínimo para {min} mm ou aumente o desenho."
+msgstr[1] "Pontos minúsculos consecutivos em {n} locais: {stitches}+ seguidos com menos de {under} mm (até {shortest} mm, em {at}). A linha desfia e rompe. Aumente o ponto mínimo para {min} mm ou aumente o desenho."
+
+#: src/checks.rs
+msgid "Long jump left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let it be trimmed, or sew closer."
+msgid_plural "Long jumps left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let them be trimmed, or sew closer."
+msgstr[0] "Salto longo não cortado: {n} acima de {limit} mm (o maior: {longest} mm, em {at}). Permita que seja aparado ou borde mais perto."
+msgstr[1] "Saltos longos não cortados: {n} acima de {limit} mm (o maior: {longest} mm, em {at}). Permita que sejam aparados ou borde mais perto."
+
+#: src/checks.rs
+msgid "Design fits the hoop but isn't centered in it."
+msgstr "O desenho cabe no bastidor, mas não está centralizado."
+
+#: src/checks.rs
+msgid "Covered by objects on top; it won't be sewn."
+msgstr "Coberto por objetos sobrepostos; não será bordado."
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm."
+msgstr "O desenho mede {width} × {height} mm; o bastidor borda {hoop_width} × {hoop_height} mm."
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm. Turned a quarter turn, it fits."
+msgstr "O desenho mede {width} × {height} mm; o bastidor borda {hoop_width} × {hoop_height} mm. Girado um quarto de volta, ele cabe."
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: turn it a quarter turn, which leaves that."
+msgstr "Perto da borda do bastidor: a {away} mm; deixe {room} mm para o calcador: gire um quarto de volta, o que proporciona esse espaço."
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: make it smaller, or use a bigger hoop."
+msgstr "Perto da borda do bastidor: a {away} mm; deixe {room} mm para o calcador: diminua o desenho ou use um bastidor maior."
+
+#: src/checks.rs
+msgid "Too small to fill: {size} mm across. Make it bigger, or use Run."
+msgstr "Pequeno demais para preencher: {size} mm de largura. Aumente-o ou use Linha."
+
+#: src/checks.rs
+msgid "Looks like small lettering (under {height} mm tall): fill won't read. Use Satin, or make it taller."
+msgstr "Parece uma letra pequena (menos de {height} mm de altura): o preenchimento não ficará legível. Use Cetim ou aumente a altura."
+
+#: src/checks.rs
+msgid "Narrow for a fill: {width} mm wide. Satin looks cleaner."
+msgstr "Estreito demais para preenchimento: {width} mm de largura. O cetim fica mais limpo."
+
+#: src/checks.rs
+msgid "Gap under {width} mm: thread will close it up."
+msgstr "Vão com menos de {width} mm: a linha vai fechá-lo."
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make the letters taller, or use a heavier font."
+msgstr "{share}% deste cetim tem menos de {width} mm (traços finos, pontas): ficará irregular nesses pontos. Aumente a altura das letras ou use uma fonte mais forte."
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make it larger, or sew the thin parts as Run."
+msgstr "{share}% deste cetim tem menos de {width} mm (traços finos, pontas): ficará irregular nesses pontos. Aumente o desenho ou borde as partes finas como Linha."
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Recentes"

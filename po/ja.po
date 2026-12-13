@@ -2106,6 +2106,110 @@ msgstr "サテン縫いではなく塗りつぶし縫いで処理"
 msgid "Some satin guides aren't used"
 msgstr "使われていないサテンガイドがあります"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column."
+msgstr "サテン縫いではなく塗りつぶし縫いで処理：この形状の一部に穴が複数あり、1本のサテン列には多すぎます。"
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill."
+msgstr "サテン縫いではなく塗りつぶし縫いで処理：この形状の一部は分岐や曲がりが大きすぎてサテン縫いにできません。単純な線に分割するか、塗りつぶしを使用してください。"
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape is {width} mm wide; satin stitches over {limit} mm snag. Narrow it, or use Fill."
+msgstr "サテン縫いではなく塗りつぶし縫いで処理：この形状の一部は幅 {width} mm で、{limit} mm を超えるサテンステッチは引っ掛かります。細くするか、塗りつぶしを使用してください。"
+
+#: src/checks.rs
+msgid "Long stitches split: up to {max} mm wide, split past {split} mm."
+msgstr "長いステッチを分割：最大幅 {max} mm、{split} mm を超えたところで分割します。"
+
+#: src/checks.rs
+msgid "Sewn in rows that turn with it: up to {max} mm wide, so rows are split into stitches under {split} mm."
+msgstr "形状に沿って向きを変える列で縫製：最大幅 {max} mm のため、列を {split} mm 未満のステッチに分割します。"
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill."
+msgstr "ステッチが長すぎます：このサテンは最大幅 {max} mm で、{limit} mm を超えると引っ掛かります。自動分割を有効にするか、塗りつぶしを使用してください。"
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. They're split only past {split} mm: split them sooner, or use Fill."
+msgstr "ステッチが長すぎます：このサテンは最大幅 {max} mm で、{limit} mm を超えると引っ掛かります。{split} mm を超えてからしか分割されていません。早めに分割するか、塗りつぶしを使用してください。"
+
+#: src/checks.rs
+msgid "Satin only {mean} mm wide on average: too thin to look smooth. Use Run."
+msgstr "サテンの平均幅がわずか {mean} mm です：細すぎて滑らかに見えません。走り縫いを使用してください。"
+
+#: src/checks.rs
+msgid "Needle holes bunched in {n} spot: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgid_plural "Needle holes bunched in {n} spots: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgstr[0] "針穴が {n} か所に集中：{within} mm 内に {limit} 個以上（最大 {max}、{at}）。生地を切る恐れがあります。短いステッチや広めの先端で分散してください。"
+
+#: src/checks.rs
+msgid "Thread piles up over {over} mm²: up to {max} mm of thread per mm² (at {at}). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map)."
+msgstr "{over} mm² を超える範囲に糸が密集：1 mm² あたり最大 {max} mm の糸（{at}）。硬くなり、針にも負担がかかります。間隔を広げるか重なりを減らしてください（表示 › 密度マップ）。"
+
+#: src/checks.rs
+msgid "{n} piece hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgid_plural "{n} pieces hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgstr[0] "糸切りしにくい部分が {n} か所：{stitches} ステッチ未満、または糸切り間隔が {between} mm（最短 {shortest} mm、{at}）。接続で結合するか、長くしてください。"
+
+#: src/checks.rs
+msgid "Tiny stitches one after another in {n} place: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgid_plural "Tiny stitches one after another in {n} places: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgstr[0] "{n} か所に極小ステッチが連続：{under} mm 未満で {stitches} 針以上連続（最短 {shortest} mm、{at}）。糸が擦れて切れます。最小ステッチを {min} mm に上げるか、これを大きくしてください。"
+
+#: src/checks.rs
+msgid "Long jump left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let it be trimmed, or sew closer."
+msgid_plural "Long jumps left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let them be trimmed, or sew closer."
+msgstr[0] "長いジャンプが未切断：{limit} mm 超が {n} 本（最長 {longest} mm、{at}）。糸切りを許可するか、より近くに縫ってください。"
+
+#: src/checks.rs
+msgid "Design fits the hoop but isn't centered in it."
+msgstr "デザインは枠に収まりますが、中央に配置されていません。"
+
+#: src/checks.rs
+msgid "Covered by objects on top; it won't be sewn."
+msgstr "上のオブジェクトに覆われているため、縫製されません。"
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm."
+msgstr "デザインは {width} × {height} mm です。枠の縫製範囲は {hoop_width} × {hoop_height} mm です。"
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm. Turned a quarter turn, it fits."
+msgstr "デザインは {width} × {height} mm です。枠の縫製範囲は {hoop_width} × {hoop_height} mm です。90度回転すると収まります。"
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: turn it a quarter turn, which leaves that."
+msgstr "枠端に近すぎます：余白は {away} mm です。押さえ金用に {room} mm 必要です。90度回転するとその余白を確保できます。"
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: make it smaller, or use a bigger hoop."
+msgstr "枠端に近すぎます：余白は {away} mm です。押さえ金用に {room} mm 必要です。小さくするか、より大きい枠を使用してください。"
+
+#: src/checks.rs
+msgid "Too small to fill: {size} mm across. Make it bigger, or use Run."
+msgstr "塗りつぶしには小さすぎます：幅 {size} mm。大きくするか、走り縫いを使用してください。"
+
+#: src/checks.rs
+msgid "Looks like small lettering (under {height} mm tall): fill won't read. Use Satin, or make it taller."
+msgstr "小さな文字のようです（高さ {height} mm 未満）：塗りつぶしでは判読できません。サテン縫いにするか、高くしてください。"
+
+#: src/checks.rs
+msgid "Narrow for a fill: {width} mm wide. Satin looks cleaner."
+msgstr "塗りつぶしには狭すぎます：幅 {width} mm。サテンの方がきれいに仕上がります。"
+
+#: src/checks.rs
+msgid "Gap under {width} mm: thread will close it up."
+msgstr "隙間が {width} mm 未満です：糸によって塞がります。"
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make the letters taller, or use a heavier font."
+msgstr "このサテンの {share}% が {width} mm 未満です（細い線や先端）。その部分が粗くなります。文字を高くするか、より太い書体を使用してください。"
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make it larger, or sew the thin parts as Run."
+msgstr "このサテンの {share}% が {width} mm 未満です（細い線や先端）。その部分が粗くなります。大きくするか、細い部分を走り縫いにしてください。"
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "最近"

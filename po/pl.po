@@ -2106,6 +2106,118 @@ msgstr "Wyhaftowano jako wypełnienie zamiast satyny"
 msgid "Some satin guides aren't used"
 msgstr "Niektóre prowadnice satyny nie są używane"
 
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column."
+msgstr "Wyhaftowano jako wypełnienie zamiast satyny: część tego kształtu ma więcej niż jeden otwór, czyli zbyt wiele dla jednej kolumny satynowej."
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill."
+msgstr "Wyhaftowano jako wypełnienie zamiast satyny: część tego kształtu zbyt mocno się rozgałęzia lub wygina dla satyny. Podziel ją na proste linie albo użyj Wypełnienia."
+
+#: src/checks.rs
+msgid "Sewn as a fill, not satin: part of this shape is {width} mm wide; satin stitches over {limit} mm snag. Narrow it, or use Fill."
+msgstr "Wyhaftowano jako wypełnienie zamiast satyny: część tego kształtu ma {width} mm szerokości; ściegi satynowe ponad {limit} mm zaczepiają się. Zwęź ją albo użyj Wypełnienia."
+
+#: src/checks.rs
+msgid "Long stitches split: up to {max} mm wide, split past {split} mm."
+msgstr "Długie ściegi dzielone: szerokość do {max} mm, podział po przekroczeniu {split} mm."
+
+#: src/checks.rs
+msgid "Sewn in rows that turn with it: up to {max} mm wide, so rows are split into stitches under {split} mm."
+msgstr "Wyhaftowano rzędami skręcającymi wraz z kształtem: szerokość do {max} mm, więc rzędy dzielą się na ściegi krótsze niż {split} mm."
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill."
+msgstr "Ściegi są za długie: ta satyna ma do {max} mm szerokości; powyżej {limit} mm zaczepiają się. Włącz automatyczny podział albo użyj Wypełnienia."
+
+#: src/checks.rs
+msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. They're split only past {split} mm: split them sooner, or use Fill."
+msgstr "Ściegi są za długie: ta satyna ma do {max} mm szerokości; powyżej {limit} mm zaczepiają się. Są dzielone dopiero po {split} mm: dziel je wcześniej albo użyj Wypełnienia."
+
+#: src/checks.rs
+msgid "Satin only {mean} mm wide on average: too thin to look smooth. Use Run."
+msgstr "Satyna ma średnio tylko {mean} mm szerokości: zbyt wąska, by wyglądać gładko. Użyj ściegu prostego."
+
+#: src/checks.rs
+msgid "Needle holes bunched in {n} spot: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgid_plural "Needle holes bunched in {n} spots: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip."
+msgstr[0] "Wkłucia igły skupione w {n} miejscu: co najmniej {limit} na {within} mm (do {max}, przy {at}). Mogą przeciąć materiał. Rozłóż je krótkimi ściegami lub szerszym zakończeniem."
+msgstr[1] "Wkłucia igły skupione w {n} miejscach: co najmniej {limit} na {within} mm (do {max}, przy {at}). Mogą przeciąć materiał. Rozłóż je krótkimi ściegami lub szerszym zakończeniem."
+msgstr[2] "Wkłucia igły skupione w {n} miejscach: co najmniej {limit} na {within} mm (do {max}, przy {at}). Mogą przeciąć materiał. Rozłóż je krótkimi ściegami lub szerszym zakończeniem."
+
+#: src/checks.rs
+msgid "Thread piles up over {over} mm²: up to {max} mm of thread per mm² (at {at}). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map)."
+msgstr "Nić gromadzi się na ponad {over} mm²: do {max} mm nici na mm² (przy {at}). Haft będzie sztywny i obciążający dla igieł. Zwiększ odstęp lub ogranicz nakładanie się (Widok › Mapa gęstości)."
+
+#: src/checks.rs
+msgid "{n} piece hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgid_plural "{n} pieces hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer."
+msgstr[0] "{n} fragment trudny do obcięcia: mniej niż {stitches} ściegów lub {between} mm między cięciami (najkrótszy {shortest} mm, przy {at}). Połącz za pomocą Łączenia albo wydłuż."
+msgstr[1] "{n} fragmenty trudne do obcięcia: mniej niż {stitches} ściegów lub {between} mm między cięciami (najkrótszy {shortest} mm, przy {at}). Połącz je za pomocą Łączenia albo wydłuż."
+msgstr[2] "{n} fragmentów trudnych do obcięcia: mniej niż {stitches} ściegów lub {between} mm między cięciami (najkrótszy {shortest} mm, przy {at}). Połącz je za pomocą Łączenia albo wydłuż."
+
+#: src/checks.rs
+msgid "Tiny stitches one after another in {n} place: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgid_plural "Tiny stitches one after another in {n} places: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger."
+msgstr[0] "Bardzo małe ściegi jeden po drugim w {n} miejscu: co najmniej {stitches} z rzędu poniżej {under} mm (do {shortest} mm, przy {at}). Nić strzępi się i pęka. Zwiększ minimalny ścieg do {min} mm albo powiększ ten element."
+msgstr[1] "Bardzo małe ściegi jeden po drugim w {n} miejscach: co najmniej {stitches} z rzędu poniżej {under} mm (do {shortest} mm, przy {at}). Nić strzępi się i pęka. Zwiększ minimalny ścieg do {min} mm albo powiększ ten element."
+msgstr[2] "Bardzo małe ściegi jeden po drugim w {n} miejscach: co najmniej {stitches} z rzędu poniżej {under} mm (do {shortest} mm, przy {at}). Nić strzępi się i pęka. Zwiększ minimalny ścieg do {min} mm albo powiększ ten element."
+
+#: src/checks.rs
+msgid "Long jump left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let it be trimmed, or sew closer."
+msgid_plural "Long jumps left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let them be trimmed, or sew closer."
+msgstr[0] "Długi skok pozostawiony nieobcięty: {n} ponad {limit} mm (najdłuższy {longest} mm, przy {at}). Pozwól go obciąć albo haftuj bliżej."
+msgstr[1] "Długie skoki pozostawione nieobcięte: {n} ponad {limit} mm (najdłuższy {longest} mm, przy {at}). Pozwól je obciąć albo haftuj bliżej."
+msgstr[2] "Długich skoków pozostawionych nieobciętych: {n} ponad {limit} mm (najdłuższy {longest} mm, przy {at}). Pozwól je obciąć albo haftuj bliżej."
+
+#: src/checks.rs
+msgid "Design fits the hoop but isn't centered in it."
+msgstr "Wzór mieści się w tamborku, ale nie jest w nim wyśrodkowany."
+
+#: src/checks.rs
+msgid "Covered by objects on top; it won't be sewn."
+msgstr "Zasłonięte przez obiekty znajdujące się na wierzchu; nie zostanie wyhaftowane."
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm."
+msgstr "Wzór ma {width} × {height} mm; tamborek wyszywa {hoop_width} × {hoop_height} mm."
+
+#: src/checks.rs
+msgid "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm. Turned a quarter turn, it fits."
+msgstr "Wzór ma {width} × {height} mm; tamborek wyszywa {hoop_width} × {hoop_height} mm. Po obrocie o ćwierć obrotu się mieści."
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: turn it a quarter turn, which leaves that."
+msgstr "Blisko krawędzi tamborka: odległość {away} mm; zostaw {room} mm na stopkę: obrót o ćwierć obrotu zapewni tę przestrzeń."
+
+#: src/checks.rs
+msgid "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: make it smaller, or use a bigger hoop."
+msgstr "Blisko krawędzi tamborka: odległość {away} mm; zostaw {room} mm na stopkę: zmniejsz wzór albo użyj większego tamborka."
+
+#: src/checks.rs
+msgid "Too small to fill: {size} mm across. Make it bigger, or use Run."
+msgstr "Za małe do wypełnienia: {size} mm szerokości. Powiększ je albo użyj ściegu prostego."
+
+#: src/checks.rs
+msgid "Looks like small lettering (under {height} mm tall): fill won't read. Use Satin, or make it taller."
+msgstr "Wygląda jak mały napis (poniżej {height} mm wysokości): wypełnienie będzie nieczytelne. Użyj Satyny albo zwiększ wysokość."
+
+#: src/checks.rs
+msgid "Narrow for a fill: {width} mm wide. Satin looks cleaner."
+msgstr "Zbyt wąskie do wypełnienia: {width} mm szerokości. Satyna wygląda czyściej."
+
+#: src/checks.rs
+msgid "Gap under {width} mm: thread will close it up."
+msgstr "Szczelina mniejsza niż {width} mm: nić ją zamknie."
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make the letters taller, or use a heavier font."
+msgstr "{share}% tej satyny ma mniej niż {width} mm (cienkie kreski, końcówki): w tych miejscach będzie nierówna. Zwiększ wysokość liter albo użyj grubszej czcionki."
+
+#: src/checks.rs
+msgid "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make it larger, or sew the thin parts as Run."
+msgstr "{share}% tej satyny ma mniej niż {width} mm (cienkie kreski, końcówki): w tych miejscach będzie nierówna. Powiększ wzór albo wyhaftuj cienkie części ściegiem prostym."
+
 #: src/cloud/designs.rs
 msgid "Recent"
 msgstr "Ostatnie"

@@ -293,9 +293,261 @@ pub const SAID_ROWS: &str = "Sewn in rows that turn with it";
 /// The authored directions were skipped and regular satin planning took over.
 pub const SAID_SATIN_GUIDES: &str = "Some satin guides aren't used";
 
-/// Localize satin fallback headings at display time so issue matching and
-/// the detailed planner diagnostics keep their canonical text.
+/// Localize issue messages at display time so matching and diagnostics keep
+/// their canonical English text.
 pub fn display_message(message: &str) -> std::borrow::Cow<'_, str> {
+    if let Some(rest) = message.strip_prefix("Needle holes bunched in ")
+        && let Some((count, rest)) = rest.split_once(": ")
+        && let Some((limit, rest)) = rest.split_once("+ within ")
+        && let Some((within, rest)) = rest.split_once(" mm (up to ")
+        && let Some((max, rest)) = rest.split_once(", at ")
+        && let Some(at) = rest.strip_suffix("). They can cut the cloth. Spread them with short stitches or a wider tip.")
+        && let Some(n) = count.strip_prefix("1 ").map(|_| 1).or_else(|| count.strip_suffix(" spots").and_then(|n| n.parse().ok()))
+    {
+        return crate::trn!(
+            "Needle holes bunched in {n} spot: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip.",
+            "Needle holes bunched in {n} spots: {limit}+ within {within} mm (up to {max}, at {at}). They can cut the cloth. Spread them with short stitches or a wider tip.",
+            n = n,
+            limit = limit,
+            within = within,
+            max = max,
+            at = at
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Thread piles up over ")
+        && let Some((over, rest)) = rest.split_once(" mm²: up to ")
+        && let Some((max, rest)) = rest.split_once(" mm of thread per mm² (at ")
+        && let Some(at) = rest.strip_suffix("). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map).")
+    {
+        return crate::tr!(
+            "Thread piles up over {over} mm²: up to {max} mm of thread per mm² (at {at}). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map).",
+            over = over,
+            max = max,
+            at = at
+        ).into();
+    }
+    if let Some((count, rest)) = message.split_once(" hard to trim: under ")
+        && let Some((stitches, rest)) = rest.split_once(" stitches or ")
+        && let Some((between, rest)) = rest.split_once(" mm between cuts (shortest ")
+        && let Some((shortest, rest)) = rest.split_once(" mm, at ")
+        && let Some(at) = rest.strip_suffix("). Join with Connect, or make longer.")
+        && let Some(n) = count.strip_prefix("1 ").map(|_| 1).or_else(|| count.strip_suffix(" pieces").and_then(|n| n.parse().ok()))
+    {
+        return crate::trn!(
+            "{n} piece hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer.",
+            "{n} pieces hard to trim: under {stitches} stitches or {between} mm between cuts (shortest {shortest} mm, at {at}). Join with Connect, or make longer.",
+            n = n,
+            stitches = stitches,
+            between = between,
+            shortest = shortest,
+            at = at
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Tiny stitches one after another in ")
+        && let Some((count, rest)) = rest.split_once(": ")
+        && let Some((stitches, rest)) = rest.split_once("+ in a row under ")
+        && let Some((under, rest)) = rest.split_once(" mm (down to ")
+        && let Some((shortest, rest)) = rest.split_once(" mm, at ")
+        && let Some((at, rest)) = rest.split_once("). The thread frays and breaks. Raise Min stitch to ")
+        && let Some(min) = rest.strip_suffix(" mm, or make this bigger.")
+        && let Some(n) = count.strip_prefix("1 ").map(|_| 1).or_else(|| count.strip_suffix(" places").and_then(|n| n.parse().ok()))
+    {
+        return crate::trn!(
+            "Tiny stitches one after another in {n} place: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger.",
+            "Tiny stitches one after another in {n} places: {stitches}+ in a row under {under} mm (down to {shortest} mm, at {at}). The thread frays and breaks. Raise Min stitch to {min} mm, or make this bigger.",
+            n = n,
+            stitches = stitches,
+            under = under,
+            shortest = shortest,
+            at = at,
+            min = min
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Long jumps left uncut: ")
+        && let Some((count, rest)) = rest.split_once(" over ")
+        && let Some((limit, rest)) = rest.split_once(" mm (longest ")
+        && let Some((longest, rest)) = rest.split_once(" mm, at ")
+        && let Some(at) = rest.strip_suffix("). Let them be trimmed, or sew closer.")
+        && let Some(n) = count.strip_prefix("1 ").map(|_| 1).or_else(|| count.strip_suffix(" jumps").and_then(|n| n.parse().ok()))
+    {
+        return crate::trn!(
+            "Long jump left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let it be trimmed, or sew closer.",
+            "Long jumps left uncut: {n} over {limit} mm (longest {longest} mm, at {at}). Let them be trimmed, or sew closer.",
+            n = n,
+            limit = limit,
+            longest = longest,
+            at = at
+        ).into();
+    }
+    if message == SAID_OFF_CENTER {
+        return tr("Design fits the hoop but isn't centered in it.").into();
+    }
+    if message == "Covered by objects on top; it won't be sewn." {
+        return tr("Covered by objects on top; it won't be sewn.").into();
+    }
+    if let Some(rest) = message.strip_prefix("Design is ")
+        && let Some((width, rest)) = rest.split_once(" × ")
+        && let Some((height, rest)) = rest.split_once(" mm; the hoop sews ")
+        && let Some((hoop_width, rest)) = rest.split_once(" × ")
+        && let Some(hoop_height) = rest.strip_suffix(" mm.")
+    {
+        return crate::tr!(
+            "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm.",
+            width = width,
+            height = height,
+            hoop_width = hoop_width,
+            hoop_height = hoop_height
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Design is ")
+        && let Some((width, rest)) = rest.split_once(" × ")
+        && let Some((height, rest)) = rest.split_once(" mm; the hoop sews ")
+        && let Some((hoop_width, rest)) = rest.split_once(" × ")
+        && let Some(hoop_height) = rest.strip_suffix(" mm. Turned a quarter turn, it fits.")
+    {
+        return crate::tr!(
+            "Design is {width} × {height} mm; the hoop sews {hoop_width} × {hoop_height} mm. Turned a quarter turn, it fits.",
+            width = width,
+            height = height,
+            hoop_width = hoop_width,
+            hoop_height = hoop_height
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Close to the hoop's edge: ")
+        && let Some((away, rest)) = rest.split_once(" mm away; leave ")
+        && let Some((room, ending)) = rest.split_once(" mm for the presser foot: ")
+    {
+        if ending == "turn it a quarter turn, which leaves that." {
+            return crate::tr!(
+                "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: turn it a quarter turn, which leaves that.",
+                away = away,
+                room = room
+            ).into();
+        }
+        if ending == "make it smaller, or use a bigger hoop." {
+            return crate::tr!(
+                "Close to the hoop's edge: {away} mm away; leave {room} mm for the presser foot: make it smaller, or use a bigger hoop.",
+                away = away,
+                room = room
+            ).into();
+        }
+    }
+    if let Some(rest) = message.strip_prefix("Too small to fill: ")
+        && let Some(size) = rest.strip_suffix(" mm across. Make it bigger, or use Run.")
+    {
+        return crate::tr!(
+            "Too small to fill: {size} mm across. Make it bigger, or use Run.",
+            size = size
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Looks like small lettering (under ")
+        && let Some(height) = rest.strip_suffix(" mm tall): fill won't read. Use Satin, or make it taller.")
+    {
+        return crate::tr!(
+            "Looks like small lettering (under {height} mm tall): fill won't read. Use Satin, or make it taller.",
+            height = height
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Narrow for a fill: ")
+        && let Some(width) = rest.strip_suffix(" mm wide. Satin looks cleaner.")
+    {
+        return crate::tr!(
+            "Narrow for a fill: {width} mm wide. Satin looks cleaner.",
+            width = width
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Gap under ")
+        && let Some(width) = rest.strip_suffix(" mm: thread will close it up.")
+    {
+        return crate::tr!(
+            "Gap under {width} mm: thread will close it up.",
+            width = width
+        ).into();
+    }
+    if message == "Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column." {
+        return tr("Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column.").into();
+    }
+    if message == "Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill." {
+        return tr("Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill.").into();
+    }
+    if let Some(rest) = message.strip_prefix("Sewn as a fill, not satin: part of this shape is ")
+        && let Some((width, rest)) = rest.split_once(" mm wide; satin stitches over ")
+        && let Some(limit) = rest.strip_suffix(" mm snag. Narrow it, or use Fill.")
+    {
+        return crate::tr!(
+            "Sewn as a fill, not satin: part of this shape is {width} mm wide; satin stitches over {limit} mm snag. Narrow it, or use Fill.",
+            width = width,
+            limit = limit
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Long stitches split: up to ")
+        && let Some((max, rest)) = rest.split_once(" mm wide, split past ")
+        && let Some(split) = rest.strip_suffix(" mm.")
+    {
+        return crate::tr!(
+            "Long stitches split: up to {max} mm wide, split past {split} mm.",
+            max = max,
+            split = split
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Sewn in rows that turn with it: up to ")
+        && let Some((max, rest)) = rest.split_once(" mm wide, so rows are split into stitches under ")
+        && let Some(split) = rest.strip_suffix(" mm.")
+    {
+        return crate::tr!(
+            "Sewn in rows that turn with it: up to {max} mm wide, so rows are split into stitches under {split} mm.",
+            max = max,
+            split = split
+        ).into();
+    }
+    if let Some(rest) = message.strip_prefix("Stitches too long: this satin is up to ")
+        && let Some((max, rest)) = rest.split_once(" mm wide; over ")
+        && let Some((limit, ending)) = rest.split_once(" mm they snag. ")
+    {
+        if ending == "Turn on auto split, or use Fill." {
+            return crate::tr!(
+                "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill.",
+                max = max,
+                limit = limit
+            ).into();
+        }
+        if let Some(split) = ending.strip_prefix("They're split only past ")
+            && let Some(split) = split.strip_suffix(" mm: split them sooner, or use Fill.")
+        {
+            return crate::tr!(
+                "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. They're split only past {split} mm: split them sooner, or use Fill.",
+                max = max,
+                limit = limit,
+                split = split
+            ).into();
+        }
+    }
+    if let Some(rest) = message.strip_prefix("Satin only ")
+        && let Some(mean) = rest.strip_suffix(" mm wide on average: too thin to look smooth. Use Run.")
+    {
+        return crate::tr!(
+            "Satin only {mean} mm wide on average: too thin to look smooth. Use Run.",
+            mean = mean
+        ).into();
+    }
+    if let Some((share, rest)) = message.split_once("% of this satin is under ")
+        && let Some((width, ending)) = rest.split_once(" mm (thin strokes, points): ragged there. ")
+    {
+        if ending == "Make the letters taller, or use a heavier font." {
+            return crate::tr!(
+                "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make the letters taller, or use a heavier font.",
+                share = share,
+                width = width
+            ).into();
+        }
+        if ending == "Make it larger, or sew the thin parts as Run." {
+            return crate::tr!(
+                "{share}% of this satin is under {width} mm (thin strokes, points): ragged there. Make it larger, or sew the thin parts as Run.",
+                share = share,
+                width = width
+            ).into();
+        }
+    }
     let (heading, translated, detail) = if let Some(detail) = message.strip_prefix(SAID_FILLED) {
         (SAID_FILLED, tr("Sewn as a fill, not satin"), detail)
     } else if let Some(detail) = message.strip_prefix(SAID_SATIN_GUIDES) {
@@ -2401,6 +2653,24 @@ mod tests {
         crate::i18n::set_thread_language(None);
         assert_eq!(fill, "Bordado como preenchimento em vez de cetim: diagnostic detail.");
         assert_eq!(guides, "Algumas guias de cetim não são usadas: diagnostic detail.");
+    }
+
+    #[test]
+    fn satin_issue_messages_are_localized_for_display() {
+        crate::i18n::set_thread_language(Some("de"));
+        let holes = display_message("Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column.").into_owned();
+        let complex = display_message("Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill.").into_owned();
+        let wide = display_message("Sewn as a fill, not satin: part of this shape is 9.2 mm wide; satin stitches over 8.0 mm snag. Narrow it, or use Fill.").into_owned();
+        let split = display_message("Long stitches split: up to 7.4 mm wide, split past 7.0 mm.").into_owned();
+        let bunched = display_message("Needle holes bunched in 2 spots: 8+ within 0.4 mm (up to 12, at 3.2, 4.1 mm). They can cut the cloth. Spread them with short stitches or a wider tip.").into_owned();
+        let small = display_message("Too small to fill: 2.4 mm across. Make it bigger, or use Run.").into_owned();
+        crate::i18n::set_thread_language(None);
+        assert_eq!(holes, "Als Füllung statt als Satinstich genäht: Ein Teil dieser Form hat mehr als ein Loch – zu viele für eine Satinstichspalte.");
+        assert_eq!(complex, "Als Füllung statt als Satinstich genäht: Ein Teil dieser Form verzweigt oder krümmt sich zu stark für Satinstich. Teile ihn in einfache Linien auf oder verwende Füllstich.");
+        assert_eq!(wide, "Als Füllung statt als Satinstich genäht: Ein Teil dieser Form ist 9.2 mm breit. Satinstiche über 8.0 mm verhaken sich. Mache ihn schmaler oder verwende Füllstich.");
+        assert_eq!(split, "Lange Stiche geteilt: bis zu 7.4 mm breit, ab 7.0 mm geteilt.");
+        assert_eq!(bunched, "Nadeleinstiche an 2 Stellen gehäuft: 8+ innerhalb von 0.4 mm (bis zu 12, bei 3.2, 4.1 mm). Sie können den Stoff beschädigen. Verteile sie mit kurzen Stichen oder einer breiteren Spitze.");
+        assert_eq!(small, "Zu klein für Füllstich: 2.4 mm breit. Vergrößere das Objekt oder verwende Geradstich.");
     }
 
     fn issues(shapes: &[Shape], hoop: Option<(f64, f64)>) -> Vec<Issue> {
