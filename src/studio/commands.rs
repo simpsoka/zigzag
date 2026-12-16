@@ -1795,13 +1795,15 @@ impl Studio {
                     now_open = Some(popup_id);
                 }
                 if title_resp.hovered() || now_open == Some(popup_id) {
-                    let hovered = ui.visuals().widgets.hovered;
+                    // The palette's tint, as on the menu rows: the theme's hovered
+                    // fill is all but the bar's own colour in the light theme.
+                    let corner_radius = ui.visuals().widgets.hovered.corner_radius;
                     ui.painter().set(
                         backdrop,
                         egui::Shape::rect_filled(
                             title_resp.rect,
-                            hovered.corner_radius,
-                            hovered.weak_bg_fill,
+                            corner_radius,
+                            crate::theme::pal_ui(ui).pressed,
                         ),
                     );
                 }
@@ -2382,6 +2384,36 @@ mod tests {
             assert!(
                 fill_behind(&h, row).contains(&crate::theme::pal(&h.ctx).pressed),
                 "{theme:?}: no hovered fill behind the row at {row:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_hovered_or_open_menu_title_is_highlighted_in_both_themes() {
+        use egui_kittest::kittest::Queryable;
+        for theme in [egui::Theme::Light, egui::Theme::Dark] {
+            let (mut h, firsts) = menu_bar_harness();
+            crate::theme::install_look(&h.ctx);
+            h.ctx.set_theme(theme);
+            let pressed = crate::theme::pal(&h.ctx).pressed;
+            h.run_steps(3);
+            let edit = h.get_by_label("Edit").rect();
+            h.hover_at(edit.center());
+            h.run_steps(3);
+            assert!(
+                fill_behind(&h, edit).contains(&pressed),
+                "{theme:?}: no fill behind the hovered Edit title at {edit:?}"
+            );
+
+            h.get_by_label("File").click();
+            h.run_steps(6);
+            let file = h.get_by_label("File").rect();
+            let row = h.get_by_label(firsts[0]).rect();
+            h.hover_at(row.center());
+            h.run_steps(3);
+            assert!(
+                fill_behind(&h, file).contains(&pressed),
+                "{theme:?}: the open File title lost its fill at {file:?}"
             );
         }
     }
