@@ -1754,10 +1754,10 @@ impl Studio {
                 .data(|d| d.get_temp::<Option<egui::Id>>(open_title))
                 .flatten()
                 .filter(|id| egui::Popup::is_id_open(&ctx, *id));
-            let rest_key = open_title.with("rest");
-            let rested = ui.data(|d| d.get_temp::<Option<(egui::Id, f64)>>(rest_key)).flatten();
-            let now = ctx.input(|i| i.time);
-            let mut resting = None;
+            // A lesson's pointer really moves, and on its way from the open
+            // title into its menu it clips the next title, which would swap
+            // the menu from under it: the teacher's menus don't roll over.
+            let rolls_over = !self.teach.acting();
             let mut now_open = None;
             for (title, entries) in self.menus() {
                 // A menu hangs from its title, so it has the window below
@@ -1786,21 +1786,10 @@ impl Studio {
                 let popup_id = egui::Popup::default_response_id(&title_resp);
                 if title_resp.hovered()
                     && !title_resp.clicked()
+                    && rolls_over
                     && was_open.is_some_and(|open| open != popup_id)
                 {
-                    // Rests on it a moment first, so a pointer on its way
-                    // from the open title to its menu doesn't swap menus
-                    // by clipping the next title.
-                    let since = match rested {
-                        Some((id, since)) if id == popup_id => since,
-                        _ => now,
-                    };
-                    resting = Some((popup_id, since));
-                    if now - since >= ROLL_OVER_DELAY {
-                        egui::Popup::open_id(&ctx, popup_id);
-                    } else {
-                        ctx.request_repaint_after_secs(ROLL_OVER_DELAY as f32);
-                    }
+                    egui::Popup::open_id(&ctx, popup_id);
                 }
                 if egui::Popup::is_id_open(&ctx, popup_id) {
                     now_open = Some(popup_id);
@@ -1817,10 +1806,7 @@ impl Studio {
                     );
                 }
             }
-            ui.data_mut(|d| {
-                d.insert_temp(open_title, now_open);
-                d.insert_temp(rest_key, resting);
-            });
+            ui.data_mut(|d| d.insert_temp(open_title, now_open));
         });
     }
 
@@ -1837,6 +1823,12 @@ impl Studio {
         ms: &MenuState,
     ) {
         ui.set_min_width(220.0);
+        // The theme's hovered fill is for buttons on the dock and is all but
+        // the menu's own fill in the light theme, so a row showed nothing.
+        let hover = crate::theme::pal_ui(ui).pressed;
+        let widgets = &mut ui.visuals_mut().widgets;
+        widgets.hovered.weak_bg_fill = hover;
+        widgets.open.weak_bg_fill = hover;
         // A column for check marks, only in a menu that has something to
         // check, and the same width on every row of it (submenus too), so
         // the labels line up. Not spaces: their width is the font's, and
@@ -1973,10 +1965,6 @@ const MENU_CHECK: f32 = 12.0;
 
 /// The least of a menu's rows shown, however short the window: two rows.
 const MENU_MIN_HEIGHT: f32 = 40.0;
-
-/// How long the pointer rests on another title before an open menu rolls
-/// over to it.
-const ROLL_OVER_DELAY: f64 = 0.2;
 
 /// The most room the rows of an in-window menu get when the menu opens at
 /// `top`: the window from there down, less the menu's own frame and a
@@ -2338,7 +2326,7 @@ mod tests {
         h.run_steps(6);
         assert!(is_showing(&h, firsts[0]));
         h.hover_at(title_center(&h, "Edit"));
-        h.run_steps(30);
+        h.run_steps(3);
         assert!(!is_showing(&h, firsts[0]), "File's menu is still open");
         assert!(is_showing(&h, firsts[1]), "Edit's menu didn't open");
     }
@@ -2357,5 +2345,44 @@ mod tests {
         h.run_steps(30);
         assert!(!is_showing(&h, firsts[0]));
         assert!(!is_showing(&h, firsts[1]), "Edit opened without a click");
+    }
+
+    fn filled_rects(shape: &egui::Shape, out: &mut Vec<(egui::Rect, egui::Color32)>) {
+        match shape {
+            egui::Shape::Vec(v) => v.iter().for_each(|s| filled_rects(s, out)),
+            egui::Shape::Rect(r) => out.push((r.rect, r.fill)),
+            _ => {}
+        }
+    }
+
+    fn fill_behind(h: &egui_kittest::Harness<'_, crate::app::Studio>, row: egui::Rect) -> Vec<egui::Color32> {
+        let mut rects = Vec::new();
+        for clipped in &h.output().shapes {
+            filled_rects(&clipped.shape, &mut rects);
+        }
+        rects
+            .into_iter()
+            .filter(|(r, fill)| row.contains_rect(r.shrink(1.0)) && r.width() > row.width() * 0.5 && *fill != egui::Color32::TRANSPARENT)
+            .map(|(_, fill)| fill)
+            .collect()
+    }
+
+    #[test]
+    fn a_hovered_menu_row_is_highlighted_in_both_themes() {
+        use egui_kittest::kittest::Queryable;
+        for theme in [egui::Theme::Light, egui::Theme::Dark] {
+            let (mut h, firsts) = menu_bar_harness();
+            crate::theme::install_look(&h.ctx);
+            h.ctx.set_theme(theme);
+            h.get_by_label("File").click();
+            h.run_steps(6);
+            let row = h.get_by_label(firsts[0]).rect();
+            h.hover_at(row.center());
+            h.run_steps(3);
+            assert!(
+                fill_behind(&h, row).contains(&crate::theme::pal(&h.ctx).pressed),
+                "{theme:?}: no hovered fill behind the row at {row:?}"
+            );
+        }
     }
 }
