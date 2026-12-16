@@ -100,6 +100,17 @@
       "tested": false
     },
     {
+      "id": "brother-innov-is-750e",
+      "brand": "Brother",
+      "name": "Brother Innov-is 750E",
+      "hoops": ["130x180"],
+      "default_hoop": "130x180",
+      "format": "pes",
+      "link": "brother-usb",
+      "source": "Brother Hong Kong's Innov-is 750E page and retailer NV750E sheets: 180 × 130 mm field, the 18 × 13 cm frame included, reads PES from a USB stick; no Wireless LAN listed. Untested from ZigZag.",
+      "tested": false
+    },
+    {
       "id": "brother-v3le",
       "brand": "Brother",
       "name": "Brother Innov-is V3 LE",
