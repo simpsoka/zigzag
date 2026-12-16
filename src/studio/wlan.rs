@@ -4105,6 +4105,16 @@ mod tests {
             h.get_by_label(crate::machines::brand_shown(&brand)).click();
             h.run_steps(3);
         }
+        // (Listed in order, the Skitch is no longer first: scrolled to.)
+        h.get_by_label("Brother").hover();
+        h.event(egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: egui::vec2(0.0, -150.0),
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Unknown,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run_steps(4);
         h.get_by_label(skitch.model()).click();
         h.run_steps(4);
         assert_eq!(h.state().ed.doc.settings.machine.as_deref(), Some(skitch.id.as_str()));
