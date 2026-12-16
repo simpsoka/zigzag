@@ -24,15 +24,21 @@
 //! On Windows the blocking dialog runs its own loop over our window, which
 //! goes on drawing. Given no owner it opened on the primary monitor, or
 //! wherever Windows last put it, not over ZigZag; owned by our window it
-//! opens centred over ZigZag, on its monitor, and is modal to it. The window
-//! is only at hand once a frame is running, so the dialog is shown from the
-//! next frame (as on Linux) and answered there.
+//! is modal to it, but Windows still puts it where it was last shown, or
+//! near its owner's top-left. So a window hook on the UI thread (see
+//! `centre`) moves it, as it first becomes active, to the centre of
+//! ZigZag's window, kept inside that monitor's work area. The window is only at
+//! hand once a frame is running, so the dialog is shown from the next frame
+//! (as on Linux) and answered there.
 
 use std::future::Future;
 use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::task::{Context, Poll, Wake, Waker};
+
+#[cfg(any(windows, test))]
+mod centre;
 
 use crate::app::Studio;
 use zigzag::i18n::tr;
@@ -144,6 +150,8 @@ impl Request {
     /// The blocking dialog, owned by `parent` (Windows only: see the module
     /// notes).
     fn run(self, parent: &eframe::Frame) -> Option<PathBuf> {
+        #[cfg(windows)]
+        let _centring = window_of(parent).and_then(centre::Centring::over);
         let mut d = rfd::FileDialog::new().set_parent(parent);
         for (name, exts) in &self.filters {
             d = d.add_filter(name, exts);
@@ -190,6 +198,15 @@ impl Request {
             let f = d.pick_file();
             Box::pin(async move { path(f.await) })
         }
+    }
+}
+
+#[cfg(windows)]
+fn window_of(frame: &eframe::Frame) -> Option<windows_sys::Win32::Foundation::HWND> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match frame.window_handle().ok()?.as_raw() {
+        RawWindowHandle::Win32(h) => Some(h.hwnd.get() as _),
+        _ => None,
     }
 }
 
