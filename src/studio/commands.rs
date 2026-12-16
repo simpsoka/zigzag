@@ -1801,7 +1801,7 @@ impl Studio {
                     ui.painter().set(
                         backdrop,
                         egui::Shape::rect_filled(
-                            title_resp.rect,
+                            title_resp.rect.expand2(egui::vec2(MENU_TITLE_PAD, 0.0)),
                             corner_radius,
                             crate::theme::pal_ui(ui).pressed,
                         ),
@@ -1964,6 +1964,9 @@ impl Studio {
 
 /// The width of the check-mark column in an in-window menu.
 const MENU_CHECK: f32 = 12.0;
+
+/// Horizontal padding of a menu title's highlight: the titles sit 12 px apart, so 5 px a side leaves 2 px between neighbours.
+const MENU_TITLE_PAD: f32 = 5.0;
 
 /// The least of a menu's rows shown, however short the window: two rows.
 const MENU_MIN_HEIGHT: f32 = 40.0;
@@ -2369,6 +2372,18 @@ mod tests {
             .collect()
     }
 
+    fn title_fill(h: &egui_kittest::Harness<'_, crate::app::Studio>, title: egui::Rect) -> Option<egui::Rect> {
+        let pressed = crate::theme::pal(&h.ctx).pressed;
+        let mut rects = Vec::new();
+        for clipped in &h.output().shapes {
+            filled_rects(&clipped.shape, &mut rects);
+        }
+        rects
+            .into_iter()
+            .find(|(r, fill)| *fill == pressed && r.contains_rect(title) && r.width() < title.width() + 4.0 * MENU_TITLE_PAD)
+            .map(|(r, _)| r)
+    }
+
     #[test]
     fn a_hovered_menu_row_is_highlighted_in_both_themes() {
         use egui_kittest::kittest::Queryable;
@@ -2395,15 +2410,18 @@ mod tests {
             let (mut h, firsts) = menu_bar_harness();
             crate::theme::install_look(&h.ctx);
             h.ctx.set_theme(theme);
-            let pressed = crate::theme::pal(&h.ctx).pressed;
             h.run_steps(3);
             let edit = h.get_by_label("Edit").rect();
             h.hover_at(edit.center());
             h.run_steps(3);
+            let fill = title_fill(&h, edit)
+                .unwrap_or_else(|| panic!("{theme:?}: no fill behind the hovered Edit title at {edit:?}"));
             assert!(
-                fill_behind(&h, edit).contains(&pressed),
-                "{theme:?}: no fill behind the hovered Edit title at {edit:?}"
+                (fill.left() - (edit.left() - MENU_TITLE_PAD)).abs() < 0.5
+                    && (fill.right() - (edit.right() + MENU_TITLE_PAD)).abs() < 0.5,
+                "{theme:?}: Edit fill {fill:?} is not padded by {MENU_TITLE_PAD} either side of {edit:?}"
             );
+            assert!((fill.height() - edit.height()).abs() < 0.5, "{theme:?}: fill height changed");
 
             h.get_by_label("File").click();
             h.run_steps(6);
@@ -2412,7 +2430,7 @@ mod tests {
             h.hover_at(row.center());
             h.run_steps(3);
             assert!(
-                fill_behind(&h, file).contains(&pressed),
+                title_fill(&h, file).is_some(),
                 "{theme:?}: the open File title lost its fill at {file:?}"
             );
         }
