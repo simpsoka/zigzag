@@ -13,7 +13,7 @@ use crate::machines::hoop_name;
 use crate::theme::{ROW_H, caption, hline, icon_button, pal_ui, section_break, semibold, space};
 use eframe::egui::{self, Vec2};
 use std::path::PathBuf;
-use zigzag::document::{DEFAULT_MIN_STITCH_MM, HOOP_SIDE_MM, MIN_STITCH_MM};
+use zigzag::document::{DEFAULT_MIN_STITCH_MM, DEFAULT_SPM, HOOP_SIDE_MM, MIN_STITCH_MM, SPM};
 use zigzag::formats::{Lock, LockStyle, MACHINE_FORMATS};
 use zigzag::machine::profile::{self, Profile};
 use zigzag::{i18n::tr, tr, trn};
@@ -1802,6 +1802,27 @@ impl Studio {
                 p.min_stitch_mm = (v != DEFAULT_MIN_STITCH_MM).then_some(v);
             } else {
                 value(ui, &crate::units::fmt_mm(v)).labelled_by(lid);
+            }
+        });
+        row(ui, tr("Speed"), |ui, lid| {
+            let mut v = p.spm.unwrap_or(DEFAULT_SPM);
+            if e_stitches {
+                ui.add(
+                    egui::DragValue::new(&mut v)
+                        .range(SPM)
+                        .speed(5.0)
+                        .fixed_decimals(0)
+                        .suffix(" spm"),
+                )
+                .labelled_by(lid)
+                .on_hover_text(tr("How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."));
+                // (Kept as set, the usual included: one of yours made
+                // from one of ZigZag's would otherwise take its model's.)
+                if v != p.spm.unwrap_or(DEFAULT_SPM) {
+                    p.spm = Some(v);
+                }
+            } else {
+                value(ui, &tr!("{spm} spm", spm = format!("{v:.0}"))).labelled_by(lid);
             }
         });
         let ties_help = if p.format == Some("pen") {

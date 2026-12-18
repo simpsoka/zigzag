@@ -5129,12 +5129,28 @@ msgid "Back to where this stop began (,)"
 msgstr "回到此停止的开始处 (,)"
 
 #: src/studio/chrome.rs
+msgid "Previous Stitch"
+msgstr "上一针"
+
+#: src/studio/chrome.rs
+msgid "A stitch back, or ten with Shift: hold to keep going (←)"
+msgstr "后退一针，按 Shift 后退十针：按住可连续 (←)"
+
+#: src/studio/chrome.rs
+msgid "Next Stitch"
+msgstr "下一针"
+
+#: src/studio/chrome.rs
+msgid "A stitch on, or ten with Shift: hold to keep going (→)"
+msgstr "前进一针，按 Shift 前进十针：按住可连续 (→)"
+
+#: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "前往此停止的结尾，即机器停下处 (.)"
 
-#: src/studio/chrome.rs src/studio/rehearse.rs
-msgid "Playback speed"
-msgstr "播放速度"
+#: src/studio/chrome.rs
+msgid "Playback speed: 1× is as fast as the machine sews ({spm} spm)"
+msgstr "播放速度：1× 即机器的绣花速度（{spm} 针/分）"
 
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
@@ -8946,6 +8962,10 @@ msgstr "有一部分在绣框外：把它移进来，或选择“居中”。"
 msgid "Disconnect"
 msgstr "断开连接"
 
+#: src/studio/rehearse.rs
+msgid "Playback speed"
+msgstr "播放速度"
+
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Connect to a Simulated Machine"
 msgstr "连接到模拟机器"
@@ -9404,6 +9424,18 @@ msgstr "最短针迹"
 #: src/studio/settings.rs
 msgid "No stitch shorter than this, for machines that drop short stitches. Fill rows closer together than this are sewn every second row and then the rows between, and other short stitches are merged into their neighbours."
 msgstr "不允许比此值更短的针迹，适用于会丢短针的机器。行距比此值更近的填充会先隔行绣，再绣中间的行，其他短针迹会并入相邻针迹。"
+
+#: src/studio/settings.rs
+msgid "Speed"
+msgstr "速度"
+
+#: src/studio/settings.rs
+msgid "How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."
+msgstr "这台机器的绣花速度，单位为每分钟针数。1× 时按此速度播放。"
+
+#: src/studio/settings.rs
+msgid "{spm} spm"
+msgstr "{spm} 针/分"
 
 #: src/studio/settings.rs
 msgid "The Skitch uses its own lock stitches."

@@ -129,6 +129,11 @@ pub struct Settings {
     /// are. Short stitches are merged into their neighbours, in the plan
     /// and in the files written.
     pub min_stitch_mm: f64,
+    /// How fast the machine sews, in stitches a minute: what the
+    /// stitch-out plays at, at 1×. The machine's, once one is chosen; none
+    /// where it doesn't say (or the design is from before there was a
+    /// speed): then the machine's, if it's known here, or [`DEFAULT_SPM`].
+    pub spm: Option<f64>,
     /// The lock stitches where sewing starts and before the thread is cut.
     pub lock: Lock,
     /// Which chats with the studio's agent are this design's: a random id,
@@ -187,6 +192,13 @@ pub fn is_chats_id(v: &str) -> bool {
 /// was 0.1 mm: a design saved then without its own is planned anew.)
 pub const DEFAULT_MIN_STITCH_MM: f64 = 0.3;
 
+/// How fast a machine sews when it doesn't say, stitches a minute: about
+/// what a home embroidery machine's top speed is.
+pub const DEFAULT_SPM: f64 = 800.0;
+
+/// The sewing speeds a machine can have, stitches a minute.
+pub const SPM: std::ops::RangeInclusive<f64> = 100.0..=2000.0;
+
 /// The furthest a gap is ever sewn across for blending in (mm): a longer
 /// run of stitches across the open pulls at the cloth whatever its color.
 pub const BLEND_MM_MOST: f64 = 15.0;
@@ -239,6 +251,7 @@ impl Default for Settings {
             cloth_look: None,
             machine: None,
             min_stitch_mm: DEFAULT_MIN_STITCH_MM,
+            spm: None,
             lock: Lock::default(),
             chats: None,
             ignored: Vec::new(),
@@ -278,6 +291,11 @@ impl Settings {
                 "minst" => {
                     if let Some(m) = v.parse::<f64>().ok().filter(|m| m.is_finite()) {
                         s.min_stitch_mm = m.clamp(*MIN_STITCH_MM.start(), *MIN_STITCH_MM.end());
+                    }
+                }
+                "spm" => {
+                    if let Some(m) = v.parse::<f64>().ok().filter(|m| m.is_finite()) {
+                        s.spm = Some(m.clamp(*SPM.start(), *SPM.end()));
                     }
                 }
                 "lock" => s.lock = Lock::parse(v).unwrap_or_default(),
@@ -343,6 +361,9 @@ impl Settings {
                 " minst={}",
                 crate::params::fmt_num(self.min_stitch_mm)
             ));
+        }
+        if let Some(spm) = self.spm {
+            s.push_str(&format!(" spm={}", crate::params::fmt_num(spm)));
         }
         if self.lock != Lock::default() {
             s.push_str(&format!(" lock={}", self.lock.format()));
@@ -3563,6 +3584,18 @@ mod tests {
         assert_eq!(s.hoop, (300.0, 210.0));
         // Not a name a file can hold: no machine.
         assert_eq!(Settings::parse("machine=Bad_Name").machine, None);
+    }
+
+    #[test]
+    fn the_machine_speed_is_saved_when_it_is_not_the_usual() {
+        let mut d = Document::empty();
+        assert!(!d.to_svg().unwrap().contains("spm="));
+        d.settings.spm = Some(650.0);
+        let out = d.to_svg().unwrap();
+        assert!(out.contains("spm=650"), "{out}");
+        assert_eq!(Document::from_svg(&out, "t", None).unwrap().settings.spm, Some(650.0));
+        assert_eq!(Settings::parse("spm=5").spm, Some(*SPM.start()));
+        assert_eq!(Settings::parse("spm=nope").spm, None);
     }
 
     #[test]

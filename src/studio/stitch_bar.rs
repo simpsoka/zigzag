@@ -4,6 +4,8 @@
 //! scrubbed by pressing or dragging along it, and stepped from stop to stop
 //! At rest it's a thin line; pointed at, or while it plays, it opens up to show its stops.
 //! (The buttons beside it, View › Previous Stop and Next Stop, or , and .)
+//! Inside those, a stitch back and a stitch on, held to keep stepping; the
+//! Left and Right arrows do the same on the canvas when nothing's selected.
 
 use crate::app::Studio;
 use crate::theme::pal_ui;
@@ -13,6 +15,29 @@ use zigzag::i18n::tr;
 /// How near (in points) a press must be to where one stop ends for the
 /// needle to land there exactly.
 const SNAP: f32 = 4.0;
+
+/// How long a held step waits before it steps again, and then how often
+/// it steps (seconds): slow enough to follow each stitch by eye.
+const HOLD_DELAY: f64 = 0.4;
+const HOLD_EVERY: f64 = 1.0 / 12.0;
+
+/// Needle point `i` (from 0) of `d`, in the order it's sewn: where it is
+/// (design units, 0.1 mm), and the point the thread comes from, the one
+/// before it in its run (none at a run's start, where the thread jumps or
+/// is cut and comes there).
+pub(crate) fn needle_point(
+    d: &zigzag::design::Design,
+    i: usize,
+) -> Option<(zigzag::geom::P, Option<zigzag::geom::P>)> {
+    let mut left = i;
+    for run in d.blocks.iter().flat_map(|b| &b.runs) {
+        if left < run.pts.len() {
+            return Some((run.pts[left], left.checked_sub(1).map(|j| run.pts[j])));
+        }
+        left -= run.pts.len();
+    }
+    None
+}
 
 /// Room at either end of the bar for the needle's knob (its radius and
 /// outline, with a point to spare) so it isn't cut off at the ends.
@@ -117,6 +142,89 @@ impl Studio {
         self.stops_and_blocks().0
     }
 
+    /// How fast the design's machine sews, stitches a minute: the
+    /// document's, or where it doesn't say, its machine's (one of yours or
+    /// ZigZag's), or [`DEFAULT_SPM`]. What 1× plays at.
+    pub(crate) fn spm(&self) -> f64 {
+        self.ed
+            .doc
+            .settings
+            .spm
+            .or_else(|| self.machine().and_then(|p| p.spm))
+            .unwrap_or(zigzag::document::DEFAULT_SPM)
+    }
+
+    /// Step the needle `by` stitches on (back, if less than 0) and stop
+    /// playing. From the whole design (nothing being stepped), on starts
+    /// from the first stitch and back from the last.
+    pub(crate) fn step_stitch(&mut self, by: isize) {
+        let total = self.ed.design.stitch_count();
+        self.playing = false;
+        if total == 0 || by == 0 {
+            return;
+        }
+        let at = match self.player.filter(|&p| p < total) {
+            Some(p) => p as isize,
+            None if by > 0 => 0,
+            None => total as isize,
+        };
+        let to = (at + by).clamp(0, total as isize) as usize;
+        self.player = (to < total).then_some(to);
+    }
+
+    /// Step while a step button or arrow is held (`held`: by how many
+    /// stitches, none when let go): once at once, then again after
+    /// [`HOLD_DELAY`], every [`HOLD_EVERY`].
+    pub(crate) fn hold_step(&mut self, ctx: &egui::Context, held: Option<isize>) {
+        let now = ctx.input(|i| i.time);
+        match (held, self.step_hold) {
+            (None, _) => self.step_hold = None,
+            (Some(by), Some((was, next))) if was == by => {
+                if now >= next {
+                    self.step_stitch(by);
+                    // (Not more than one step a frame, after a slow one.)
+                    self.step_hold = Some((by, next.max(now - HOLD_EVERY) + HOLD_EVERY));
+                }
+            }
+            (Some(by), _) => {
+                self.step_stitch(by);
+                self.step_hold = Some((by, now + HOLD_DELAY));
+            }
+        }
+        if self.step_hold.is_some() {
+            ctx.request_repaint();
+        }
+    }
+
+    /// The arrows held to step the stitch-out, if they're its now: with
+    /// the bar's focus, or on the canvas with nothing selected (with
+    /// something, they move it). A stitch each, ten with Shift.
+    pub(crate) fn step_keys(&self, ctx: &egui::Context) -> Option<isize> {
+        if self.ed.design.stitch_count() == 0 {
+            return None;
+        }
+        let theirs = has_keys(ctx)
+            || (!ctx.egui_wants_keyboard_input()
+                && self.sel_indices().is_empty()
+                && self.ws.path_edit.selected.is_empty());
+        if !theirs {
+            return None;
+        }
+        ctx.input(|i| {
+            let m = i.modifiers;
+            if m.command || m.alt {
+                return None;
+            }
+            let n = if m.shift { 10 } else { 1 };
+            let held = |k| i.key_down(k) || i.key_pressed(k);
+            match (held(egui::Key::ArrowLeft), held(egui::Key::ArrowRight)) {
+                (true, false) => Some(-n),
+                (false, true) => Some(n),
+                _ => None,
+            }
+        })
+    }
+
     /// Move the needle to where the next stop begins (where the machine
     /// stops for it), or back to where this one or the last one began. Past
     /// the last stop it's the whole design.
@@ -203,8 +311,12 @@ impl Studio {
             self.playing = false;
             self.player = (to < total).then_some(to);
         }
-        // With the keyboard's focus, the arrows move it a stitch (ten with
-        // Shift), Home and End to either end: as a slider's do.
+        // (A press gives it the keyboard, as a slider's does.)
+        if enabled && resp.is_pointer_button_down_on() && !resp.has_focus() {
+            resp.request_focus();
+        }
+        // With the keyboard's focus, the arrows step it a stitch (ten with
+        // Shift: see `step_keys`), Home and End go to either end.
         if enabled && resp.has_focus() {
             ui.memory_mut(|m| {
                 m.set_focus_lock_filter(
@@ -215,14 +327,8 @@ impl Studio {
                     },
                 )
             });
-            let at = self.player.unwrap_or(total).min(total);
             let to = ui.input(|i| {
-                let step = if i.modifiers.shift { 10 } else { 1 };
-                if i.key_pressed(egui::Key::ArrowLeft) {
-                    Some(at.saturating_sub(step))
-                } else if i.key_pressed(egui::Key::ArrowRight) {
-                    Some((at + step).min(total))
-                } else if i.key_pressed(egui::Key::Home) {
+                if i.key_pressed(egui::Key::Home) {
                     Some(0)
                 } else if i.key_pressed(egui::Key::End) {
                     Some(total)
@@ -590,6 +696,98 @@ mod tests {
         assert_eq!(h.state().player, None);
         // (The bar's keys, not the selection's: nothing was moved.)
         assert_eq!(format!("{:?}", h.state().ed.doc.shapes[0].geometry), at);
+    }
+
+    #[test]
+    fn the_needle_steps_a_stitch_at_a_time() {
+        let mut h = studio();
+        let total = h.state().ed.design.stitch_count();
+        // From the whole design, on is from the first stitch…
+        h.state_mut().step_stitch(1);
+        assert_eq!(h.state().player, Some(1));
+        h.state_mut().step_stitch(-5);
+        assert_eq!(h.state().player, Some(0));
+        // …and back from the last.
+        h.state_mut().player = None;
+        h.state_mut().step_stitch(-1);
+        assert_eq!(h.state().player, Some(total - 1));
+        // Past the last, it's the whole design again.
+        h.state_mut().step_stitch(10);
+        assert_eq!(h.state().player, None);
+        // Playing, a step pauses it.
+        h.state_mut().toggle_play();
+        h.state_mut().step_stitch(1);
+        assert!(!h.state().playing);
+    }
+
+    #[test]
+    fn the_arrows_step_on_the_canvas_with_nothing_selected() {
+        use eframe::egui::{Key, Modifiers};
+        let mut h = studio();
+        h.state_mut().set_selection(&[]);
+        h.run_steps(2);
+        h.key_press(Key::ArrowRight);
+        h.run_steps(2);
+        assert_eq!(h.state().player, Some(1));
+        h.key_press_modifiers(Modifiers::SHIFT, Key::ArrowRight);
+        h.run_steps(2);
+        assert_eq!(h.state().player, Some(11));
+        h.key_press(Key::ArrowLeft);
+        h.run_steps(2);
+        assert_eq!(h.state().player, Some(10));
+        // With something selected, they're its: it's moved, not stepped.
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(2);
+        let at = format!("{:?}", h.state().ed.doc.shapes[0].geometry);
+        h.key_press(Key::ArrowRight);
+        h.run_steps(2);
+        assert_eq!(h.state().player, Some(10));
+        assert_ne!(format!("{:?}", h.state().ed.doc.shapes[0].geometry), at);
+    }
+
+    #[test]
+    fn a_held_step_waits_then_keeps_stepping() {
+        let mut h = studio();
+        let ctx = h.ctx.clone();
+        let s = h.state_mut();
+        s.hold_step(&ctx, Some(1));
+        assert_eq!(s.player, Some(1), "a step at once");
+        s.hold_step(&ctx, Some(1));
+        assert_eq!(s.player, Some(1), "then a wait");
+        // (As if the wait were over.)
+        s.step_hold = s.step_hold.map(|(by, _)| (by, f64::MIN));
+        s.hold_step(&ctx, Some(1));
+        assert_eq!(s.player, Some(2));
+        s.hold_step(&ctx, None);
+        assert_eq!(s.step_hold, None, "let go");
+    }
+
+    #[test]
+    fn a_design_that_doesnt_say_plays_at_its_machines_speed() {
+        let mut h = studio();
+        let s = h.state_mut();
+        s.ed.doc.settings.spm = None;
+        s.ed.doc.settings.machine = Some("brother-stellaire-xj1".into());
+        assert_eq!(s.spm(), 1050.0);
+        s.ed.doc.settings.machine = None;
+        assert_eq!(s.spm(), zigzag::document::DEFAULT_SPM);
+        s.ed.doc.settings.spm = Some(500.0);
+        assert_eq!(s.spm(), 500.0);
+    }
+
+    #[test]
+    fn playback_at_1x_is_the_machines_speed() {
+        let mut h = studio();
+        h.state_mut().ed.doc.settings.spm = Some(600.0);
+        h.state_mut().speed = 1.0;
+        h.state_mut().toggle_play();
+        h.state_mut().player = Some(0);
+        // Ten stitches a second: a tenth of a second sews one.
+        for _ in 0..10 {
+            h.step();
+        }
+        let p = h.state().player.unwrap();
+        assert!((1..=10).contains(&p), "{p} stitches in ten frames");
     }
 
     #[test]

@@ -2,6 +2,9 @@
 //! status bar with the stitch player.
 
 use crate::app::{SPM, Studio, Tool};
+
+/// The stitch-out's playback speeds, times as fast as the machine sews.
+pub(crate) const PLAY_SPEEDS: [f32; 10] = [0.1, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0];
 use crate::commands::{Action, TOOLS};
 use crate::icons::Icon;
 use crate::theme::{caption, icon_button, pal_ui};
@@ -559,17 +562,40 @@ impl Studio {
             let pos = self.player.unwrap_or(total).min(total);
             ui.spacing_mut().item_spacing.x = 2.0;
             ui.add_enabled_ui(pos > 0, |ui| {
-                if crate::theme::icon_control(ui, Icon::ChevronLeft, tr("Previous Stop"), false, 20.0)
+                if crate::theme::icon_control(ui, Icon::StepBack, tr("Previous Stop"), false, 20.0)
                     .on_hover_text(tr("Back to where this stop began (,)"))
                     .clicked()
                 {
                     self.jump_stop(false);
                 }
             });
-            self.stitch_bar(ui, 220.0);
+            // A stitch at a time, either side of the bar: held, it keeps
+            // stepping (see `hold_step`). From the whole design, back is
+            // from the last stitch and on from the first.
+            let mut step_button = |ui: &mut egui::Ui, icon, label, help, by: isize| {
+                ui.add_enabled_ui(total > 0, |ui| {
+                    let r = crate::theme::icon_control(ui, icon, label, false, 20.0)
+                        .on_hover_text(help);
+                    if r.is_pointer_button_down_on() {
+                        self.step_button = Some(if ui.input(|i| i.modifiers.shift) { by * 10 } else { by });
+                    }
+                });
+            };
+            step_button(ui, Icon::ChevronLeft, tr("Previous Stitch"), tr("A stitch back, or ten with Shift: hold to keep going (←)"), -1);
+            self.stitch_bar(ui, 176.0);
+            let mut step_button = |ui: &mut egui::Ui, icon, label, help, by: isize| {
+                ui.add_enabled_ui(total > 0, |ui| {
+                    let r = crate::theme::icon_control(ui, icon, label, false, 20.0)
+                        .on_hover_text(help);
+                    if r.is_pointer_button_down_on() {
+                        self.step_button = Some(if ui.input(|i| i.modifiers.shift) { by * 10 } else { by });
+                    }
+                });
+            };
+            step_button(ui, Icon::ChevronRight, tr("Next Stitch"), tr("A stitch on, or ten with Shift: hold to keep going (→)"), 1);
             let pos = self.player.unwrap_or(total).min(total);
             ui.add_enabled_ui(pos < total, |ui| {
-                if crate::theme::icon_control(ui, Icon::ChevronRight, tr("Next Stop"), false, 20.0)
+                if crate::theme::icon_control(ui, Icon::StepForward, tr("Next Stop"), false, 20.0)
                     .on_hover_text(tr("On to where this stop ends, where the machine stops (.)"))
                     .clicked()
                 {
@@ -597,23 +623,21 @@ impl Studio {
                     ui.label(count(pos.min(total)));
                 },
             );
+
+            // Times the machine's own speed: 1× is as fast as it sews.
             egui::ComboBox::from_id_salt("speed")
-                .selected_text(
-                    egui::RichText::new(format!("{}×", (self.speed / 400.0).max(0.25))).size(11.0),
-                )
+                .selected_text(egui::RichText::new(format!("{}×", self.speed)).size(11.0))
                 .width(52.0)
                 .show_ui(ui, |ui| {
-                    for (v, l) in [
-                        (100.0, "0.25×"),
-                        (400.0, "1×"),
-                        (1600.0, "4×"),
-                        (6400.0, "16×"),
-                    ] {
-                        ui.selectable_value(&mut self.speed, v, l);
+                    for v in PLAY_SPEEDS {
+                        ui.selectable_value(&mut self.speed, v, format!("{v}×"));
                     }
                 })
                 .response
-                .on_hover_text(tr("Playback speed"));
+                .on_hover_text(tr!(
+                    "Playback speed: 1× is as fast as the machine sews ({spm} spm)",
+                    spm = format!("{:.0}", self.spm())
+                ));
             ui.add_space(8.0);
             use crate::canvas::StitchView;
             let mut shown = self.view_shown();

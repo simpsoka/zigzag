@@ -5129,12 +5129,28 @@ msgid "Back to where this stop began (,)"
 msgstr "このストップの始めに戻る (,)"
 
 #: src/studio/chrome.rs
+msgid "Previous Stitch"
+msgstr "前のステッチ"
+
+#: src/studio/chrome.rs
+msgid "A stitch back, or ten with Shift: hold to keep going (←)"
+msgstr "1ステッチ戻る（Shiftで10）：押し続けると連続 (←)"
+
+#: src/studio/chrome.rs
+msgid "Next Stitch"
+msgstr "次のステッチ"
+
+#: src/studio/chrome.rs
+msgid "A stitch on, or ten with Shift: hold to keep going (→)"
+msgstr "1ステッチ進む（Shiftで10）：押し続けると連続 (→)"
+
+#: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "このストップの終わり、ミシンが止まる所へ進む (.)"
 
-#: src/studio/chrome.rs src/studio/rehearse.rs
-msgid "Playback speed"
-msgstr "再生速度"
+#: src/studio/chrome.rs
+msgid "Playback speed: 1× is as fast as the machine sews ({spm} spm)"
+msgstr "再生速度：1× はミシンの縫い速度です（{spm} spm）"
 
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
@@ -8946,6 +8962,10 @@ msgstr "一部が枠の外にあります：中に移動するか、「中央」
 msgid "Disconnect"
 msgstr "接続解除"
 
+#: src/studio/rehearse.rs
+msgid "Playback speed"
+msgstr "再生速度"
+
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Connect to a Simulated Machine"
 msgstr "シミュレーションのミシンに接続"
@@ -9404,6 +9424,18 @@ msgstr "最小針目"
 #: src/studio/settings.rs
 msgid "No stitch shorter than this, for machines that drop short stitches. Fill rows closer together than this are sewn every second row and then the rows between, and other short stitches are merged into their neighbours."
 msgstr "短い針目を飛ばすミシン用に、これより短い針目を作りません。これより間隔の狭いタタミの列は 1 列おきに縫ってから間の列を縫い、その他の短い針目は隣の針目にまとめます。"
+
+#: src/studio/settings.rs
+msgid "Speed"
+msgstr "速度"
+
+#: src/studio/settings.rs
+msgid "How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."
+msgstr "このミシンの縫い速度（1分あたりのステッチ数）。1× ではこの速度で再生されます。"
+
+#: src/studio/settings.rs
+msgid "{spm} spm"
+msgstr "{spm} spm"
 
 #: src/studio/settings.rs
 msgid "The Skitch uses its own lock stitches."

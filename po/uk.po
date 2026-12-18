@@ -5469,12 +5469,28 @@ msgid "Back to where this stop began (,)"
 msgstr "Назад до початку цього етапу (,)"
 
 #: src/studio/chrome.rs
+msgid "Previous Stitch"
+msgstr "Попередній стібок"
+
+#: src/studio/chrome.rs
+msgid "A stitch back, or ten with Shift: hold to keep going (←)"
+msgstr "На стібок назад, або на десять із Shift: утримуйте, щоб продовжувати (←)"
+
+#: src/studio/chrome.rs
+msgid "Next Stitch"
+msgstr "Наступний стібок"
+
+#: src/studio/chrome.rs
+msgid "A stitch on, or ten with Shift: hold to keep going (→)"
+msgstr "На стібок уперед, або на десять із Shift: утримуйте, щоб продовжувати (→)"
+
+#: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "Перейти до кінця поточного етапу вишивання, до зупинки машини (.)"
 
-#: src/studio/chrome.rs src/studio/rehearse.rs
-msgid "Playback speed"
-msgstr "Швидкість симуляції"
+#: src/studio/chrome.rs
+msgid "Playback speed: 1× is as fast as the machine sews ({spm} spm)"
+msgstr "Швидкість відтворення: 1× — це швидкість вишивання машини ({spm} ст/хв)"
 
 #, python-brace-format
 #: src/studio/chrome.rs
@@ -9546,6 +9562,10 @@ msgstr "Дизайн частково виходить за межі п’яле
 msgid "Disconnect"
 msgstr "Від’єднати"
 
+#: src/studio/rehearse.rs
+msgid "Playback speed"
+msgstr "Швидкість симуляції"
+
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Connect to a Simulated Machine"
 msgstr "Підключитися до віртуальної машини"
@@ -10047,6 +10067,18 @@ msgstr "Мінімальна довжина стібка"
 #: src/studio/settings.rs
 msgid "No stitch shorter than this, for machines that drop short stitches. Fill rows closer together than this are sewn every second row and then the rows between, and other short stitches are merged into their neighbours."
 msgstr "Мінімальна довжина стібка для машин, які пропускають короткі стібки. Якщо рядки заповнення розташовані ближче, спочатку вишивається кожен другий рядок, а потім проміжні. Інші короткі стібки об’єднуються із сусідніми."
+
+#: src/studio/settings.rs
+msgid "Speed"
+msgstr "Швидкість"
+
+#: src/studio/settings.rs
+msgid "How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."
+msgstr "Як швидко вишиває ця машина, у стібках за хвилину. На 1× вишивка відтворюється з цією швидкістю."
+
+#: src/studio/settings.rs
+msgid "{spm} spm"
+msgstr "{spm} ст/хв"
 
 #: src/studio/settings.rs
 msgid "The Skitch uses its own lock stitches."

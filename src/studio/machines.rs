@@ -560,6 +560,20 @@ fn by_brand_and_model<T>(entries: Vec<(String, String, T)>) -> Vec<(String, Vec<
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_machine_of_yours_kept_before_speeds_takes_its_models() {
+        let path = std::env::temp_dir().join(format!("zz-machines-spm-{}.json", std::process::id()));
+        let json = serde_json::json!({ "machines": [
+            { "id": "my-xj1", "name": "My XJ1", "hoops": ["100x100"], "based_on": "brother-stellaire-xj1" },
+            { "id": "my-own", "name": "Mine", "hoops": ["100x100"] },
+        ] });
+        std::fs::write(&path, json.to_string()).unwrap();
+        let m = zigzag::editor::machines::Machines::load_from(Some(path.clone()));
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(m.find("my-xj1").and_then(|p| p.spm), Some(1050.0));
+        assert_eq!(m.find("my-own").and_then(|p| p.spm), None);
+    }
+
     use super::*;
     use eframe::egui::Vec2;
 

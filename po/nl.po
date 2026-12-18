@@ -5195,12 +5195,28 @@ msgid "Back to where this stop began (,)"
 msgstr "Terug naar het begin van deze stop (,)"
 
 #: src/studio/chrome.rs
+msgid "Previous Stitch"
+msgstr "Vorige steek"
+
+#: src/studio/chrome.rs
+msgid "A stitch back, or ten with Shift: hold to keep going (←)"
+msgstr "Een steek terug, of tien met Shift: ingedrukt houden om door te gaan (←)"
+
+#: src/studio/chrome.rs
+msgid "Next Stitch"
+msgstr "Volgende steek"
+
+#: src/studio/chrome.rs
+msgid "A stitch on, or ten with Shift: hold to keep going (→)"
+msgstr "Een steek verder, of tien met Shift: ingedrukt houden om door te gaan (→)"
+
+#: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "Door naar het einde van deze stop, waar de machine stopt (.)"
 
-#: src/studio/chrome.rs src/studio/rehearse.rs
-msgid "Playback speed"
-msgstr "Afspeelsnelheid"
+#: src/studio/chrome.rs
+msgid "Playback speed: 1× is as fast as the machine sews ({spm} spm)"
+msgstr "Afspeelsnelheid: 1× is zo snel als de machine borduurt ({spm} spm)"
 
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
@@ -9059,6 +9075,10 @@ msgstr "Een deel ervan valt buiten het raam: verplaats het naar binnen, of kies 
 msgid "Disconnect"
 msgstr "Verbreek verbinding"
 
+#: src/studio/rehearse.rs
+msgid "Playback speed"
+msgstr "Afspeelsnelheid"
+
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Connect to a Simulated Machine"
 msgstr "Verbind met een gesimuleerde machine"
@@ -9524,6 +9544,18 @@ msgstr "Min. steek"
 #: src/studio/settings.rs
 msgid "No stitch shorter than this, for machines that drop short stitches. Fill rows closer together than this are sewn every second row and then the rows between, and other short stitches are merged into their neighbours."
 msgstr "Geen steek korter dan dit, voor machines die korte steken overslaan. Vulrijen die dichter bij elkaar liggen dan dit worden om de rij geborduurd en daarna de rijen ertussen, en andere korte steken worden samengevoegd met hun buren."
+
+#: src/studio/settings.rs
+msgid "Speed"
+msgstr "Snelheid"
+
+#: src/studio/settings.rs
+msgid "How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."
+msgstr "Hoe snel deze machine borduurt, in steken per minuut. Het uitborduren speelt op 1× met deze snelheid af."
+
+#: src/studio/settings.rs
+msgid "{spm} spm"
+msgstr "{spm} spm"
 
 #: src/studio/settings.rs
 msgid "The Skitch uses its own lock stitches."

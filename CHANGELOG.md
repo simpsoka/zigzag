@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Step through the stitch-out one stitch at a time. The **Previous
+  Stitch** and **Next Stitch** arrows beside the stitch-out bar keep
+  stepping while held (Shift: ten at a time). **Left** and **Right** do
+  the same on the canvas when nothing is selected. The stitch just sewn
+  is highlighted.
+- The stitch-out plays at your machine's own speed: 1× is real time.
+  Each machine has a **Speed** in **Settings › Machines** (stitches a
+  minute). ZigZag's machines come with their published top speed, and
+  800 is used where none is known. Playback goes from 0.1× to 64×.
+
 ## 0.1.26 — 2026-12-17
 
 - On Windows, installations made with the 0.1.26 installer can download

@@ -5129,12 +5129,28 @@ msgid "Back to where this stop began (,)"
 msgstr "이 정지의 시작으로 돌아가기 (,)"
 
 #: src/studio/chrome.rs
+msgid "Previous Stitch"
+msgstr "이전 스티치"
+
+#: src/studio/chrome.rs
+msgid "A stitch back, or ten with Shift: hold to keep going (←)"
+msgstr "한 스티치 뒤로, Shift를 누르면 열 스티치: 누르고 있으면 계속 (←)"
+
+#: src/studio/chrome.rs
+msgid "Next Stitch"
+msgstr "다음 스티치"
+
+#: src/studio/chrome.rs
+msgid "A stitch on, or ten with Shift: hold to keep going (→)"
+msgstr "한 스티치 앞으로, Shift를 누르면 열 스티치: 누르고 있으면 계속 (→)"
+
+#: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "이 정지의 끝, 기계가 멈추는 곳으로 이동 (.)"
 
-#: src/studio/chrome.rs src/studio/rehearse.rs
-msgid "Playback speed"
-msgstr "재생 속도"
+#: src/studio/chrome.rs
+msgid "Playback speed: 1× is as fast as the machine sews ({spm} spm)"
+msgstr "재생 속도: 1×는 기계의 자수 속도입니다 ({spm} spm)"
 
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
@@ -8946,6 +8962,10 @@ msgstr "일부가 자수틀 밖에 있습니다. 안으로 옮기거나 가운�
 msgid "Disconnect"
 msgstr "연결 해제"
 
+#: src/studio/rehearse.rs
+msgid "Playback speed"
+msgstr "재생 속도"
+
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Connect to a Simulated Machine"
 msgstr "시뮬레이션 자수기에 연결"
@@ -9404,6 +9424,18 @@ msgstr "최소 스티치"
 #: src/studio/settings.rs
 msgid "No stitch shorter than this, for machines that drop short stitches. Fill rows closer together than this are sewn every second row and then the rows between, and other short stitches are merged into their neighbours."
 msgstr "짧은 스티치를 빠뜨리는 자수기를 위해 이보다 짧은 스티치는 만들지 않습니다. 이보다 촘촘한 채우기 줄은 한 줄씩 건너 수놓은 뒤 사이의 줄을 수놓고, 그 밖의 짧은 스티치는 이웃 스티치와 합칩니다."
+
+#: src/studio/settings.rs
+msgid "Speed"
+msgstr "속도"
+
+#: src/studio/settings.rs
+msgid "How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."
+msgstr "이 기계가 자수하는 속도(분당 스티치 수). 1×에서 이 속도로 재생됩니다."
+
+#: src/studio/settings.rs
+msgid "{spm} spm"
+msgstr "{spm} spm"
 
 #: src/studio/settings.rs
 msgid "The Skitch uses its own lock stitches."

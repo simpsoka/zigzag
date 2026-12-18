@@ -135,8 +135,15 @@ pub struct Studio {
 
     pub(crate) player: Option<usize>,
     pub(crate) playing: bool,
+    /// How fast the stitch-out plays: times the machine's own speed
+    /// (the document's stitches a minute).
     pub(crate) speed: f32,
     pub(crate) player_acc: f32,
+    /// A step held down (by how many stitches) and when it next steps:
+    /// see `hold_step`.
+    pub(crate) step_hold: Option<(isize, f64)>,
+    /// The step button held down, if one, as the status bar last drew it.
+    pub(crate) step_button: Option<isize>,
 
     /// An Open / Save As / Export panel on screen (a sheet on macOS).
     pub(crate) file_dialog: Option<crate::file_dialog::Pending>,
@@ -849,8 +856,10 @@ impl Studio {
             renaming: None,
             player: None,
             playing: false,
-            speed: 400.0,
+            speed: 1.0,
             player_acc: 0.0,
+            step_hold: None,
+            step_button: None,
             file_dialog: None,
             export_all_writing: None,
             title: String::new(),
@@ -3013,11 +3022,15 @@ impl Studio {
     }
 
     fn tick_player(&mut self, ctx: &egui::Context) {
+        // A step button or arrow held: a stitch at a time.
+        let held = self.step_button.take().or_else(|| self.step_keys(ctx));
+        self.hold_step(ctx, held);
         if !self.playing {
             return;
         }
         let total = self.ed.design.stitch_count();
-        self.player_acc += self.speed * ctx.input(|i| i.stable_dt).min(0.1);
+        let per_second = self.speed * self.spm() as f32 / 60.0;
+        self.player_acc += per_second * ctx.input(|i| i.stable_dt).min(0.1);
         let step = self.player_acc.floor() as usize;
         self.player_acc -= step as f32;
         let p = (self.player.unwrap_or(0) + step).min(total);
@@ -3772,6 +3785,17 @@ impl Studio {
         self.task_bar(&ctx, ui.make_persistent_id("task-bar"), rect);
         if !space {
             self.paint_cursor(&ctx, &input);
+        }
+        // The stitch just sewn, while the stitch-out is stepped or played:
+        // brighter than the rest, so each step is seen.
+        if sewing.is_none()
+            && !self.shows_shapes()
+            && let Some(p) = self.player.filter(|&p| p > 0)
+            && let Some((at, Some(from))) = crate::stitch_bar::needle_point(&self.ed.design, p - 1)
+        {
+            let (a, b) = (self.ws.view.to_screen(rect, from), self.ws.view.to_screen(rect, at));
+            painter.line_segment([a, b], Stroke::new(4.0, Color32::from_rgba_unmultiplied(0, 0, 0, 140)));
+            painter.line_segment([a, b], Stroke::new(2.0, Color32::from_rgb(255, 220, 40)));
         }
         if (self.player.is_some() || sewing.is_some())
             && let Some(n) = needle

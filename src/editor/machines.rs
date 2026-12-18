@@ -74,6 +74,13 @@ impl Machines {
         };
         let (mine, taken) = mine_and_taken(&v);
         m.mine = mine;
+        // (Machines of yours kept before machines had a speed: their
+        // model's, where they're one of ZigZag's.)
+        for k in 0..m.mine.len() {
+            if m.mine[k].spm.is_none() {
+                m.mine[k].spm = m.model_of(&m.mine[k]).and_then(|b| b.spm);
+            }
+        }
         m.current = v["current"]
             .as_str()
             .filter(|id| m.find(id).is_some())
@@ -415,6 +422,7 @@ impl Machines {
 fn take_stitch_rules(m: &mut Profile, s: &Settings) {
     m.min_stitch_mm = (s.min_stitch_mm != DEFAULT_MIN_STITCH_MM).then_some(s.min_stitch_mm);
     m.lock = (s.lock != Lock::default()).then_some(s.lock);
+    m.spm = s.spm;
 }
 
 /// The standard hoops, smallest first; any other size is a custom hoop.

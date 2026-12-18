@@ -5129,12 +5129,28 @@ msgid "Back to where this stop began (,)"
 msgstr "Về đầu chặng này (,)"
 
 #: src/studio/chrome.rs
+msgid "Previous Stitch"
+msgstr "Mũi trước"
+
+#: src/studio/chrome.rs
+msgid "A stitch back, or ten with Shift: hold to keep going (←)"
+msgstr "Lùi một mũi, hoặc mười với Shift: giữ để tiếp tục (←)"
+
+#: src/studio/chrome.rs
+msgid "Next Stitch"
+msgstr "Mũi sau"
+
+#: src/studio/chrome.rs
+msgid "A stitch on, or ten with Shift: hold to keep going (→)"
+msgstr "Tiến một mũi, hoặc mười với Shift: giữ để tiếp tục (→)"
+
+#: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "Đến cuối chặng này, chỗ máy dừng (.)"
 
-#: src/studio/chrome.rs src/studio/rehearse.rs
-msgid "Playback speed"
-msgstr "Tốc độ phát"
+#: src/studio/chrome.rs
+msgid "Playback speed: 1× is as fast as the machine sews ({spm} spm)"
+msgstr "Tốc độ phát: 1× là tốc độ thêu của máy ({spm} mũi/phút)"
 
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
@@ -8946,6 +8962,10 @@ msgstr "Một phần nằm ngoài khung: dời vào trong, hoặc chọn Căn gi
 msgid "Disconnect"
 msgstr "Ngắt kết nối"
 
+#: src/studio/rehearse.rs
+msgid "Playback speed"
+msgstr "Tốc độ phát"
+
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Connect to a Simulated Machine"
 msgstr "Kết nối máy mô phỏng"
@@ -9404,6 +9424,18 @@ msgstr "Mũi tối thiểu"
 #: src/studio/settings.rs
 msgid "No stitch shorter than this, for machines that drop short stitches. Fill rows closer together than this are sewn every second row and then the rows between, and other short stitches are merged into their neighbours."
 msgstr "Không mũi nào ngắn hơn mức này, dành cho máy hay bỏ các mũi ngắn. Các hàng phủ sít hơn mức này được thêu cách hàng rồi quay lại thêu các hàng xen giữa, còn các mũi ngắn khác được gộp vào mũi bên cạnh."
+
+#: src/studio/settings.rs
+msgid "Speed"
+msgstr "Tốc độ"
+
+#: src/studio/settings.rs
+msgid "How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."
+msgstr "Máy này thêu nhanh bao nhiêu, tính bằng mũi mỗi phút. Ở 1×, hình thêu được phát với tốc độ này."
+
+#: src/studio/settings.rs
+msgid "{spm} spm"
+msgstr "{spm} mũi/phút"
 
 #: src/studio/settings.rs
 msgid "The Skitch uses its own lock stitches."

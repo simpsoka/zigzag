@@ -5195,12 +5195,28 @@ msgid "Back to where this stop began (,)"
 msgstr "Bu duruşun başına dön (,)"
 
 #: src/studio/chrome.rs
+msgid "Previous Stitch"
+msgstr "Önceki dikiş"
+
+#: src/studio/chrome.rs
+msgid "A stitch back, or ten with Shift: hold to keep going (←)"
+msgstr "Bir dikiş geri, Shift ile on: devam etmek için basılı tutun (←)"
+
+#: src/studio/chrome.rs
+msgid "Next Stitch"
+msgstr "Sonraki dikiş"
+
+#: src/studio/chrome.rs
+msgid "A stitch on, or ten with Shift: hold to keep going (→)"
+msgstr "Bir dikiş ileri, Shift ile on: devam etmek için basılı tutun (→)"
+
+#: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "Bu duruşun sonuna, makinenin durduğu yere git (.)"
 
-#: src/studio/chrome.rs src/studio/rehearse.rs
-msgid "Playback speed"
-msgstr "Oynatma hızı"
+#: src/studio/chrome.rs
+msgid "Playback speed: 1× is as fast as the machine sews ({spm} spm)"
+msgstr "Oynatma hızı: 1× makinenin dikiş hızıdır ({spm} dpd)"
 
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
@@ -9059,6 +9075,10 @@ msgstr "Bir kısmı kasnağın dışında: içeri taşıyın ya da Ortalanmış�
 msgid "Disconnect"
 msgstr "Bağlantıyı Kes"
 
+#: src/studio/rehearse.rs
+msgid "Playback speed"
+msgstr "Oynatma hızı"
+
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Connect to a Simulated Machine"
 msgstr "Benzetilmiş Makineye Bağlan"
@@ -9524,6 +9544,18 @@ msgstr "En kısa dikiş"
 #: src/studio/settings.rs
 msgid "No stitch shorter than this, for machines that drop short stitches. Fill rows closer together than this are sewn every second row and then the rows between, and other short stitches are merged into their neighbours."
 msgstr "Kısa dikişleri atlayan makineler için, bundan kısa dikiş olmaz. Bundan daha sık dolgu sıraları ikide bir dikilir, sonra aradaki sıralar dikilir; diğer kısa dikişler komşularıyla birleştirilir."
+
+#: src/studio/settings.rs
+msgid "Speed"
+msgstr "Hız"
+
+#: src/studio/settings.rs
+msgid "How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."
+msgstr "Bu makinenin dakikadaki dikiş sayısı olarak hızı. Nakış 1× hızda bu hızla oynatılır."
+
+#: src/studio/settings.rs
+msgid "{spm} spm"
+msgstr "{spm} dpd"
 
 #: src/studio/settings.rs
 msgid "The Skitch uses its own lock stitches."

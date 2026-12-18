@@ -5192,11 +5192,27 @@ msgid "Back to where this stop began (,)"
 msgstr ""
 
 #: src/studio/chrome.rs
+msgid "Previous Stitch"
+msgstr ""
+
+#: src/studio/chrome.rs
+msgid "A stitch back, or ten with Shift: hold to keep going (←)"
+msgstr ""
+
+#: src/studio/chrome.rs
+msgid "Next Stitch"
+msgstr ""
+
+#: src/studio/chrome.rs
+msgid "A stitch on, or ten with Shift: hold to keep going (→)"
+msgstr ""
+
+#: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr ""
 
-#: src/studio/chrome.rs src/studio/rehearse.rs
-msgid "Playback speed"
+#: src/studio/chrome.rs
+msgid "Playback speed: 1× is as fast as the machine sews ({spm} spm)"
 msgstr ""
 
 #: src/studio/chrome.rs
@@ -9056,6 +9072,10 @@ msgstr ""
 msgid "Disconnect"
 msgstr ""
 
+#: src/studio/rehearse.rs
+msgid "Playback speed"
+msgstr ""
+
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Connect to a Simulated Machine"
 msgstr ""
@@ -9520,6 +9540,18 @@ msgstr ""
 
 #: src/studio/settings.rs
 msgid "No stitch shorter than this, for machines that drop short stitches. Fill rows closer together than this are sewn every second row and then the rows between, and other short stitches are merged into their neighbours."
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Speed"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "How fast this machine sews, in stitches a minute. The stitch-out plays at this speed at 1×."
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "{spm} spm"
 msgstr ""
 
 #: src/studio/settings.rs
