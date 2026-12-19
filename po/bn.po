@@ -39,7 +39,7 @@ msgstr "ইমপোর্ট…"
 msgid "Import Reference Image…"
 msgstr "রেফারেন্স ছবি ইমপোর্ট…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "বন্ধ করুন"
 
@@ -163,7 +163,7 @@ msgstr "একই জায়গায় পেস্ট"
 msgid "Duplicate"
 msgstr "ডুপ্লিকেট"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "মুছুন"
 
@@ -1007,7 +1007,7 @@ msgstr "সুতা বদলের অপেক্ষায়"
 msgid "Paused"
 msgstr "বিরতিতে"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "থেমেছে"
 
@@ -2673,7 +2673,7 @@ msgstr "স্ক্রিন স্কেল"
 msgid "Stitches drawn by"
 msgstr "স্টিচ আঁকে"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "মেশিন"
 
@@ -2685,7 +2685,7 @@ msgstr "ভাষা"
 msgid "Recent"
 msgstr "সাম্প্রতিক"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "নাম"
 
@@ -3866,7 +3866,7 @@ msgstr "অ্যাকাউন্ট"
 msgid "Screen name"
 msgstr "স্ক্রিন নাম"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "বাতিল"
 
@@ -4855,7 +4855,7 @@ msgstr "পড়া যায়নি"
 msgid "Too big to be a machine file."
 msgstr "মেশিন ফাইল হওয়ার পক্ষে বেশি বড়।"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "রিফ্রেশ"
 
@@ -4899,7 +4899,7 @@ msgid_plural "{n} folders"
 msgstr[0] "{n}টি ফোল্ডার"
 msgstr[1] "{n}টি ফোল্ডার"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "{n}টি নির্বাচিত"
 
@@ -4957,7 +4957,7 @@ msgstr "‘সমস্যা’ প্যানেল কোন সীমা �
 msgid "usually {value}"
 msgstr "সাধারণত {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "কিছু বাছা হয়নি"
 
@@ -5955,7 +5955,7 @@ msgstr "এই অবজেক্টের পর"
 msgid "Layer name"
 msgstr "লেয়ারের নাম"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "যোগ করুন"
 
@@ -7340,7 +7340,7 @@ msgstr "{n}% বড়"
 msgid "Widen"
 msgstr "চওড়া করুন"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "বাদ দিন"
 
@@ -7372,7 +7372,7 @@ msgstr "{total}টির মধ্যে {n}"
 msgid "Previous"
 msgstr "আগের"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "পরের"
 
@@ -8287,7 +8287,7 @@ msgstr "স্টুডিও --no-mcp দিয়ে চালু করা �
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "এজেন্ট তবু পর্দার আড়ালে, কেউ দেখে না এমন ডকুমেন্টে কাজ করতে পারে: zigzag-studio --mcp-stdio।"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "ঠিকানা"
 
@@ -8979,7 +8979,7 @@ msgstr "খুঁজুন"
 msgid "Copy diagnostics"
 msgstr "ডায়াগনস্টিক তথ্য কপি করুন"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "যুক্ত নয়"
 
@@ -9360,6 +9360,10 @@ msgstr "সিস্টেম অনুযায়ী"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "মেশিন"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "লোকাল সংযোগ"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -10987,7 +10991,7 @@ msgstr "কী হয়েছে, বা কী বলতে চান"
 msgid "Your email, to reply to"
 msgstr "উত্তরের জন্য আপনার ইমেইল"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "ঐচ্ছিক"
 
@@ -12604,7 +12608,7 @@ msgstr "স্যাচুরেশন ও উজ্জ্বলতা"
 msgid "The file list changed. Refresh and try again."
 msgstr "ফাইলের তালিকা বদলেছে। রিফ্রেশ করে আবার চেষ্টা করুন।"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "ফাইল"
 
@@ -12612,11 +12616,11 @@ msgstr "ফাইল"
 msgid "Manage files…"
 msgstr "ফাইল পরিচালনা…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "স্টিকের ফাইল"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "অফলাইন"
 
@@ -12628,7 +12632,7 @@ msgstr "যাচাই না করা ফাইল মুছে ফেলা 
 msgid "Only the first 200 files are listed."
 msgstr "শুধু প্রথম ২০০টি ফাইল দেখানো হচ্ছে।"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "মুছুন…"
 
@@ -12636,7 +12640,7 @@ msgstr "মুছুন…"
 msgid "Delete All…"
 msgstr "সব মুছুন…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "স্টিক থেকে মুছবেন?"
 
@@ -12692,7 +12696,7 @@ msgstr "স্টিকটি আবার চালু হবে এবং ক�
 msgid "Time"
 msgstr "সময়"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "স্টিকে কোনো ফাইল নেই।"
 
@@ -12724,7 +12728,7 @@ msgstr "ZigZag Connect সম্পর্কে আরও জানুন"
 msgid "Set up ZigZag Connect"
 msgstr "ZigZag Connect সেট আপ করুন"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "ওয়াই-ফাই সেট আপ করুন"
 
@@ -12800,7 +12804,7 @@ msgstr "পেয়ারিং কোড লিখুন"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "স্টিকে “Add to ZigZag” এর নিচে দেখানো কোড ব্যবহার করুন।"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "ডিভাইস পেয়ার করুন"
 
@@ -12884,7 +12888,7 @@ msgstr "স্টিক পেয়ার করুন"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "স্টিকটি ওয়াই-ফাইয়ে যুক্ত করুন। “Add to ZigZag” এর নিচে দেখানো ছয়টি অক্ষর বা সংখ্যা লিখুন।"
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "পেয়ার করুন"
 
@@ -12892,9 +12896,153 @@ msgstr "পেয়ার করুন"
 msgid "Sign in to pair a stick and see its status."
 msgstr "স্টিক পেয়ার করতে ও তার অবস্থা দেখতে সাইন ইন করুন।"
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "অনলাইন"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "লোকাল স্টিক"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "আপনার নেটওয়ার্কের স্টিক, ঠিকানা দিয়ে সংযুক্ত হয়। অ্যাকাউন্ট লাগবে না।"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "USB সংযুক্ত"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "USB হোস্ট নেই"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "ফাইল…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "ফাইল তালিকাভুক্ত করলে ড্রাইভ কিছুক্ষণের জন্য মেশিন থেকে বিচ্ছিন্ন হয়।"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "সরান…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "স্টিক যোগ করুন"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "অ্যাক্সেস কোড"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "কোড ফাঁকা রাখলে বদলে স্টিকের বোতাম চাপুন।"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "স্টিকের বোতামটি একবার চাপুন।"
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "এটি পূর্বাবস্থায় ফেরানো যাবে না।"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "তালিকা হচ্ছে…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "শুধু কিছু ফাইল তালিকাভুক্ত হয়েছে।"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "এই স্টিক সরাবেন?"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "এটি যেমন আছে তেমনই থাকবে। ঠিকানা দিয়ে আবার যোগ করতে পারবেন।"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "লোকাল সংযোগ ব্যবহার করুন"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "লোকাল সংযোগ"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "স্টিকটি আপনার মেশিনে লাগান। এটি এখনও আপনার ওয়াই-ফাইয়ে না থাকলে ফোনে এর সেটআপ নেটওয়ার্কে যুক্ত হয়ে আপনার ২.৪ GHz নেটওয়ার্ক বেছে নিন।"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "আগে থেকেই আপনার ওয়াই-ফাইয়ে আছে? পরের ধাপে যান।"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "স্টিক খুঁজুন"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "আপনার রাউটারের ডিভাইস তালিকায় এর ঠিকানা খুঁজুন।"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "আবার চেষ্টা করুন"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "বদলে অ্যাক্সেস কোড দিন"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "লোকাল স্টিক · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "{host}-এ স্টিকে পৌঁছানো যায়নি"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "অ্যাক্সেস কোড ভুল"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "এই নাম স্টিকে আগে থেকেই আছে"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "ফাইলটি স্টিকের জন্য খুব বড়"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "স্টিক ব্যস্ত। আবার চেষ্টা করুন।"
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "স্টিকে যথেষ্ট জায়গা নেই"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "স্টিক ফাইলটি প্রত্যাখ্যান করেছে ({status})"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "স্টিক থেকে {path} মুছতে পারেনি"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "স্টিকের বোতাম সময়মতো চাপা হয়নি। আবার চেষ্টা করুন।"
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "স্টিক সাড়া দেয়নি।"
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "এই মেশিনে পাঠানোর মতো কোনো ফাইল ফরম্যাট নেই।"
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"

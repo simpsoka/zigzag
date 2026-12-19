@@ -39,7 +39,7 @@ msgstr "İçe Aktar…"
 msgid "Import Reference Image…"
 msgstr "Referans görseli içe aktar…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "Kapat"
 
@@ -163,7 +163,7 @@ msgstr "Yerine Yapıştır"
 msgid "Duplicate"
 msgstr "Çoğalt"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "Sil"
 
@@ -1007,7 +1007,7 @@ msgstr "İplik değişimi bekleniyor"
 msgid "Paused"
 msgstr "Duraklatıldı"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "Durduruldu"
 
@@ -2673,7 +2673,7 @@ msgstr "Ekran ölçeği"
 msgid "Stitches drawn by"
 msgstr "Dikişleri çizen"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "Makine"
 
@@ -2685,7 +2685,7 @@ msgstr "Dil"
 msgid "Recent"
 msgstr "Son"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "Ad"
 
@@ -3866,7 +3866,7 @@ msgstr "Hesap"
 msgid "Screen name"
 msgstr "Ekran adı"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Vazgeç"
 
@@ -4855,7 +4855,7 @@ msgstr "okunamadı"
 msgid "Too big to be a machine file."
 msgstr "Bir makine dosyası için fazla büyük."
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "Yenile"
 
@@ -4899,7 +4899,7 @@ msgid_plural "{n} folders"
 msgstr[0] "{n} klasör"
 msgstr[1] "{n} klasör"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "{n} seçili"
 
@@ -4957,7 +4957,7 @@ msgstr "Sorunlar’ın her tasarım için sınırı çektiği yer: bir sınırı
 msgid "usually {value}"
 msgstr "genelde {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "Seçilmedi"
 
@@ -5955,7 +5955,7 @@ msgstr "Bu nesneden sonra"
 msgid "Layer name"
 msgstr "Katman adı"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "Ekle"
 
@@ -7340,7 +7340,7 @@ msgstr "%{n} büyüt"
 msgid "Widen"
 msgstr "Genişlet"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "Kaldır"
 
@@ -7372,7 +7372,7 @@ msgstr "{n} / {total}"
 msgid "Previous"
 msgstr "Önceki"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "Sonraki"
 
@@ -8287,7 +8287,7 @@ msgstr "Stüdyo --no-mcp ile başlatıldı. Ajanların tuvalde çalışabilmesi 
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Ajanlar yine de arayüzsüz, kimsenin görmediği bir belgede çalışabilir: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "Adres"
 
@@ -8979,7 +8979,7 @@ msgstr "Ara"
 msgid "Copy diagnostics"
 msgstr "Tanılama bilgilerini kopyala"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "Bağlı değil"
 
@@ -9360,6 +9360,10 @@ msgstr "Sistemle Eşle"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "Makineler"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "Yerel bağlantı"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -10987,7 +10991,7 @@ msgstr "Ne oldu ya da aklınızda ne var"
 msgid "Your email, to reply to"
 msgstr "Yanıt için e-postanız"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "İsteğe bağlı"
 
@@ -12604,7 +12608,7 @@ msgstr "Doygunluk ve parlaklık"
 msgid "The file list changed. Refresh and try again."
 msgstr "Dosya listesi değişti. Yenileyip tekrar deneyin."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "Dosyalar"
 
@@ -12612,11 +12616,11 @@ msgstr "Dosyalar"
 msgid "Manage files…"
 msgstr "Dosyaları yönet…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "Bellekteki dosyalar"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "Çevrimdışı"
 
@@ -12628,7 +12632,7 @@ msgstr "Doğrulanmamış dosyalar silinemez."
 msgid "Only the first 200 files are listed."
 msgstr "Yalnızca ilk 200 dosya gösteriliyor."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "Sil…"
 
@@ -12636,7 +12640,7 @@ msgstr "Sil…"
 msgid "Delete All…"
 msgstr "Tümünü sil…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "Bellekten silinsin mi?"
 
@@ -12692,7 +12696,7 @@ msgstr "Cihaz yeniden başlatılacak ve USB bağlantısı kısa süreliğine kes
 msgid "Time"
 msgstr "Saat"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "Bellekte dosya yok."
 
@@ -12724,7 +12728,7 @@ msgstr "ZigZag Connect hakkında bilgi"
 msgid "Set up ZigZag Connect"
 msgstr "ZigZag Connect kurulumu"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "Wi-Fi kurulumu"
 
@@ -12800,7 +12804,7 @@ msgstr "Eşleştirme kodunu girin"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "Bellekte “Add to ZigZag” altında gösterilen kodu kullanın."
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "Cihazı eşleştir"
 
@@ -12884,7 +12888,7 @@ msgstr "USB belleği eşleştir"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "USB belleği Wi-Fi ağına bağlayın. “Add to ZigZag” altında görünen altı karakteri girin."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "Eşleştir"
 
@@ -12892,9 +12896,153 @@ msgstr "Eşleştir"
 msgid "Sign in to pair a stick and see its status."
 msgstr "USB belleği eşleştirmek ve durumunu görmek için oturum açın."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "Çevrimiçi"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "Yerel bellekler"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "Ağınızdaki bellekler, adresle erişilir. Hesap gerekmez."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "USB bağlı"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "USB ana bilgisayarı yok"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "Dosyalar…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "Dosyaları listelemek sürücüyü makineden kısa süreliğine ayırır."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "Kaldır…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "Bellek ekle"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "Erişim kodu"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "Kodu boş bırakırsanız bunun yerine belleğin düğmesine basarsınız."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "Bellekteki düğmeye bir kez basın."
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "Bu işlem geri alınamaz."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "Listeleniyor…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "Dosyaların yalnızca bir kısmı listelendi."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "Bu bellek kaldırılsın mı?"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "Olduğu gibi kalır. Adresiyle yeniden ekleyebilirsiniz."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "Yerel bağlantı kullan"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "Yerel bağlantı"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "Belleği makinenize takın. Henüz Wi-Fi ağınızda değilse telefonunuzdan kurulum ağına bağlanın ve 2,4 GHz ağınızı seçin."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "Zaten Wi-Fi ağınızda mı? Sonraki adıma geçin."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "Belleği bul"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "Adresini yönlendiricinizin cihaz listesinde bulun."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "Yeniden dene"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "Bunun yerine erişim kodunu girin"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "Yerel bellek · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "{host} adresindeki belleğe ulaşılamadı"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "Erişim kodu yanlış"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "Bu ad bellekte zaten var"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "Dosya belleğe sığmayacak kadar büyük"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "Bellek meşgul. Yeniden deneyin."
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "Bellekte yeterli yer yok"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "Bellek dosyayı reddetti ({status})"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "{path} bellekten silinemedi"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "Belleğin düğmesine zamanında basılmadı. Yeniden deneyin."
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "Bellek yanıt vermedi."
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "Bu makinede gönderilecek dosya biçimi yok."
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"

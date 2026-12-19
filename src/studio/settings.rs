@@ -718,6 +718,7 @@ pub enum Section {
     #[default]
     Machines,
     Connect,
+    Local,
     General,
     Checks,
     Agent,
@@ -725,9 +726,10 @@ pub enum Section {
 }
 
 impl Section {
-    pub(crate) const ALL: [Section; 6] = [
+    pub(crate) const ALL: [Section; 7] = [
         Section::Machines,
         Section::Connect,
+        Section::Local,
         Section::General,
         Section::Checks,
         Section::Agent,
@@ -744,6 +746,7 @@ impl Section {
         match self {
             Section::Machines => tr("Machines"),
             Section::Connect => "ZigZag Connect",
+            Section::Local => tr("Local Connection"),
             Section::General => tr("General"),
             Section::Checks => tr("Checks"),
             Section::Agent => tr("Agent"),
@@ -1496,6 +1499,7 @@ impl Studio {
                                     match self.settings_ui.section {
                                         Section::Machines => self.settings_machines(ui),
                                         Section::Connect => self.settings_connect(ui),
+                                        Section::Local => self.settings_local(ui),
                                         Section::General => self.settings_general(ui),
                                         Section::Checks => self.settings_checks(ui),
                                         Section::Agent => self.settings_agent(ui),

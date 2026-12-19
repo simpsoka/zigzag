@@ -3,7 +3,7 @@ use super::*;
 use crate::{account, dialog, theme};
 use egui::{Sense, Ui, pos2};
 
-const W: f32 = 404.;
+pub(in crate::wlan) const W: f32 = 404.;
 const LANDING_PAGE: &str = "https://zigzag.diy/connect-usb/";
 
 fn show_landing_page() {
@@ -471,7 +471,7 @@ fn good(p: theme::Pal) -> Color32 {
         Color32::from_rgb(14, 132, 86)
     }
 }
-fn setup_help_link(ui: &mut Ui, name: &str) -> bool {
+pub(in crate::wlan) fn setup_help_link(ui: &mut Ui, name: &str) -> bool {
     let p = pal_ui(ui);
     ui.add(egui::Label::new(RichText::new(name).size(12.5).color(p.accent)).sense(Sense::click()))
         .on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -499,6 +499,13 @@ fn setup_steps(ui: &mut Ui, page: Stage, sign_in: bool) {
         Stage::Pair => 1 + usize::from(sign_in),
         _ => return,
     };
+    progress_steps(ui, titles, current, sign_in);
+}
+
+/// The numbered steps along the top of a setup window. `three` is for a
+/// flow of three, which packs them closer.
+pub(in crate::wlan) fn progress_steps(ui: &mut Ui, titles: &[&str], current: usize, three: bool) {
+    let sign_in = three;
     let line_width = if sign_in { 20. } else { 46. };
     let p = pal_ui(ui);
     ui.horizontal(|ui| {
@@ -554,7 +561,7 @@ fn setup_steps(ui: &mut Ui, page: Stage, sign_in: bool) {
     });
 }
 /// A small outline of the physical stick. The QR symbol carries no data.
-fn stick_screen(ui: &mut Ui, wifi: bool, linked: bool) {
+pub(in crate::wlan) fn stick_screen(ui: &mut Ui, wifi: bool, linked: bool) {
     use egui::{Align2, FontId, Rect, Stroke, StrokeKind, Vec2};
     let (r, resp) = ui.allocate_exact_size(Vec2::new(50., 90.), Sense::hover());
     let paint = ui.painter();
@@ -619,7 +626,7 @@ fn stick_screen(ui: &mut Ui, wifi: bool, linked: bool) {
     }
 }
 
-fn discovery_back(ctx: &egui::Context, bar: egui::Rect) -> bool {
+pub(in crate::wlan) fn discovery_back(ctx: &egui::Context, bar: egui::Rect) -> bool {
     egui::Area::new(egui::Id::unique("discovery-back"))
         .order(egui::Order::Foreground)
         .fixed_pos(bar.left_top() + Vec2::new(5., 2.))
@@ -644,10 +651,11 @@ fn discovery_back(ctx: &egui::Context, bar: egui::Rect) -> bool {
 
 /// Use the same icon tile, line spacing, and send action as discovered destinations.
 
-fn stick_row(
+pub(in crate::wlan) fn stick_row(
     ui: &mut egui::Ui,
     first: impl FnOnce(&mut egui::Ui),
     status: &str,
+    badge: Option<(Color32, &str)>,
     width: f32,
     state: Option<&SendState>,
     tip: &str,
@@ -674,13 +682,29 @@ fn stick_row(
             ],
             ink,
         );
+        if let Some((fill, note)) = badge {
+            let tile = r.expand((MARK - MARK_ICON) * 0.5);
+            let dot = egui::Rect::from_center_size(
+                tile.right_bottom() - Vec2::splat(3.),
+                Vec2::splat(9.),
+            );
+            ui.painter().circle_filled(dot.center(), 6., ui.visuals().window_fill);
+            ui.painter().circle_filled(dot.center(), 4.5, fill);
+            let resp = ui.interact(dot.expand(2.), ui.id().with("usb-badge"), egui::Sense::hover());
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, note));
+            resp.on_hover_text(note);
+        }
         two_line_block(
             ui,
             |ui| {
                 ui.set_max_width(ui.available_width() - (width - SEND_W));
                 first(ui);
                 if !status.is_empty() {
-                    ui.label(RichText::new(status).size(11.5).color(color));
+                    let room = (ui.available_width() - SEND_W - ROW_GAP).max(0.0);
+                    ui.scope(|ui| {
+                        ui.set_max_width(room);
+                        ui.add(egui::Label::new(RichText::new(status).size(11.5).color(color)).truncate());
+                    });
                 }
             },
             |ui| {
@@ -854,6 +878,7 @@ impl Studio {
                             }
                         },
                         status,
+                        None,
                         width,
                         (!connecting).then_some(&state),
                         if active { "" } else { &d.name },

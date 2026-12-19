@@ -241,7 +241,7 @@ impl Transfer {
             )?,
         };
         let mut files = vec![(self.format, bytes)];
-        if matches!(self.dest, Dest::Drive(_) | Dest::Stick(_)) {
+        if matches!(self.dest, Dest::Drive(_) | Dest::Stick(_) | Dest::Local(_)) {
             files.extend(zigzag::formats::companions(&design, self.format));
         }
         Ok(files)
@@ -323,7 +323,7 @@ impl Transfer {
                         .map_err(|e| format!("{e:#}"));
                 }
             }
-            Dest::Stick(_) => unreachable!("Connect uses single-file receipts"),
+            Dest::Stick(_) | Dest::Local(_) => unreachable!("Connect uses single-file receipts"),
             Dest::Wifi(host) => {
                 // The Wi-Fi protocol accepts a single design per request.
                 // Finish its receipt before the next upload starts.

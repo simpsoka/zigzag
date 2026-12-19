@@ -6,6 +6,8 @@
 
 **First milestone** — Send the same design to two sticks from one account. The first gets a PES file at the drive root. The second gets a JEF file in `EMB/Embf/`. One stick can be offline. Closing and reopening ZigZag preserves both assignments and both transfer results.
 
+No account? A stick on your own network works without one: see [Local sticks](local-stick.md).
+
 ## Connect a stick in Studio
 
 1. Choose your machine in the **Document** panel before pairing. Click the machine icon in the status bar, then **Use ZigZag Connect** beside **Instructions**.

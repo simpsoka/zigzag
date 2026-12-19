@@ -39,7 +39,7 @@ msgstr "가져오기…"
 msgid "Import Reference Image…"
 msgstr "참조 이미지 가져오기…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "닫기"
 
@@ -163,7 +163,7 @@ msgstr "제자리에 붙여넣기"
 msgid "Duplicate"
 msgstr "복제"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "삭제"
 
@@ -1007,7 +1007,7 @@ msgstr "실 교체 대기 중"
 msgid "Paused"
 msgstr "일시 정지됨"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "정지됨"
 
@@ -2662,7 +2662,7 @@ msgstr "화면 배율"
 msgid "Stitches drawn by"
 msgstr "스티치 렌더링"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "자수기"
 
@@ -2674,7 +2674,7 @@ msgstr "언어"
 msgid "Recent"
 msgstr "최근"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "이름"
 
@@ -3817,7 +3817,7 @@ msgstr "계정"
 msgid "Screen name"
 msgstr "표시 이름"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "취소"
 
@@ -4794,7 +4794,7 @@ msgstr "읽을 수 없습니다"
 msgid "Too big to be a machine file."
 msgstr "자수기 파일이라기엔 너무 큽니다."
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "새로 고침"
 
@@ -4836,7 +4836,7 @@ msgid "{n} folder"
 msgid_plural "{n} folders"
 msgstr[0] "폴더 {n}개"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "{n}개 선택됨"
 
@@ -4891,7 +4891,7 @@ msgstr "모든 디자인에서 문제가 선을 긋는 기준입니다. 제한�
 msgid "usually {value}"
 msgstr "보통 {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "선택 안 함"
 
@@ -5881,7 +5881,7 @@ msgstr "이 오브젝트 뒤"
 msgid "Layer name"
 msgstr "레이어 이름"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "추가"
 
@@ -7256,7 +7256,7 @@ msgstr "{n}% 크게"
 msgid "Widen"
 msgstr "넓히기"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "제거"
 
@@ -7288,7 +7288,7 @@ msgstr "{n} / {total}"
 msgid "Previous"
 msgstr "이전"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "다음"
 
@@ -8189,7 +8189,7 @@ msgstr "스튜디오가 --no-mcp로 시작되었습니다. 에이전트가 캔�
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "에이전트는 화면 없이 보이지 않는 문서에서도 작업할 수 있습니다: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "주소"
 
@@ -8866,7 +8866,7 @@ msgstr "검색"
 msgid "Copy diagnostics"
 msgstr "진단 정보 복사"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "연결 안 됨"
 
@@ -9240,6 +9240,10 @@ msgstr "시스템 설정에 맞춤"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "자수기"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "로컬 연결"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -10861,7 +10865,7 @@ msgstr "무슨 일이 있었는지, 또는 하고 싶은 말"
 msgid "Your email, to reply to"
 msgstr "답장받을 이메일"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "선택 사항"
 
@@ -12467,7 +12471,7 @@ msgstr "채도 및 밝기"
 msgid "The file list changed. Refresh and try again."
 msgstr "파일 목록이 변경되었습니다. 새로 고친 후 다시 시도하세요."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "파일"
 
@@ -12475,11 +12479,11 @@ msgstr "파일"
 msgid "Manage files…"
 msgstr "파일 관리…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "스틱의 파일"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "오프라인"
 
@@ -12491,7 +12495,7 @@ msgstr "확인되지 않은 파일은 삭제할 수 없습니다."
 msgid "Only the first 200 files are listed."
 msgstr "처음 200개 파일만 표시됩니다."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "삭제…"
 
@@ -12499,7 +12503,7 @@ msgstr "삭제…"
 msgid "Delete All…"
 msgstr "모두 삭제…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "스틱에서 삭제할까요?"
 
@@ -12555,7 +12559,7 @@ msgstr "스틱이 다시 시작되며 USB 연결이 잠시 끊깁니다. 스틱�
 msgid "Time"
 msgstr "시간"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "스틱에 파일이 없습니다."
 
@@ -12587,7 +12591,7 @@ msgstr "ZigZag Connect 자세히 알아보기"
 msgid "Set up ZigZag Connect"
 msgstr "ZigZag Connect 설정"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "Wi-Fi 설정"
 
@@ -12663,7 +12667,7 @@ msgstr "페어링 코드 입력"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "USB 메모리의 “Add to ZigZag” 아래에 표시된 코드를 사용하세요."
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "기기 페어링"
 
@@ -12747,7 +12751,7 @@ msgstr "USB 메모리 페어링"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "USB 메모리를 Wi-Fi에 연결하고 “Add to ZigZag” 아래에 표시된 여섯 글자를 입력하세요."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "페어링"
 
@@ -12755,9 +12759,153 @@ msgstr "페어링"
 msgid "Sign in to pair a stick and see its status."
 msgstr "로그인하여 USB 메모리를 페어링하고 상태를 확인하세요."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "온라인"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "로컬 스틱"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "네트워크에 있는 스틱에 주소로 연결합니다. 계정이 필요 없습니다."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "USB 연결됨"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "USB 호스트 없음"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "파일…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "파일을 나열하는 동안 드라이브가 잠시 자수기에서 분리됩니다."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "제거…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "스틱 추가"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "액세스 코드"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "코드를 비워 두면 대신 스틱의 버튼을 눌러 연결합니다."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "스틱의 버튼을 한 번 누르세요."
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "이 작업은 되돌릴 수 없습니다."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "불러오는 중…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "일부 파일만 표시됩니다."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "이 스틱을 제거할까요?"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "스틱은 그대로 유지됩니다. 주소로 다시 추가할 수 있습니다."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "로컬 연결 사용"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "로컬 연결"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "스틱을 자수기에 꽂으세요. 아직 Wi-Fi에 연결되지 않았다면 휴대폰으로 스틱의 설정 네트워크에 접속한 뒤 2.4 GHz 네트워크를 선택하세요."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "이미 Wi-Fi에 연결되어 있나요? 다음 단계로 진행하세요."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "스틱 찾기"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "공유기의 기기 목록에서 스틱의 주소를 찾으세요."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "다시 시도"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "대신 액세스 코드 입력"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "로컬 스틱 · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "{host}의 스틱에 연결할 수 없습니다"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "액세스 코드가 올바르지 않습니다"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "스틱에 같은 이름이 이미 있습니다"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "파일이 스틱에 넣기에는 너무 큽니다"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "스틱이 사용 중입니다. 다시 시도하세요."
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "스틱의 공간이 부족합니다"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "스틱이 파일을 거부했습니다({status})"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "스틱에서 {path}을(를) 삭제할 수 없습니다"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "스틱의 버튼이 제때 눌리지 않았습니다. 다시 시도하세요."
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "스틱이 응답하지 않았습니다."
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "이 자수기에는 보낼 수 있는 파일 형식이 없습니다."
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"

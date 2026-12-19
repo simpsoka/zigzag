@@ -39,7 +39,7 @@ msgstr "Importar…"
 msgid "Import Reference Image…"
 msgstr "Importar imagen de referencia…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "Cerrar"
 
@@ -163,7 +163,7 @@ msgstr "Pegar en su lugar"
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1007,7 +1007,7 @@ msgstr "Esperando un cambio de hilo"
 msgid "Paused"
 msgstr "En pausa"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "Detenida"
 
@@ -2673,7 +2673,7 @@ msgstr "Escala de pantalla"
 msgid "Stitches drawn by"
 msgstr "Puntadas dibujadas por"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "Máquina"
 
@@ -2685,7 +2685,7 @@ msgstr "Idioma"
 msgid "Recent"
 msgstr "Recientes"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "Nombre"
 
@@ -3866,7 +3866,7 @@ msgstr "Cuenta"
 msgid "Screen name"
 msgstr "Nombre público"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -4855,7 +4855,7 @@ msgstr "no se pudo leer"
 msgid "Too big to be a machine file."
 msgstr "Demasiado grande para ser un archivo de máquina."
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "Actualizar"
 
@@ -4899,7 +4899,7 @@ msgid_plural "{n} folders"
 msgstr[0] "{n} carpeta"
 msgstr[1] "{n} carpetas"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "Selección ({n})"
 
@@ -4957,7 +4957,7 @@ msgstr "Dónde marca el límite Problemas, para cada diseño: lo que pasa de un 
 msgid "usually {value}"
 msgstr "normalmente {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "Ninguna elegida"
 
@@ -5955,7 +5955,7 @@ msgstr "Después de este objeto"
 msgid "Layer name"
 msgstr "Nombre de capa"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "Añadir"
 
@@ -7340,7 +7340,7 @@ msgstr "{n} % más grande"
 msgid "Widen"
 msgstr "Ensanchar"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "Quitar"
 
@@ -7372,7 +7372,7 @@ msgstr "{n} de {total}"
 msgid "Previous"
 msgstr "Anterior"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "Siguiente"
 
@@ -8287,7 +8287,7 @@ msgstr "El estudio se inició con --no-mcp. Inícialo sin esa opción para que l
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Los agentes pueden seguir trabajando sin interfaz, en un documento que nadie ve: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "Dirección"
 
@@ -8979,7 +8979,7 @@ msgstr "Buscar"
 msgid "Copy diagnostics"
 msgstr "Copiar diagnóstico"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "Sin conexión"
 
@@ -9360,6 +9360,10 @@ msgstr "Como el sistema"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "Máquinas"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "Conexión local"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -10987,7 +10991,7 @@ msgstr "Qué ha pasado, o qué tienes en mente"
 msgid "Your email, to reply to"
 msgstr "Tu correo, para responderte"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "Opcional"
 
@@ -12604,7 +12608,7 @@ msgstr "Saturación y brillo"
 msgid "The file list changed. Refresh and try again."
 msgstr "La lista de archivos ha cambiado. Actualízala e inténtalo de nuevo."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "Archivos"
 
@@ -12612,11 +12616,11 @@ msgstr "Archivos"
 msgid "Manage files…"
 msgstr "Gestionar archivos…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "Archivos en la memoria USB"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "Sin conexión"
 
@@ -12628,7 +12632,7 @@ msgstr "No se pueden eliminar los archivos sin verificar."
 msgid "Only the first 200 files are listed."
 msgstr "Solo se muestran los primeros 200 archivos."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "Eliminar…"
 
@@ -12636,7 +12640,7 @@ msgstr "Eliminar…"
 msgid "Delete All…"
 msgstr "Eliminar todo…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "¿Eliminar de la memoria USB?"
 
@@ -12692,7 +12696,7 @@ msgstr "El dispositivo se reiniciará y perderá brevemente la conexión USB. D�
 msgid "Time"
 msgstr "Hora"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "No hay archivos en la memoria USB."
 
@@ -12724,7 +12728,7 @@ msgstr "Más información sobre ZigZag Connect"
 msgid "Set up ZigZag Connect"
 msgstr "Configurar ZigZag Connect"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "Configurar Wi-Fi"
 
@@ -12800,7 +12804,7 @@ msgstr "Introduce el código de vinculación"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "Usa el código que aparece en la memoria bajo «Add to ZigZag»."
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "Vincular dispositivo"
 
@@ -12884,7 +12888,7 @@ msgstr "Vincular una memoria USB"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "Conecta la memoria USB a la red Wi-Fi. Introduce los seis caracteres que aparecen bajo «Add to ZigZag»."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "Vincular"
 
@@ -12892,9 +12896,153 @@ msgstr "Vincular"
 msgid "Sign in to pair a stick and see its status."
 msgstr "Inicia sesión para vincular una memoria USB y ver su estado."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "En línea"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "Memorias locales"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "Memorias en tu red, a las que se accede por dirección. No hace falta cuenta."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "USB conectado"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "Sin host USB"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "Archivos…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "Al listar los archivos, la unidad se desconecta brevemente de la máquina."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "Quitar…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "Añadir una memoria"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "Código de acceso"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "Deja el código vacío para pulsar el botón de la memoria en su lugar."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "Pulsa una vez el botón de la memoria."
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "Esto no se puede deshacer."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "Listando…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "Solo se muestran algunos de los archivos."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "¿Quitar esta memoria?"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "Se queda como está. Puedes volver a añadirla con su dirección."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "Usar una conexión local"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "Conexión local"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "Conecta la memoria a tu máquina. Si aún no está en tu Wi-Fi, conéctate desde el móvil a su red de configuración y elige tu red de 2,4 GHz."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "¿Ya está en tu Wi-Fi? Pasa al siguiente paso."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "Buscar la memoria"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "Busca su dirección en la lista de dispositivos de tu router."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "Reintentar"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "Introducir el código de acceso"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "Memoria local · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "No se pudo conectar con la memoria en {host}"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "Código de acceso incorrecto"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "El nombre ya existe en la memoria"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "Archivo demasiado grande para la memoria"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "La memoria está ocupada. Inténtalo de nuevo."
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "No hay espacio suficiente en la memoria"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "La memoria rechazó el archivo ({status})"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "No se pudo eliminar {path} de la memoria"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "El botón de la memoria no se pulsó a tiempo. Inténtalo de nuevo."
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "La memoria no respondió."
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "Esta máquina no tiene ningún formato de archivo para enviar."
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"

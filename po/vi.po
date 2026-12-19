@@ -39,7 +39,7 @@ msgstr "Nhập…"
 msgid "Import Reference Image…"
 msgstr "Nhập ảnh tham chiếu…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "Đóng"
 
@@ -163,7 +163,7 @@ msgstr "Dán đúng vị trí"
 msgid "Duplicate"
 msgstr "Nhân bản"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "Xóa"
 
@@ -1007,7 +1007,7 @@ msgstr "Đang chờ thay chỉ"
 msgid "Paused"
 msgstr "Tạm dừng"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "Đã dừng"
 
@@ -2662,7 +2662,7 @@ msgstr "Tỉ lệ màn hình"
 msgid "Stitches drawn by"
 msgstr "Vẽ mũi bằng"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "Máy"
 
@@ -2674,7 +2674,7 @@ msgstr "Ngôn ngữ"
 msgid "Recent"
 msgstr "Gần đây"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "Tên"
 
@@ -3817,7 +3817,7 @@ msgstr "Tài khoản"
 msgid "Screen name"
 msgstr "Tên hiển thị"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -4794,7 +4794,7 @@ msgstr "không đọc được"
 msgid "Too big to be a machine file."
 msgstr "Quá lớn, không phải file máy."
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "Làm mới"
 
@@ -4836,7 +4836,7 @@ msgid "{n} folder"
 msgid_plural "{n} folders"
 msgstr[0] "{n} thư mục"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "Đã chọn {n}"
 
@@ -4891,7 +4891,7 @@ msgstr "Mức mà bảng Lỗi dùng để báo, cho mọi mẫu: cái gì vư�
 msgid "usually {value}"
 msgstr "thường là {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "Chưa chọn"
 
@@ -5881,7 +5881,7 @@ msgstr "Sau đối tượng này"
 msgid "Layer name"
 msgstr "Tên lớp"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "Thêm"
 
@@ -7256,7 +7256,7 @@ msgstr "Lớn hơn {n}%"
 msgid "Widen"
 msgstr "Nới rộng"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "Bỏ"
 
@@ -7288,7 +7288,7 @@ msgstr "{n} / {total}"
 msgid "Previous"
 msgstr "Trước"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "Sau"
 
@@ -8189,7 +8189,7 @@ msgstr "Studio được khởi động với --no-mcp. Khởi động lại khô
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Trợ lý vẫn làm ngầm được, trên một tài liệu không hiện ra: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "Địa chỉ"
 
@@ -8866,7 +8866,7 @@ msgstr "Tìm"
 msgid "Copy diagnostics"
 msgstr "Sao chép thông tin chẩn đoán"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "Chưa kết nối"
 
@@ -9240,6 +9240,10 @@ msgstr "Theo hệ thống"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "Máy"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "Kết nối cục bộ"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -10861,7 +10865,7 @@ msgstr "Chuyện gì đã xảy ra, hoặc điều bạn muốn nói"
 msgid "Your email, to reply to"
 msgstr "Email của bạn, để chúng tôi trả lời"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "Không bắt buộc"
 
@@ -12467,7 +12471,7 @@ msgstr "Độ bão hòa và độ sáng"
 msgid "The file list changed. Refresh and try again."
 msgstr "Danh sách tệp đã thay đổi. Hãy làm mới và thử lại."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "Tệp"
 
@@ -12475,11 +12479,11 @@ msgstr "Tệp"
 msgid "Manage files…"
 msgstr "Quản lý tệp…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "Tệp trên USB"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "Ngoại tuyến"
 
@@ -12491,7 +12495,7 @@ msgstr "Không thể xóa các tệp chưa được xác minh."
 msgid "Only the first 200 files are listed."
 msgstr "Chỉ hiển thị 200 tệp đầu tiên."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "Xóa…"
 
@@ -12499,7 +12503,7 @@ msgstr "Xóa…"
 msgid "Delete All…"
 msgstr "Xóa tất cả…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "Xóa khỏi USB?"
 
@@ -12555,7 +12559,7 @@ msgstr "Thiết bị sẽ khởi động lại và tạm ngắt kết nối USB.
 msgid "Time"
 msgstr "Thời gian"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "Không có tệp trên USB."
 
@@ -12587,7 +12591,7 @@ msgstr "Tìm hiểu thêm về ZigZag Connect"
 msgid "Set up ZigZag Connect"
 msgstr "Thiết lập ZigZag Connect"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "Thiết lập Wi-Fi"
 
@@ -12663,7 +12667,7 @@ msgstr "Nhập mã ghép nối"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "Dùng mã trên USB bên dưới “Add to ZigZag”."
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "Ghép nối thiết bị"
 
@@ -12747,7 +12751,7 @@ msgstr "Ghép nối USB"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "Kết nối USB với Wi-Fi. Nhập sáu ký tự hiển thị dưới “Add to ZigZag”."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "Ghép nối"
 
@@ -12755,9 +12759,153 @@ msgstr "Ghép nối"
 msgid "Sign in to pair a stick and see its status."
 msgstr "Đăng nhập để ghép nối USB và xem trạng thái."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "Trực tuyến"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "USB cục bộ"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "USB trong mạng của bạn, kết nối bằng địa chỉ. Không cần tài khoản."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "Đã kết nối USB"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "Không có máy chủ USB"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "Tệp…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "Liệt kê tệp sẽ ngắt ổ đĩa khỏi máy trong giây lát."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "Gỡ…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "Thêm USB"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "Mã truy cập"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "Để trống mã để nhấn nút trên USB thay thế."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "Nhấn nút trên USB một lần."
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "Không thể hoàn tác thao tác này."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "Đang liệt kê…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "Chỉ một phần tệp được liệt kê."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "Gỡ USB này?"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "USB vẫn giữ nguyên. Bạn có thể thêm lại bằng địa chỉ của nó."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "Dùng kết nối cục bộ"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "Kết nối cục bộ"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "Cắm USB vào máy. Nếu USB chưa vào Wi-Fi của bạn, hãy dùng điện thoại kết nối mạng thiết lập của USB và chọn mạng 2,4 GHz của bạn."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "Đã vào Wi-Fi của bạn? Chuyển sang bước tiếp theo."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "Tìm USB"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "Tìm địa chỉ của USB trong danh sách thiết bị của bộ định tuyến."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "Thử lại"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "Nhập mã truy cập thay thế"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "USB cục bộ · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "Không kết nối được USB tại {host}"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "Mã truy cập không đúng"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "Tên đã có trên USB"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "Tệp quá lớn so với USB"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "USB đang bận. Hãy thử lại."
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "USB không đủ dung lượng"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "USB từ chối tệp ({status})"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "Không xóa được {path} khỏi USB"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "Nút trên USB không được nhấn kịp lúc. Hãy thử lại."
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "USB không phản hồi."
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "Máy này không có định dạng tệp nào để gửi."
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"

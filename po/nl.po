@@ -39,7 +39,7 @@ msgstr "Importeer…"
 msgid "Import Reference Image…"
 msgstr "Referentieafbeelding importeren…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "Sluit"
 
@@ -163,7 +163,7 @@ msgstr "Plak op de plaats"
 msgid "Duplicate"
 msgstr "Dupliceer"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "Verwijder"
 
@@ -1007,7 +1007,7 @@ msgstr "Wacht op garenwissel"
 msgid "Paused"
 msgstr "Gepauzeerd"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "Gestopt"
 
@@ -2673,7 +2673,7 @@ msgstr "Schermschaal"
 msgid "Stitches drawn by"
 msgstr "Steken getekend door"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "Machine"
 
@@ -2685,7 +2685,7 @@ msgstr "Taal"
 msgid "Recent"
 msgstr "Recent"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "Naam"
 
@@ -3866,7 +3866,7 @@ msgstr "Account"
 msgid "Screen name"
 msgstr "Schermnaam"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Annuleer"
 
@@ -4855,7 +4855,7 @@ msgstr "kon niet worden gelezen"
 msgid "Too big to be a machine file."
 msgstr "Te groot voor een machinebestand."
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "Vernieuw"
 
@@ -4899,7 +4899,7 @@ msgid_plural "{n} folders"
 msgstr[0] "{n} map"
 msgstr[1] "{n} mappen"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "{n} geselecteerd"
 
@@ -4957,7 +4957,7 @@ msgstr "Waar Problemen de grens legt, voor elk ontwerp: wat over een limiet gaat
 msgid "usually {value}"
 msgstr "meestal {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "Geen gekozen"
 
@@ -5955,7 +5955,7 @@ msgstr "Na dit object"
 msgid "Layer name"
 msgstr "Laagnaam"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "Voeg toe"
 
@@ -7340,7 +7340,7 @@ msgstr "{n}% groter"
 msgid "Widen"
 msgstr "Verbreden"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "Verwijder"
 
@@ -7372,7 +7372,7 @@ msgstr "{n} van {total}"
 msgid "Previous"
 msgstr "Vorige"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "Volgende"
 
@@ -8287,7 +8287,7 @@ msgstr "De studio is gestart met --no-mcp. Start hem zonder die optie om agents 
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Agents kunnen nog steeds zonder venster werken, aan een document dat niemand ziet: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "Adres"
 
@@ -8979,7 +8979,7 @@ msgstr "Zoeken"
 msgid "Copy diagnostics"
 msgstr "Diagnosegegevens kopiëren"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "Niet verbonden"
 
@@ -9360,6 +9360,10 @@ msgstr "Zoals systeem"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "Machines"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "Lokale verbinding"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -10987,7 +10991,7 @@ msgstr "Wat er gebeurde, of wat je bezighoudt"
 msgid "Your email, to reply to"
 msgstr "Je e-mailadres, voor een antwoord"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "Optioneel"
 
@@ -12604,7 +12608,7 @@ msgstr "Verzadiging en helderheid"
 msgid "The file list changed. Refresh and try again."
 msgstr "De bestandslijst is gewijzigd. Vernieuw de lijst en probeer het opnieuw."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "Bestanden"
 
@@ -12612,11 +12616,11 @@ msgstr "Bestanden"
 msgid "Manage files…"
 msgstr "Bestanden beheren…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "Bestanden op de stick"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "Offline"
 
@@ -12628,7 +12632,7 @@ msgstr "Niet-geverifieerde bestanden kunnen niet worden verwijderd."
 msgid "Only the first 200 files are listed."
 msgstr "Alleen de eerste 200 bestanden worden getoond."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "Verwijderen…"
 
@@ -12636,7 +12640,7 @@ msgstr "Verwijderen…"
 msgid "Delete All…"
 msgstr "Alles verwijderen…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "Van de stick verwijderen?"
 
@@ -12692,7 +12696,7 @@ msgstr "De stick start opnieuw op en verbreekt kort de USB-verbinding. Laat de s
 msgid "Time"
 msgstr "Tijd"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "Geen bestanden op de stick."
 
@@ -12724,7 +12728,7 @@ msgstr "Meer over ZigZag Connect"
 msgid "Set up ZigZag Connect"
 msgstr "ZigZag Connect instellen"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "Wifi instellen"
 
@@ -12800,7 +12804,7 @@ msgstr "Voer de koppelcode in"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "Gebruik de code onder ‘Add to ZigZag’ op de stick."
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "Apparaat koppelen"
 
@@ -12884,7 +12888,7 @@ msgstr "Stick koppelen"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "Verbind de stick met wifi. Voer de zes tekens onder ‘Add to ZigZag’ in."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "Koppelen"
 
@@ -12892,9 +12896,153 @@ msgstr "Koppelen"
 msgid "Sign in to pair a stick and see its status."
 msgstr "Meld je aan om een stick te koppelen en de status te zien."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "Online"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "Lokale sticks"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "Sticks in je netwerk, bereikbaar via hun adres. Geen account nodig."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "USB verbonden"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "Geen USB-host"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "Bestanden…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "Bij het weergeven van de bestanden wordt de schijf kort losgekoppeld van de machine."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "Verwijder…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "Stick toevoegen"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "Toegangscode"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "Laat de code leeg om in plaats daarvan op de knop van de stick te drukken."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "Druk één keer op de knop van de stick."
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "Dit kan niet ongedaan worden gemaakt."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "Laden…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "Slechts een deel van de bestanden wordt getoond."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "Deze stick verwijderen?"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "Hij blijft zoals hij is. Je kunt hem opnieuw toevoegen met zijn adres."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "Lokale verbinding gebruiken"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "Lokale verbinding"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "Steek de stick in je machine. Zit hij nog niet op je wifi, maak dan met je telefoon verbinding met zijn instellingsnetwerk en kies je 2,4 GHz-netwerk."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "Al op je wifi? Ga naar de volgende stap."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "Stick zoeken"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "Zoek zijn adres in de lijst met apparaten van je router."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "Probeer opnieuw"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "Voer in plaats daarvan de toegangscode in"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "Lokale stick · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "Kan de stick op {host} niet bereiken"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "Onjuiste toegangscode"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "Naam staat al op de stick"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "Bestand te groot voor de stick"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "De stick is bezig. Probeer het opnieuw."
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "Niet genoeg ruimte op de stick"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "De stick weigerde het bestand ({status})"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "Kan {path} niet van de stick verwijderen"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "De knop van de stick is niet op tijd ingedrukt. Probeer het opnieuw."
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "De stick reageerde niet."
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "Deze machine heeft geen bestandsformaat om te versturen."
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"

@@ -114,7 +114,9 @@ impl Transport for Curl {
             }
             None => None,
         };
-        let max_time = req.max_time.as_secs().max(1).to_string();
+        let max_secs = req.max_time.as_secs().max(1);
+        let connect = max_secs.min(20).to_string();
+        let max_time = max_secs.to_string();
         let mut cmd = Command::new((self.program)());
         let expected = req.headers.iter()
             .find(|(k, _)| req.method == "GET" && k.eq_ignore_ascii_case("if-match"));
@@ -126,7 +128,7 @@ impl Transport for Curl {
                 "--proto",
                 "=https,http",
                 "--connect-timeout",
-                "20",
+                &connect,
                 "--max-time",
                 &max_time,
                 // (An answer is a little JSON, or a design or its
@@ -305,6 +307,7 @@ impl Refused {
 pub struct Api {
     pub base: String,
     token: Option<String>,
+    max_time: Option<std::time::Duration>,
 }
 
 impl Api {
@@ -312,7 +315,14 @@ impl Api {
         Api {
             base: base.trim_end_matches('/').into(),
             token: None,
+            max_time: None,
         }
+    }
+
+    /// Give every call at most this long, instead of the usual minutes.
+    pub fn with_max_time(mut self, max_time: std::time::Duration) -> Api {
+        self.max_time = Some(max_time);
+        self
     }
 
     /// One call: JSON back, or why not.
@@ -430,7 +440,9 @@ impl Api {
             body: body.map(|(t, b)| (t.to_string(), b.to_vec())),
             // Two minutes, and longer for a big upload on a slow line (as
             // if at 20 kB a second).
-            max_time: std::time::Duration::from_secs(120 + body.map_or(0, |b| b.1.len()) as u64 / 20_000),
+            max_time: self.max_time.unwrap_or_else(|| {
+                std::time::Duration::from_secs(120 + body.map_or(0, |b| b.1.len()) as u64 / 20_000)
+            }),
         };
         transport().send(&req).map_err(|m| Refused {
             status: 0,

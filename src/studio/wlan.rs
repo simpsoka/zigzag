@@ -11,6 +11,7 @@
 //! window reads the latest [`Snap`].
 
 mod connect;
+mod local;
 mod queue;
 
 use crate::app::Studio;
@@ -58,6 +59,8 @@ pub enum Dest {
     Drive(PathBuf),
     /// A paired ZigZag Connect stick, by its server ID.
     Stick(String),
+    /// A stick on the local network, by its saved ID.
+    Local(String),
 }
 
 /// The last send.
@@ -189,6 +192,8 @@ pub enum Page {
     /// Where macOS's Local Network switch is.
     Permission,
     Connect,
+    /// Setting up a stick on the local network.
+    Local,
 }
 
 impl Page {
@@ -198,6 +203,7 @@ impl Page {
             Page::Help => tr("Instructions"),
             Page::Permission => tr("Local Network Permission"),
             Page::Connect => connect::NAME,
+            Page::Local => tr("Local connection"),
         }
     }
 }
@@ -279,6 +285,7 @@ pub struct WlanSend {
     /// How tall each page was when last drawn.
     pub heights: [f32; 4],
     connect: connect::Panel,
+    local: local::Panel,
     setup: connect::Flow,
     /// The address field.
     pub address: String,
@@ -326,6 +333,7 @@ impl Default for WlanSend {
             slide: None,
             heights: [0.0; 4],
             connect: Default::default(),
+            local: local::Panel::load(),
             setup: Default::default(),
             address: String::new(),
             thumb: Default::default(),
@@ -1191,7 +1199,7 @@ impl Studio {
                 let (name, bytes) = self.wlan_file(field, shown)?;
                 self.wlan.send(name, bytes, &ctx, shown)
             }
-            Some(Dest::Stick(_)) | None => Err(said!(
+            Some(Dest::Stick(_) | Dest::Local(_)) | None => Err(said!(
                 shown,
                 tr("Pick where to send it first."),
                 "Pick where to send it first."
@@ -1319,9 +1327,10 @@ impl Studio {
 
     pub fn wlan_window(&mut self, ctx: &egui::Context) {
         let machine_settings = self.settings_ui.open
-            && matches!(self.settings_ui.section, crate::settings::Section::Connect | crate::settings::Section::Machines);
+            && matches!(self.settings_ui.section, crate::settings::Section::Connect | crate::settings::Section::Local | crate::settings::Section::Machines);
         if !machine_settings && !self.wlan.open {
             self.wlan.connect.dismiss();
+            self.wlan.local.rest();
         }
         if !self.wlan.open || !(self.sends_by_window() || self.offers_connect()) {
             self.wlan.page = Page::Main;
@@ -1331,6 +1340,10 @@ impl Studio {
         }
         if self.wlan.page == Page::Connect && self.offers_connect() {
             self.connect_setup(ctx);
+            return;
+        }
+        if self.wlan.page == Page::Local && self.offers_connect() {
+            self.local_setup(ctx);
             return;
         }
         if self.offers_connect() && !self.settings_ui.open {
@@ -1599,7 +1612,7 @@ impl Studio {
                 ui.set_width(WIDTH + 2.0 * pad.left as f32 - 2.0 * PAGE_PAD);
                 match page {
                     Page::Permission => permission_mock(ui),
-                    Page::Connect => {},
+                    Page::Connect | Page::Local => {},
                     _ => self.wlan_help(ui),
                 }
             });
@@ -1609,7 +1622,7 @@ impl Studio {
         egui::Frame::new().inner_margin(pad).show(ui, |ui| {
             ui.set_width(WIDTH);
             ui.spacing_mut().item_spacing.y = BOX_PAD;
-            if s.sending.is_none() && s.sent.as_ref().is_some_and(|s| !matches!(s.to, Dest::Stick(_))) {
+            if s.sending.is_none() && s.sent.as_ref().is_some_and(|s| !matches!(s.to, Dest::Stick(_) | Dest::Local(_))) {
                 self.wlan_send(ui, s);
             }
             if let Some(q) = &self.wlan.queue {
@@ -1695,12 +1708,18 @@ impl Studio {
                     self.wlan_machines(ui, s);
                 } else if !self.has_connect_stick() && let Some(profile) = self.send_profile() {
                     ui.strong(&profile.name);
-                    if self.use_connect_link(ui) {
+                    let (connect, local) = ui
+                        .horizontal(|ui| (self.use_connect_link(ui), self.use_local_link(ui)))
+                        .inner;
+                    if connect {
                         self.start_connect_setup();
+                    } else if local {
+                        self.start_local_setup();
                     }
                 }
                 if self.offers_connect() {
                     self.connect_destinations(ui, s);
+                    self.local_destinations(ui, s);
                 }
                 if self.sends_by_window() {
                     self.wlan_notes(ui, s);
@@ -2281,6 +2300,8 @@ impl Studio {
         // Searching and connected rows have no Instructions link.
         if setup || (!none && self.use_connect_link(ui)) {
             self.start_connect_setup();
+        } else if self.use_local_link(ui) {
+            self.start_local_setup();
         }
         match &send_to {
             Some(Dest::Wifi(h)) => {
@@ -2288,7 +2309,7 @@ impl Studio {
                 self.wlan.drive = None;
             }
             Some(Dest::Drive(d)) => self.wlan.drive = Some(d.clone()),
-            Some(Dest::Stick(_)) | None => {}
+            Some(Dest::Stick(_) | Dest::Local(_)) | None => {}
         }
         if let Some(h) = connect {
             self.wlan.look_up(h, &ctx);
@@ -2509,7 +2530,7 @@ impl Studio {
                     let drive = match &sent.to {
                         Dest::Drive(d) => Some(d.clone()),
                         Dest::Wifi(_) => None,
-                        Dest::Stick(_) => return,
+                        Dest::Stick(_) | Dest::Local(_) => return,
                     };
                     if complete && drive.is_none() && self.wlan.queue.is_some()
                         && !self.prefs.fold_open(FOLD_INSTRUCTIONS, false)

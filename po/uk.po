@@ -45,7 +45,7 @@ msgstr "Імпортувати…"
 msgid "Import Reference Image…"
 msgstr "Імпортувати зображення-зразок…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "Закрити"
 
@@ -169,7 +169,7 @@ msgstr "Вставити тут"
 msgid "Duplicate"
 msgstr "Дублювати"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "Видалити"
 
@@ -1013,7 +1013,7 @@ msgstr "Очікування заміни нитки"
 msgid "Paused"
 msgstr "Призупинено"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "Зупинено"
 
@@ -2690,7 +2690,7 @@ msgstr "Масштаб екрана"
 msgid "Stitches drawn by"
 msgstr "Відображення стібків за допомогою"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "Машина"
 
@@ -2702,7 +2702,7 @@ msgstr "Мова"
 msgid "Recent"
 msgstr "Нещодавні"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "Назва"
 
@@ -4026,7 +4026,7 @@ msgstr "Обліковий запис"
 msgid "Screen name"
 msgstr "Публічне ім’я"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -5108,7 +5108,7 @@ msgstr "не вдалося прочитати"
 msgid "Too big to be a machine file."
 msgstr "Файл завеликий."
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "Оновити"
 
@@ -5157,7 +5157,7 @@ msgstr[0] "Папок: {n}"
 msgstr[1] "Папок: {n}"
 msgstr[2] "Папок: {n}"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "Виділено: {n}"
 
@@ -5223,7 +5223,7 @@ msgstr "Обмеження для виявлення проблемок у вс�
 msgid "usually {value}"
 msgstr "зазвичай {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "Не вибрано"
 
@@ -6263,7 +6263,7 @@ msgstr "Після цього об’єкта"
 msgid "Layer name"
 msgstr "Назва шару"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "Додати"
 
@@ -7697,7 +7697,7 @@ msgstr "Збільшити на {n}%"
 msgid "Widen"
 msgstr "Розширити"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "Видалити"
 
@@ -7730,7 +7730,7 @@ msgstr "{n} / {total}"
 msgid "Previous"
 msgstr "Попередній"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "Наступний"
 
@@ -8724,7 +8724,7 @@ msgstr "Редактор запущено з параметром --no-mcp. За
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Агенти можуть працювати з документом у фоновому режимі, без графічного інтерфейсу: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "Адреса"
 
@@ -9466,7 +9466,7 @@ msgstr "Пошук"
 msgid "Copy diagnostics"
 msgstr "Копіювати діагностику"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "Не підключено"
 
@@ -9876,6 +9876,10 @@ msgstr "Як у системі"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "Машини"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "Локальне підключення"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -11572,7 +11576,7 @@ msgstr "Опишіть проблему або поділіться своїми
 msgid "Your email, to reply to"
 msgstr "Електронна адреса для зворотного зв’язку"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "Необов’язково"
 
@@ -13281,7 +13285,7 @@ msgstr "Насиченість і яскравість"
 msgid "The file list changed. Refresh and try again."
 msgstr "Список файлів змінився. Оновіть його та повторіть спробу."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "Файли"
 
@@ -13289,11 +13293,11 @@ msgstr "Файли"
 msgid "Manage files…"
 msgstr "Керувати файлами…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "Файли на модулі"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "Не в мережі"
 
@@ -13305,7 +13309,7 @@ msgstr "Неперевірені файли не можна видалити."
 msgid "Only the first 200 files are listed."
 msgstr "Показано лише перші 200 файлів."
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "Видалити…"
 
@@ -13313,7 +13317,7 @@ msgstr "Видалити…"
 msgid "Delete All…"
 msgstr "Видалити всі…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "Видалити з модуля?"
 
@@ -13369,7 +13373,7 @@ msgstr "Модуль перезапуститься й ненадовго від
 msgid "Time"
 msgstr "Час"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "На модулі немає файлів."
 
@@ -13401,7 +13405,7 @@ msgstr "Докладніше про ZigZag Connect"
 msgid "Set up ZigZag Connect"
 msgstr "Налаштувати ZigZag Connect"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "Налаштувати Wi-Fi"
 
@@ -13477,7 +13481,7 @@ msgstr "Введіть код з’єднання"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "Використайте код, показаний на модулі під «Add to ZigZag»."
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "З’єднати пристрій"
 
@@ -13561,7 +13565,7 @@ msgstr "З’єднати модуль"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "Підключіть модуль до Wi-Fi. Введіть шість символів, показаних під «Add to ZigZag»."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "З’єднати"
 
@@ -13569,9 +13573,153 @@ msgstr "З’єднати"
 msgid "Sign in to pair a stick and see its status."
 msgstr "Увійдіть, щоб з’єднати модуль і бачити його стан."
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "У мережі"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "Локальні модулі"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "Модулі у вашій мережі, доступні за адресою. Обліковий запис не потрібен."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "USB підключено"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "Немає USB-хоста"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "Файли…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "Під час перегляду файлів диск ненадовго відключається від машини."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "Вилучити…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "Додати модуль"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "Код доступу"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "Залиште код порожнім, щоб натомість натиснути кнопку на модулі."
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "Натисніть кнопку на модулі один раз."
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "Цю дію не можна скасувати."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "Завантаження…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "Показано лише частину файлів."
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "Вилучити цей модуль?"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "Він залишиться як є. Ви можете додати його знову за адресою."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "Використати локальне підключення"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "Локальне підключення"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "Вставте модуль у машину. Якщо він ще не в вашій мережі Wi-Fi, підключіть телефон до його мережі налаштування та виберіть свою мережу 2,4 ГГц."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "Уже у вашій мережі Wi-Fi? Переходьте до наступного кроку."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "Знайти модуль"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "Знайдіть його адресу в списку пристроїв вашого роутера."
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "Спробувати ще раз"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "Ввести код доступу"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "Локальний модуль · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "Не вдалося зв'язатися з модулем за адресою {host}"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "Хибний код доступу"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "Таке ім'я вже є на модулі"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "Файл завеликий для модуля"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "Модуль зайнятий. Спробуйте ще раз."
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "На модулі недостатньо місця"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "Модуль відхилив файл ({status})"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "Не вдалося видалити {path} з модуля"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "Кнопку на модулі не натиснули вчасно. Спробуйте ще раз."
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "Модуль не відповів."
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "Ця машина не має формату файлів для надсилання."
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"

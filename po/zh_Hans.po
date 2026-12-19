@@ -39,7 +39,7 @@ msgstr "导入…"
 msgid "Import Reference Image…"
 msgstr "导入参考图像…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "关闭"
 
@@ -163,7 +163,7 @@ msgstr "就地粘贴"
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "删除"
 
@@ -1007,7 +1007,7 @@ msgstr "等待换线"
 msgid "Paused"
 msgstr "已暂停"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "已停止"
 
@@ -2662,7 +2662,7 @@ msgstr "屏幕缩放"
 msgid "Stitches drawn by"
 msgstr "针迹绘制方式"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "机器"
 
@@ -2674,7 +2674,7 @@ msgstr "语言"
 msgid "Recent"
 msgstr "最近"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "名称"
 
@@ -3817,7 +3817,7 @@ msgstr "账户"
 msgid "Screen name"
 msgstr "昵称"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "取消"
 
@@ -4794,7 +4794,7 @@ msgstr "无法读取"
 msgid "Too big to be a machine file."
 msgstr "太大，不像是机器文件。"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "刷新"
 
@@ -4836,7 +4836,7 @@ msgid "{n} folder"
 msgid_plural "{n} folders"
 msgstr[0] "{n} 个文件夹"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "已选 {n} 项"
 
@@ -4891,7 +4891,7 @@ msgstr "“问题”对所有图案的判定界限：超出限制的内容会列
 msgid "usually {value}"
 msgstr "通常为 {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "未选择"
 
@@ -5881,7 +5881,7 @@ msgstr "此对象之后"
 msgid "Layer name"
 msgstr "图层名称"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "添加"
 
@@ -7256,7 +7256,7 @@ msgstr "放大 {n}%"
 msgid "Widen"
 msgstr "加宽"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "移除"
 
@@ -7288,7 +7288,7 @@ msgstr "{n} / {total}"
 msgid "Previous"
 msgstr "上一处"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "下一处"
 
@@ -8189,7 +8189,7 @@ msgstr "工作室是以 --no-mcp 启动的。不带该参数启动，即可让�
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "智能体仍可在无界面模式下处理无人查看的文稿：zigzag-studio --mcp-stdio。"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "地址"
 
@@ -8866,7 +8866,7 @@ msgstr "搜索"
 msgid "Copy diagnostics"
 msgstr "复制诊断信息"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "未连接"
 
@@ -9240,6 +9240,10 @@ msgstr "跟随系统"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "机器"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "本地连接"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -10861,7 +10865,7 @@ msgstr "发生了什么，或你在想什么"
 msgid "Your email, to reply to"
 msgstr "你的电子邮件，用于回复"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "可选"
 
@@ -12467,7 +12471,7 @@ msgstr "饱和度和亮度"
 msgid "The file list changed. Refresh and try again."
 msgstr "文件列表已更改。请刷新后重试。"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "文件"
 
@@ -12475,11 +12479,11 @@ msgstr "文件"
 msgid "Manage files…"
 msgstr "管理文件…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "U 盘中的文件"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "离线"
 
@@ -12491,7 +12495,7 @@ msgstr "无法删除未经验证的文件。"
 msgid "Only the first 200 files are listed."
 msgstr "仅显示前 200 个文件。"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "删除…"
 
@@ -12499,7 +12503,7 @@ msgstr "删除…"
 msgid "Delete All…"
 msgstr "全部删除…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "从 U 盘删除？"
 
@@ -12555,7 +12559,7 @@ msgstr "设备将重启并短暂断开 USB 连接。请勿拔出设备。"
 msgid "Time"
 msgstr "时间"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "U 盘中没有文件。"
 
@@ -12587,7 +12591,7 @@ msgstr "详细了解 ZigZag Connect"
 msgid "Set up ZigZag Connect"
 msgstr "设置 ZigZag Connect"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "设置 Wi-Fi"
 
@@ -12663,7 +12667,7 @@ msgstr "输入配对码"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "使用 U 盘上“Add to ZigZag”下方显示的配对码。"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "配对设备"
 
@@ -12747,7 +12751,7 @@ msgstr "配对 U 盘"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "将 U 盘连接到 Wi-Fi，然后输入“Add to ZigZag”下方显示的六个字符。"
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "配对"
 
@@ -12755,9 +12759,153 @@ msgstr "配对"
 msgid "Sign in to pair a stick and see its status."
 msgstr "登录后可配对 U 盘并查看其状态。"
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "在线"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "本地 U 盘"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "网络中的 U 盘，通过地址连接。无需账号。"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "USB 已连接"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "无 USB 主机"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "文件…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "列出文件时，驱动器会短暂与机器断开。"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "移除…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "添加 U 盘"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "访问码"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "将访问码留空，改为按下 U 盘上的按钮。"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "请按一次 U 盘上的按钮。"
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "此操作无法撤销。"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "正在列出…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "只列出了部分文件。"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "移除此 U 盘？"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "U 盘保持原样。您可以通过地址再次添加。"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "使用本地连接"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "本地连接"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "将 U 盘插入机器。如果它还没有连接到您的 Wi-Fi，请用手机连接它的设置网络，然后选择您的 2.4 GHz 网络。"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "已经在您的 Wi-Fi 上？请继续下一步。"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "查找 U 盘"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "在路由器的设备列表中查找它的地址。"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "重试"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "改为输入访问码"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "本地 U 盘 · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "无法连接到 {host} 上的 U 盘"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "访问码错误"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "U 盘上已有同名文件"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "文件太大，U 盘放不下"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "U 盘正忙。请重试。"
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "U 盘空间不足"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "U 盘拒绝了该文件（{status}）"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "无法从 U 盘删除 {path}"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "U 盘上的按钮未及时按下。请重试。"
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "U 盘没有响应。"
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "此机器没有可发送的文件格式。"
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"

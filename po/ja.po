@@ -39,7 +39,7 @@ msgstr "読み込む…"
 msgid "Import Reference Image…"
 msgstr "参照画像を読み込む…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local/settings.rs
 msgid "Close"
 msgstr "閉じる"
 
@@ -163,7 +163,7 @@ msgstr "同じ位置にペースト"
 msgid "Duplicate"
 msgstr "複製"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/reference_images.rs src/studio/satin_guides.rs src/studio/share.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete"
 msgstr "削除"
 
@@ -1007,7 +1007,7 @@ msgstr "糸替え待ち"
 msgid "Paused"
 msgstr "一時停止中"
 
-#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/queue.rs
+#: src/machine/mod.rs src/machine/protocol.rs src/studio/browse.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs src/studio/wlan/local.rs src/studio/wlan/queue.rs
 msgid "Stopped"
 msgstr "停止"
 
@@ -2662,7 +2662,7 @@ msgstr "画面の拡大率"
 msgid "Stitches drawn by"
 msgstr "ステッチの描画"
 
-#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/machines.rs src/studio/settings.rs src/studio/support.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Machine"
 msgstr "ミシン"
 
@@ -2674,7 +2674,7 @@ msgstr "言語"
 msgid "Recent"
 msgstr "最近"
 
-#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs
+#: src/cloud/designs.rs src/studio/browse.rs src/studio/check_limits.rs src/studio/library.rs src/studio/patterns.rs src/studio/settings.rs src/studio/share.rs src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "Name"
 msgstr "名前"
 
@@ -3817,7 +3817,7 @@ msgstr "アカウント"
 msgid "Screen name"
 msgstr "表示名"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -4794,7 +4794,7 @@ msgstr "読み込めませんでした"
 msgid "Too big to be a machine file."
 msgstr "ミシン用ファイルにしては大きすぎます。"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/list.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs
 msgid "Refresh"
 msgstr "更新"
 
@@ -4836,7 +4836,7 @@ msgid "{n} folder"
 msgid_plural "{n} folders"
 msgstr[0] "{n} 個のフォルダ"
 
-#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
+#: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "{n} selected"
 msgstr "{n} 件選択中"
 
@@ -4891,7 +4891,7 @@ msgstr "すべてのデザインで「問題」が線を引く基準です。制
 msgid "usually {value}"
 msgstr "通常 {value}"
 
-#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs
+#: src/studio/check_limits.rs src/studio/personalise.rs src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "None chosen"
 msgstr "未選択"
 
@@ -5881,7 +5881,7 @@ msgstr "このオブジェクトの後"
 msgid "Layer name"
 msgstr "レイヤー名"
 
-#: src/studio/dock.rs src/studio/settings.rs
+#: src/studio/dock.rs src/studio/settings.rs src/studio/wlan/local/settings.rs
 msgid "Add"
 msgstr "追加"
 
@@ -7256,7 +7256,7 @@ msgstr "{n}% 大きく"
 msgid "Widen"
 msgstr "幅を広げる"
 
-#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs
+#: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs
 msgid "Remove"
 msgstr "削除"
 
@@ -7288,7 +7288,7 @@ msgstr "{total} 中 {n}"
 msgid "Previous"
 msgstr "前へ"
 
-#: src/studio/issue_spot.rs
+#: src/studio/issue_spot.rs src/studio/wlan/local/setup.rs
 msgid "Next"
 msgstr "次へ"
 
@@ -8189,7 +8189,7 @@ msgstr "スタジオは --no-mcp で起動されました。エージェント�
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "エージェントは、誰にも見えない書類でヘッドレスに作業することもできます：zigzag-studio --mcp-stdio。"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
 msgid "Address"
 msgstr "アドレス"
 
@@ -8866,7 +8866,7 @@ msgstr "検索"
 msgid "Copy diagnostics"
 msgstr "診断情報をコピー"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs src/studio/wlan/local.rs
 msgid "Not connected"
 msgstr "接続されていません"
 
@@ -9240,6 +9240,10 @@ msgstr "システムに合わせる"
 #: src/studio/settings.rs
 msgid "Machines"
 msgstr "ミシン"
+
+#: src/studio/settings.rs
+msgid "Local Connection"
+msgstr "ローカル接続"
 
 #: src/studio/settings.rs
 msgid "General"
@@ -10861,7 +10865,7 @@ msgstr "何が起きたか、または考えていること"
 msgid "Your email, to reply to"
 msgstr "返信先のメールアドレス"
 
-#: src/studio/support.rs
+#: src/studio/support.rs src/studio/wlan/local/settings.rs
 msgid "Optional"
 msgstr "任意"
 
@@ -12467,7 +12471,7 @@ msgstr "彩度と明るさ"
 msgid "The file list changed. Refresh and try again."
 msgstr "ファイル一覧が変更されました。更新してもう一度お試しください。"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files"
 msgstr "ファイル"
 
@@ -12475,11 +12479,11 @@ msgstr "ファイル"
 msgid "Manage files…"
 msgstr "ファイルを管理…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Files on stick"
 msgstr "スティック内のファイル"
 
-#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
 msgid "Offline"
 msgstr "オフライン"
 
@@ -12491,7 +12495,7 @@ msgstr "未確認のファイルは削除できません。"
 msgid "Only the first 200 files are listed."
 msgstr "最初の200件のみ表示しています。"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete…"
 msgstr "削除…"
 
@@ -12499,7 +12503,7 @@ msgstr "削除…"
 msgid "Delete All…"
 msgstr "すべて削除…"
 
-#: src/studio/wlan/connect/files.rs
+#: src/studio/wlan/connect/files.rs src/studio/wlan/local/settings.rs
 msgid "Delete from stick?"
 msgstr "スティックから削除しますか？"
 
@@ -12555,7 +12559,7 @@ msgstr "スティックが再起動し、USB 接続が一時的に切れます�
 msgid "Time"
 msgstr "時刻"
 
-#: src/studio/wlan/connect/list.rs
+#: src/studio/wlan/connect/list.rs src/studio/wlan/local/settings.rs
 msgid "No files on the stick."
 msgstr "スティックにファイルがありません。"
 
@@ -12587,7 +12591,7 @@ msgstr "ZigZag Connect について詳しく見る"
 msgid "Set up ZigZag Connect"
 msgstr "ZigZag Connect を設定"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Set up Wi-Fi"
 msgstr "Wi-Fi を設定"
 
@@ -12663,7 +12667,7 @@ msgstr "ペアリングコードを入力"
 msgid "Use the code shown on your stick under “Add to ZigZag”."
 msgstr "USB メモリの「Add to ZigZag」の下に表示されたコードを使います。"
 
-#: src/studio/wlan/connect/setup.rs
+#: src/studio/wlan/connect/setup.rs src/studio/wlan/local/setup.rs
 msgid "Pair device"
 msgstr "機器をペアリング"
 
@@ -12747,7 +12751,7 @@ msgstr "USB メモリをペアリング"
 msgid "Connect the stick to Wi-Fi. Enter the six characters shown under “Add to ZigZag”."
 msgstr "USB メモリを Wi-Fi に接続し、「Add to ZigZag」の下に表示された 6 文字を入力します。"
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/setup.rs
 msgid "Pair"
 msgstr "ペアリング"
 
@@ -12755,9 +12759,153 @@ msgstr "ペアリング"
 msgid "Sign in to pair a stick and see its status."
 msgstr "サインインして USB メモリをペアリングし、状態を確認します。"
 
-#: src/studio/wlan/connect.rs
+#: src/studio/wlan/connect.rs src/studio/wlan/local/settings.rs
 msgid "Online"
 msgstr "オンライン"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Local sticks"
+msgstr "ローカルスティック"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Sticks on your network, reached by address. No account needed."
+msgstr "ネットワーク上のスティックに、アドレスで接続します。アカウントは不要です。"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "USB connected"
+msgstr "USB 接続中"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/ui.rs
+msgid "No USB host"
+msgstr "USB ホストなし"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Files…"
+msgstr "ファイル…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing files briefly removes the drive from the machine."
+msgstr "ファイルを一覧表示すると、ドライブが一時的にミシンから切り離されます。"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove…"
+msgstr "削除…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Add a stick"
+msgstr "スティックを追加"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Access code"
+msgstr "アクセスコード"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Leave the code empty to press the stick's button instead."
+msgstr "コードを空にすると、代わりにスティックのボタンを押して接続します。"
+
+#: src/studio/wlan/local/settings.rs src/studio/wlan/local/setup.rs
+msgid "Press the button on the stick once."
+msgstr "スティックのボタンを 1 回押してください。"
+
+#: src/studio/wlan/local/settings.rs
+msgid "This cannot be undone."
+msgstr "この操作は元に戻せません。"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Listing…"
+msgstr "読み込み中…"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Only some of the files are listed."
+msgstr "一部のファイルのみ表示しています。"
+
+#: src/studio/wlan/local/settings.rs
+msgid "Remove this stick?"
+msgstr "このスティックを削除しますか？"
+
+#: src/studio/wlan/local/settings.rs
+msgid "It stays as it is. You can add it again with its address."
+msgstr "スティックはそのままです。アドレスで再び追加できます。"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Use a local connection"
+msgstr "ローカル接続を使う"
+
+#: src/studio/wlan.rs src/studio/wlan/local/setup.rs
+msgid "Local connection"
+msgstr "ローカル接続"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Plug the stick into your machine. If it isn't on your Wi-Fi yet, join its setup network on your phone and choose your 2.4 GHz network."
+msgstr "スティックをミシンに挿してください。まだ Wi-Fi に接続していない場合は、スマートフォンでスティックのセットアップ用ネットワークに接続し、2.4 GHz のネットワークを選択します。"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Already on your Wi-Fi? Go on to the next step."
+msgstr "すでに Wi-Fi に接続済みですか？ 次のステップに進んでください。"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find the stick"
+msgstr "スティックを探す"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Find its address in your router's list of devices."
+msgstr "アドレスは、ルーターの接続機器一覧で確認できます。"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Try again"
+msgstr "再試行"
+
+#: src/studio/wlan/local/setup.rs
+msgid "Enter the access code instead"
+msgstr "代わりにアクセスコードを入力"
+
+#: src/studio/wlan/local.rs src/studio/wlan/local/ui.rs
+msgid "Local stick · {name}"
+msgstr "ローカルスティック · {name}"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't reach the stick at {host}"
+msgstr "{host} のスティックに接続できませんでした"
+
+#: src/studio/wlan/local.rs
+msgid "Wrong access code"
+msgstr "アクセスコードが正しくありません"
+
+#: src/studio/wlan/local.rs
+msgid "Name already on the stick"
+msgstr "スティックに同じ名前があります"
+
+#: src/studio/wlan/local.rs
+msgid "File too large for the stick"
+msgstr "ファイルがスティックには大きすぎます"
+
+#: src/studio/wlan/local.rs
+msgid "The stick is busy. Try again."
+msgstr "スティックは使用中です。もう一度お試しください。"
+
+#: src/studio/wlan/local.rs
+msgid "Not enough room on the stick"
+msgstr "スティックの空き容量が足りません"
+
+#: src/studio/wlan/local.rs
+msgid "The stick refused the file ({status})"
+msgstr "スティックがファイルを拒否しました（{status}）"
+
+#: src/studio/wlan/local.rs
+msgid "Couldn't delete {path} from the stick"
+msgstr "スティックから {path} を削除できませんでした"
+
+#: src/studio/wlan/local.rs
+msgid "The stick's button wasn't pressed in time. Try again."
+msgstr "スティックのボタンが時間内に押されませんでした。もう一度お試しください。"
+
+#: src/studio/wlan/local.rs
+msgid "The stick didn't answer."
+msgstr "スティックから応答がありません。"
+
+#: src/studio/wlan/local.rs
+msgid "This machine has no file format to send."
+msgstr "このミシンには送信できるファイル形式がありません。"
 
 #: src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Not found"
