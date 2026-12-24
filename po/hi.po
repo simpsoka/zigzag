@@ -663,7 +663,7 @@ msgstr "ग्रिड"
 msgid "Snap to Grid"
 msgstr "ग्रिड पर स्नैप करें"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "स्मार्ट गाइड"
 
@@ -10079,6 +10079,22 @@ msgstr[1] "{n} धागा चार्ट"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "आपके काम के धागा चार्ट: मेन्यू, खोज और धागों के नाम में सिर्फ़ यही दिखते हैं"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "पेन और कर्वेचर"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "गाइड और अन्य वस्तुओं पर स्नैप करें"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "ग्रिड पर स्नैप करें"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "ये सेटिंग्स केवल पेन और कर्वेचर पर लागू होती हैं; अन्य टूल के स्नैप कोई बदलाव नहीं करते।"
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

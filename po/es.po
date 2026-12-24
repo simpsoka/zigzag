@@ -663,7 +663,7 @@ msgstr "Cuadrícula"
 msgid "Snap to Grid"
 msgstr "Ajustar a la cuadrícula"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Guías inteligentes"
 
@@ -10079,6 +10079,22 @@ msgstr[1] "{n} cartas de hilos"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "Las cartas de hilos que usas: los menús, la búsqueda y los nombres de hilo muestran solo estas"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Pluma y curvatura"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Ajustar a las guías y otros objetos"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Ajustar a la cuadrícula"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Estos ajustes solo se aplican a la pluma y la curvatura; las demás herramientas mantienen su ajuste."
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

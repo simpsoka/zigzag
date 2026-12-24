@@ -663,7 +663,7 @@ msgstr "Izgara"
 msgid "Snap to Grid"
 msgstr "Izgaraya hizala"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Akıllı Kılavuzlar"
 
@@ -10079,6 +10079,22 @@ msgstr[1] "{n} iplik renk kartı"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "Kullandığın iplik renk kartları: menüler, arama ve iplik adları yalnızca bunları gösterir"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Kalem ve eğri"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Kılavuzlara ve diğer nesnelere yapıştır"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Izgaraya yapıştır"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Bu ayarlar yalnızca kalem ve eğri için geçerlidir; diğer araçlar yaslamaya devam eder."
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

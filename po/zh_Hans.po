@@ -663,7 +663,7 @@ msgstr "网格"
 msgid "Snap to Grid"
 msgstr "对齐网格"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "智能参考线"
 
@@ -9955,6 +9955,22 @@ msgstr[0] "{n} 个绣线色卡"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "你使用的绣线色卡：菜单、搜索和绣线名称只显示这些"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "钢笔与曲率"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "吸附到参考线和其他对象"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "吸附到网格"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "这些设置仅适用于钢笔和曲率工具；其他工具保持原有吸附。"
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

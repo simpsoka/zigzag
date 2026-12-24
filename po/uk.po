@@ -669,7 +669,7 @@ msgstr "Сітка"
 msgid "Snap to Grid"
 msgstr "Прив’язувати до сітки"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Розумні напрямні"
 
@@ -10608,6 +10608,22 @@ msgstr[2] "Палітр ниток: {n}"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "Палітри ниток, які ви використовуєте: у меню, результатах пошуку та назвах ниток використовуються лише ці палітри"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Перо та крива"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Прив'язувати до напрямних та інших об'єктів"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Прив'язувати до сітки"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Ці налаштування стосуються лише пера та кривої; інші інструменти прилипають як раніше."
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

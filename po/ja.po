@@ -663,7 +663,7 @@ msgstr "グリッド"
 msgid "Snap to Grid"
 msgstr "グリッドにスナップ"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "スマートガイド"
 
@@ -9955,6 +9955,22 @@ msgstr[0] "{n} 件の糸色見本"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "使う糸色見本：メニュー、検索、糸の名前はこれだけを表示します"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "ペンと曲率"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "ガイドや他のオブジェクトにスナップ"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "グリッドにスナップ"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "これらの設定はペンと曲率ツールにのみ適用されます。他のツールのスナップは変わりません。"
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

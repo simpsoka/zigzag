@@ -663,7 +663,7 @@ msgstr "격자"
 msgid "Snap to Grid"
 msgstr "격자에 맞추기"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "고급 안내선"
 
@@ -9955,6 +9955,22 @@ msgstr[0] "실 색상표 {n}개"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "사용하는 실 색상표: 메뉴, 검색, 실 이름에 이것만 표시됩니다"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "펜 및 곡률"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "안내선 및 다른 객체에 맞추기"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "격자에 맞추기"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "이 설정은 펜 및 곡률 도구에만 적용됩니다. 다른 도구의 스냅은 그대로입니다."
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

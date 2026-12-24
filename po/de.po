@@ -661,7 +661,7 @@ msgstr "Raster"
 msgid "Snap to Grid"
 msgstr "Am Raster ausrichten"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Smarte Hilfslinien"
 
@@ -10077,6 +10077,22 @@ msgstr[1] "{n} Garnfarbkarten"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "Die Garnfarbkarten, die du verwendest: Menüs, Suche und Garnnamen zeigen nur diese"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Stift und Kurvatur"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "An Hilfslinien und anderen Objekten einrasten"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Am Raster einrasten"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Diese Einstellungen gelten nur für Stift und Kurvatur; andere Werkzeuge rasten weiter ein."
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

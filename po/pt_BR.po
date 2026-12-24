@@ -663,7 +663,7 @@ msgstr "Grade"
 msgid "Snap to Grid"
 msgstr "Encaixar na grade"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Guias inteligentes"
 
@@ -10079,6 +10079,22 @@ msgstr[1] "{n} cartelas de linhas"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "As cartelas de linhas que você usa: menus, busca e nomes de linhas mostram só estas"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Caneta e curvatura"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Alinhar às guias e a outros objetos"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Alinhar à grade"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Estas configurações valem apenas para a caneta e a curvatura; as outras ferramentas mantêm o alinhamento."
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"

@@ -663,7 +663,7 @@ msgstr "Lưới"
 msgid "Snap to Grid"
 msgstr "Bắt dính vào lưới"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Đường gióng thông minh"
 
@@ -9955,6 +9955,22 @@ msgstr[0] "{n} bảng chỉ"
 #: src/studio/settings.rs
 msgid "The thread charts you use: menus, search and thread names show only these"
 msgstr "Các bảng chỉ bạn dùng: menu, tìm kiếm và tên chỉ chỉ hiện những bảng này"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Bút và công cụ cong"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Bắt dính vào đường gióng và các đối tượng khác"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Bắt dính vào lưới"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Các cài đặt này chỉ áp dụng cho bút và công cụ cong; các công cụ khác vẫn giữ bắt dính."
 
 #: src/studio/settings.rs
 msgid "Show advanced settings"
