@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Embrilliance .be files open as objects.** Lettering comes in as text you
+  can retype, in the same BX font, and drawn runs and satin columns as runs
+  and satins with their own settings. Where the font isn't installed the
+  letters stay stitches, and ZigZag says which font to add. Fills, satin
+  borders, text on a circle and anything expanded stay stitches too.
 - **Contour Fill** has clearer choices. **Follow** the **Shape** or a
   **Circle**, each as **Rings** or a **Spiral**, so a spiral can follow the
   outline and rings can be round. **Coverage** is gone: one **Spacing** goes

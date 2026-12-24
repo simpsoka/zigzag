@@ -1,11 +1,11 @@
-//! Embrilliance working files (.be), version 015: the final stitches only.
-//! The format was worked out from the program and its own exports: see
-//! docs/be-format-notes.md, "Phase 2".
+//! Embrilliance working files (.be), version 015. The format was worked out
+//! from the program and its own exports.
 //!
 //! A clear header, then everything else XORed with an A5/1 keystream: the
 //! document's properties, a bzip2 stream (the designs), and a table of
 //! property names. Each object keeps its settings and outlines beside the
-//! stitches made from them. Only the stitches are read.
+//! stitches made from them. [`document`] reads the whole of it, which
+//! `document::embrilliance` makes objects of; [`read`] gives the stitches.
 //!
 //! The header and properties hold the user's registration and local paths:
 //! they stay out of names, notes and errors.
@@ -197,26 +197,97 @@ fn unpack(data: &[u8], start: usize) -> Result<(Vec<u8>, HashMap<u16, String>)> 
     Ok((out, names))
 }
 
-/// A stitch record: where it is, and whether the needle jumps there.
-type Record = (P, bool);
+/// Properties, by name.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Props(HashMap<String, Vec<u8>>);
 
-struct Object {
-    stitches: Vec<Vec<Record>>,
-    thread: Option<([u8; 3], Option<FileThread>)>,
+impl Props {
+    fn of(from: HashMap<&str, &[u8]>) -> Props {
+        Props(from.into_iter().map(|(k, v)| (k.to_string(), v.to_vec())).collect())
+    }
+    /// Text (empty where there's none).
+    pub(crate) fn text(&self, key: &str) -> String {
+        self.0.get(key).map(|v| text(v)).unwrap_or_default()
+    }
+    /// Text of several lines, a line feed between them.
+    pub(crate) fn lines(&self, key: &str) -> String {
+        let raw = self.0.get(key).map_or(&[][..], |v| v.split(|&b| b == 0).next().unwrap_or_default());
+        // (Reading it as text takes the rest of each line's end off.)
+        raw.split(|&b| b == b'\n').map(text).collect::<Vec<_>>().join("\n")
+    }
+    #[cfg(test)]
+    pub(crate) fn set(&mut self, key: &str, value: &[u8]) {
+        self.0.insert(key.into(), value.to_vec());
+    }
+    pub(crate) fn int(&self, key: &str) -> Option<i32> {
+        Some(i32::from_le_bytes(self.0.get(key)?.as_slice().try_into().ok()?))
+    }
+    pub(crate) fn float(&self, key: &str) -> Option<f64> {
+        let v = f32::from_le_bytes(self.0.get(key)?.as_slice().try_into().ok()?);
+        v.is_finite().then_some(f64::from(v))
+    }
 }
 
-/// A block's records if they're the final stitches. (The others are what
-/// those were made from: `original`, `xfrm`, `ltrbase`, `kernOutline`…)
-fn block(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Option<Vec<Record>>> {
+/// The blocks whose points are kept. (The others, `kernOutline` say, are
+/// passed over: nothing's made of them.)
+const KEPT: [&str; 7] = ["stitches", "original", "outline", "incl", "ss", "xfrm", "ltrbase"];
+
+/// A list of points, of the kind its `sTyp` says.
+#[derive(Clone, Debug)]
+pub(crate) struct Block {
+    pub kind: String,
+    /// In 0.1 mm, y down.
+    pub points: Vec<P>,
+    /// One for each point: what they mean depends on the kind.
+    pub flags: Vec<u32>,
+}
+
+type Thread = ([u8; 3], Option<FileThread>);
+
+/// An object: a letter, a drawn shape or only stitches.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Object {
+    pub blocks: Vec<Block>,
+    pub thread: Option<Thread>,
+    pub props: Props,
+}
+
+impl Object {
+    /// Its block of this kind, if it has just one.
+    pub(crate) fn block(&self, kind: &str) -> Option<&Block> {
+        let mut of = self.blocks.iter().filter(|b| b.kind == kind);
+        of.next().filter(|_| of.next().is_none())
+    }
+}
+
+/// A design in the document: its `sTyp` says what its objects are.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Design {
+    pub objects: Vec<Object>,
+    pub props: Props,
+}
+
+/// All that's in a file, and what its header says of it.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Contents {
+    pub designs: Vec<Design>,
+    stitches: Option<usize>,
+    colors: Option<usize>,
+}
+
+/// A block, if it's of a kind that's kept.
+fn block(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Option<Block>> {
     let n = r.len()?;
     r.array(n, 4)?; // Always 0.
     let flags = r.array(n, 4)?;
     let (x, y) = (r.array(n, 2)?, r.array(n, 2)?);
-    r.array(n, 2)?; // z: 0 in every final stitch.
+    r.array(n, 2)?; // z: 0 in every block seen.
     let props = r.props(names)?;
-    if props.get("sTyp").is_none_or(|v| text(v) != "stitches") {
+    let kind = props.get("sTyp").map(|v| text(v)).unwrap_or_default();
+    if !KEPT.contains(&kind.as_str()) {
         return Ok(None);
     }
+    ensure!(n <= MAX_POINTS, "the .be file has too many stitches");
     // Steps, added up in 16 bits as the program does. Y points up.
     let coords = |d: &[u8]| {
         let mut at = 0i16;
@@ -230,19 +301,15 @@ fn block(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Option<Vec<Reco
             .collect::<Vec<_>>()
     };
     let (flags, _) = flags.as_chunks::<4>();
-    let points = coords(x).into_iter().zip(coords(y));
-    Ok(Some(
-        points
-            .zip(flags)
-            .map(|((x, y), f)| {
-                let p = P::new(f64::from(x) * UNIT, f64::from(-y) * UNIT);
-                (p, u32::from_le_bytes(*f) & JUMP != 0)
-            })
-            .collect(),
-    ))
+    let point = |(x, y): (i32, i32)| P::new(f64::from(x) * UNIT, f64::from(-y) * UNIT);
+    Ok(Some(Block {
+        kind,
+        points: coords(x).into_iter().zip(coords(y)).map(point).collect(),
+        flags: flags.iter().map(|f| u32::from_le_bytes(*f)).collect(),
+    }))
 }
 
-fn thread(r: &mut Reader, names: &HashMap<u16, String>) -> Result<([u8; 3], Option<FileThread>)> {
+fn thread(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Thread> {
     if r.d[r.at..].starts_with(b"v1") {
         r.take(2)?;
     }
@@ -272,9 +339,9 @@ fn skip_image(r: &mut Reader) -> Result<()> {
 }
 
 fn object(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Object> {
-    let mut stitches = Vec::new();
+    let mut blocks = Vec::new();
     for _ in 0..r.u32()? {
-        stitches.extend(block(r, names)?);
+        blocks.extend(block(r, names)?);
     }
     let mut first = None;
     for _ in 0..r.u32()? {
@@ -284,13 +351,12 @@ fn object(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Object> {
     for _ in 0..r.u32()? {
         skip_image(r)?;
     }
-    r.props(names)?;
-    Ok(Object { stitches, thread: first })
+    Ok(Object { blocks, thread: first, props: Props::of(r.props(names)?) })
 }
 
 /// The color blocks, built up in sewing order.
 #[derive(Default)]
-struct Sewing {
+pub(crate) struct Sewing {
     blocks: Vec<StitchBlock>,
     /// The run being sewn, and whether it began with a jump.
     run: Vec<P>,
@@ -315,8 +381,10 @@ impl Sewing {
         }
     }
 
-    fn add(&mut self, o: Object) {
-        if o.stitches.iter().all(Vec::is_empty) {
+    /// Sew an object's final stitches.
+    pub(crate) fn add(&mut self, o: &Object) {
+        let stitches = || o.blocks.iter().filter(|b| b.kind == "stitches");
+        if stitches().all(|b| b.points.is_empty()) {
             return;
         }
         // The thread changes where the color does: neighbors of one color
@@ -331,13 +399,14 @@ impl Sewing {
             self.blocks.push(StitchBlock {
                 color: color.unwrap_or_default(),
                 given: color.is_some(),
-                thread: o.thread.and_then(|t| t.1),
+                thread: o.thread.as_ref().and_then(|t| t.1.clone()),
                 ..Default::default()
             });
         }
-        for records in o.stitches {
-            self.records += records.len();
-            for (i, (p, jump)) in records.into_iter().enumerate() {
+        for b in stitches() {
+            self.records += b.points.len();
+            for (i, (&p, flags)) in b.points.iter().zip(&b.flags).enumerate() {
+                let jump = flags & JUMP != 0;
                 // An object that starts away from where the last one ended is
                 // traveled to, flagged or not (as in Embrilliance's export).
                 if jump || (i == 0 && self.run.last().is_some_and(|q| *q != p)) {
@@ -350,47 +419,68 @@ impl Sewing {
             }
         }
     }
+
+    /// The color blocks with anything sewn in them.
+    pub(crate) fn finish(mut self) -> Vec<StitchBlock> {
+        self.end_run();
+        self.blocks.retain(|b| !b.runs.is_empty());
+        assign_stand_ins(&mut self.blocks);
+        self.blocks
+    }
 }
 
-pub fn read(data: &[u8]) -> Result<StitchFile> {
+/// Everything in the file.
+pub(crate) fn document(data: &[u8]) -> Result<Contents> {
     let (head, start) = header(data)?;
-    let (designs, names) = unpack(data, start)?;
-    let mut r = Reader::new(&designs);
-    let mut sewing = Sewing::default();
-    for _ in 0..r.u32()? {
-        for _ in 0..r.u32()? {
-            sewing.add(object(&mut r, &names)?);
-            if sewing.records > MAX_POINTS {
-                bail!("the .be file has too many stitches");
-            }
-        }
-        r.props(&names)?;
-    }
-    ensure!(r.done(), "the .be file has something in it that can't be read");
-    sewing.end_run();
-
-    let mut file = StitchFile::default();
     let count = |key: &str| {
         let v: [u8; 4] = (*head.get(key)?).try_into().ok()?;
         Some(u32::from_le_bytes(v) as usize)
     };
-    if let Some(n) = count("stitches").filter(|n| *n != sewing.records) {
+    let (designs, names) = unpack(data, start)?;
+    let mut r = Reader::new(&designs);
+    let mut file = Contents { stitches: count("stitches"), colors: count("colors"), ..Default::default() };
+    let mut points = 0;
+    for _ in 0..r.u32()? {
+        let mut design = Design::default();
+        for _ in 0..r.u32()? {
+            let o = object(&mut r, &names)?;
+            points += o.blocks.iter().filter(|b| b.kind == "stitches").map(|b| b.points.len()).sum::<usize>();
+            if points > MAX_POINTS {
+                bail!("the .be file has too many stitches");
+            }
+            design.objects.push(o);
+        }
+        design.props = Props::of(r.props(&names)?);
+        file.designs.push(design);
+    }
+    ensure!(r.done(), "the .be file has something in it that can't be read");
+    Ok(file)
+}
+
+/// The final stitches, as any machine file's.
+pub fn read(data: &[u8]) -> Result<StitchFile> {
+    Ok(stitch_file(&document(data)?))
+}
+
+pub(crate) fn stitch_file(from: &Contents) -> StitchFile {
+    let mut sewing = Sewing::default();
+    from.designs.iter().flat_map(|d| &d.objects).for_each(|o| sewing.add(o));
+    let mut file = StitchFile::default();
+    if let Some(n) = from.stitches.filter(|n| *n != sewing.records) {
         file.incomplete = sewing.records < n;
         file.notes.push(format!(
             "Its header says {n} stitches, but {} were found: check the design against Embrilliance.",
             sewing.records
         ));
     }
-    if let Some(n) = count("colors").filter(|n| *n != sewing.blocks.len()) {
+    if let Some(n) = from.colors.filter(|n| *n != sewing.blocks.len()) {
         file.notes.push(format!(
             "Its header says {n} colors, but {} were found: check the thread colors.",
             sewing.blocks.len()
         ));
     }
-    file.blocks = sewing.blocks;
-    file.blocks.retain(|b| !b.runs.is_empty());
-    assign_stand_ins(&mut file.blocks);
-    Ok(file)
+    file.blocks = sewing.finish();
+    file
 }
 
 #[cfg(test)]
@@ -400,7 +490,7 @@ mod tests {
     use crate::formats::read::read_stitch_file;
     use std::io::Write;
 
-    const NAMES: [&str; 4] = ["sTyp", "Name", "Maker", "otherID"];
+    const NAMES: [&str; 6] = ["sTyp", "Name", "Maker", "otherID", "GenType", "StitchLength"];
 
     fn u32s(v: &[u32]) -> Vec<u8> {
         v.iter().flat_map(|n| n.to_le_bytes()).collect()
@@ -621,6 +711,71 @@ mod tests {
         let mut doc = Document::empty();
         let added = doc.place_stitch_file(&data, "be", "badge", Default::default()).unwrap();
         assert_eq!(added.len(), 5);
+    }
+
+    /// A drawn run with its outline: a straight line of 20 mm.
+    fn drawn() -> Vec<u8> {
+        let outline = [(0, 0, 64), (0, 0, 0), (200, 0, 64), (400, 0, 256), (600, 0, 64), (800, 0, 0), (800, 0, 64)];
+        let mut o = Vec::new();
+        for list in [
+            vec![
+                stitches(b"stitches\0", &[(0, 0, 0), (400, 0, 0), (800, 0, 0)]),
+                stitches(b"outline\0", &outline),
+                stitches(b"ss\0", &[(0, 0, 0), (800, 0, 0)]),
+            ],
+            vec![thread(true, [1, 2, 3], "Ink")],
+            vec![],
+        ] {
+            o.extend(u32s(&[list.len() as u32]));
+            o.extend(list.concat());
+        }
+        o.extend(props(&[(5, b"Run\0"), (6, &25f32.to_le_bytes())]));
+        let mut out = u32s(&[1, 1]);
+        out.extend(o);
+        out.extend(props(&[(1, b"Digitizer\0")]));
+        out
+    }
+
+    #[test]
+    fn be_with_shapes_opens_as_objects_and_is_still_read_as_stitches() {
+        let data = file(3, 1, &drawn());
+        assert_eq!(read(&data).unwrap().blocks[0].runs, [[P::new(0., 0.), P::new(100., 0.), P::new(200., 0.)]]);
+        let path = std::env::temp_dir().join(format!("zigzag-be-{}.be", std::process::id()));
+        std::fs::write(&path, &data).unwrap();
+        let opened = Document::open(&path);
+        std::fs::remove_file(&path).unwrap();
+        let mut placed = Document::empty();
+        let added = placed.place_stitch_file(&data, "be", "line", Default::default()).unwrap();
+        assert_eq!(added.len(), 1);
+        assert_eq!(placed.group_name(&placed.shapes[0].groups[0]), Some("line"));
+        for d in [opened.unwrap(), placed] {
+            assert_eq!(d.shapes.len(), 1);
+            assert_eq!(d.shapes[0].params.kind, Some(crate::params::Kind::Run));
+            assert_eq!(d.shapes[0].params.len, Some(2.5));
+            assert_eq!(d.shapes[0].color, [1, 2, 3]);
+            assert_eq!(d.original_thread(0).unwrap().thread, FileThread::new("Maker", "", "17", "Ink"));
+            assert!(d.notes.is_empty() && !d.incomplete && d.settings.remove_overlaps);
+        }
+    }
+
+    #[test]
+    fn be_with_damaged_shapes_never_panics() {
+        let whole = drawn();
+        for at in 0..whole.len() - 3 {
+            for with in [0x00, 0x7f, 0xff] {
+                let mut bad = whole.clone();
+                bad[at..at + 4].fill(with);
+                let _ = Document::empty().place_stitch_file(&file(3, 1, &bad), "be", "x", Default::default());
+            }
+        }
+    }
+
+    #[test]
+    fn be_text_keeps_its_lines() {
+        let mut p = Props::default();
+        p.set("text", b"One\r\nT\x92wo\0rest");
+        assert_eq!(p.lines("text"), "One\nT\u{2019}wo");
+        assert_eq!(p.lines("none"), "");
     }
 
     #[test]

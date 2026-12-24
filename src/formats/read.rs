@@ -3,7 +3,7 @@
 //! SVG of manual-stitch paths.
 //! Decoding follows pyembroidery (MIT License, Copyright (c) 2018 Tatarize).
 
-mod be;
+pub(crate) mod be;
 mod inf;
 mod zhs;
 
@@ -184,7 +184,7 @@ impl OriginalThread {
 }
 
 impl StitchBlock {
-    fn thread_attributes(&self) -> String {
+    pub(crate) fn thread_attributes(&self) -> String {
         use base64::Engine;
         let mut attrs = format!(r#" {THREAD_ATTR}="{}""#, attr_escape(&self.original().format()));
         if let Some(t) = &self.vp3 {
@@ -1193,7 +1193,7 @@ fn to_svg_in_group(f: &StitchFile, group: Option<&str>, preserve_changes: bool) 
 }
 
 /// A run's needle points as a path, in mm from `c` (in 0.1 mm units).
-fn path_d(run: &[P], c: P) -> String {
+pub(crate) fn path_d(run: &[P], c: P) -> String {
     let mut d = String::new();
     for (k, p) in run.iter().enumerate() {
         let q = *p - c;

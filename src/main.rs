@@ -219,6 +219,9 @@ fn open_design(input: &Path) -> Result<Document> {
     if doc.incomplete {
         eprintln!("warning: {}: {}", input.display(), zigzag::document::INCOMPLETE_FILE);
     }
+    for note in &doc.notes {
+        eprintln!("note: {note}");
+    }
     Ok(doc)
 }
 
