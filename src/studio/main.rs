@@ -380,6 +380,7 @@ fn main() -> eframe::Result {
                 // ZigZag's icon on the window and in the taskbar, not
                 // eframe's egui logo. (A Mac has its bundle's, which
                 // app_icon.rs turns with the theme.)
+                let v = v.with_decorations(!chrome::use_custom_titlebar());
                 match eframe::icon_data::from_png_bytes(include_bytes!("AppIcon-256.png")) {
                     Ok(icon) => v.with_icon(icon),
                     Err(_) => v,

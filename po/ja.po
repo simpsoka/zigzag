@@ -43,7 +43,7 @@ msgstr "読み込む…"
 msgid "Import Reference Image…"
 msgstr "参照画像を読み込む…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "閉じる"
 
@@ -5075,6 +5075,18 @@ msgstr "制限を {file} に書き出しました。"
 msgid "Couldn't write {file}: {error}."
 msgstr "{file} を書き込めませんでした：{error}。"
 
+#: src/studio/chrome.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "しまう"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/threads.rs
+msgid "Restore"
+msgstr "戻す"
+
+#: src/studio/chrome.rs
+msgid "Maximize"
+msgstr "最大化"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "仮想分割"
@@ -6161,10 +6173,6 @@ msgstr "問題を表示"
 #: src/studio/dock.rs
 msgid "Show it on the canvas: what's wrong lit up, the rest faded back"
 msgstr "キャンバスに表示：問題の箇所を強調し、ほかは薄く表示します"
-
-#: src/studio/dock.rs src/studio/threads.rs
-msgid "Restore"
-msgstr "戻す"
 
 #: src/studio/dock.rs
 msgid "List this issue again"
@@ -8657,10 +8665,6 @@ msgstr "ZigZag を隠す"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "ほかを隠す"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "しまう"
 
 #: src/studio/native_menu.rs
 msgid "Zoom"

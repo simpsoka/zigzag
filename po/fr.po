@@ -43,7 +43,7 @@ msgstr "Importer…"
 msgid "Import Reference Image…"
 msgstr "Importer une image de référence…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Fermer"
 
@@ -5141,6 +5141,18 @@ msgstr "Limites exportées vers {file}."
 msgid "Couldn't write {file}: {error}."
 msgstr "Impossible d’écrire {file} : {error}."
 
+#: src/studio/chrome.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "Placer dans le Dock"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/threads.rs
+msgid "Restore"
+msgstr "Rétablir"
+
+#: src/studio/chrome.rs
+msgid "Maximize"
+msgstr "Agrandir"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "Divisions virtuelles"
@@ -6238,10 +6250,6 @@ msgstr "Voir le problème"
 #: src/studio/dock.rs
 msgid "Show it on the canvas: what's wrong lit up, the rest faded back"
 msgstr "L'afficher sur le canevas : le défaut mis en évidence, le reste estompé"
-
-#: src/studio/dock.rs src/studio/threads.rs
-msgid "Restore"
-msgstr "Rétablir"
 
 #: src/studio/dock.rs
 msgid "List this issue again"
@@ -8758,10 +8766,6 @@ msgstr "Masquer ZigZag"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "Masquer les autres"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "Placer dans le Dock"
 
 #: src/studio/native_menu.rs
 msgid "Zoom"

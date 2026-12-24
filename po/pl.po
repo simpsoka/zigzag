@@ -43,7 +43,7 @@ msgstr "Importuj…"
 msgid "Import Reference Image…"
 msgstr "Importuj obraz referencyjny…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Zamknij"
 
@@ -5207,6 +5207,18 @@ msgstr "Wyeksportowano limity do {file}."
 msgid "Couldn't write {file}: {error}."
 msgstr "Nie można zapisać {file}: {error}."
 
+#: src/studio/chrome.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "Minimalizuj"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/threads.rs
+msgid "Restore"
+msgstr "Przywróć"
+
+#: src/studio/chrome.rs
+msgid "Maximize"
+msgstr "Maksymalizuj"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "Wirtualne podziały"
@@ -6315,10 +6327,6 @@ msgstr "Pokaż problem"
 #: src/studio/dock.rs
 msgid "Show it on the canvas: what's wrong lit up, the rest faded back"
 msgstr "Pokaż na płótnie: błąd podświetlony, reszta przygaszona"
-
-#: src/studio/dock.rs src/studio/threads.rs
-msgid "Restore"
-msgstr "Przywróć"
 
 #: src/studio/dock.rs
 msgid "List this issue again"
@@ -8859,10 +8867,6 @@ msgstr "Ukryj ZigZag"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "Ukryj pozostałe"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "Minimalizuj"
 
 #: src/studio/native_menu.rs
 msgid "Zoom"

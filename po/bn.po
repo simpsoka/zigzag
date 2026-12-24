@@ -43,7 +43,7 @@ msgstr "ইমপোর্ট…"
 msgid "Import Reference Image…"
 msgstr "রেফারেন্স ছবি ইমপোর্ট…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "বন্ধ করুন"
 
@@ -5141,6 +5141,18 @@ msgstr "সীমা {file}-এ এক্সপোর্ট হয়েছে�
 msgid "Couldn't write {file}: {error}."
 msgstr "{file} লেখা যায়নি: {error}।"
 
+#: src/studio/chrome.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "মিনিমাইজ"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/threads.rs
+msgid "Restore"
+msgstr "ফিরিয়ে আনুন"
+
+#: src/studio/chrome.rs
+msgid "Maximize"
+msgstr "বড় করুন"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "ভার্চুয়াল ভাগ"
@@ -6238,10 +6250,6 @@ msgstr "সমস্যাটি দেখুন"
 #: src/studio/dock.rs
 msgid "Show it on the canvas: what's wrong lit up, the rest faded back"
 msgstr "ক্যানভাসে দেখান: সমস্যার জায়গা উজ্জ্বল, বাকিটা ফিকে"
-
-#: src/studio/dock.rs src/studio/threads.rs
-msgid "Restore"
-msgstr "ফিরিয়ে আনুন"
 
 #: src/studio/dock.rs
 msgid "List this issue again"
@@ -8758,10 +8766,6 @@ msgstr "ZigZag লুকান"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "অন্যগুলো লুকান"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "মিনিমাইজ"
 
 #: src/studio/native_menu.rs
 msgid "Zoom"

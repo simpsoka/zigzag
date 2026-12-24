@@ -43,7 +43,7 @@ msgstr "Nhập…"
 msgid "Import Reference Image…"
 msgstr "Nhập ảnh tham chiếu…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Đóng"
 
@@ -5075,6 +5075,18 @@ msgstr "Đã xuất giới hạn ra {file}."
 msgid "Couldn't write {file}: {error}."
 msgstr "Không ghi được {file}: {error}."
 
+#: src/studio/chrome.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "Thu nhỏ"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/threads.rs
+msgid "Restore"
+msgstr "Khôi phục"
+
+#: src/studio/chrome.rs
+msgid "Maximize"
+msgstr "Phóng to"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "Đường chia ảo"
@@ -6161,10 +6173,6 @@ msgstr "Xem lỗi"
 #: src/studio/dock.rs
 msgid "Show it on the canvas: what's wrong lit up, the rest faded back"
 msgstr "Hiện trên vùng vẽ: chỗ lỗi sáng lên, phần còn lại mờ đi"
-
-#: src/studio/dock.rs src/studio/threads.rs
-msgid "Restore"
-msgstr "Khôi phục"
 
 #: src/studio/dock.rs
 msgid "List this issue again"
@@ -8657,10 +8665,6 @@ msgstr "Ẩn ZigZag"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "Ẩn ứng dụng khác"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "Thu nhỏ"
 
 #: src/studio/native_menu.rs
 msgid "Zoom"

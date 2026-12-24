@@ -43,7 +43,7 @@ msgstr "Importeer…"
 msgid "Import Reference Image…"
 msgstr "Referentieafbeelding importeren…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Sluit"
 
@@ -5141,6 +5141,18 @@ msgstr "Limieten geëxporteerd naar {file}."
 msgid "Couldn't write {file}: {error}."
 msgstr "Kan {file} niet schrijven: {error}."
 
+#: src/studio/chrome.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "Minimaliseer"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/threads.rs
+msgid "Restore"
+msgstr "Herstellen"
+
+#: src/studio/chrome.rs
+msgid "Maximize"
+msgstr "Maximaliseren"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "Virtuele verdelingen"
@@ -6238,10 +6250,6 @@ msgstr "Probleem tonen"
 #: src/studio/dock.rs
 msgid "Show it on the canvas: what's wrong lit up, the rest faded back"
 msgstr "Op het canvas tonen: wat er mis is licht op, de rest vervaagt"
-
-#: src/studio/dock.rs src/studio/threads.rs
-msgid "Restore"
-msgstr "Herstellen"
 
 #: src/studio/dock.rs
 msgid "List this issue again"
@@ -8758,10 +8766,6 @@ msgstr "Verberg ZigZag"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "Verberg andere"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "Minimaliseer"
 
 #: src/studio/native_menu.rs
 msgid "Zoom"

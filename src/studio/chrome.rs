@@ -20,6 +20,318 @@ const ISSUES_MIN_H: f32 = 96.0;
 
 /// Room at the toolbar's ends, inside it.
 pub const TITLEBAR_PAD: i8 = 10;
+/// Width of each custom window caption button (Minimize, Maximize, Close).
+const CAPTION_BTN_W: f32 = 42.0;
+const CAPTION_BAR_W: f32 = 3.0 * CAPTION_BTN_W;
+/// Thickness of borderless edge and corner resize zones.
+const RESIZE_EDGE: f32 = 6.0;
+const RESIZE_CORNER: f32 = 14.0;
+
+#[derive(Clone, Copy)]
+struct TitlebarSpan {
+    bar_rect: Rect,
+}
+
+fn titlebar_span_id() -> egui::Id {
+    egui::Id::unique("zigzag-titlebar-span")
+}
+
+/// Whether ZigZag draws its own integrated title bar on Linux desktops
+/// (dropping the OS title bar so the top bar follows the active theme).
+/// Set `ZIGZAG_TITLEBAR=system` to keep the window manager's title bar.
+pub fn use_custom_titlebar() -> bool {
+    cfg!(target_os = "linux")
+        && !std::env::var("ZIGZAG_TITLEBAR")
+            .is_ok_and(|v| v.trim().eq_ignore_ascii_case("system"))
+}
+
+fn press_taken_by_os_id() -> egui::Id {
+    egui::Id::unique("zigzag-titlebar-press-taken")
+}
+
+fn hand_press_to_os(ctx: &egui::Context, cmd: egui::ViewportCommand) {
+    let pos = ctx.input(|i| i.pointer.interact_pos());
+    ctx.send_viewport_cmd(cmd);
+    if let Some(pos) = pos {
+        ctx.data_mut(|d| d.insert_temp(press_taken_by_os_id(), pos));
+    }
+}
+
+/// On X11/Wayland, starting a native window move or resize transfers the
+/// pointer grab to the window manager, which consumes the button release.
+/// Inject the synthetic release on the next frame so egui doesn't stay stuck
+/// with the primary button held down.
+pub fn release_press_taken_by_os(ctx: &egui::Context, raw: &mut egui::RawInput) {
+    if let Some(pos) = ctx.data_mut(|d| d.remove_temp::<Pos2>(press_taken_by_os_id())) {
+        let release = egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed: false,
+            modifiers: ctx.input(|i| i.modifiers),
+        };
+        raw.events.insert(0, release);
+    }
+}
+
+/// Top-level window chrome for the custom integrated title bar:
+/// - Minimize, Maximize/Restore, and Close caption buttons above modal dialogs
+/// - Title bar move / double-click zoom above modal dialogs
+/// - Disjoint edge & corner resize hit zones that keep clear of caption buttons
+/// - Full-window 1 px inside border (not clipped to the toolbar)
+pub fn window_chrome(ui: &mut egui::Ui) {
+    use egui::{CursorIcon, ResizeDirection};
+    let ctx = ui.ctx().clone();
+    let (maximized, fullscreen) = ctx.input(|i| {
+        (
+            i.viewport().maximized.unwrap_or(false),
+            i.viewport().fullscreen.unwrap_or(false),
+        )
+    });
+    if fullscreen {
+        return;
+    }
+    let w = ctx.content_rect();
+    let p = crate::theme::pal(&ctx);
+    let bar_rect = ctx
+        .data(|d| d.get_temp::<TitlebarSpan>(titlebar_span_id()))
+        .map_or_else(
+            || Rect::from_min_size(w.left_top(), Vec2::new(w.width(), bars(&ctx).titlebar)),
+            |s| s.bar_rect,
+        );
+    let caption_rect = Rect::from_min_size(
+        Pos2::new(
+            (bar_rect.right() - CAPTION_BAR_W).max(bar_rect.left()),
+            bar_rect.top(),
+        ),
+        Vec2::new(CAPTION_BAR_W.min(bar_rect.width()), bar_rect.height()),
+    );
+
+    // True as soon as any modal dialog is showing (including its very first
+    // frame, when its full-window backdrop area has just been registered).
+    let modal_open = ctx.memory(|m| {
+        m.top_modal_layer().is_some()
+            || m.areas().visible_layer_ids().into_iter().any(|l| {
+                l.order == egui::Order::Foreground
+                    && m.area_rect(l.id)
+                        .is_some_and(|r| r.contains_rect(w.shrink(1.0)))
+            })
+    });
+
+    if modal_open && !egui::Popup::is_any_open(&ctx) {
+        let left_inset = if maximized { 0.0 } else { RESIZE_CORNER };
+        let top_inset = if maximized { 0.0 } else { RESIZE_EDGE };
+        let drag_rect = Rect::from_min_max(
+            Pos2::new(bar_rect.left() + left_inset, bar_rect.top() + top_inset),
+            Pos2::new(caption_rect.left(), bar_rect.bottom()),
+        );
+        if drag_rect.is_positive() {
+            let drag_area = egui::Area::new(egui::Id::unique("zigzag-titlebar-modal-drag-area"))
+                .order(egui::Order::Foreground)
+                .fixed_pos(drag_rect.min)
+                .constrain(false)
+                .show(&ctx, |ui| {
+                    let (_, resp) =
+                        ui.allocate_exact_size(drag_rect.size(), Sense::click_and_drag());
+                    if resp.double_clicked() {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+                    } else if resp.drag_started_by(egui::PointerButton::Primary) {
+                        hand_press_to_os(&ctx, egui::ViewportCommand::StartDrag);
+                    }
+                });
+            ctx.move_to_top(drag_area.response.layer_id);
+        }
+    }
+
+    if caption_rect.is_positive() {
+        let cap_area = egui::Area::new(egui::Id::unique("zigzag-caption-buttons"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(caption_rect.min)
+            .constrain(false)
+            .show(&ctx, |ui| {
+                ui.set_clip_rect(caption_rect);
+                ui.allocate_exact_size(caption_rect.size(), Sense::hover());
+                paint_caption_buttons(ui, &ctx, caption_rect);
+            });
+        ctx.move_to_top(cap_area.response.layer_id);
+    }
+
+    if !maximized {
+        let e = RESIZE_EDGE;
+        let c = RESIZE_CORNER;
+        let cap_left = caption_rect.left();
+        let cap_bottom = caption_rect.bottom();
+        // Disjoint edge and corner bands; keep clear of `caption_rect` so
+        // every pixel of Minimize, Maximize, and Close takes clicks cleanly.
+        let zones = [
+            (
+                Rect::from_min_max(
+                    Pos2::new(w.left() + c, w.top()),
+                    Pos2::new(cap_left, w.top() + e),
+                ),
+                ResizeDirection::North,
+                CursorIcon::ResizeVertical,
+            ),
+            (
+                Rect::from_min_max(
+                    Pos2::new(w.left() + c, w.bottom() - e),
+                    Pos2::new(w.right() - c, w.bottom()),
+                ),
+                ResizeDirection::South,
+                CursorIcon::ResizeVertical,
+            ),
+            (
+                Rect::from_min_max(
+                    Pos2::new(w.left(), w.top() + c),
+                    Pos2::new(w.left() + e, w.bottom() - c),
+                ),
+                ResizeDirection::West,
+                CursorIcon::ResizeHorizontal,
+            ),
+            (
+                Rect::from_min_max(
+                    Pos2::new(w.right() - e, cap_bottom),
+                    Pos2::new(w.right(), w.bottom() - c),
+                ),
+                ResizeDirection::East,
+                CursorIcon::ResizeHorizontal,
+            ),
+            (
+                Rect::from_min_size(w.left_top(), Vec2::splat(c)),
+                ResizeDirection::NorthWest,
+                CursorIcon::ResizeNwSe,
+            ),
+            (
+                Rect::from_min_size(w.left_bottom() - Vec2::new(0.0, c), Vec2::splat(c)),
+                ResizeDirection::SouthWest,
+                CursorIcon::ResizeNeSw,
+            ),
+            (
+                Rect::from_min_size(w.right_bottom() - Vec2::splat(c), Vec2::splat(c)),
+                ResizeDirection::SouthEast,
+                CursorIcon::ResizeNwSe,
+            ),
+        ];
+        for (i, (r, dir, cursor)) in zones.into_iter().enumerate() {
+            if !r.is_positive() {
+                continue;
+            }
+            let zarea = egui::Area::new(egui::Id::unique(("zigzag-resize-zone", i)))
+                .order(egui::Order::Foreground)
+                .fixed_pos(r.min)
+                .constrain(false)
+                .show(&ctx, |ui| {
+                    let (_, resp) = ui.allocate_exact_size(r.size(), Sense::drag());
+                    let resp = resp.on_hover_cursor(cursor);
+                    if resp.drag_started_by(egui::PointerButton::Primary) {
+                        hand_press_to_os(&ctx, egui::ViewportCommand::BeginResize(dir));
+                    }
+                });
+            ctx.move_to_top(zarea.response.layer_id);
+        }
+
+        // Subtle outer border around the entire borderless window (painted on
+        // a non-interactive top layer so it is never clipped to the toolbar).
+        let border_layer = egui::LayerId::new(
+            egui::Order::Tooltip,
+            egui::Id::unique("zigzag-window-border"),
+        );
+        ctx.layer_painter(border_layer).rect_stroke(
+            w,
+            0.0,
+            Stroke::new(1.0, p.separator),
+            egui::StrokeKind::Inside,
+        );
+    }
+}
+
+/// Paint Minimize, Maximize/Restore, and Close buttons inside `caption_rect`.
+fn paint_caption_buttons(ui: &mut egui::Ui, ctx: &egui::Context, caption_rect: Rect) {
+    let p = pal_ui(ui);
+    let max = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+    let buttons = [
+        ("min", tr("Minimize")),
+        ("max", if max { tr("Restore") } else { tr("Maximize") }),
+        ("close", tr("Close")),
+    ];
+    for (i, (kind, tip)) in buttons.into_iter().enumerate() {
+        let r = Rect::from_min_size(
+            Pos2::new(
+                caption_rect.left() + i as f32 * CAPTION_BTN_W,
+                caption_rect.top(),
+            ),
+            Vec2::new(CAPTION_BTN_W, caption_rect.height()),
+        );
+        let resp = ui.interact(r, egui::Id::unique(("zigzag-caption-btn", kind)), Sense::click());
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tip));
+        let resp = resp.on_hover_text(tip);
+        let is_close = kind == "close";
+        let (fill, fg) = if resp.is_pointer_button_down_on() {
+            if is_close {
+                (Color32::from_rgb(196, 18, 32), Color32::WHITE)
+            } else {
+                (p.pressed, p.text)
+            }
+        } else if resp.hovered() {
+            if is_close {
+                (Color32::from_rgb(232, 17, 35), Color32::WHITE)
+            } else {
+                (p.hover, p.text)
+            }
+        } else {
+            (Color32::TRANSPARENT, p.text)
+        };
+        if fill != Color32::TRANSPARENT {
+            ui.painter().rect_filled(r, 0.0, fill);
+        }
+        let c = r.center();
+        let stroke = Stroke::new(1.15, fg);
+        match kind {
+            "min" => {
+                ui.painter()
+                    .line_segment([Pos2::new(c.x - 5.0, c.y), Pos2::new(c.x + 5.0, c.y)], stroke);
+            }
+            "max" if max => {
+                let back = Rect::from_center_size(c + Vec2::new(1.2, -1.2), Vec2::splat(7.6));
+                let front = Rect::from_center_size(c + Vec2::new(-1.2, 1.2), Vec2::splat(7.6));
+                ui.painter().line_segment(
+                    [
+                        Pos2::new(front.left() + 1.5, back.top()),
+                        Pos2::new(back.right(), back.top()),
+                    ],
+                    stroke,
+                );
+                ui.painter().line_segment(
+                    [
+                        Pos2::new(back.right(), back.top()),
+                        Pos2::new(back.right(), front.bottom() - 1.5),
+                    ],
+                    stroke,
+                );
+                ui.painter()
+                    .rect_stroke(front, 1.0, stroke, egui::StrokeKind::Inside);
+            }
+            "max" => {
+                let sq = Rect::from_center_size(c, Vec2::splat(9.2));
+                ui.painter()
+                    .rect_stroke(sq, 1.0, stroke, egui::StrokeKind::Inside);
+            }
+            _ => {
+                let d = 4.6;
+                ui.painter()
+                    .line_segment([Pos2::new(c.x - d, c.y - d), Pos2::new(c.x + d, c.y + d)], stroke);
+                ui.painter()
+                    .line_segment([Pos2::new(c.x + d, c.y - d), Pos2::new(c.x - d, c.y + d)], stroke);
+            }
+        }
+        if resp.clicked() {
+            match kind {
+                "min" => ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true)),
+                "max" => ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!max)),
+                _ => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            }
+        }
+    }
+}
 
 /// The sizes of the window's bars, in the layout it's in (Settings ›
 /// General › Layout).
@@ -87,15 +399,22 @@ impl Studio {
             ui.make_persistent_id("titlebar-bg"),
             Sense::click_and_drag(),
         );
-        if cfg!(target_os = "macos") {
-            if bg.drag_started_by(egui::PointerButton::Primary) {
-                ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+        if cfg!(target_os = "macos") || self.custom_titlebar {
+            if ctx.input(|i| i.pointer.any_pressed()) {
+                let bare = ctx.viewport(|v| v.hits.click.is_some_and(|w| w.id == bg.id));
+                ctx.data_mut(|d| d.insert_temp(bg.id, bare));
             }
             if bg.double_clicked() {
                 let max = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
                 ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
+            } else if bg.drag_started_by(egui::PointerButton::Primary)
+                && ctx.data(|d| d.get_temp::<bool>(bg.id).unwrap_or(true))
+            {
+                hand_press_to_os(&ctx, egui::ViewportCommand::StartDrag);
             }
         }
+        let mut left_end = rect.left();
+        let mut right_start = rect.right();
         ui.horizontal_centered(|ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
             if cfg!(target_os = "macos") {
@@ -124,10 +443,13 @@ impl Studio {
                 self.menu_bar(ui);
                 ui.add_space(4.0);
             }
-            // (No document name here: the tabs show it and its edited dot,
-            // and the window's own title, for the Window menu and Mission
-            // Control, is kept by `update_title`.)
+            left_end = ui.cursor().min.x;
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if self.custom_titlebar {
+                    // Reserve room for Minimize / Maximize / Close flush with `rect.right()`.
+                    let pad_right = (rect.right() - ui.max_rect().right()).max(0.0);
+                    ui.add_space((CAPTION_BAR_W - pad_right + 4.0).max(0.0));
+                }
                 if !self.dock.right && crate::theme::icon_control(ui, Icon::RightPanel, tr("Show or Hide Panels"), false, 28.0)
                     .on_hover_text(self.sidebar_tip(1))
                     .clicked()
@@ -234,8 +556,33 @@ impl Studio {
                 if crate::platform::UPDATES {
                     self.update_button(ui);
                 }
+                right_start = ui.cursor().max.x;
             });
         });
+        if self.custom_titlebar {
+            ctx.data_mut(|d| {
+                d.insert_temp(titlebar_span_id(), TitlebarSpan { bar_rect: rect });
+            });
+            let free_left = left_end + 8.0;
+            let free_right = right_start - 8.0;
+            if free_right - free_left > 100.0 && !self.title.is_empty() {
+                let avail = Rect::from_min_max(
+                    Pos2::new(free_left, rect.top()),
+                    Pos2::new(free_right, rect.bottom()),
+                );
+                let galley = ui.painter().layout_no_wrap(
+                    self.title.clone(),
+                    egui::FontId::proportional(12.0),
+                    p.secondary,
+                );
+                let x = (rect.center().x - galley.size().x * 0.5)
+                    .clamp(avail.left(), (avail.right() - galley.size().x).max(avail.left()));
+                let y = rect.center().y - galley.size().y * 0.5;
+                ui.painter()
+                    .with_clip_rect(avail)
+                    .galley(Pos2::new(x, y), galley, p.secondary);
+            }
+        }
         ui.painter().hline(
             rect.x_range(),
             rect.bottom() - 0.5,
@@ -1242,5 +1589,233 @@ impl Studio {
     pub(crate) fn sidebar_tip(&self, side: usize) -> &'static str {
         let shown = if side == 0 { self.dock.left } else { self.dock.right };
         if shown && !self.dock.iconic[side] { tr("Collapse to icons") } else { tr("Expand the panels") }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eframe::egui::{Event, Modifiers, PointerButton, ResizeDirection, ViewportCommand, ViewportId};
+    use egui_kittest::{Harness, kittest::Queryable};
+
+    fn custom_titlebar_harness(size: Vec2) -> Harness<'static, Studio> {
+        let mut s = Studio::with_file(None, None);
+        s.custom_titlebar = true;
+        let mut h = Harness::builder()
+            .with_size(size)
+            .build_ui_state(|ui, s: &mut Studio| {
+                // Match `Studio::raw_input_hook` when `eframe` drives the app.
+                let ctx = ui.ctx().clone();
+                if let Some(pos) = ctx.data_mut(|d| d.remove_temp::<Pos2>(press_taken_by_os_id())) {
+                    let _ = pos;
+                }
+                s.frame(ui);
+            }, s);
+        h.run_steps(3);
+        h
+    }
+
+    fn root_commands(h: &Harness<'_, Studio>) -> Vec<ViewportCommand> {
+        h.output()
+            .viewport_output
+            .get(&ViewportId::ROOT)
+            .map(|v| v.commands.clone())
+            .unwrap_or_default()
+    }
+
+    fn click_at(h: &mut Harness<'_, Studio>, pos: Pos2) -> Vec<ViewportCommand> {
+        h.input_mut().events.push(Event::PointerMoved(pos));
+        h.step();
+        h.input_mut().events.push(Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed: true,
+            modifiers: Modifiers::NONE,
+        });
+        h.step();
+        h.input_mut().events.push(Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed: false,
+            modifiers: Modifiers::NONE,
+        });
+        h.step();
+        root_commands(h)
+    }
+
+    fn drag_from(h: &mut Harness<'_, Studio>, from: Pos2, delta: Vec2) -> Vec<ViewportCommand> {
+        let mut seen = Vec::new();
+        h.input_mut().events.push(Event::PointerMoved(from));
+        h.step();
+        h.input_mut().events.push(Event::PointerButton {
+            pos: from,
+            button: PointerButton::Primary,
+            pressed: true,
+            modifiers: Modifiers::NONE,
+        });
+        h.step();
+        seen.extend(root_commands(h));
+        for step in 1..=3 {
+            let at = from + delta * (step as f32 / 3.0);
+            h.input_mut().events.push(Event::PointerMoved(at));
+            h.step();
+            seen.extend(root_commands(h));
+        }
+        h.input_mut().events.push(Event::PointerButton {
+            pos: from + delta,
+            button: PointerButton::Primary,
+            pressed: false,
+            modifiers: Modifiers::NONE,
+        });
+        h.step();
+        seen.extend(root_commands(h));
+        seen
+    }
+
+    #[test]
+    fn caption_buttons_take_clicks_at_their_top_edge_and_corner() {
+        let size = Vec2::new(1200.0, 800.0);
+        let mut h = custom_titlebar_harness(size);
+
+        let min_r = h.get_by_label("Minimize").rect();
+        let max_r = h.get_by_label("Maximize").rect();
+        let close_r = h.get_by_label("Close").rect();
+
+        // Top 6 pt of each caption button (previously covered by the North resize zone).
+        let cmds = click_at(&mut h, Pos2::new(min_r.center().x, min_r.top() + 2.0));
+        assert!(
+            cmds.contains(&ViewportCommand::Minimized(true)),
+            "Minimize top edge missed click: {cmds:?}"
+        );
+        assert!(
+            !cmds.iter().any(|c| matches!(c, ViewportCommand::BeginResize(_))),
+            "Minimize top edge resized instead: {cmds:?}"
+        );
+
+        let cmds = click_at(&mut h, Pos2::new(max_r.center().x, max_r.top() + 2.0));
+        assert!(
+            cmds.contains(&ViewportCommand::Maximized(true)),
+            "Maximize top edge missed click: {cmds:?}"
+        );
+        assert!(
+            !cmds.iter().any(|c| matches!(c, ViewportCommand::BeginResize(_))),
+            "Maximize top edge resized instead: {cmds:?}"
+        );
+
+        let cmds = click_at(&mut h, Pos2::new(close_r.center().x, close_r.top() + 2.0));
+        assert!(
+            cmds.contains(&ViewportCommand::Close),
+            "Close top edge missed click: {cmds:?}"
+        );
+
+        // Top-right 14 pt corner of Close (previously covered by NorthEast / East resize zones).
+        let corner = Pos2::new(close_r.right() - 2.0, close_r.top() + 2.0);
+        let cmds = click_at(&mut h, corner);
+        assert!(
+            cmds.contains(&ViewportCommand::Close),
+            "Close top-right corner missed click: {cmds:?}"
+        );
+
+        // Even a slight pointer drag at the top-right corner of Close must never resize.
+        let cmds = drag_from(&mut h, corner, Vec2::new(-3.0, 3.0));
+        assert!(
+            !cmds.iter().any(|c| matches!(c, ViewportCommand::BeginResize(_))),
+            "Dragging inside Close corner started a resize: {cmds:?}"
+        );
+    }
+
+    #[test]
+    fn dialogs_do_not_block_moving_resizing_or_window_buttons() {
+        let size = Vec2::new(1200.0, 800.0);
+        let mut h = custom_titlebar_harness(size);
+
+        // Open Settings (a modal dialog with a full-window backdrop).
+        h.state_mut().settings_ui.open = true;
+        h.run_steps(3);
+        assert!(h.state().settings_ui.open);
+
+        // 1. Dragging the title bar moves the window and leaves Settings open.
+        let cmds = drag_from(&mut h, Pos2::new(600.0, 24.0), Vec2::new(24.0, 12.0));
+        assert!(
+            cmds.contains(&ViewportCommand::StartDrag),
+            "Title bar drag blocked by Settings dialog: {cmds:?}"
+        );
+        assert!(h.state().settings_ui.open, "Dragging title bar closed Settings");
+
+        // 2. Resizing from edges and corners works while Settings is open.
+        for (start, delta, expected) in [
+            (Pos2::new(500.0, 2.0), Vec2::new(0.0, -10.0), ResizeDirection::North),
+            (Pos2::new(500.0, size.y - 2.0), Vec2::new(0.0, 10.0), ResizeDirection::South),
+            (Pos2::new(2.0, 400.0), Vec2::new(-10.0, 0.0), ResizeDirection::West),
+            (Pos2::new(size.x - 2.0, 400.0), Vec2::new(10.0, 0.0), ResizeDirection::East),
+            (Pos2::new(3.0, 3.0), Vec2::new(-8.0, -8.0), ResizeDirection::NorthWest),
+            (Pos2::new(3.0, size.y - 3.0), Vec2::new(-8.0, 8.0), ResizeDirection::SouthWest),
+            (
+                Pos2::new(size.x - 3.0, size.y - 3.0),
+                Vec2::new(8.0, 8.0),
+                ResizeDirection::SouthEast,
+            ),
+        ] {
+            let cmds = drag_from(&mut h, start, delta);
+            assert!(
+                cmds.contains(&ViewportCommand::BeginResize(expected)),
+                "Resize {expected:?} blocked by Settings dialog: {cmds:?}"
+            );
+            assert!(h.state().settings_ui.open, "Resize {expected:?} closed Settings");
+        }
+
+        // 3. Minimize, Maximize, and Close buttons work while Settings is open.
+        let min_pos = h.get_by_label("Minimize").rect().center();
+        let max_pos = h.get_by_label("Maximize").rect().center();
+        let close_pos = h.get_by_label("Close").rect().center();
+
+        let cmds = click_at(&mut h, min_pos);
+        assert!(
+            cmds.contains(&ViewportCommand::Minimized(true)),
+            "Minimize blocked by Settings dialog: {cmds:?}"
+        );
+        assert!(h.state().settings_ui.open, "Minimize closed Settings");
+
+        let cmds = click_at(&mut h, max_pos);
+        assert!(
+            cmds.contains(&ViewportCommand::Maximized(true)),
+            "Maximize blocked by Settings dialog: {cmds:?}"
+        );
+        assert!(h.state().settings_ui.open, "Maximize closed Settings");
+
+        let cmds = click_at(&mut h, close_pos);
+        assert!(
+            cmds.contains(&ViewportCommand::Close),
+            "Close blocked by Settings dialog: {cmds:?}"
+        );
+
+        // Also verify with another modal dialog (Contact Support).
+        h.state_mut().settings_ui.open = false;
+        h.state_mut().run_action(crate::commands::Action::ContactSupport);
+        h.run_steps(3);
+        assert!(h.state().support.open);
+
+        let cmds = drag_from(&mut h, Pos2::new(600.0, 24.0), Vec2::new(20.0, 8.0));
+        assert!(cmds.contains(&ViewportCommand::StartDrag), "{cmds:?}");
+        assert!(h.state().support.open);
+
+        let cmds = click_at(&mut h, close_pos);
+        assert!(cmds.contains(&ViewportCommand::Close), "{cmds:?}");
+    }
+
+    #[test]
+    fn window_border_frames_the_whole_window() {
+        let size = Vec2::new(1200.0, 800.0);
+        let h = custom_titlebar_harness(size);
+        let whole = Rect::from_min_size(Pos2::ZERO, size);
+        let framed = h.output().shapes.iter().any(|cs| {
+            cs.clip_rect.contains_rect(whole)
+                && matches!(
+                    &cs.shape,
+                    egui::epaint::Shape::Rect(r)
+                        if r.rect == whole && r.stroke.width > 0.0
+                )
+        });
+        assert!(framed, "expected unclipped 1 px window border around {whole:?}");
     }
 }

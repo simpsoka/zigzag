@@ -43,7 +43,7 @@ msgstr "इम्पोर्ट करें…"
 msgid "Import Reference Image…"
 msgstr "रेफ़रेंस इमेज इम्पोर्ट करें…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "बंद करें"
 
@@ -5141,6 +5141,18 @@ msgstr "लिमिट {file} में एक्सपोर्ट की ग�
 msgid "Couldn't write {file}: {error}."
 msgstr "{file} लिखी नहीं जा सकी: {error}।"
 
+#: src/studio/chrome.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "मिनिमाइज़ करें"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/threads.rs
+msgid "Restore"
+msgstr "वापस लाएँ"
+
+#: src/studio/chrome.rs
+msgid "Maximize"
+msgstr "अधिकतम करें"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "वर्चुअल विभाजन"
@@ -6238,10 +6250,6 @@ msgstr "समस्या देखें"
 #: src/studio/dock.rs
 msgid "Show it on the canvas: what's wrong lit up, the rest faded back"
 msgstr "कैनवस पर दिखाएँ: गड़बड़ वाली जगह चमकती है, बाकी हल्का हो जाता है"
-
-#: src/studio/dock.rs src/studio/threads.rs
-msgid "Restore"
-msgstr "वापस लाएँ"
 
 #: src/studio/dock.rs
 msgid "List this issue again"
@@ -8758,10 +8766,6 @@ msgstr "ZigZag छिपाएँ"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "बाकी छिपाएँ"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "मिनिमाइज़ करें"
 
 #: src/studio/native_menu.rs
 msgid "Zoom"
