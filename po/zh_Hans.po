@@ -9957,6 +9957,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "你使用的绣线色卡：菜单、搜索和绣线名称只显示这些"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "显示高级设置"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "关闭时，“针迹”和“文稿”面板只显示大多数图案需要的几项设置，其余由面料决定。已更改的设置仍会显示。"
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "其余设置在面板底部的“更多”中。在紧凑布局中，不常用的设置始终在那里。"
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "钢笔与曲率"
 
@@ -9971,18 +9983,6 @@ msgstr "吸附到网格"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "这些设置仅适用于钢笔和曲率工具；其他工具保持原有吸附。"
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "显示高级设置"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "关闭时，“针迹”和“文稿”面板只显示大多数图案需要的几项设置，其余由面料决定。已更改的设置仍会显示。"
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "其余设置在面板底部的“更多”中。在紧凑布局中，不常用的设置始终在那里。"
 
 #: src/studio/settings.rs
 msgid "Theme"

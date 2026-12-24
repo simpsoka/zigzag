@@ -10205,6 +10205,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "Wzorniki nici, których używasz: menu, wyszukiwanie i nazwy nici pokazują tylko je"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "Pokaż ustawienia zaawansowane"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "Wyłączone: panele Ścieg i Dokument pokazują tylko kilka ustawień potrzebnych w większości projektów, a resztę ustala tkanina. Zmienione ustawienie jest nadal widoczne."
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "Pozostałe są pod przyciskiem „Więcej” na dole panelu. W układzie kompaktowym rzadziej używane ustawienia są tam zawsze."
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "Pióro i krzywizna"
 
@@ -10219,18 +10231,6 @@ msgstr "Przyciągaj do siatki"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "Te ustawienia dotyczą tylko pióra i krzywizny; inne narzędzia nadal przyciągają."
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "Pokaż ustawienia zaawansowane"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "Wyłączone: panele Ścieg i Dokument pokazują tylko kilka ustawień potrzebnych w większości projektów, a resztę ustala tkanina. Zmienione ustawienie jest nadal widoczne."
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "Pozostałe są pod przyciskiem „Więcej” na dole panelu. W układzie kompaktowym rzadziej używane ustawienia są tam zawsze."
 
 #: src/studio/settings.rs
 msgid "Theme"

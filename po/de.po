@@ -10079,6 +10079,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "Die Garnfarbkarten, die du verwendest: Menüs, Suche und Garnnamen zeigen nur diese"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "Erweiterte Einstellungen anzeigen"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "Deaktiviert werden unter „Stich“ und „Dokument“ nur Einstellungen gezeigt, die für die meisten Designs benötigt werden, der Stoff bestimmt den Rest. Eine Einstellung, die geändert wurde, wird weiterhin angezeigt."
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "„Mehr“ unten in einem Bedienfeld zeigt die übrigen. In der kompakten Anordnung liegen selten genutzte Einstellungen immer dort."
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "Stift und Kurvatur"
 
@@ -10093,18 +10105,6 @@ msgstr "Am Raster einrasten"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "Diese Einstellungen gelten nur für Stift und Kurvatur; andere Werkzeuge rasten weiter ein."
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "Erweiterte Einstellungen anzeigen"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "Deaktiviert werden unter „Stich“ und „Dokument“ nur Einstellungen gezeigt, die für die meisten Designs benötigt werden, der Stoff bestimmt den Rest. Eine Einstellung, die geändert wurde, wird weiterhin angezeigt."
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "„Mehr“ unten in einem Bedienfeld zeigt die übrigen. In der kompakten Anordnung liegen selten genutzte Einstellungen immer dort."
 
 #: src/studio/settings.rs
 msgid "Theme"

@@ -9957,6 +9957,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "Các bảng chỉ bạn dùng: menu, tìm kiếm và tên chỉ chỉ hiện những bảng này"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "Hiện cài đặt nâng cao"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "Khi tắt, bảng Mũi và Tài liệu chỉ hiện vài cài đặt mà phần lớn mẫu cần, còn lại do loại vải quyết định. Cài đặt nào đã đổi thì vẫn hiện."
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "Mục Thêm, ở cuối bảng, có các cài đặt còn lại. Bố cục gọn luôn để các cài đặt ít dùng ở đó."
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "Bút và công cụ cong"
 
@@ -9971,18 +9983,6 @@ msgstr "Bắt dính vào lưới"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "Các cài đặt này chỉ áp dụng cho bút và công cụ cong; các công cụ khác vẫn giữ bắt dính."
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "Hiện cài đặt nâng cao"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "Khi tắt, bảng Mũi và Tài liệu chỉ hiện vài cài đặt mà phần lớn mẫu cần, còn lại do loại vải quyết định. Cài đặt nào đã đổi thì vẫn hiện."
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "Mục Thêm, ở cuối bảng, có các cài đặt còn lại. Bố cục gọn luôn để các cài đặt ít dùng ở đó."
 
 #: src/studio/settings.rs
 msgid "Theme"

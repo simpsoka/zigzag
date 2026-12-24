@@ -10081,6 +10081,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "আপনি যেসব সুতার চার্ট ব্যবহার করেন: মেনু, সার্চ ও সুতার নামে শুধু এগুলোই দেখায়"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "অ্যাডভান্সড সেটিংস দেখান"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "বন্ধ থাকলে স্টিচ ও ডকুমেন্ট প্যানেলে বেশির ভাগ ডিজাইনে যা লাগে, শুধু সেই কয়েকটি সেটিং থাকে; বাকিটা কাপড় ঠিক করে। বদলানো সেটিং তবু দেখা যায়।"
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "বাকিগুলো প্যানেলের নিচে ‘আরও’-তে থাকে। কমপ্যাক্ট লেআউটে কম ব্যবহৃত সেটিংস সব সময় সেখানেই থাকে।"
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "পেন ও কার্ভেচার"
 
@@ -10095,18 +10107,6 @@ msgstr "গ্রিডে স্ন্যাপ করুন"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "এই সেটিংস শুধু পেন ও কার্ভেচারের জন্য প্রযোজ্য; অন্য টুলগুলোর স্ন্যাপ অপরিবর্তিত থাকে।"
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "অ্যাডভান্সড সেটিংস দেখান"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "বন্ধ থাকলে স্টিচ ও ডকুমেন্ট প্যানেলে বেশির ভাগ ডিজাইনে যা লাগে, শুধু সেই কয়েকটি সেটিং থাকে; বাকিটা কাপড় ঠিক করে। বদলানো সেটিং তবু দেখা যায়।"
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "বাকিগুলো প্যানেলের নিচে ‘আরও’-তে থাকে। কমপ্যাক্ট লেআউটে কম ব্যবহৃত সেটিংস সব সময় সেখানেই থাকে।"
 
 #: src/studio/settings.rs
 msgid "Theme"

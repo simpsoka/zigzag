@@ -9957,6 +9957,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "使う糸色見本：メニュー、検索、糸の名前はこれだけを表示します"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "詳細設定を表示"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "オフにすると、ステッチパネルと書類パネルには多くのデザインに必要な少数の設定だけが表示され、残りは生地によって決まります。変更した設定は表示されたままです。"
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "残りの設定は、パネル下部の「もっと見る」にあります。コンパクトレイアウトでは、あまり使わない設定は常にそこにあります。"
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "ペンと曲率"
 
@@ -9971,18 +9983,6 @@ msgstr "グリッドにスナップ"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "これらの設定はペンと曲率ツールにのみ適用されます。他のツールのスナップは変わりません。"
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "詳細設定を表示"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "オフにすると、ステッチパネルと書類パネルには多くのデザインに必要な少数の設定だけが表示され、残りは生地によって決まります。変更した設定は表示されたままです。"
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "残りの設定は、パネル下部の「もっと見る」にあります。コンパクトレイアウトでは、あまり使わない設定は常にそこにあります。"
 
 #: src/studio/settings.rs
 msgid "Theme"

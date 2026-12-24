@@ -10081,6 +10081,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "As cartelas de linhas que você usa: menus, busca e nomes de linhas mostram só estas"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "Mostrar ajustes avançados"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "Desativado, os painéis Ponto e Documento mostram os poucos ajustes de que a maioria dos designs precisa, e o tecido define o resto. Um ajuste que foi alterado continua aparecendo."
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "“Mais”, na parte de baixo de um painel, traz o restante. Na disposição compacta, os ajustes menos usados ficam sempre ali."
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "Caneta e curvatura"
 
@@ -10095,18 +10107,6 @@ msgstr "Alinhar à grade"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "Estas configurações valem apenas para a caneta e a curvatura; as outras ferramentas mantêm o alinhamento."
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "Mostrar ajustes avançados"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "Desativado, os painéis Ponto e Documento mostram os poucos ajustes de que a maioria dos designs precisa, e o tecido define o resto. Um ajuste que foi alterado continua aparecendo."
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "“Mais”, na parte de baixo de um painel, traz o restante. Na disposição compacta, os ajustes menos usados ficam sempre ali."
 
 #: src/studio/settings.rs
 msgid "Theme"

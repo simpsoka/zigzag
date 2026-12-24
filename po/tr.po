@@ -10081,6 +10081,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "Kullandığın iplik renk kartları: menüler, arama ve iplik adları yalnızca bunları gösterir"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "Gelişmiş ayarları göster"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "Kapalıyken Dikiş ve Belge panelleri çoğu tasarımın gerektirdiği birkaç ayarı gösterir, gerisini kumaş belirler. Değiştirilmiş bir ayar yine de görünür."
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "Diğerleri, panelin altındaki “Daha fazla” düğmesindedir. Sıkışık yerleşimde az kullanılan ayarlar her zaman oradadır."
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "Kalem ve eğri"
 
@@ -10095,18 +10107,6 @@ msgstr "Izgaraya yapıştır"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "Bu ayarlar yalnızca kalem ve eğri için geçerlidir; diğer araçlar yaslamaya devam eder."
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "Gelişmiş ayarları göster"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "Kapalıyken Dikiş ve Belge panelleri çoğu tasarımın gerektirdiği birkaç ayarı gösterir, gerisini kumaş belirler. Değiştirilmiş bir ayar yine de görünür."
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "Diğerleri, panelin altındaki “Daha fazla” düğmesindedir. Sıkışık yerleşimde az kullanılan ayarlar her zaman oradadır."
 
 #: src/studio/settings.rs
 msgid "Theme"

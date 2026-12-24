@@ -9957,6 +9957,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "사용하는 실 색상표: 메뉴, 검색, 실 이름에 이것만 표시됩니다"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "고급 설정 보기"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "끄면 스티치 및 문서 패널에 대부분의 디자인에 필요한 몇 가지 설정만 표시되고, 나머지는 원단에 따라 정해집니다. 변경한 설정은 계속 표시됩니다."
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "나머지 설정은 패널 아래의 ‘더 보기’에 있습니다. 간결한 배치에서는 자주 쓰지 않는 설정이 항상 그곳에 있습니다."
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "펜 및 곡률"
 
@@ -9971,18 +9983,6 @@ msgstr "격자에 맞추기"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "이 설정은 펜 및 곡률 도구에만 적용됩니다. 다른 도구의 스냅은 그대로입니다."
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "고급 설정 보기"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "끄면 스티치 및 문서 패널에 대부분의 디자인에 필요한 몇 가지 설정만 표시되고, 나머지는 원단에 따라 정해집니다. 변경한 설정은 계속 표시됩니다."
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "나머지 설정은 패널 아래의 ‘더 보기’에 있습니다. 간결한 배치에서는 자주 쓰지 않는 설정이 항상 그곳에 있습니다."
 
 #: src/studio/settings.rs
 msgid "Theme"

@@ -10081,6 +10081,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "आपके काम के धागा चार्ट: मेन्यू, खोज और धागों के नाम में सिर्फ़ यही दिखते हैं"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "एडवांस्ड सेटिंग दिखाएँ"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "बंद होने पर स्टिच और डॉक्यूमेंट पैनल में वे थोड़ी-सी सेटिंग दिखती हैं जो ज़्यादातर डिज़ाइन में लगती हैं, बाकी कपड़े से तय होती हैं। जो सेटिंग बदली गई हो वह फिर भी दिखती है।"
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "बाकी सब पैनल के नीचे “और” में है। कॉम्पैक्ट लेआउट कम इस्तेमाल होने वाली सेटिंग हमेशा वहीं रखता है।"
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "पेन और कर्वेचर"
 
@@ -10095,18 +10107,6 @@ msgstr "ग्रिड पर स्नैप करें"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "ये सेटिंग्स केवल पेन और कर्वेचर पर लागू होती हैं; अन्य टूल के स्नैप कोई बदलाव नहीं करते।"
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "एडवांस्ड सेटिंग दिखाएँ"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "बंद होने पर स्टिच और डॉक्यूमेंट पैनल में वे थोड़ी-सी सेटिंग दिखती हैं जो ज़्यादातर डिज़ाइन में लगती हैं, बाकी कपड़े से तय होती हैं। जो सेटिंग बदली गई हो वह फिर भी दिखती है।"
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "बाकी सब पैनल के नीचे “और” में है। कॉम्पैक्ट लेआउट कम इस्तेमाल होने वाली सेटिंग हमेशा वहीं रखता है।"
 
 #: src/studio/settings.rs
 msgid "Theme"

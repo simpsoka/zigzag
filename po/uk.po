@@ -10610,6 +10610,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "Палітри ниток, які ви використовуєте: у меню, результатах пошуку та назвах ниток використовуються лише ці палітри"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "Показувати додаткові налаштування"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "Якщо вимкнено, на панелях «Стібки» та «Документ» відображаються лише основні параметри. Решта визначається типом тканини. Параметри, змінені вручну, залишаються видимими."
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "Решта параметрів доступна в розділі «Більше» внизу панелі. У компактному режимі там завжди містяться параметри, які використовуються рідше."
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "Перо та крива"
 
@@ -10624,18 +10636,6 @@ msgstr "Прив'язувати до сітки"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "Ці налаштування стосуються лише пера та кривої; інші інструменти прилипають як раніше."
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "Показувати додаткові налаштування"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "Якщо вимкнено, на панелях «Стібки» та «Документ» відображаються лише основні параметри. Решта визначається типом тканини. Параметри, змінені вручну, залишаються видимими."
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "Решта параметрів доступна в розділі «Більше» внизу панелі. У компактному режимі там завжди містяться параметри, які використовуються рідше."
 
 #: src/studio/settings.rs
 msgid "Theme"

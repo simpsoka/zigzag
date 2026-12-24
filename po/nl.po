@@ -10081,6 +10081,18 @@ msgid "The thread charts you use: menus, search and thread names show only these
 msgstr "De garenkleurenkaarten die je gebruikt: menu's, zoeken en garennamen tonen alleen deze"
 
 #: src/studio/settings.rs
+msgid "Show advanced settings"
+msgstr "Toon geavanceerde instellingen"
+
+#: src/studio/settings.rs
+msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
+msgstr "Uit: de panelen Steek en Document tonen de paar instellingen die de meeste ontwerpen nodig hebben, en de stof bepaalt de rest. Een gewijzigde instelling blijft zichtbaar."
+
+#: src/studio/settings.rs
+msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr "‘Meer’, onder aan een paneel, bevat de rest. In de compacte indeling staan minder gebruikte instellingen daar altijd."
+
+#: src/studio/settings.rs
 msgid "Pen and Curvature"
 msgstr "Pen en kromming"
 
@@ -10095,18 +10107,6 @@ msgstr "Aan het raster koppelen"
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr "Deze instellingen gelden alleen voor de pen en kromming; andere gereedschappen blijven uitlijnen."
-
-#: src/studio/settings.rs
-msgid "Show advanced settings"
-msgstr "Toon geavanceerde instellingen"
-
-#: src/studio/settings.rs
-msgid "Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."
-msgstr "Uit: de panelen Steek en Document tonen de paar instellingen die de meeste ontwerpen nodig hebben, en de stof bepaalt de rest. Een gewijzigde instelling blijft zichtbaar."
-
-#: src/studio/settings.rs
-msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
-msgstr "‘Meer’, onder aan een paneel, bevat de rest. In de compacte indeling staan minder gebruikte instellingen daar altijd."
 
 #: src/studio/settings.rs
 msgid "Theme"
