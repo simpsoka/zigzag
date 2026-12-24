@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- The **Curvature** tool previews the curve a click will leave: it runs
+  through the snapped point under the pointer, marks that pending point
+  (round for smooth, square for a corner), and shows the real curvature
+  handles of the last two points and the next one — their direction lines
+  and points — on the two newest stretches; they go once the point is
+  placed. Pointing at the first point shows the closed shape, and going on
+  from an open end previews the next point and closing too.
+
 ## 0.1.28 — 2026-12-24
 
 Happy holidays, and thank you to everyone who contributed to this release:
