@@ -2262,6 +2262,19 @@ impl Studio {
                 .on_hover_text(tr("The thread charts you use: menus, search and thread names show only these"));
         });
 
+        group(ui, tr("Panels"), false);
+        row(ui, tr("Settings"), |ui, _| {
+            ui.checkbox(&mut prefs.advanced, tr("Show advanced settings"));
+        });
+        note(
+            ui,
+            tr("Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."),
+        );
+        note(
+            ui,
+            tr("More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."),
+        );
+
         group(ui, tr("Pen and Curvature"), false);
         row(ui, tr("Smart Guides"), |ui, _| {
             ui.checkbox(
@@ -2275,19 +2288,6 @@ impl Studio {
         note(
             ui,
             tr("These settings apply to the Pen and Curvature tools only; other tools keep their snapping."),
-        );
-
-        group(ui, tr("Panels"), false);
-        row(ui, tr("Settings"), |ui, _| {
-            ui.checkbox(&mut prefs.advanced, tr("Show advanced settings"));
-        });
-        note(
-            ui,
-            tr("Off, the Stitch and Document panels show the few settings most designs need, and the fabric sets the rest. A setting that's been changed still shows."),
-        );
-        note(
-            ui,
-            tr("More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."),
         );
 
         if !THEMES {
@@ -3491,6 +3491,8 @@ mod tests {
                 s,
             );
         h.run_steps(5);
+        h.get_by_label("Snap to guides and other objects").scroll_to_me();
+        h.run_steps(20);
         assert_eq!(
             h.get_by_label("Snap to guides and other objects").accesskit_node().toggled(),
             Some(Toggled::True)
@@ -3513,6 +3515,8 @@ mod tests {
         let kept = Prefs::load_from(Some(file.clone()));
         assert!(!kept.pen_smart_guides && kept.pen_grid);
 
+        h.get_by_label("Snap to the grid").scroll_to_me();
+        h.run_steps(20);
         h.get_by_label("Snap to the grid").click();
         h.run_steps(4);
         assert!(!h.state().prefs.pen_smart_guides && !h.state().prefs.pen_grid);
