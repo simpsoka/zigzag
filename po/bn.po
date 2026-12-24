@@ -544,6 +544,10 @@ msgid "Add Appliqué Around…"
 msgstr "চারপাশে অ্যাপ্লিক যোগ করুন…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "ওভারল্যাপের নিচে ছাঁটুন"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "অ্যাপ্লিক ভাঙুন"
 

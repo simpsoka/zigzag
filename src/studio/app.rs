@@ -4793,6 +4793,9 @@ pub(crate) fn reset_settings(shape: &mut Shape) {
         stop: own.stop,
         keep: own.keep,
         step: own.step,
+        applique_group: own.applique_group,
+        // (Said by all the steps of one appliqué, or none.)
+        applique_trim: own.applique_trim.filter(|_| own.step.is_some()),
         ..Params::default()
     };
 }

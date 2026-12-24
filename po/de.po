@@ -542,6 +542,10 @@ msgid "Add Appliqué Around…"
 msgstr "Applikation herum hinzufügen…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "Unter Überlappungen kürzen"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Applikation zerlegen"
 

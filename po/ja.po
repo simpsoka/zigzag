@@ -544,6 +544,10 @@ msgid "Add Appliqué Around…"
 msgstr "周りにアップリケを追加…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "重なりの下をカット"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "アップリケを分解"
 

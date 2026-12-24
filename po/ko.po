@@ -544,6 +544,10 @@ msgid "Add Appliqué Around…"
 msgstr "주위에 아플리케 추가…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "겹침 아래 자르기"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "아플리케 분리"
 

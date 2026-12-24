@@ -550,6 +550,10 @@ msgid "Add Appliqué Around…"
 msgstr "Додати аплікацію навколо…"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "Обрізати під перекриттям"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Розділити аплікацію"
 
