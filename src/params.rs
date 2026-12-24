@@ -34,7 +34,8 @@
 //!   place2=1   appliqué: sew the placement line twice
 //!   border     satin on a filled shape follows its outline instead of filling it
 //!              (couching: border=0 fills the shape with rows of yarn)
-//!   follow=F   contour fill's rows go round the outline (shape) or in circles (circle).
+//!   follow=F   contour fill's rows go round the outline (shape), in circles (circle),
+//!              or out from the middle (rays).
 //!              Unset: circles for a spiral, the outline for rings
 //!   spiral     contour fill wound as a spiral rather than rings
 //!   rows=R     contour rows that follow the shape: even, or flexible (each a
@@ -1337,6 +1338,18 @@ impl Params {
     /// it was the only kind there was.)
     pub fn contour_follow(&self) -> Follow {
         self.follow.unwrap_or(if self.spiral == Some(true) { Follow::Circle } else { Follow::Shape })
+    }
+    /// Contour as a spiral. (Rays aren't, whatever was set before.)
+    pub fn contour_spiral(&self) -> bool {
+        self.spiral == Some(true) && self.contour_follow() != Follow::Rays
+    }
+    /// Contour as rings, which are joined one way or another.
+    pub fn contour_has_rings(&self) -> bool {
+        self.spiral != Some(true) && self.contour_follow() != Follow::Rays
+    }
+    /// Whether a contour's rows are laid out from a middle of their own.
+    pub fn contour_has_middle(&self) -> bool {
+        self.contour_follow() != Follow::Shape
     }
     pub fn contour_flexible(&self) -> bool {
         self.contour_follow() == Follow::Shape && self.rows == Some(Rows::Flexible)

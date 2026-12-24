@@ -6610,12 +6610,20 @@ msgid "Circle"
 msgstr "圆形"
 
 #: src/studio/dock.rs
+msgid "Rays"
+msgstr "放射"
+
+#: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "各行沿着形状的轮廓"
 
 #: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "各行绕成圆形，在轮廓处截断"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "各行从中间向外散开，像太阳的光芒"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6725,6 +6733,14 @@ msgstr "每个环在彼此靠近处连到下一个环"
 #: src/studio/dock.rs
 msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
 msgstr "在轮廓上点击要连接各环的位置（拖动标记可移动）"
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "放射线从形状的中间开始"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "将形状内的标记拖到放射线应开始的位置"
 
 #: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"

@@ -6700,12 +6700,20 @@ msgid "Circle"
 msgstr "বৃত্ত"
 
 #: src/studio/dock.rs
+msgid "Rays"
+msgstr "রশ্মি"
+
+#: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "সারিগুলো আকৃতির রূপরেখা অনুসরণ করে"
 
 #: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "সারিগুলো বৃত্তাকারে ঘোরে এবং রূপরেখায় কাটা পড়ে"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "সারিগুলো সূর্যের রশ্মির মতো মাঝখান থেকে বাইরে ছড়ায়"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6815,6 +6823,14 @@ msgstr "প্রতিটি বলয় পরেরটির সঙ্গে
 #: src/studio/dock.rs
 msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
 msgstr "রূপরেখার যেখানে বলয়গুলো যুক্ত হবে সেখানে ক্লিক করুন (সরাতে চিহ্নটি টানুন)"
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "রশ্মিগুলো আকৃতির মাঝখান থেকে শুরু হয়"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "আকৃতির চিহ্নটি টেনে রশ্মিগুলো যেখান থেকে শুরু হবে সেখানে নিন"
 
 #: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"

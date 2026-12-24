@@ -60,7 +60,7 @@ escapes are decoded, and group settings apply to everything inside the group.
 | `ss=0` | short stitches off |
 | `r=3` | running passes (3 = bean) |
 | `contour` `blanket` `couching` `applique` `manual` | the other stitch types |
-| `follow=circle` | what a contour's rows go round: the outline (`shape`) or circles (`circle`); unset, circles for a spiral |
+| `follow=circle` | what a contour's rows go round: the outline (`shape`), circles (`circle`), or nothing: out from the middle (`rays`); unset, circles for a spiral |
 | `spiral` | a contour wound as a spiral instead of rings |
 | `rows=flexible` | a contour's rows as smaller copies of the outline, instead of evenly spaced (`even`) |
 | `rings=cut` | each of a contour's rings tied off and cut, or a stitch sewn from one to the next (`sewn`); unset, sewn where they're close |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.29 — unreleased
+
+- Contour rows can be **Rays**: they run out from the middle like a
+  sunburst, and more join in further out to keep the spacing. Set a wide
+  **Spacing** for separate rays, and drag **Center** to move where they
+  start. Agents can set `contour_follow` to `rays`.
+
 ## 0.1.28 — 2026-12-24
 
 Happy holidays, and thank you to everyone who contributed to this release:

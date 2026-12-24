@@ -6610,12 +6610,20 @@ msgid "Circle"
 msgstr "원"
 
 #: src/studio/dock.rs
+msgid "Rays"
+msgstr "방사"
+
+#: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "줄이 도형의 윤곽을 따라갑니다"
 
 #: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "줄이 원을 그리며 윤곽에서 잘립니다"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "줄이 햇살처럼 가운데에서 바깥으로 뻗어 나갑니다"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6725,6 +6733,14 @@ msgstr "고리가 서로 가까운 곳에서 다음 고리로 이어집니다"
 #: src/studio/dock.rs
 msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
 msgstr "윤곽에서 고리를 연결할 곳을 클릭하세요(표시를 끌어 옮길 수 있음)"
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "방사선이 도형의 가운데에서 시작합니다"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "도형 안의 표시를 방사선이 시작될 곳으로 끄세요"
 
 #: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"

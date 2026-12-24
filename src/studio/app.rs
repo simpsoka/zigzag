@@ -4498,13 +4498,13 @@ impl Setting {
             Setting::Bends => kind == Kind::Contour && p.bends != q.bends,
             Setting::Rings => {
                 kind == Kind::Contour
-                    && p.spiral != Some(true)
-                    && q.spiral != Some(true)
+                    && p.contour_has_rings()
+                    && q.contour_has_rings()
                     && p.contour_rings() != q.contour_rings()
             }
             Setting::From if kind == Kind::Contour => {
-                p.spiral == Some(true)
-                    && q.spiral == Some(true)
+                p.contour_spiral()
+                    && q.contour_spiral()
                     && p.contour_from_center() != q.contour_from_center()
             }
             // (Couching's way of filling a shape: as it's sewn.)
