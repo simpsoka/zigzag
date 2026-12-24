@@ -1094,6 +1094,7 @@ impl Studio {
             Ok(doc) => {
                 let n = doc.shapes.len();
                 let incomplete = doc.incomplete;
+                let notes = doc.notes.join(" ");
                 if !self.open_document_at(doc, existing) {
                     self.ws.status = tr!(
                         "{file} is already open, with unsaved changes (kept).",
@@ -1103,6 +1104,9 @@ impl Studio {
                 }
                 self.recent.note(path);
                 self.ws.status = trn!("Opened {file} ({n} object).", "Opened {file} ({n} objects).", n = n, file = path.display());
+                if !notes.is_empty() {
+                    self.ws.status = notes;
+                }
                 if incomplete {
                     self.ws.status = incomplete_file(path);
                 }
@@ -2112,6 +2116,9 @@ impl Studio {
                     n = added.len(),
                     file = path.display()
                 );
+                if !self.ed.doc.notes.is_empty() {
+                    self.ws.status = self.ed.doc.notes.join(" ");
+                }
                 if self.ed.doc.incomplete {
                     self.ws.status = incomplete_file(path);
                 }

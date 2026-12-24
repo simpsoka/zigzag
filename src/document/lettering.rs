@@ -722,7 +722,7 @@ impl TextSpec {
 
     /// The `<text>` element (plus its baseline path, if any), in mm around
     /// the origin.
-    fn element(&self, id: &str, arc_id: &str, transform: Option<&str>) -> String {
+    pub(super) fn element(&self, id: &str, arc_id: &str, transform: Option<&str>) -> String {
         let n = crate::params::fmt_num;
         let font_size = self.size_mm / cap_ratio(self);
         let fill = format!(

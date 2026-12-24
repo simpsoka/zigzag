@@ -50,6 +50,10 @@ pub struct Glyph {
     /// Runs of needle points (each run begins where the needle jumped to),
     /// in font units from the letter's middle, y up.
     pub runs: Vec<Vec<(i32, i32)>>,
+    /// The file's points that aren't in `runs` (repeats, and jumps with
+    /// nothing sewn after them), counted from 0: what lines `runs` up with
+    /// another copy of the same letter's stitches (see `document::embrilliance`).
+    pub left_out: Vec<usize>,
     /// Its left and right edges (font units).
     pub left: f64,
     pub right: f64,
@@ -74,6 +78,25 @@ impl PartialEq for Glyph {
 }
 
 impl Glyph {
+    /// A letter of these stitches. None where there aren't any.
+    pub(crate) fn new(runs: Vec<Vec<(i32, i32)>>, left_out: Vec<usize>, baseline: f64) -> Option<Glyph> {
+        let (mut lo, mut hi) = ((i32::MAX, i32::MAX), (i32::MIN, i32::MIN));
+        for &(x, y) in runs.iter().flatten() {
+            lo = (lo.0.min(x), lo.1.min(y));
+            hi = (hi.0.max(x), hi.1.max(y));
+        }
+        (lo.0 <= hi.0).then(|| Glyph {
+            outline: OnceLock::new(),
+            runs,
+            left_out,
+            left: lo.0 as f64,
+            right: hi.0 as f64,
+            baseline,
+            top: hi.1 as f64,
+            bottom: lo.1 as f64,
+        })
+    }
+
     pub fn width(&self) -> f64 {
         self.right - self.left
     }
@@ -164,7 +187,7 @@ fn is_space(c: char) -> bool {
 }
 
 /// A name without the copy number a download gave it: `Font (1)`.
-fn plain_name(n: &str) -> String {
+pub(crate) fn plain_name(n: &str) -> String {
     let n = n.trim();
     if let Some(open) = n.rfind(" (")
         && n.ends_with(')')
@@ -194,7 +217,7 @@ fn find(d: &[u8], what: &[u8], from: usize) -> Option<usize> {
 /// Decode a NUL-terminated BX text field: UTF-8 when valid, otherwise
 /// Windows-1252 (the encoding used by many legacy BX fonts for accented keys
 /// and copyright notices).
-fn decode_text(raw: &[u8]) -> String {
+pub(super) fn decode_text(raw: &[u8]) -> String {
     // (No control character is kept: a font's name is written into the
     // design's file, where one can't be read back.)
     if let Ok(s) = std::str::from_utf8(raw) {
@@ -276,9 +299,13 @@ const JUMP: u32 = 2;
 const FLAGS: [u32; 6] = [0, JUMP, 0x1_0000, 0x1_0002, 0x2_0000, 0x2_0002];
 const MAX_COORD: i64 = 10_000_000;
 
-/// A letter's stitches at `at`: the runs, and where they end. None where
-/// there aren't any.
-fn stitches_at(d: &[u8], at: usize) -> Option<(Vec<Vec<(i32, i32)>>, usize)> {
+/// A letter's stitches as read: its runs, and the points left out of them
+/// (see [`Glyph::left_out`]).
+type Stitches = (Vec<Vec<(i32, i32)>>, Vec<usize>);
+
+/// A letter's stitches at `at`, and where they end. None where there
+/// aren't any.
+fn stitches_at(d: &[u8], at: usize) -> Option<(Stitches, usize)> {
     if u32_at(d, at)? != 2 || u32_at(d, at.checked_add(4)?)? != 2 {
         return None;
     }
@@ -301,6 +328,8 @@ fn stitches_at(d: &[u8], at: usize) -> Option<(Vec<Vec<(i32, i32)>>, usize)> {
     let step = |base: usize, k: usize| i16::from_le_bytes([d[base + 2 * k], d[base + 2 * k + 1]]) as i64;
     let (mut x, mut y) = (0i64, 0i64);
     let mut runs: Vec<Vec<(i32, i32)>> = Vec::new();
+    let mut left_out = Vec::new();
+    let mut began = 0;
     for k in 0..n {
         x += step(xs, k);
         y += step(ys, k);
@@ -309,23 +338,33 @@ fn stitches_at(d: &[u8], at: usize) -> Option<(Vec<Vec<(i32, i32)>>, usize)> {
         }
         let pt = (x as i32, y as i32);
         if flag(k) & JUMP != 0 || runs.is_empty() {
+            if runs.last().is_some_and(|r| r.len() < 2) {
+                left_out.push(began);
+            }
             runs.push(Vec::new());
+            began = k;
         }
         let run = runs.last_mut()?;
         if run.last() != Some(&pt) {
             run.push(pt);
+        } else {
+            left_out.push(k);
         }
     }
+    if runs.last().is_some_and(|r| r.len() < 2) {
+        left_out.push(began);
+    }
     runs.retain(|r| r.len() >= 2);
-    Some((runs, end))
+    left_out.sort_unstable();
+    Some(((runs, left_out), end))
 }
 
 /// The next letter's stitches from `from`.
-fn next_stitches(d: &[u8], mut from: usize) -> Option<(usize, Vec<Vec<(i32, i32)>>, usize)> {
+fn next_stitches(d: &[u8], mut from: usize) -> Option<(usize, Stitches, usize)> {
     const HEAD: &[u8] = &[2, 0, 0, 0, 2, 0, 0, 0];
     while let Some(at) = find(d, HEAD, from) {
-        if let Some((runs, end)) = stitches_at(d, at) {
-            return Some((at, runs, end));
+        if let Some((stitches, end)) = stitches_at(d, at) {
+            return Some((at, stitches, end));
         }
         from = at + 1;
     }
@@ -405,7 +444,7 @@ fn read_letters(d: &[u8]) -> Result<BTreeMap<char, Glyph>> {
     if count == 0 || count > MAX_LETTERS {
         bail!("{count} letters");
     }
-    let mut found: Vec<(Vec<Vec<(i32, i32)>>, usize, usize)> = Vec::new();
+    let mut found: Vec<(Stitches, usize, usize)> = Vec::new();
     let mut from = 4;
     while found.len() < count {
         let Some((at, runs, end)) = next_stitches(d, from) else {
@@ -418,32 +457,11 @@ fn read_letters(d: &[u8]) -> Result<BTreeMap<char, Glyph>> {
         from = end;
     }
     let mut by_index: Vec<(usize, char, Glyph)> = Vec::new();
-    for (runs, start, end) in found {
+    for ((runs, left_out), start, end) in found {
         let Some((index, key, baseline)) = letter_records(&d[start..end]) else {
             continue;
         };
-        let pts = runs.iter().flatten();
-        let (mut lo, mut hi) = ((i32::MAX, i32::MAX), (i32::MIN, i32::MIN));
-        for &(x, y) in pts {
-            lo = (lo.0.min(x), lo.1.min(y));
-            hi = (hi.0.max(x), hi.1.max(y));
-        }
-        if lo.0 > hi.0 {
-            continue;
-        }
-        by_index.push((
-            index,
-            key,
-            Glyph {
-                outline: OnceLock::new(),
-                runs,
-                left: lo.0 as f64,
-                right: hi.0 as f64,
-                baseline,
-                top: hi.1 as f64,
-                bottom: lo.1 as f64,
-            },
-        ));
+        by_index.extend(Glyph::new(runs, left_out, baseline).map(|g| (index, key, g)));
     }
     by_index.sort_by_key(|(i, _, _)| *i);
     let mut glyphs = BTreeMap::new();
@@ -1204,6 +1222,7 @@ mod tests {
             'H',
             Glyph {
                 runs: h_runs,
+                left_out: Vec::new(),
                 left: 0.0,
                 right: 200.0,
                 baseline: 0.0,
