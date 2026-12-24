@@ -2984,6 +2984,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "Mal eine Linie: Sie wird geglättet und als Satinstich (oder Geradstich) gestickt · endest du, wo du begonnen hast, wird sie geschlossen · Alt für eine gerade Linie (Umschalt: 45°-Schritte)"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Zeichne um eine Form herum, um sie zu füllen."
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "Satinstichlinie gemalt, {width} mm breit ({n} Punkte)."
 
@@ -3002,10 +3006,6 @@ msgstr "Geschlossene Geradstichlinie gemalt ({n} Punkte)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Die Linie konnte nicht hinzugefügt werden: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Zeichne um eine Form herum, um sie zu füllen."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

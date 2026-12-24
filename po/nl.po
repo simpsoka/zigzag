@@ -2986,6 +2986,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "Teken een lijn: hij wordt gladgestreken en in satijnsteek (of rechte steek) geborduurd · eindig waar je begon om hem te sluiten · Alt voor een rechte lijn (Shift: stappen van 45°)"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Teken rond een vorm om hem te vullen."
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "Satijnlijn van {width} mm breed getekend ({n} punten)."
 
@@ -3004,10 +3008,6 @@ msgstr "Gesloten lijn in rechte steek getekend ({n} punten)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Kan de lijn niet toevoegen: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Teken rond een vorm om hem te vullen."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

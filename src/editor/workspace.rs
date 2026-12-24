@@ -139,6 +139,9 @@ pub struct Workspace {
     /// tool lends an object's connection to Direct Selection for as long
     /// as a point of it is dragged.
     pub borrowed: Option<Tool>,
+    /// The Brush or Pencil to go back to when what its hold just made is
+    /// clicked away from in Direct Selection.
+    pub brush_return: Option<Tool>,
     /// Where the connection last shown began and ended, and whose it is
     /// (its uid): where it's shown between while a plan a step behind the
     /// document hasn't its route yet (see `Studio::route_of`).
@@ -228,6 +231,7 @@ impl Default for Workspace {
             route_hover: None,
             route_taken: None,
             borrowed: None,
+            brush_return: None,
             route_last: Default::default(),
             route_ends: None,
             hovered: None,
@@ -303,6 +307,7 @@ impl Workspace {
         self.route_last.set(None);
         self.route_ends = None;
         self.borrowed = None;
+        self.brush_return = None;
         self.hovered = None;
         self.angle_drag = None;
         self.drag = None;
@@ -412,6 +417,15 @@ impl Workspace {
         // (The points the Lasso selected are Direct Selection's to move,
         // and the other way round.)
         let keep_points = matches!((self.tool, t), (Tool::Lasso, Tool::Direct) | (Tool::Direct, Tool::Lasso));
+        // A Brush or Pencil hold hands its shape to Direct Selection: keep
+        // the way back to it until the shape is clicked away from. Any
+        // other change of tool lets it go.
+        let keeps_brush_return = self.brush_return.is_some()
+            && t == Tool::Direct
+            && matches!(self.tool, Tool::Brush | Tool::Pencil);
+        if !keeps_brush_return {
+            self.brush_return = None;
+        }
         self.tool = t;
         // (A line picked is let go of with the tools that show it picked.)
         if !matches!(t, Tool::Angle | Tool::Direct) {
@@ -703,6 +717,7 @@ impl Workspace {
         // Knife, Smooth) goes with the step: let go afterwards, it would
         // edit the document stepped to, and clear the steps to redo.
         self.brush.call_off();
+        self.brush_return = None;
         self.shapes.call_off();
         self.gesture = Default::default();
         self.view_tools.build.cancel();

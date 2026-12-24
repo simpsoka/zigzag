@@ -2986,6 +2986,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "Bir çizgi boyayın: düzgünleştirilir ve saten (ya da düz dikiş) olarak dikilir · kapatmak için başladığınız yerde bitirin · Düz çizgi için Alt (Shift: 45°’lik adımlar)"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Doldurmak için bir şeklin çevresini çizin."
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "{width} mm genişliğinde saten çizgi boyandı ({n} nokta)."
 
@@ -3004,10 +3008,6 @@ msgstr "Kapalı düz dikiş çizgisi boyandı ({n} nokta)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Çizgi eklenemedi: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Doldurmak için bir şeklin çevresini çizin."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

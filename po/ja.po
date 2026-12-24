@@ -2968,6 +2968,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "線を描く：滑らかにしてサテン（またはランニング）で縫います · 始点で終えると閉じます · Alt で直線（Shift：45° 単位）"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "塗りつぶすには形を囲むように描きます。"
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "幅 {width} mm のサテン線を描きました（{n} ポイント）。"
 
@@ -2986,10 +2990,6 @@ msgstr "閉じたランニングステッチの線を描きました（{n} ポ�
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "線を追加できませんでした：{error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "塗りつぶすには形を囲むように描きます。"
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

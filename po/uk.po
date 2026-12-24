@@ -3029,6 +3029,10 @@ msgstr "Намалюйте фігуру від руки: її буде згла�
 msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
 msgstr "Намалюйте лінію: її буде згладжено та вишито сатином (або строчкою) · для замикання завершіть у початковій точці · Alt – пряма лінія (Shift – із кроком 45°)"
 
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Обведіть фігуру, щоб заповнити її."
+
 #, python-brace-format
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -3053,10 +3057,6 @@ msgstr "Намальовано замкнену лінію строчки (то�
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Не вдалося додати лінію: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Обведіть фігуру, щоб заповнити її."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

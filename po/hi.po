@@ -2986,6 +2986,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "लाइन पेंट करें: वह स्मूद होकर साटन (या रनिंग) में सिलती है · बंद करने के लिए वहीं खत्म करें जहाँ से शुरू किया था · सीधी लाइन के लिए Alt (Shift: 45° के स्टेप)"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "भरने के लिए शेप के चारों ओर ड्रॉ करें।"
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "{width} mm चौड़ी साटन लाइन पेंट की गई ({n} पॉइंट)।"
 
@@ -3004,10 +3008,6 @@ msgstr "रनिंग स्टिच की बंद लाइन पें�
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "लाइन नहीं जुड़ सकी: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "भरने के लिए शेप के चारों ओर ड्रॉ करें।"
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."
