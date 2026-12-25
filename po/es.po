@@ -2986,6 +2986,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "Pinta una línea: se suaviza y se borda en satén (o puntada recta) · termina donde empezaste para cerrarla · Alt para una línea recta (Mayúsculas: pasos de 45°)"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Dibuja alrededor de una forma para rellenarla."
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "Línea de satén de {width} mm de ancho pintada ({n} puntos)."
 
@@ -3004,10 +3008,6 @@ msgstr "Línea de puntada recta cerrada pintada ({n} puntos)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "No se pudo añadir la línea: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Dibuja alrededor de una forma para rellenarla."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

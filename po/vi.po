@@ -2968,6 +2968,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "Tô một nét: nét được làm mượt và thêu bằng satin (hoặc mũi chạy) · kết thúc ở điểm bắt đầu để khép kín · Alt để vẽ đường thẳng (Shift: bước 45°)"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Vẽ quanh một hình để phủ mũi."
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "Đã tô một nét satin rộng {width} mm ({n} điểm)."
 
@@ -2986,10 +2990,6 @@ msgstr "Đã tô một nét mũi chạy khép kín ({n} điểm)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Không thêm được nét: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Vẽ quanh một hình để phủ mũi."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

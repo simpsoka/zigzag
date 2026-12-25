@@ -2983,6 +2983,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr ""
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr ""
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr ""
 
@@ -3000,10 +3004,6 @@ msgstr ""
 
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
-msgstr ""
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
 msgstr ""
 
 #: src/editor/tools/brush.rs

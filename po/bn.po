@@ -2986,6 +2986,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "লাইন আঁকুন: মসৃণ হয়ে সাটিন (বা রান) হিসেবে সেলাই হবে · বন্ধ করতে শুরুর জায়গায় শেষ করুন · সোজা লাইনের জন্য Alt (Shift: 45° ধাপে)"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "ফিল করতে শেপের চারপাশে আঁকুন।"
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "{width} mm চওড়া সাটিন লাইন আঁকা হয়েছে ({n}টি পয়েন্ট)।"
 
@@ -3004,10 +3008,6 @@ msgstr "রানিং স্টিচের বন্ধ লাইন আঁ�
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "লাইন যোগ করা যায়নি: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "ফিল করতে শেপের চারপাশে আঁকুন।"
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

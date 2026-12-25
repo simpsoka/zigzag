@@ -2968,6 +2968,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "선 그리기: 매끄럽게 다듬어 새틴(또는 런)으로 수놓습니다 · 시작한 곳에서 끝내면 닫힘 · Alt로 직선(Shift: 45° 단위)"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "채우려면 모양을 둘러 그리세요."
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "폭 {width} mm 새틴 선을 그렸습니다(점 {n}개)."
 
@@ -2986,10 +2990,6 @@ msgstr "닫힌 런 스티치 선을 그렸습니다(점 {n}개)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "선을 추가할 수 없습니다: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "채우려면 모양을 둘러 그리세요."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

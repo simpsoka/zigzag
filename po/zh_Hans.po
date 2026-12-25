@@ -2968,6 +2968,10 @@ msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you
 msgstr "画一条线：它会被平滑并以缎纹（或平针）绣出 · 在起点结束可将其闭合 · Alt 画直线（Shift：45° 步进）"
 
 #: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "沿形状一圈画出才能填充。"
+
+#: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
 msgstr "已画出一条 {width} 毫米宽的缎纹线（{n} 个点）。"
 
@@ -2986,10 +2990,6 @@ msgstr "已画出一条闭合平针线（{n} 个点）。"
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "无法添加线条：{error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "沿形状一圈画出才能填充。"
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."
