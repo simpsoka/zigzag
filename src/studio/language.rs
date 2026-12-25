@@ -398,9 +398,14 @@ mod tests {
         assert!(!kept.contains("tr(\"T\")"), "{kept}");
     }
 
+    /// Every `.rs` file under `dir`, but not test modules in files of their
+    /// own (`tests.rs`, `tests/`), as `without_tests` does for inline ones.
     fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
         for e in std::fs::read_dir(dir).unwrap().flatten() {
             let p = e.path();
+            if p.file_stem().is_some_and(|n| n == "tests") {
+                continue;
+            }
             if p.is_dir() {
                 rust_files(&p, out);
             } else if p.extension().is_some_and(|x| x == "rs") {

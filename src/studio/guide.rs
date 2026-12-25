@@ -676,7 +676,8 @@ mod tests {
     /// the label has at least to be one the panels' code shows.
     #[test]
     fn every_panel_row_named_is_a_label_in_the_panels() {
-        let panels = include_str!("dock.rs");
+        let panels =
+            concat!(include_str!("dock.rs"), include_str!("patterns.rs"), include_str!("widgets.rs"));
         let mut seen = 0;
         for text in written() {
             for label in marked(text, "[[", "]]") {
