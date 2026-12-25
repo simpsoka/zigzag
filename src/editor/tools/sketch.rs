@@ -36,11 +36,11 @@ pub struct Sketch {
 /// How many samples the closed outline is resampled to.
 const SAMPLES: usize = 256;
 /// A corner turns at least this much (radians) for a convex polygon.
-const MIN_CONVEX_TURN: f64 = 0.66; // ~38°
+const MIN_CONVEX_TURN: f64 = 0.55; // ~32°
 /// A star's corners turn at least this much, alternating sides.
 const MIN_STAR_TURN: f64 = 0.31; // ~18°
 /// Below this, a corner is noise in the outline and is dropped.
-const COLLINEAR_TURN: f64 = 0.14; // ~8°
+const COLLINEAR_TURN: f64 = 0.35; // ~20°
 
 /// Recognize `samples` (design units, `px` screen points per design unit).
 /// None when the stroke isn't a standard shape.
@@ -89,14 +89,62 @@ pub fn recognize(samples: &[P], px: f64) -> Option<Sketch> {
     if area < 1e-4 * diag * diag {
         return None;
     }
-    let smooth = smooth_closed(&contour, 2);
-    let eps = (2.0 / px).max(0.014 * diag);
-    let verts = closed_vertices(&smooth, eps, (2.0 / px).max(0.008 * diag));
-    let verts = merge_split_corners(verts);
-    if let Some(sk) = polygon_or_star(&verts, &contour) {
-        return Some(sk);
+    let smooth = smooth_closed(&contour, 8);
+    let eps = (2.5 / px).max(0.028 * diag);
+    let min_edge = (2.0 / px).max(0.01 * diag);
+    let mut verts = clean_vertices(closed_vertices(&smooth, eps, min_edge), min_edge);
+    let mut poly = polygon_or_star(&verts, &contour);
+    // A small dent from a hand's wobble on a side can spoil an otherwise
+    // convex shape; take out up to two of them and try again.
+    for _ in 0..2 {
+        if poly.is_some() {
+            break;
+        }
+        let Some(next) = without_dent(&verts) else {
+            break;
+        };
+        verts = clean_vertices(next, min_edge);
+        poly = polygon_or_star(&verts, &contour);
     }
-    ellipse_of(&contour, diag)
+    let ellipse = ellipse_of(&contour, diag);
+    match (poly, ellipse) {
+        (Some(poly), Some((ellipse, ellipse_err))) => {
+            // Both fit (a small circle can look like a polygon after
+            // simplification): keep the one closer to the stroke.
+            let poly_err = corner_fit_error(&poly.path, &contour);
+            if poly_err < ellipse_err * 0.57 {
+                Some(poly)
+            } else {
+                Some(ellipse)
+            }
+        }
+        (Some(poly), None) => Some(poly),
+        (None, Some((ellipse, _))) => Some(ellipse),
+        (None, None) => None,
+    }
+}
+
+/// Root-mean-square distance (design units) from the stroke's contour to
+/// the straight edges of a corner shape's path.
+fn corner_fit_error(path: &BezPath, contour: &[P]) -> f64 {
+    let corners: Vec<P> = path
+        .iter()
+        .flat_map(|sp| sp.anchors.iter().map(|a| a.p))
+        .collect();
+    let m = corners.len();
+    if m < 2 || contour.is_empty() {
+        return f64::INFINITY;
+    }
+    let sum: f64 = contour
+        .iter()
+        .map(|&q| {
+            (0..m)
+                .map(|i| dist_segment(q, corners[i], corners[(i + 1) % m]))
+                .fold(f64::INFINITY, f64::min)
+                .powi(2)
+        })
+        .sum();
+    (sum / contour.len() as f64).sqrt()
 }
 
 fn line_of(pts: &[P], px: f64) -> Option<Sketch> {
@@ -311,35 +359,126 @@ fn corner_polygon(pts: &[P]) -> BezPath {
     }]
 }
 
-/// A rounded corner can be found as two vertices close together on either
-/// side of the bend, each turning less than a corner. Fold such pairs back
-/// into one, keeping the sharper of the two.
-fn merge_split_corners(mut verts: Vec<P>) -> Vec<P> {
+/// Tidy the simplified corners: drop a small spur from a stroke that
+/// overshot where it closed, fold the two sides of a rounded corner back
+/// into one sharp corner, and drop any tiny or straight leftovers.
+fn clean_vertices(mut verts: Vec<P>, min_edge: f64) -> Vec<P> {
     loop {
         let m = verts.len();
         if m <= 3 {
             return verts;
         }
-        let edge = |i: usize| verts[i].dist(verts[(i + 1) % m]);
-        let mut found = None;
+        // A short spur that doubles back (an overshoot at the close).
+        let mut changed = false;
         for i in 0..m {
-            let j = (i + 1) % m;
-            let ti = turn(verts[(i + m - 1) % m], verts[i], verts[j]);
-            let tj = turn(verts[i], verts[j], verts[(j + 1) % m]);
-            let short = edge(i);
-            let others = edge((i + m - 1) % m).min(edge(j));
-            let small = ti.abs() < MIN_CONVEX_TURN && tj.abs() < MIN_CONVEX_TURN;
-            if short < others * 0.25 && small && ti.signum() == tj.signum() {
-                found = Some(if ti.abs() >= tj.abs() { j } else { i });
+            let prev = (i + m - 1) % m;
+            let next = (i + 1) % m;
+            let (e1, e2) = (verts[i].dist(verts[prev]), verts[i].dist(verts[next]));
+            let t = turn(verts[prev], verts[i], verts[next]);
+            if t.abs() > 2.0 && e1.min(e2) < e1.max(e2) * 0.3 {
+                verts.remove(i);
+                changed = true;
                 break;
             }
         }
-        if let Some(remove) = found {
-            verts.remove(remove);
-        } else {
-            return verts;
+        if changed {
+            continue;
         }
+        // A rounded corner found as two near vertices on either side of the
+        // bend: fold them into the corner where their outer edges meet.
+        let mut merged = None;
+        for i in 0..m {
+            let j = (i + 1) % m;
+            let prev = (i + m - 1) % m;
+            let next = (j + 1) % m;
+            let before = (prev + m - 1) % m;
+            let after = (next + 1) % m;
+            let ti = turn(verts[prev], verts[i], verts[j]);
+            let tj = turn(verts[i], verts[j], verts[next]);
+            let outer = verts[prev].dist(verts[i]).min(verts[j].dist(verts[next]));
+            let edge = verts[i].dist(verts[j]);
+            let combined = ti.abs() + tj.abs();
+            // A star's point is bounded by notches that turn the other way,
+            // so its two halves can be folded without fear of joining
+            // two neighbouring points.
+            let between_notches = turn(verts[before], verts[prev], verts[i]).signum()
+                == -ti.signum()
+                && turn(verts[j], verts[next], verts[after]).signum() == -ti.signum();
+            let split = ti.abs().max(tj.abs()) < MIN_CONVEX_TURN;
+            let short = edge < outer * 0.65
+                || (edge < outer * 0.8
+                    && (ti.abs().min(tj.abs()) < MIN_CONVEX_TURN || between_notches))
+                || (split && edge < outer);
+            if short
+                && ti.signum() == tj.signum()
+                && combined >= MIN_CONVEX_TURN * 0.75
+                && (combined < 2.4 || between_notches)
+            {
+                let at = line_meeting(verts[prev], verts[i], verts[j], verts[next]).unwrap_or(
+                    if ti.abs() >= tj.abs() { verts[i] } else { verts[j] },
+                );
+                let out: Vec<P> = verts
+                    .iter()
+                    .enumerate()
+                    .filter(|&(k, _)| k != j)
+                    .map(|(k, &v)| if k == i { at } else { v })
+                    .collect();
+                merged = Some(out);
+                break;
+            }
+        }
+        if let Some(out) = merged {
+            verts = out;
+            continue;
+        }
+        // A tiny edge or a near-straight point (a start in the middle of a
+        // side, or a leftover from smoothing).
+        if let Some(i) = (0..m).find(|&i| verts[i].dist(verts[(i + 1) % m]) < min_edge) {
+            verts.remove((i + 1) % m);
+            continue;
+        }
+        if let Some(i) = (0..m).find(|&i| turn(verts[(i + m - 1) % m], verts[i], verts[(i + 1) % m]).abs() < COLLINEAR_TURN) {
+            verts.remove(i);
+            continue;
+        }
+        return verts;
     }
+}
+
+/// `verts` without its shallowest inward dent (a vertex turning against
+/// the outline), if it has one.
+fn without_dent(verts: &[P]) -> Option<Vec<P>> {
+    let m = verts.len();
+    if m <= 3 {
+        return None;
+    }
+    let turns: Vec<f64> = (0..m)
+        .map(|i| turn(verts[(i + m - 1) % m], verts[i], verts[(i + 1) % m]))
+        .collect();
+    let orient = turns.iter().sum::<f64>().signum();
+    let (i, _) = turns
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| t.signum() != orient && t.abs() < 0.9)
+        .min_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))?;
+    let mut out = verts.to_vec();
+    out.remove(i);
+    Some(out)
+}
+
+/// Where the infinite lines through `a1`-`a2` and `b1`-`b2` meet, when
+/// they do near the vertices they came from.
+fn line_meeting(a1: P, a2: P, b1: P, b2: P) -> Option<P> {
+    let d1 = a2 - a1;
+    let d2 = b2 - b1;
+    let den = cross(d1, d2);
+    if den.abs() < 1e-12 {
+        return None;
+    }
+    let q = b1 - a1;
+    let t = cross(q, d2) / den;
+    let u = cross(q, d1) / den;
+    ((-0.75..=1.75).contains(&t) && (-0.75..=1.75).contains(&u)).then(|| a1 + d1 * t)
 }
 
 fn polygon_or_star(verts: &[P], contour: &[P]) -> Option<Sketch> {
@@ -381,7 +520,10 @@ fn polygon_or_star(verts: &[P], contour: &[P]) -> Option<Sketch> {
 fn convex_polygon(verts: &[P], turns: &[f64], contour: &[P]) -> Option<Sketch> {
     let m = verts.len();
     if m == 4 {
-        let right = turns.iter().all(|t| (t.abs() - FRAC_PI_2).abs() < 0.38);
+        let sides: Vec<f64> = (0..4).map(|i| verts[i].dist(verts[(i + 1) % 4])).collect();
+        let mean = sides.iter().sum::<f64>() / 4.0;
+        let similar = mean > 1e-9 && sides.iter().all(|s| (*s - mean).abs() <= mean * 0.22);
+        let right = turns.iter().all(|t| (t.abs() - FRAC_PI_2).abs() < 0.48);
         if right {
             let mut cs = 0.0;
             let mut sn = 0.0;
@@ -392,8 +534,9 @@ fn convex_polygon(verts: &[P], turns: &[f64], contour: &[P]) -> Option<Sketch> {
                 sn += (4.0 * a).sin();
             }
             let theta = sn.atan2(cs) / 4.0;
-            let diamond = (theta.abs() - FRAC_PI_4).abs() < 0.24;
-            if diamond {
+            // A square stood on its corner is a diamond; a rectangle at an
+            // angle is still a rectangle, turned.
+            if similar && (theta.abs() - FRAC_PI_4).abs() < 0.24 {
                 return Some(Sketch {
                     kind: SketchKind::Diamond,
                     path: diamond_path(verts),
@@ -405,14 +548,11 @@ fn convex_polygon(verts: &[P], turns: &[f64], contour: &[P]) -> Option<Sketch> {
             });
         }
         // A rhombus: four equal sides (and so perpendicular diagonals).
-        let sides: Vec<f64> = (0..4).map(|i| verts[i].dist(verts[(i + 1) % 4])).collect();
-        let mean = sides.iter().sum::<f64>() / 4.0;
-        let similar = sides.iter().all(|s| (*s - mean).abs() <= mean * 0.18);
         let c = verts.iter().fold(P::default(), |s, &p| s + p) * 0.25;
         let d1 = (verts[0] - verts[2]) * 0.5;
         let d2 = (verts[1] - verts[3]) * 0.5;
         let (l1, l2) = (d1.len(), d2.len());
-        let perp = l1 > 1e-9 && l2 > 1e-9 && d1.dot(d2).abs() / (l1 * l2) < 0.35;
+        let perp = l1 > 1e-9 && l2 > 1e-9 && d1.dot(d2).abs() / (l1 * l2) < 0.4;
         let ratio = if l1.max(l2) > 1e-9 { l1.min(l2) / l1.max(l2) } else { 0.0 };
         if similar && perp && ratio > 0.1 {
             return Some(Sketch {
@@ -526,7 +666,7 @@ fn star_of(verts: &[P], turns: &[f64], orient: f64, contour: &[P]) -> Option<Ske
     })
 }
 
-fn ellipse_of(contour: &[P], diag: f64) -> Option<Sketch> {
+fn ellipse_of(contour: &[P], diag: f64) -> Option<(Sketch, f64)> {
     let c = centroid(contour);
     let n = contour.len() as f64;
     let mut cxx = 0.0;
@@ -588,10 +728,13 @@ fn ellipse_of(contour: &[P], diag: f64) -> Option<Sketch> {
     }
     let local = bezier::ellipse(P::new(-a, -b), P::new(a, b));
     let path = bezier::transform(&local, [co, si, -si, co, center.x, center.y]);
-    Some(Sketch {
-        kind: SketchKind::Ellipse,
-        path,
-    })
+    Some((
+        Sketch {
+            kind: SketchKind::Ellipse,
+            path,
+        },
+        rms * (a + b) * 0.5,
+    ))
 }
 
 #[cfg(test)]
@@ -680,6 +823,90 @@ mod tests {
         let line = recognize(&[P::new(0.0, 0.0), P::new(50.0, 2.0), P::new(100.0, 0.0)], 1.0)
             .expect("line");
         assert_eq!(line.kind, SketchKind::Line);
+    }
+
+    #[test]
+    fn reads_hand_drawn_shapes_with_wobble_and_rounded_corners() {
+        fn poly(points: &[P], step: f64, overshoot: f64) -> Vec<P> {
+            let mut pts = Vec::new();
+            for i in 0..points.len() {
+                let (a, b) = (points[i], points[(i + 1) % points.len()]);
+                let n = ((a.dist(b) / step).ceil() as usize).max(2);
+                for k in 0..n {
+                    pts.push(a.lerp(b, k as f64 / n as f64));
+                }
+            }
+            if overshoot > 0.0 {
+                let dir = points[1] - points[0];
+                let len = dir.len().max(1e-9);
+                for k in 1..=(overshoot / step).ceil() as usize {
+                    pts.push(points[0] + dir * ((k as f64 * step).min(overshoot) / len));
+                }
+            } else {
+                pts.push(points[0]);
+            }
+            pts
+        }
+        fn wobble(pts: &[P], amp: f64) -> Vec<P> {
+            pts.iter()
+                .enumerate()
+                .map(|(i, p)| {
+                    let t = i as f64;
+                    let dx = ((t * 0.37 + 1.3).sin() * 0.6 + (t * 1.13 + 2.1).cos() * 0.4) * amp;
+                    let dy = ((t * 0.41 + 0.7).cos() * 0.6 + (t * 0.97 + 1.9).sin() * 0.4) * amp;
+                    P::new(p.x + dx, p.y + dy)
+                })
+                .collect()
+        }
+        fn rotate(pts: &[P], deg: f64) -> Vec<P> {
+            let (s, c) = deg.to_radians().sin_cos();
+            pts.iter().map(|p| P::new(p.x * c - p.y * s, p.x * s + p.y * c)).collect()
+        }
+        let rect = [P::new(0., 0.), P::new(240., 0.), P::new(240., 140.), P::new(0., 140.)];
+        let mut r = wobble(&poly(&rect, 4.0, 10.0), 4.0);
+        assert_eq!(recognize(&r, 1.0).expect("rectangle").kind, SketchKind::Rect);
+        r = rotate(&poly(&rect, 4.0, 0.0), 45.0);
+        assert_eq!(recognize(&r, 1.0).expect("turned rectangle").kind, SketchKind::Rect);
+        let square = [P::new(0., 0.), P::new(200., 0.), P::new(200., 200.), P::new(0., 200.)];
+        let diamond = rotate(&poly(&square, 4.0, 0.0), 45.0);
+        assert_eq!(recognize(&diamond, 1.0).expect("diamond").kind, SketchKind::Diamond);
+        let cut = [
+            P::new(0., 20.), P::new(20., 0.), P::new(220., 0.), P::new(240., 20.),
+            P::new(240., 120.), P::new(220., 140.), P::new(20., 140.), P::new(0., 120.),
+        ];
+        let c = wobble(&poly(&cut, 4.0, 0.0), 3.0);
+        assert_eq!(recognize(&c, 1.0).expect("rounded rectangle").kind, SketchKind::Rect);
+        let tri = [P::new(100., 0.), P::new(200., 180.), P::new(0., 180.)];
+        let t = wobble(&poly(&tri, 4.0, 0.0), 4.0);
+        assert_eq!(recognize(&t, 1.0).expect("triangle").kind, SketchKind::Triangle);
+        let rhombus = [P::new(100., 0.), P::new(200., 150.), P::new(100., 300.), P::new(0., 150.)];
+        let d = wobble(&poly(&rhombus, 4.0, 0.0), 4.0);
+        assert_eq!(recognize(&d, 1.0).expect("rhombus").kind, SketchKind::Diamond);
+        let hex: Vec<P> = (0..6)
+            .map(|k| {
+                let a = k as f64 * TAU / 6.0 + 0.2;
+                P::new(a.cos() * 100.0, a.sin() * 100.0)
+            })
+            .collect();
+        let h = wobble(&poly(&hex, 3.0, 0.0), 4.0);
+        assert_eq!(recognize(&h, 1.0).expect("hexagon").kind, SketchKind::Polygon(6));
+        let mut star = Vec::new();
+        for k in 0..10 {
+            let a = -FRAC_PI_2 + k as f64 * TAU / 10.0;
+            let rad = if k % 2 == 0 { 120.0 } else { 55.0 };
+            star.push(P::new(a.cos() * rad, a.sin() * rad));
+        }
+        let s = wobble(&poly(&star, 3.0, 0.0), 4.0);
+        assert_eq!(recognize(&s, 1.0).expect("star").kind, SketchKind::Star(5));
+        let circle: Vec<P> = (0..=120)
+            .map(|k| {
+                let a = k as f64 * TAU / 120.0;
+                let rad = 100.0 * (1.0 + 0.04 * (a * 3.0).sin());
+                P::new(a.cos() * rad, a.sin() * rad)
+            })
+            .collect();
+        let c = wobble(&circle, 4.0);
+        assert_eq!(recognize(&c, 1.0).expect("circle").kind, SketchKind::Ellipse);
     }
 
     #[test]
