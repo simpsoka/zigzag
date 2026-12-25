@@ -513,7 +513,7 @@ mod tests {
             let t = k as f32 / 40.0;
             c + Vec2::new(
                 -160.0 + t * 320.0,
-                (t * std::f32::consts::TAU).sin() * 55.0 + if k % 2 == 0 { 1.5 } else { -1.5 },
+                (t * std::f32::consts::TAU).sin() * 55.0 + if k.is_multiple_of(2) { 1.5 } else { -1.5 },
             )
         };
         h.hover_at(at(0));
