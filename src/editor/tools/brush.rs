@@ -339,7 +339,8 @@ impl Workspace {
             if self.brush.gesture.as_ref().is_some_and(|g| g.shape.is_some()) {
                 // The shape is up: dragging still pressed scales it about
                 // its middle, by how far the pointer is from there now
-                // against how far it was when the hold completed.
+                // against how far it was when the hold completed (a
+                // straight line instead follows the pointer with its end).
                 if let Some(g) = &mut self.brush.gesture
                     && let Some(shape) = &mut g.shape
                 {
