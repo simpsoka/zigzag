@@ -1972,7 +1972,7 @@ impl Workspace {
                             }
                             self.path_edit.selected.push(a);
                         }
-                        self.begin_point_drag(ed, 
+                        self.begin_point_drag(ed,
                             (**path.as_ref().unwrap()).clone(),
                             q,
                             Grab::Anchors,
