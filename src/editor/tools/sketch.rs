@@ -4,11 +4,14 @@
 //! (`bezier::fit_stroke`).
 //!
 //! The stroke is resampled round its outline and its corners are found
-//! (Ramer–Douglas–Peucker on the closed loop). Corners that turn
-//! consistently are a convex polygon (four right-ish corners a rectangle,
-//! equal sides a diamond, three a triangle, five to eight a regular
-//! polygon); corners that alternate are a star. A smooth loop is fitted
-//! with an ellipse.
+//! (Ramer–Douglas–Peucker on the closed loop), then moved to where the
+//! straight stretches of the raw stroke meet so the perfect shape keeps
+//! the drawing's place, size and turn. Corners that turn consistently are
+//! a convex polygon (four right-ish corners a rectangle, equal sides a
+//! diamond, three a triangle, five to eight a regular polygon); corners
+//! that alternate are a star. A smooth loop is fitted with an ellipse by
+//! a least-squares conic; rounded corners are measured and kept where
+//! they follow the stroke better than sharp ones do.
 
 use crate::bezier::{self, Anchor, BezPath, SubPath};
 use crate::geom::{cross, P};
@@ -93,6 +96,7 @@ pub fn recognize(samples: &[P], px: f64) -> Option<Sketch> {
     let eps = (2.5 / px).max(0.028 * diag);
     let min_edge = (2.0 / px).max(0.01 * diag);
     let mut verts = clean_vertices(closed_vertices(&smooth, eps, min_edge), min_edge);
+    verts = refine_vertices(&verts, &smooth);
     let mut poly = polygon_or_star(&verts, &contour);
     // A small dent from a hand's wobble on a side can spoil an otherwise
     // convex shape; take out up to two of them and try again.
@@ -104,15 +108,29 @@ pub fn recognize(samples: &[P], px: f64) -> Option<Sketch> {
             break;
         };
         verts = clean_vertices(next, min_edge);
+        verts = refine_vertices(&verts, &smooth);
         poly = polygon_or_star(&verts, &contour);
     }
-    let ellipse = ellipse_of(&contour, diag);
+    let ellipse = ellipse_of(&contour, diag)
+        .filter(|(_, err)| err.rms <= diag * 0.065 && err.max <= diag * 0.22);
+    let poly = poly
+        .filter(|sk| side_straightness(&sk.path, &contour) <= diag * 0.025)
+        .map(|sk| Sketch {
+            kind: sk.kind,
+            path: rounded_path(&sk.path, &contour, px),
+        })
+        .filter(|sk| {
+            let err = path_fit_error(&sk.path, &contour);
+            err.rms <= diag * 0.045 && err.max <= diag * 0.12
+        });
     match (poly, ellipse) {
         (Some(poly), Some((ellipse, ellipse_err))) => {
             // Both fit (a small circle can look like a polygon after
-            // simplification): keep the one closer to the stroke.
-            let poly_err = corner_fit_error(&poly.path, &contour);
-            if poly_err < ellipse_err * 0.57 {
+            // simplification): keep the one closer to the stroke, but
+            // prefer the simpler ellipse unless the corners fit clearly
+            // better.
+            let poly_err = path_fit_error(&poly.path, &contour);
+            if poly_err.rms < ellipse_err.rms * 0.72 {
                 Some(poly)
             } else {
                 Some(ellipse)
@@ -124,27 +142,206 @@ pub fn recognize(samples: &[P], px: f64) -> Option<Sketch> {
     }
 }
 
-/// Root-mean-square distance (design units) from the stroke's contour to
-/// the straight edges of a corner shape's path.
-fn corner_fit_error(path: &BezPath, contour: &[P]) -> f64 {
-    let corners: Vec<P> = path
-        .iter()
-        .flat_map(|sp| sp.anchors.iter().map(|a| a.p))
-        .collect();
-    let m = corners.len();
+/// How many points to sample each segment of a candidate path into when
+/// measuring its distance from the stroke.
+fn path_polyline(path: &BezPath) -> Vec<P> {
+    let mut pts = Vec::new();
+    for sp in path {
+        for (a, b) in sp.segments() {
+            let c = sp.cubic(a, b);
+            let straight = c[1] == c[0] && c[2] == c[3];
+            let reach = c[0].dist(c[1]) + c[1].dist(c[2]) + c[2].dist(c[3]);
+            let n = if straight { 1 } else { ((reach / 2.0).ceil() as usize).clamp(2, 24) };
+            let skip = usize::from(!pts.is_empty());
+            pts.extend(bezier::sample(&c, n).into_iter().skip(skip));
+        }
+    }
+    pts
+}
+
+/// How far the stroke lies from the middles of a sharp polygon's straight
+/// sides (design units). A smooth loop read as a polygon between arbitrary
+/// vertices bows away from its chords here; a real polygon (even with
+/// rounded corners) has straight sides.
+fn side_straightness(sharp: &BezPath, contour: &[P]) -> f64 {
+    let Some(sp) = sharp.first() else {
+        return f64::INFINITY;
+    };
+    let m = sp.anchors.len();
     if m < 2 || contour.is_empty() {
         return f64::INFINITY;
     }
-    let sum: f64 = contour
-        .iter()
-        .map(|&q| {
-            (0..m)
-                .map(|i| dist_segment(q, corners[i], corners[(i + 1) % m]))
-                .fold(f64::INFINITY, f64::min)
-                .powi(2)
-        })
-        .sum();
-    (sum / contour.len() as f64).sqrt()
+    let v: Vec<P> = sp.anchors.iter().map(|a| a.p).collect();
+    let mut sum = 0.0;
+    let mut count = 0usize;
+    for &q in contour {
+        let mut best = (f64::INFINITY, 0usize, 0.0_f64);
+        for i in 0..m {
+            let a = v[i];
+            let b = v[(i + 1) % m];
+            let d = b - a;
+            let l2 = d.dot(d);
+            if l2 <= 1e-18 {
+                continue;
+            }
+            let t = ((q - a).dot(d) / l2).clamp(0.0, 1.0);
+            let dist = q.dist(a + d * t);
+            if dist < best.0 {
+                best = (dist, i, (q - a).dot(d) / l2);
+            }
+        }
+        let (dist, _, t) = best;
+        if (0.3..=0.7).contains(&t) {
+            sum += dist * dist;
+            count += 1;
+        }
+    }
+    if count == 0 {
+        return 0.0;
+    }
+    (sum / count as f64).sqrt()
+}
+
+/// How far a shape's outline lies from the stroke (design units).
+fn path_fit_error(path: &BezPath, contour: &[P]) -> FitError {
+    let outline = path_polyline(path);
+    let m = outline.len();
+    if m < 2 || contour.is_empty() {
+        return FitError {
+            rms: f64::INFINITY,
+            max: f64::INFINITY,
+        };
+    }
+    let mut sum = 0.0;
+    let mut max = 0.0_f64;
+    for &q in contour {
+        let d = (0..m)
+            .map(|i| dist_segment(q, outline[i], outline[(i + 1) % m]))
+            .fold(f64::INFINITY, f64::min);
+        sum += d * d;
+        max = max.max(d);
+    }
+    FitError {
+        rms: (sum / contour.len() as f64).sqrt(),
+        max,
+    }
+}
+
+/// Give the corners of a sharp polygon the rounding the hand drew, where
+/// they were rounded. Returns `sharp` unchanged when they were sharp.
+fn rounded_path(sharp: &BezPath, contour: &[P], px: f64) -> BezPath {
+    let radii = corner_radii(sharp, contour, px);
+    if radii.iter().all(|&r| r <= 0.0) {
+        return sharp.clone();
+    }
+    let rounded = bezier::cut_corners(
+        sharp,
+        |(_, k)| radii.get(k).copied().unwrap_or(0.0),
+        bezier::CornerKind::Round,
+    );
+    // Keep the rounding only when it really follows the stroke better than
+    // sharp corners do (hand jitter at a sharp corner shouldn't round it).
+    let sharp_err = path_fit_error(sharp, contour).rms;
+    let rounded_err = path_fit_error(&rounded, contour).rms;
+    if rounded_err < sharp_err * 0.98 {
+        rounded
+    } else {
+        sharp.clone()
+    }
+}
+
+/// How round each corner of a sharp polygon is, from the stroke near it.
+fn corner_radii(sharp: &BezPath, contour: &[P], px: f64) -> Vec<f64> {
+    let Some(sp) = sharp.first() else {
+        return Vec::new();
+    };
+    let n = sp.anchors.len();
+    if sharp.len() != 1 || !sp.closed || n < 3 {
+        return vec![0.0; n];
+    }
+    let v: Vec<P> = sp.anchors.iter().map(|a| a.p).collect();
+    let edges: Vec<f64> = (0..n).map(|i| v[i].dist(v[(i + 1) % n])).collect();
+    let measured = contour.to_vec();
+    let mut devs: Vec<Vec<f64>> = vec![Vec::new(); n];
+    for &q in &measured {
+        let mut best = (f64::INFINITY, 0usize, 0.0_f64);
+        for i in 0..n {
+            let a = v[i];
+            let b = v[(i + 1) % n];
+            let d = b - a;
+            let l2 = d.dot(d);
+            if l2 <= 1e-18 {
+                continue;
+            }
+            let t = ((q - a).dot(d) / l2).clamp(0.0, 1.0);
+            let dist = q.dist(a + d * t);
+            if dist < best.0 {
+                best = (dist, i, t);
+            }
+        }
+        let (dist, i, t) = best;
+        if !dist.is_finite() || edges[i] <= 1e-9 {
+            continue;
+        }
+        let prev = (i + n - 1) % n;
+        let next = (i + 1) % n;
+        let into_i = t * edges[i];
+        let into_next = (1.0 - t) * edges[i];
+        if into_i <= 0.5 * edges[i].min(edges[prev]) {
+            devs[i].push(dist);
+        } else if into_next <= 0.5 * edges[i].min(edges[next]) {
+            devs[next].push(dist);
+        }
+    }
+    let mut radii = vec![0.0_f64; n];
+    let mut betas = vec![0.0_f64; n];
+    for i in 0..n {
+        let prev = (i + n - 1) % n;
+        let next = (i + 1) % n;
+        let beta = turn(v[prev], v[i], v[next]).abs();
+        if beta <= 0.08 || beta >= std::f64::consts::PI - 0.08 {
+            continue;
+        }
+        betas[i] = beta;
+        let factor = 1.0 - (beta * 0.5).cos();
+        if factor <= 0.02 {
+            continue;
+        }
+        let vals = &mut devs[i];
+        if vals.is_empty() {
+            continue;
+        }
+        vals.sort_by(|a, b| a.total_cmp(b));
+        let k = vals.len() - 1;
+        let r = vals[k] / factor;
+        let min_side = edges[i].min(edges[prev]);
+        if r * px >= 2.5 && r >= min_side * 0.06 {
+            radii[i] = r.min(min_side * 0.48);
+        }
+    }
+    // Corners of the same kind on a standard shape share one radius, so
+    // the perfect shape stays even where the hand's rounding varied.
+    let mut done = vec![false; n];
+    for i in 0..n {
+        if done[i] || betas[i] <= 0.0 {
+            continue;
+        }
+        let mut group = Vec::new();
+        for j in 0..n {
+            if !done[j] && betas[j] > 0.0 && (betas[j] - betas[i]).abs() < 0.15 {
+                group.push(j);
+            }
+        }
+        let positive: Vec<f64> = group.iter().map(|&j| radii[j]).filter(|&r| r > 0.0).collect();
+        if !positive.is_empty() {
+            let avg = positive.iter().sum::<f64>() / positive.len() as f64;
+            for &j in &group {
+                radii[j] = avg;
+                done[j] = true;
+            }
+        }
+    }
+    radii
 }
 
 fn line_of(pts: &[P], px: f64) -> Option<Sketch> {
@@ -384,8 +581,11 @@ fn clean_vertices(mut verts: Vec<P>, min_edge: f64) -> Vec<P> {
         if changed {
             continue;
         }
-        // A rounded corner found as two near vertices on either side of the
-        // bend: fold them into the corner where their outer edges meet.
+        // A rounded corner found as a run of near vertices along its arc:
+        // fold them into the corner where their outer edges meet.
+        let max_edge = (0..m)
+            .map(|i| verts[i].dist(verts[(i + 1) % m]))
+            .fold(0.0_f64, f64::max);
         let mut merged = None;
         for i in 0..m {
             let j = (i + 1) % m;
@@ -405,14 +605,16 @@ fn clean_vertices(mut verts: Vec<P>, min_edge: f64) -> Vec<P> {
                 == -ti.signum()
                 && turn(verts[j], verts[next], verts[after]).signum() == -ti.signum();
             let split = ti.abs().max(tj.abs()) < MIN_CONVEX_TURN;
-            let short = edge < outer * 0.65
+            let short = edge < max_edge * 0.55
+                || edge < outer * 0.65
                 || (edge < outer * 0.8
                     && (ti.abs().min(tj.abs()) < MIN_CONVEX_TURN || between_notches))
                 || (split && edge < outer);
+            let cap = if edge < max_edge * 0.45 { 2.75 } else { 2.4 };
             if short
                 && ti.signum() == tj.signum()
                 && combined >= MIN_CONVEX_TURN * 0.75
-                && (combined < 2.4 || between_notches)
+                && (combined < cap || between_notches)
             {
                 let at = line_meeting(verts[prev], verts[i], verts[j], verts[next]).unwrap_or(
                     if ti.abs() >= tj.abs() { verts[i] } else { verts[j] },
@@ -443,6 +645,118 @@ fn clean_vertices(mut verts: Vec<P>, min_edge: f64) -> Vec<P> {
         }
         return verts;
     }
+}
+
+/// Move each corner of `verts` to where the straight stretches of the
+/// raw stroke meet: the sides give accurate lines even when the corners
+/// between them are rounded.
+fn refine_vertices(verts: &[P], contour: &[P]) -> Vec<P> {
+    let m = verts.len();
+    if m < 3 || contour.is_empty() {
+        return verts.to_vec();
+    }
+    let mut grouped: Vec<Vec<P>> = vec![Vec::new(); m];
+    for &q in contour {
+        let mut best = (f64::INFINITY, 0usize, 0.0_f64);
+        for i in 0..m {
+            let a = verts[i];
+            let b = verts[(i + 1) % m];
+            let d = b - a;
+            let l2 = d.dot(d);
+            if l2 <= 1e-18 {
+                continue;
+            }
+            let t = ((q - a).dot(d) / l2).clamp(0.0, 1.0);
+            let dist = q.dist(a + d * t);
+            if dist < best.0 {
+                let raw_t = (q - a).dot(d) / l2;
+                best = (dist, i, raw_t);
+            }
+        }
+        let (_, i, t) = best;
+        if (0.12..=0.88).contains(&t) {
+            grouped[i].push(q);
+        }
+    }
+    let mut lines: Vec<Option<(P, P)>> = Vec::with_capacity(m);
+    for i in 0..m {
+        let mut pts = std::mem::take(&mut grouped[i]);
+        if pts.len() < 3 {
+            // A largely rounded side: take a wider stretch if there is one.
+            let a = verts[i];
+            let b = verts[(i + 1) % m];
+            let d = b - a;
+            let l2 = d.dot(d);
+            if l2 > 1e-18 {
+                pts = contour
+                    .iter()
+                    .copied()
+                    .filter(|&q| (0.15..=0.85).contains(&((q - a).dot(d) / l2)))
+                    .collect();
+            }
+        }
+        lines.push(fit_line(&pts));
+    }
+    let mut out = verts.to_vec();
+    for i in 0..m {
+        let prev = (i + m - 1) % m;
+        let (Some((p1, d1)), Some((p2, d2))) = (lines[prev], lines[i]) else {
+            continue;
+        };
+        let den = cross(d1, d2);
+        if den.abs() < 1e-9 {
+            continue;
+        }
+        let t = cross(p2 - p1, d2) / den;
+        let at = p1 + d1 * t;
+        let reach = verts[prev].dist(verts[i]).max(verts[i].dist(verts[(i + 1) % m]));
+        if at.x.is_finite() && at.y.is_finite() && at.dist(verts[i]) <= reach.max(1.0) {
+            out[i] = at;
+        }
+    }
+    out
+}
+
+/// A straight line through `pts`: its centroid and unit direction.
+fn fit_line(pts: &[P]) -> Option<(P, P)> {
+    if pts.len() < 2 {
+        return None;
+    }
+    let mut sel = pts.to_vec();
+    for _ in 0..3 {
+        let (mean, dir) = pca_line(&sel)?;
+        let normal = P::new(-dir.y, dir.x);
+        let mut residuals: Vec<f64> = sel.iter().map(|p| ((*p - mean).dot(normal)).abs()).collect();
+        residuals.sort_by(|a, b| a.total_cmp(b));
+        let median = residuals[residuals.len() / 2];
+        let cut = (median * 2.5).max(1e-9);
+        let kept: Vec<P> = sel
+            .iter()
+            .copied()
+            .filter(|p| ((*p - mean).dot(normal)).abs() <= cut)
+            .collect();
+        if kept.len() < 3 || kept.len() * 2 < sel.len() || kept.len() == sel.len() {
+            break;
+        }
+        sel = kept;
+    }
+    pca_line(&sel)
+}
+
+fn pca_line(pts: &[P]) -> Option<(P, P)> {
+    if pts.len() < 2 {
+        return None;
+    }
+    let mean = pts.iter().fold(P::default(), |s, &p| s + p) * (1.0 / pts.len() as f64);
+    let (mut sxx, mut syy, mut sxy) = (0.0, 0.0, 0.0);
+    for &p in pts {
+        let d = p - mean;
+        sxx += d.x * d.x;
+        syy += d.y * d.y;
+        sxy += d.x * d.y;
+    }
+    let theta = 0.5 * (2.0 * sxy).atan2(sxx - syy);
+    Some((mean, P::new(theta.cos(), theta.sin())))
 }
 
 /// `verts` without its shallowest inward dent (a vertex turning against
@@ -507,8 +821,9 @@ fn polygon_or_star(verts: &[P], contour: &[P]) -> Option<Sketch> {
     if m < 6 || !m.is_multiple_of(2) || m > 24 {
         return None;
     }
+    let first = turns.first()?.signum();
     let alternating = turns.iter().enumerate().all(|(i, &t)| {
-        let want = if i % 2 == 0 { orient } else { -orient };
+        let want = if i % 2 == 0 { first } else { -first };
         t.signum() == want && t.abs() >= MIN_STAR_TURN
     });
     if !alternating {
@@ -598,7 +913,7 @@ fn oriented_rect(verts: &[P], mut theta: f64) -> BezPath {
     if theta.abs() < 0.035 || (theta.abs() - FRAC_PI_2).abs() < 0.035 {
         theta = 0.0;
     }
-    let (co, si) = theta.sin_cos();
+    let (si, co) = theta.sin_cos();
     let u = P::new(co, si);
     let v = P::new(-si, co);
     let mut min_u = f64::INFINITY;
@@ -666,75 +981,120 @@ fn star_of(verts: &[P], turns: &[f64], orient: f64, contour: &[P]) -> Option<Ske
     })
 }
 
-fn ellipse_of(contour: &[P], diag: f64) -> Option<(Sketch, f64)> {
-    let c = centroid(contour);
-    let n = contour.len() as f64;
-    let mut cxx = 0.0;
-    let mut cyy = 0.0;
-    let mut cxy = 0.0;
+/// How far a fitted shape's outline lies from the stroke (design units).
+#[derive(Clone, Copy, Debug)]
+struct FitError {
+    rms: f64,
+    max: f64,
+}
+
+fn ellipse_of(contour: &[P], diag: f64) -> Option<(Sketch, FitError)> {
+    let n = contour.len();
+    if n < 8 || diag <= 1e-9 {
+        return None;
+    }
+    // Work around the stroke's middle at a size near 1 for a well
+    // conditioned fit of the conic.
+    let mean = contour.iter().fold(P::default(), |s, &p| s + p) * (1.0 / n as f64);
+    let scale = diag * 0.5;
+    let mut lhs = [[0.0_f64; 5]; 5];
+    let mut rhs = [0.0_f64; 5];
     for &p in contour {
-        let d = p - c;
-        cxx += d.x * d.x;
-        cyy += d.y * d.y;
-        cxy += d.x * d.y;
+        let x = (p.x - mean.x) / scale;
+        let y = (p.y - mean.y) / scale;
+        let row = [x * x, x * y, y * y, x, y];
+        for i in 0..5 {
+            rhs[i] += row[i];
+            for j in 0..5 {
+                lhs[i][j] += row[i] * row[j];
+            }
+        }
     }
-    cxx /= n;
-    cyy /= n;
-    cxy /= n;
-    let mut theta = 0.5 * (2.0 * cxy).atan2(cxx - cyy);
-    // A round enough circle has no axes to speak of: keep it upright.
-    let tr = cxx + cyy;
-    let det = ((cxx - cyy) * (cxx - cyy) / 4.0 + cxy * cxy).max(0.0).sqrt();
-    if tr > 1e-12 && det / tr < 0.06 {
-        theta = 0.0;
+    let c = solve5(lhs, rhs)?;
+    let [a, b, cc, d, e] = c;
+    let disc = 4.0 * a * cc - b * b;
+    if !disc.is_finite() || disc <= 1e-12 {
+        return None;
     }
-    let (co, si) = theta.sin_cos();
+    let x0 = (b * e - 2.0 * cc * d) / disc;
+    let y0 = (b * d - 2.0 * a * e) / disc;
+    let k = 1.0 - 0.5 * (d * x0 + e * y0);
+    if !k.is_finite() || k <= 1e-12 {
+        return None;
+    }
+    let theta = 0.5 * b.atan2(a - cc);
+    let (si, co) = theta.sin_cos();
+    let lam_u = a * co * co + b * co * si + cc * si * si;
+    let lam_v = a * si * si - b * co * si + cc * co * co;
+    if !(lam_u > 1e-12 && lam_v > 1e-12) {
+        return None;
+    }
+    let rx = (k / lam_u).sqrt() * scale;
+    let ry = (k / lam_v).sqrt() * scale;
+    if !(rx.is_finite() && ry.is_finite() && rx > 1e-9 && ry > 1e-9) {
+        return None;
+    }
+    let center = mean + P::new(x0, y0) * scale;
     let u = P::new(co, si);
     let v = P::new(-si, co);
-    let mut min_u = f64::INFINITY;
-    let mut max_u = f64::NEG_INFINITY;
-    let mut min_v = f64::INFINITY;
-    let mut max_v = f64::NEG_INFINITY;
-    for &p in contour {
-        let d = p - c;
-        let a = d.dot(u);
-        let b = d.dot(v);
-        min_u = min_u.min(a);
-        max_u = max_u.max(a);
-        min_v = min_v.min(b);
-        max_v = max_v.max(b);
-    }
-    let mid_u = (min_u + max_u) / 2.0;
-    let mid_v = (min_v + max_v) / 2.0;
-    let a = (max_u - min_u) / 2.0;
-    let b = (max_v - min_v) / 2.0;
-    if a <= 1e-9 || b <= 1e-9 || a.min(b) * 2.0 < diag * 0.02 {
-        return None;
-    }
-    let center = c + u * mid_u + v * mid_v;
+    // Distance of each stroke point from the ellipse, from the implicit
+    // equation's gradient.
     let mut sum = 0.0;
-    let mut max_err: f64 = 0.0;
+    let mut max = 0.0_f64;
     for &p in contour {
-        let d = p - center;
-        let x = d.dot(u) / a;
-        let y = d.dot(v) / b;
-        let err = (x * x + y * y).sqrt() - 1.0;
-        sum += err * err;
-        max_err = max_err.max(err.abs());
+        let q = p - center;
+        let x = q.dot(u);
+        let y = q.dot(v);
+        let f = (x / rx).powi(2) + (y / ry).powi(2) - 1.0;
+        let gx = 2.0 * x / (rx * rx);
+        let gy = 2.0 * y / (ry * ry);
+        let g = gx.hypot(gy);
+        let dist = if g > 1e-12 { f.abs() / g } else { 0.0 };
+        sum += dist * dist;
+        max = max.max(dist);
     }
-    let rms = (sum / n).sqrt();
-    if rms > 0.06 || max_err > 0.14 {
-        return None;
-    }
-    let local = bezier::ellipse(P::new(-a, -b), P::new(a, b));
+    let rms = (sum / n as f64).sqrt();
+    let local = bezier::ellipse(P::new(-rx, -ry), P::new(rx, ry));
     let path = bezier::transform(&local, [co, si, -si, co, center.x, center.y]);
     Some((
         Sketch {
             kind: SketchKind::Ellipse,
             path,
         },
-        rms * (a + b) * 0.5,
+        FitError { rms, max },
     ))
+}
+
+/// Solve a 5 by 5 linear system with partial pivoting.
+fn solve5(mut a: [[f64; 5]; 5], mut b: [f64; 5]) -> Option<[f64; 5]> {
+    for col in 0..5 {
+        let pivot = (col..5).max_by(|&i, &j| a[i][col].abs().total_cmp(&a[j][col].abs()))?;
+        if a[pivot][col].abs() < 1e-12 {
+            return None;
+        }
+        a.swap(col, pivot);
+        b.swap(col, pivot);
+        let d = a[col][col];
+        for v in &mut a[col][col..] {
+            *v /= d;
+        }
+        b[col] /= d;
+        let pivot_row = a[col];
+        for i in 0..5 {
+            if i == col {
+                continue;
+            }
+            let f = a[i][col];
+            if f == 0.0 {
+                continue;
+            }
+            for (v, p) in a[i][col..].iter_mut().zip(&pivot_row[col..]) {
+                *v -= f * *p;
+            }
+            b[i] -= f * b[col];
+        }
+    }
+    Some(b)
 }
 
 #[cfg(test)]
@@ -919,4 +1279,163 @@ mod tests {
             .collect();
         assert!(recognize(&wiggle, 1.0).is_none());
     }
+    /// A closed outline through `points` with rounded corners of `r`,
+    /// sampled densely enough to read as a hand stroke.
+    fn rounded_poly(points: &[P], r: f64) -> Vec<P> {
+        let base = corner_polygon(points);
+        let cut = bezier::cut_corners(&base, |_| r, bezier::CornerKind::Round);
+        let mut out = Vec::new();
+        for sp in &cut {
+            for (a, b) in sp.segments() {
+                let seg = sp.cubic(a, b);
+                let straight = seg[1] == seg[0] && seg[2] == seg[3];
+                let reach = seg[0].dist(seg[1]) + seg[1].dist(seg[2]) + seg[2].dist(seg[3]);
+                let n = ((reach / 3.0).ceil() as usize).max(2);
+                let pts = if straight {
+                    (0..=n).map(|k| seg[0].lerp(seg[3], k as f64 / n as f64)).collect::<Vec<_>>()
+                } else {
+                    bezier::sample(&seg, n)
+                };
+                let skip = usize::from(!out.is_empty());
+                out.extend(pts.into_iter().skip(skip));
+            }
+        }
+        if out.len() > 1 {
+            out.push(out[0]);
+        }
+        out
+    }
+
+    /// A hand's wobble: gentle low-frequency drift plus small jitter,
+    /// closing back on itself so the stroke's ends still meet.
+    fn hand_wobble(pts: &[P], amp: f64, seed: f64) -> Vec<P> {
+        let n = pts.len().max(2) as f64;
+        pts.iter()
+            .enumerate()
+            .map(|(i, p)| {
+                let a = i as f64 / (n - 1.0) * TAU;
+                let dx = ((a * 3.0 + seed * 1.3).sin() * 0.6 + (a * 9.0 + seed * 2.1).cos() * 0.4) * amp;
+                let dy = ((a * 4.0 + seed * 0.7).cos() * 0.6 + (a * 8.0 + seed * 1.9).sin() * 0.4) * amp;
+                P::new(p.x + dx, p.y + dy)
+            })
+            .collect()
+    }
+
+    /// A closed ellipse outline with a gentle hand deformation, keeping
+    /// its first and last points together.
+    fn hand_ellipse(c: P, rx: f64, ry: f64, deg: f64, seed: f64) -> Vec<P> {
+        let (s, co) = deg.to_radians().sin_cos();
+        (0..=120)
+            .map(|k| {
+                let a = k as f64 * TAU / 120.0;
+                let wob = 1.0
+                    + 0.045 * (2.0 * a + seed).sin()
+                    + 0.025 * (3.0 * a - seed * 1.7).cos()
+                    + 0.015 * (5.0 * a + seed * 0.3).sin();
+                let x = rx * wob * a.cos();
+                let y = ry * wob * a.sin();
+                c + P::new(x * co - y * s, x * s + y * co)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn reads_circles_and_ellipses_as_ellipses_not_polygons() {
+        for &(rx, ry, deg) in &[
+            (100.0, 100.0, 0.0),
+            (35.0, 35.0, 0.0),
+            (120.0, 65.0, 0.0),
+            (110.0, 45.0, 25.0),
+            (80.0, 60.0, 70.0),
+        ] {
+            for seed in 0..12 {
+                let pts = hand_wobble(
+                    &hand_ellipse(P::new(40.0, -25.0), rx, ry, deg, seed as f64 * 0.9),
+                    2.5,
+                    seed as f64 * 1.7 + 0.3,
+                );
+                let sketch = recognize(&pts, 1.0)
+                    .unwrap_or_else(|| panic!("no shape for ellipse {rx}x{ry} at {deg}°, seed {seed}"));
+                assert_eq!(sketch.kind, SketchKind::Ellipse, "ellipse {rx}x{ry} at {deg}°, seed {seed}");
+                let b = bezier::bounds(&sketch.path);
+                let c = b.center();
+                assert!(c.dist(P::new(40.0, -25.0)) < 6.0, "kept its place: {c:?}");
+                let (s, co) = deg.to_radians().sin_cos();
+                let half_w = (rx * rx * co * co + ry * ry * s * s).sqrt();
+                let half_h = (rx * rx * s * s + ry * ry * co * co).sqrt();
+                assert!((b.width() / 2.0 - half_w).abs() / half_w < 0.12, "width {rx}x{ry} at {deg}°: {}", b.width());
+                assert!((b.height() / 2.0 - half_h).abs() / half_h < 0.12, "height {rx}x{ry} at {deg}°: {}", b.height());
+            }
+        }
+    }
+
+    #[test]
+    fn reads_shapes_with_rounded_corners_and_keeps_them_rounded() {
+        let rect = [P::new(0., 0.), P::new(240., 0.), P::new(240., 140.), P::new(0., 140.)];
+        let square = [P::new(0., 0.), P::new(200., 0.), P::new(200., 200.), P::new(0., 200.)];
+        let tri = [P::new(100., 0.), P::new(200., 180.), P::new(0., 180.)];
+        let hex: Vec<P> = (0..6)
+            .map(|k| {
+                let a = k as f64 * TAU / 6.0 + 0.2;
+                P::new(a.cos() * 100.0, a.sin() * 100.0)
+            })
+            .collect();
+        let star: Vec<P> = (0..10)
+            .map(|k| {
+                let a = -FRAC_PI_2 + k as f64 * TAU / 10.0;
+                let rad = if k % 2 == 0 { 120.0 } else { 55.0 };
+                P::new(a.cos() * rad, a.sin() * rad)
+            })
+            .collect();
+        for (name, shape, want, radii) in [
+            ("rect", &rect[..], SketchKind::Rect, &[0.0, 15.0, 30.0, 45.0][..]),
+            ("square", &square[..], SketchKind::Rect, &[0.0, 15.0, 30.0, 45.0][..]),
+            ("tri", &tri[..], SketchKind::Triangle, &[0.0, 15.0, 30.0][..]),
+            ("hex", &hex[..], SketchKind::Polygon(6), &[0.0, 15.0, 30.0, 45.0][..]),
+            ("star", &star[..], SketchKind::Star(5), &[0.0, 8.0, 16.0][..]),
+        ] {
+            for &r in radii {
+                for &amp in &[0.0, 2.5] {
+                    let pts = hand_wobble(&rounded_poly(shape, r), amp, 3.3 + amp);
+                    let sketch = recognize(&pts, 1.0).unwrap_or_else(|| panic!("{name} r{r} amp{amp}"));
+                    assert_eq!(sketch.kind, want, "{name} r{r} amp{amp}");
+                    if amp == 0.0 {
+                        let curved = sketch.path[0].anchors.iter().any(|a| a.has_handles());
+                        assert_eq!(curved, r > 0.0, "{name} r{r}: rounded corners kept");
+                    }
+                    let b = bezier::bounds(&sketch.path);
+                    let wire = rounded_poly(shape, r);
+                    let (mut lo, mut hi) = (wire[0], wire[0]);
+                    for &q in &wire {
+                        lo.x = lo.x.min(q.x);
+                        lo.y = lo.y.min(q.y);
+                        hi.x = hi.x.max(q.x);
+                        hi.y = hi.y.max(q.y);
+                    }
+                    assert!(b.center().dist((lo + hi) * 0.5) < 6.0, "{name} r{r}: placed where drawn");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn keeps_a_rotated_rectangle_turned_and_its_size() {
+        let rect = [P::new(-120., -70.), P::new(120., -70.), P::new(120., 70.), P::new(-120., 70.)];
+        let (s, c) = 30.0_f64.to_radians().sin_cos();
+        let spin = |p: P| P::new(p.x * c - p.y * s, p.x * s + p.y * c) + P::new(15.0, -10.0);
+        let shape: Vec<P> = rect.iter().map(|&p| spin(p)).collect();
+        let pts = hand_wobble(&rounded_poly(&shape, 0.0), 2.5, 4.2);
+        let sketch = recognize(&pts, 1.0).expect("rectangle");
+        assert_eq!(sketch.kind, SketchKind::Rect);
+        assert_eq!(sketch.path[0].anchors.len(), 4);
+        let b = bezier::bounds(&sketch.path);
+        assert!(b.center().dist(P::new(15.0, -10.0)) < 5.0, "center {:?}", b.center());
+        assert!((b.width() - 275.0).abs() < 20.0, "turned bounds width {}", b.width());
+        assert!((b.height() - 241.0).abs() < 20.0, "turned bounds height {}", b.height());
+        let a = &sketch.path[0].anchors;
+        let e = a[1].p - a[0].p;
+        let deg = e.y.atan2(e.x).to_degrees().rem_euclid(90.0);
+        assert!((deg - 30.0).abs() < 4.0, "still turned 30°: {deg}");
+    }
+
 }
