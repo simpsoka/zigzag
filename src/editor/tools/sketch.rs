@@ -114,24 +114,23 @@ pub fn recognize(samples: &[P], px: f64) -> Option<Sketch> {
         .filter(|(_, err)| err.rms <= diag * 0.065 && err.max <= diag * 0.22);
     let poly = poly
         .filter(|sk| side_straightness(&sk.path, &contour) <= diag * 0.025)
-        .filter(|sk| {
+        .and_then(|sk| {
             let err = path_fit_error(&sk.path, &contour);
-            err.rms <= diag * 0.045 && err.max <= diag * 0.12
+            (err.rms <= diag * 0.045 && err.max <= diag * 0.12).then_some((sk, err))
         });
     match (poly, ellipse) {
-        (Some(poly), Some((ellipse, ellipse_err))) => {
+        (Some((poly, poly_err)), Some((ellipse, ellipse_err))) => {
             // Both fit (a small circle can look like a polygon after
             // simplification): keep the one closer to the stroke, but
             // prefer the simpler ellipse unless the corners fit clearly
             // better.
-            let poly_err = path_fit_error(&poly.path, &contour);
             if poly_err.rms < ellipse_err.rms * 0.72 {
                 Some(poly)
             } else {
                 Some(ellipse)
             }
         }
-        (Some(poly), None) => Some(poly),
+        (Some((poly, _)), None) => Some(poly),
         (None, Some((ellipse, _))) => Some(ellipse),
         (None, None) => None,
     }
@@ -556,25 +555,7 @@ fn refine_vertices(verts: &[P], contour: &[P]) -> Vec<P> {
             grouped[i].push(q);
         }
     }
-    let mut lines: Vec<Option<(P, P)>> = Vec::with_capacity(m);
-    for i in 0..m {
-        let mut pts = std::mem::take(&mut grouped[i]);
-        if pts.len() < 3 {
-            // A largely rounded side: take a wider stretch if there is one.
-            let a = verts[i];
-            let b = verts[(i + 1) % m];
-            let d = b - a;
-            let l2 = d.dot(d);
-            if l2 > 1e-18 {
-                pts = contour
-                    .iter()
-                    .copied()
-                    .filter(|&q| (0.15..=0.85).contains(&((q - a).dot(d) / l2)))
-                    .collect();
-            }
-        }
-        lines.push(fit_line(&pts));
-    }
+    let lines: Vec<Option<(P, P)>> = (0..m).map(|i| fit_line(&grouped[i])).collect();
     let mut out = verts.to_vec();
     for i in 0..m {
         let prev = (i + m - 1) % m;
