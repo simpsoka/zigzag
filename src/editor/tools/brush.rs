@@ -113,17 +113,26 @@ pub struct BrushState {
     gesture: Option<BrushGesture>,
 }
 
-/// How long (seconds) the pointer must be held still at the end of a
-/// stroke before the shape gesture completes. Longer than a frame so a
-/// pause between pointer samples doesn't start it by accident.
-const HOLD_TIME: f64 = 0.6;
-/// How far (screen points) the pointer may drift while held and still
-/// count as still.
+/// How long (seconds) the pointer rests at the end of a stroke before the
+/// progress ring starts to fill: a deliberate pause, not a slow hand.
+const HOLD_ARM: f64 = 0.18;
+/// How long (seconds) the ring then takes to fill, before the stroke
+/// becomes its shape.
+const HOLD_FILL: f64 = 0.55;
+/// How long (seconds) the pointer must be held still altogether.
+const HOLD_TIME: f64 = HOLD_ARM + HOLD_FILL;
+/// A pointer move larger than this (screen points, one frame) is drawing,
+/// not resting: it cancels the hold.
+const STILL_DELTA: f32 = 0.05;
+/// How far (screen points) the pointer may drift from where it came to
+/// rest and still count as still.
 const HOLD_SLOP: f32 = 1.5;
 
 struct BrushGesture {
     /// The pointer's last screen position.
     last_pos: Pos2,
+    /// Where the pointer came to rest, if it has.
+    rest_pos: Pos2,
     /// When the pointer came to rest, if it has.
     hold_since: Option<f64>,
     /// The shape the stroke became, once the hold completed.
@@ -296,6 +305,7 @@ impl Workspace {
             self.brush.straight = alt;
             self.brush.gesture = Some(BrushGesture {
                 last_pos: at,
+                rest_pos: at,
                 hold_since: None,
                 shape: None,
             });
@@ -328,38 +338,44 @@ impl Workspace {
                 self.repaint = true;
             } else {
                 let b = &mut self.brush;
-                let moved = pos.distance(b.gesture.as_ref().map_or(pos, |g| g.last_pos)) > HOLD_SLOP;
+                let moved = {
+                    let g = b.gesture.get_or_insert(BrushGesture {
+                        last_pos: pos,
+                        rest_pos: pos,
+                        hold_since: None,
+                        shape: None,
+                    });
+                    let moved = pos.distance(g.last_pos) > STILL_DELTA
+                        || (g.hold_since.is_some() && pos.distance(g.rest_pos) > HOLD_SLOP);
+                    g.last_pos = pos;
+                    moved
+                };
                 if moved {
                     if b.samples.last().is_none_or(|l| l.dist(q) * px >= 0.75) {
                         b.samples.push(q);
                     }
                     if let Some(g) = &mut b.gesture {
-                        g.last_pos = pos;
+                        g.rest_pos = pos;
                         g.hold_since = None;
                     }
                     self.repaint = true;
                 } else {
-                    let since = match b.gesture.as_mut() {
-                        Some(g) => *g.hold_since.get_or_insert(input.time),
-                        None => {
-                            b.gesture = Some(BrushGesture {
-                                last_pos: pos,
-                                hold_since: Some(input.time),
-                                shape: None,
-                            });
-                            input.time
-                        }
+                    let since = if let Some(g) = &mut b.gesture {
+                        *g.hold_since.get_or_insert(input.time)
+                    } else {
+                        input.time
                     };
                     if input.time - since >= HOLD_TIME {
                         let length: f64 = b.samples.windows(2).map(|w| w[0].dist(w[1])).sum();
                         if b.samples.len() >= 2 && length * px >= 4.0 {
-                            if let Some(shape) = b.gesture_shape(&b.samples, q, px, pencil) {
-                                if let Some(g) = &mut b.gesture {
-                                    g.shape = Some(shape);
+                            let shape = b.gesture_shape(&b.samples, q, px, pencil);
+                            if let Some(g) = &mut b.gesture {
+                                if shape.is_some() {
+                                    g.shape = shape;
                                     g.hold_since = None;
+                                } else {
+                                    g.hold_since = Some(input.time);
                                 }
-                            } else if let Some(g) = &mut b.gesture {
-                                g.hold_since = Some(input.time);
                             }
                         }
                     }
@@ -372,8 +388,10 @@ impl Workspace {
         }
         let hold_progress = self.brush.gesture.as_ref().and_then(|g| {
             if g.shape.is_none() {
-                g.hold_since
-                    .map(|since| ((input.time - since) / HOLD_TIME).clamp(0.0, 1.0) as f32)
+                g.hold_since.and_then(|since| {
+                    let elapsed = input.time - since;
+                    (elapsed >= HOLD_ARM).then(|| ((elapsed - HOLD_ARM) / HOLD_FILL).clamp(0.0, 1.0) as f32)
+                })
             } else {
                 None
             }

@@ -536,4 +536,32 @@ mod tests {
         assert_eq!(h.state().ed.undo.len(), 1);
     }
 
+    /// Drawing slowly is still drawing: the hold only starts when the
+    /// pointer truly rests, not when it creeps along under the old slop.
+    #[test]
+    fn moving_slowly_while_drawing_does_not_start_the_hold() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        h.key_press(Key::B);
+        h.run_steps(1);
+        let c = h.state().ws.canvas_rect.center();
+        h.hover_at(c);
+        h.run_steps(1);
+        h.drag_at(c);
+        h.run_steps(1);
+        for k in 1..=30 {
+            h.hover_at(c + Vec2::new(0.5 * k as f32, 0.0));
+            h.run_steps(1);
+        }
+        let end = c + Vec2::new(15.0, 0.0);
+        h.drop_at(end);
+        h.run_steps(3);
+        assert_eq!(h.state().ws.tool, Tool::Brush, "no hold on a slow stroke");
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+        assert_eq!(h.state().ed.undo.len(), 1);
+    }
+
 }
