@@ -564,4 +564,47 @@ mod tests {
         assert_eq!(h.state().ed.undo.len(), 1);
     }
 
+    /// A straight line recognized by the hold has its end moved to the
+    /// pointer while still pressed, changing its length and direction,
+    /// with its start left where it was drawn.
+    #[test]
+    fn dragging_a_held_line_moves_its_end_to_the_pointer() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        h.key_press(Key::B);
+        h.run_steps(1);
+        let c = h.state().ws.canvas_rect.center();
+        let start = c + Vec2::new(-80.0, 0.0);
+        h.hover_at(start);
+        h.run_steps(1);
+        h.drag_at(start);
+        h.run_steps(1);
+        for k in 1..=20 {
+            h.hover_at(start + Vec2::new(8.0 * k as f32, 0.0));
+            h.run_steps(1);
+        }
+        // Hold until the straight line is recognized.
+        h.run_steps(4);
+        let moved = c + Vec2::new(30.0, -85.0);
+        h.hover_at(moved);
+        h.run_steps(1);
+        h.drop_at(moved);
+        h.run_steps(2);
+        assert_eq!(h.state().ws.tool, Tool::Direct);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+        let path = h.state().ed.doc.edit_path(0).unwrap();
+        assert_eq!(path.len(), 1);
+        assert_eq!(path[0].anchors.len(), 2, "still one straight line");
+        assert!(!path[0].closed);
+        let view = h.state().ws.view;
+        let rect = h.state().ws.canvas_rect;
+        let want_start = view.to_design(rect, start);
+        let want_end = view.to_design(rect, moved);
+        assert!(path[0].anchors[0].p.dist(want_start) < 2.0, "the start stayed: {:?} vs {want_start:?}", path[0].anchors[0].p);
+        assert!(path[0].anchors[1].p.dist(want_end) < 2.0, "the end followed the pointer: {:?} vs {want_end:?}", path[0].anchors[1].p);
+        assert_eq!(h.state().ed.undo.len(), 1);
+    }
+
 }

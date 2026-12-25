@@ -139,8 +139,9 @@ struct BrushGesture {
     shape: Option<GestureShape>,
 }
 
-/// A stroke turned into a shape at the end of the hold, and the scale the
-/// pointer has dragged it to since.
+/// A stroke turned into a shape at the end of the hold, and how the
+/// pointer has dragged it since: a shape scales about its middle, a
+/// straight line follows the pointer with its end.
 struct GestureShape {
     base: BezPath,
     center: P,
@@ -148,10 +149,15 @@ struct GestureShape {
     ref_dist: f64,
     scale: f64,
     closed: bool,
+    /// A straight line's fixed start and the end the pointer moves.
+    line: Option<(P, P)>,
 }
 
 impl GestureShape {
     fn path(&self) -> BezPath {
+        if let Some((start, end)) = self.line {
+            return bezier::line(start, end);
+        }
         if (self.scale - 1.0).abs() < 1e-9 {
             return self.base.clone();
         }
@@ -159,6 +165,10 @@ impl GestureShape {
     }
 
     fn resize(&mut self, at: P) {
+        if let Some((_, end)) = &mut self.line {
+            *end = at;
+            return;
+        }
         let d = at.dist(self.center);
         self.scale = (d / self.ref_dist).clamp(0.05, 20.0);
     }
@@ -278,12 +288,23 @@ impl BrushState {
         let center = bounds.center();
         let size = bounds.width().max(bounds.height());
         let ref_dist = at.dist(center).max((size * 0.05).max(1.0));
+        let line = if !closed
+            && path.len() == 1
+            && let Some(sp) = path.first()
+            && sp.anchors.len() == 2
+            && !sp.anchors.iter().any(|a| a.has_handles())
+        {
+            Some((sp.anchors[0].p, sp.anchors[1].p))
+        } else {
+            None
+        };
         Some(GestureShape {
             base: path,
             center,
             ref_dist,
             scale: 1.0,
             closed,
+            line,
         })
     }
 }
