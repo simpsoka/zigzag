@@ -78,7 +78,7 @@ pub fn recognize(samples: &[P], px: f64) -> Option<Sketch> {
 
     // A stroke that comes back round to where it began (within reason) is
     // a closed shape. Otherwise a straight enough stroke is a line.
-    let closes = gap <= (18.0 / px).max(0.13 * diag) && length > gap * 1.5;
+    let closes = gap <= (24.0 / px).max(0.18 * diag) && length > gap * 1.5;
     if !closes {
         return line_of(&pts, px);
     }
@@ -112,25 +112,35 @@ pub fn recognize(samples: &[P], px: f64) -> Option<Sketch> {
     }
     let ellipse = ellipse_of(&contour, diag)
         .filter(|(_, err)| err.rms <= diag * 0.065 && err.max <= diag * 0.22);
-    let poly = poly
-        .filter(|sk| side_straightness(&sk.path, &contour) <= diag * 0.025)
-        .and_then(|sk| {
-            let err = path_fit_error(&sk.path, &contour);
-            (err.rms <= diag * 0.045 && err.max <= diag * 0.12).then_some((sk, err))
-        });
+    let poly = poly.and_then(|sk| {
+        // A smooth loop read as a polygon bows away from its chords; the
+        // simple corner shapes can take a little more hand wobble.
+        let limit = match sk.kind {
+            SketchKind::Rect | SketchKind::Triangle | SketchKind::Diamond => 0.045,
+            _ => 0.025,
+        };
+        let side = side_straightness(&sk.path, &smooth) / diag;
+        if side > limit {
+            return None;
+        }
+        let err = path_fit_error(&sk.path, &contour);
+        (err.rms <= diag * 0.045 && err.max <= diag * 0.12).then_some((sk, err, side))
+    });
     match (poly, ellipse) {
-        (Some((poly, poly_err)), Some((ellipse, ellipse_err))) => {
-            // Both fit (a small circle can look like a polygon after
-            // simplification): keep the one closer to the stroke, but
-            // prefer the simpler ellipse unless the corners fit clearly
-            // better.
-            if poly_err.rms < ellipse_err.rms * 0.72 {
+        (Some((poly, poly_err, side)), Some((ellipse, ellipse_err))) => {
+            // Both fit: prefer the simpler ellipse unless the corners fit
+            // clearly better, or a rectangle, triangle or diamond has
+            // clearly straight sides and otherwise fits just as well.
+            let simple = matches!(poly.kind, SketchKind::Rect | SketchKind::Triangle | SketchKind::Diamond);
+            if poly_err.rms < ellipse_err.rms * 0.90
+                || (simple && side <= 0.02 && poly_err.rms < ellipse_err.rms * 1.7)
+            {
                 Some(poly)
             } else {
                 Some(ellipse)
             }
         }
-        (Some((poly, _)), None) => Some(poly),
+        (Some((poly, _, _)), None) => Some(poly),
         (None, Some((ellipse, _))) => Some(ellipse),
         (None, None) => None,
     }
@@ -632,7 +642,7 @@ fn without_dent(verts: &[P]) -> Option<Vec<P>> {
     let (i, _) = turns
         .iter()
         .enumerate()
-        .filter(|(_, t)| t.signum() != orient && t.abs() < 0.9)
+        .filter(|(_, t)| t.signum() != orient && t.abs() < 1.25)
         .min_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))?;
     let mut out = verts.to_vec();
     out.remove(i);
@@ -1229,6 +1239,43 @@ mod tests {
         let e = a[1].p - a[0].p;
         let deg = e.y.atan2(e.x).to_degrees().rem_euclid(90.0);
         assert!((deg - 30.0).abs() < 4.0, "still turned 30°: {deg}");
+    }
+
+    #[test]
+    fn reads_irregular_rectangles_as_rectangles() {
+        let base = [P::new(-120., -70.), P::new(120., -70.), P::new(120., 70.), P::new(-120., 70.)];
+        for deg in [0.0_f64, 20.0, 65.0] {
+            let (sn, cs) = deg.to_radians().sin_cos();
+            let rot: Vec<P> = base.iter().map(|&p| P::new(p.x * cs - p.y * sn, p.x * sn + p.y * cs)).collect();
+            for amp in [4.0, 8.0] {
+                let pts = hand_wobble(&sample_poly(&rot), amp, deg + amp);
+                assert_eq!(
+                    recognize(&pts, 1.0).expect("a rectangle").kind,
+                    SketchKind::Rect,
+                    "rotated {deg}°, wobble {amp}"
+                );
+            }
+            // A perspective-skewed or pinched side is still a rectangle.
+            for skew in [10.0, 25.0] {
+                let shape = [
+                    P::new(rot[0].x + skew, rot[0].y + skew * 0.4),
+                    P::new(rot[1].x - skew, rot[1].y + skew * 0.2),
+                    P::new(rot[2].x - skew * 0.4, rot[2].y - skew * 0.3),
+                    P::new(rot[3].x + skew * 0.3, rot[3].y - skew * 0.1),
+                ];
+                let pts = hand_wobble(&sample_poly(&shape), 3.0, skew + deg);
+                assert_eq!(recognize(&pts, 1.0).expect("skewed rectangle").kind, SketchKind::Rect, "skew {skew} at {deg}°");
+            }
+        }
+        for bump in [20.0, 35.0] {
+            let dented = [base[0], base[1], P::new(120.0 - bump, 0.0), base[2], base[3]];
+            let pts = hand_wobble(&sample_poly(&dented), 3.0, bump);
+            assert_eq!(recognize(&pts, 1.0).expect("dented rectangle").kind, SketchKind::Rect, "dent {bump}");
+        }
+        let mut wire = sample_poly(&base);
+        wire.truncate(wire.len() - 15);
+        let pts = hand_wobble(&wire, 3.0, 7.2);
+        assert_eq!(recognize(&pts, 1.0).expect("open-corner rectangle").kind, SketchKind::Rect);
     }
 
 }
