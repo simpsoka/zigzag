@@ -14,6 +14,7 @@ use crate::route::Zone;
 use crate::stitch::contour::{self, Follow, RingJoin};
 use crate::stitch::fill::{FeatherPosition, FillParams, Texture, tatami};
 use crate::stitch::near::{self, Boxes, Edges};
+use crate::stitch::rays;
 use crate::stitch::satin::{self, Rails, SatinParams};
 use crate::stitch::satin_guides::GuideError;
 use crate::stitch::stroke::running;
@@ -3264,7 +3265,7 @@ fn middle_of(rings: &[Polyline], shape: &Shape) -> P {
     let biggest = |rings: &[Polyline]| {
         rings.iter().max_by(|a, c| boolean::ring_area(a).total_cmp(&boolean::ring_area(c))).cloned()
     };
-    let older = p.spiral == Some(true) && p.from.is_none();
+    let older = p.contour_spiral() && p.from.is_none();
     if older && let Some(at) = p.start.and_then(|t| outline_at(&shape.geometry, t)) {
         return at;
     }
@@ -3308,6 +3309,9 @@ fn contour_fill(rings: &[Polyline], rule: FillRule, shape: &Shape, opt: &PlanOpt
     // Rows no further apart than a hop the planner makes anywhere hide
     // the way from one part to another; between open ones it'd show.
     let open = sp > opt.max_jump_no_trim;
+    if p.contour_follow() == Follow::Rays {
+        return ray_runs(rings, rule, shape, opt);
+    }
     let mut links = RowLinks {
         rings: if spiral { RingJoin::Sewn } else { p.contour_rings() },
         apart: open || (!spiral && p.contour_rings() == RingJoin::Cut),
@@ -3426,6 +3430,40 @@ fn contour_fill(rings: &[Polyline], rule: FillRule, shape: &Shape, opt: &PlanOpt
         .collect();
     let mut sr = ShapeRuns::new(vec![pieces], area);
     sr.links = Some(links);
+    sr
+}
+
+/// A contour's rows out from its middle (see [`rays`]).
+fn ray_runs(rings: &[Polyline], rule: FillRule, shape: &Shape, opt: &PlanOptions) -> ShapeRuns {
+    let p = &shape.params;
+    let sp = mm(p.contour_spacing()).max(2.0);
+    let len = mm(p.run_len(&opt.fabric));
+    let (center, reach) = circled(rings, shape);
+    let long = |line: &Polyline, least: f64| crate::geom::polyline_length(line) >= least;
+    let open = p.contour_opens();
+    let pieces = if open {
+        let sides = rays::open(rings, rule, center, sp, reach);
+        let sewn = sides.iter().enumerate().flat_map(|(part, side)| side.iter().map(move |line| (part, line)));
+        sewn.filter(|(_, line)| long(line, opt.min_stitch.max(1.0) * 2.0))
+            .map(|(part, line)| Piece { part, ..Piece::fixed(running(line, false, len, 2)) })
+            .collect()
+    } else {
+        // (A scrap shorter than 2 mm would be hard to trim.)
+        let lines = rays::solid(rings, rule, center, sp, len, reach);
+        lines.into_iter().filter(|line| long(line, 20.0)).map(Piece::reversible).collect()
+    };
+    let mut sr = ShapeRuns::new(vec![pieces], Some((rings.to_vec(), rule)));
+    sr.links = Some(RowLinks {
+        rings: RingJoin::Sewn,
+        apart: false,
+        in_order: open,
+        lined_up: false,
+        begin: None,
+        on_edge: true,
+        ends_inside: false,
+        starts_under: false,
+        round_within: 0.0,
+    });
     sr
 }
 
@@ -6708,7 +6746,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
         // those already sewn just as it does on a fill's rows.)
         let rows_show = is_tatami
             || (shape.params.kind == Some(Kind::Contour)
-                && (shape.params.spiral == Some(true) || shape.params.contour_follow() == Follow::Circle));
+                && (shape.params.spiral == Some(true) || shape.params.contour_has_middle()));
         let fill_sewn: std::cell::RefCell<Rows> = std::cell::RefCell::default();
         let mut fill_sewing: Option<Vec<(P, P)>> = None;
         // Likewise where travel is out of sight (and, for a satin, how
@@ -13212,6 +13250,70 @@ mod tests {
             let top = shape(fill(sq(130.0, 130.0, 40.0)), Kind::Fill, [0, 200, 0]);
             assert_eq!(plan("t", &[under.clone(), over.clone()], &opt).per_shape[0], whole, "{id}");
             assert_eq!(plan("t", &[over.clone(), top], &opt).per_shape[0], alone, "{id}");
+        }
+    }
+
+    /// A contour's rows as rays, in a 60 mm square, or in one with a hole.
+    fn sunburst(spacing: Option<f64>, hole: bool) -> Shape {
+        let mut rings = fill(sq(0.0, 0.0, 600.0));
+        if let (Geometry::Fill { rings, rule }, true) = (&mut rings, hole) {
+            rings.push(sq(200.0, 200.0, 200.0));
+            *rule = FillRule::EvenOdd;
+        }
+        let mut s = shape(rings, Kind::Contour, [0, 0, 0]);
+        s.params.follow = Some(Follow::Rays);
+        s.params.spacing = spacing;
+        s
+    }
+
+    #[test]
+    fn a_contours_rays_run_out_from_the_middle_or_wherever_its_put() {
+        let mut s = sunburst(Some(3.0), false);
+        // How many of its longer stitches point away from there.
+        let out_from = |s: &Shape, at: P| {
+            let d = plan("t", std::slice::from_ref(s), &PlanOptions::default());
+            assert_eq!(d.trim_count(), 0);
+            let pts: Vec<P> = d.blocks.iter().flat_map(|b| &b.runs).flat_map(|r| r.pts.clone()).collect();
+            let rim = |p: P| p.x.min(p.y).min(600.0 - p.x).min(600.0 - p.y);
+            let rows: Vec<_> =
+                pts.windows(2).filter(|w| w[0].dist(w[1]) > 15.0 && rim(w[0]).max(rim(w[1])) > 5.0).collect();
+            let straight = |w: &&&[P]| (w[1] - w[0]).norm().dot((w[0] - at).norm()).abs() > 0.99;
+            (rows.iter().filter(straight).count(), rows.len())
+        };
+        let (radial, all) = out_from(&s, P::new(300.0, 300.0));
+        assert!(all > 200 && radial * 100 > all * 99, "{radial} of {all}");
+        let at = P::new(150.0, 400.0);
+        s.params.middle = Some(contour_middle_from(&s, at));
+        let (radial, all) = out_from(&s, at);
+        assert!(all > 200 && radial * 100 > all * 99, "{radial} of {all}");
+    }
+
+    #[test]
+    fn rays_that_were_a_cut_spiral_are_neither() {
+        let rays = |set: &dyn Fn(&mut Params)| {
+            let mut s = sunburst(Some(3.0), true);
+            set(&mut s.params);
+            let d = plan("t", &[s], &PlanOptions::default());
+            d.blocks.iter().flat_map(|b| &b.runs).flat_map(|r| r.pts.clone()).collect::<Vec<P>>()
+        };
+        let plain = rays(&|_| ());
+        assert!(!plain.iter().any(|p| (p.x - 300.0).abs().max((p.y - 300.0).abs()) < 99.0), "in the hole");
+        assert_eq!(rays(&|p| p.spiral = Some(true)), plain);
+        assert_eq!(rays(&|p| p.rings = Some(RingJoin::Cut)), plain);
+    }
+
+    #[test]
+    fn solid_rays_take_about_as_much_thread_as_circles() {
+        let thread = |s: Shape| {
+            let d = plan("t", &[s], &PlanOptions::default());
+            let runs: Vec<&Run> = d.blocks.iter().flat_map(|b| &b.runs).collect();
+            runs.iter().map(|r| crate::geom::polyline_length(&r.pts)).sum::<f64>()
+        };
+        for hole in [false, true] {
+            let mut circles = sunburst(None, hole);
+            circles.params.follow = Some(Follow::Circle);
+            let more = thread(sunburst(None, hole)) / thread(circles);
+            assert!(more > 1.0 && more < 1.5, "{more}");
         }
     }
 

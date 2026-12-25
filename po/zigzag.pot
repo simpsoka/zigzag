@@ -6697,11 +6697,19 @@ msgid "Circle"
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "Rays"
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr ""
 
 #: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
 msgstr ""
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
@@ -6811,6 +6819,14 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
 msgstr ""
 
 #: src/studio/dock.rs

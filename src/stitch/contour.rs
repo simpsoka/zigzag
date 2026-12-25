@@ -16,6 +16,8 @@ pub enum Follow {
     Shape,
     /// Circles, cut off where they meet the outline.
     Circle,
+    /// Nothing: they run out from the middle (see [`super::rays`]).
+    Rays,
 }
 
 impl Follow {
@@ -23,12 +25,14 @@ impl Follow {
         match self {
             Follow::Shape => "shape",
             Follow::Circle => "circle",
+            Follow::Rays => "rays",
         }
     }
     pub fn parse(s: &str) -> Option<Follow> {
         match s {
             "shape" => Some(Follow::Shape),
             "circle" => Some(Follow::Circle),
+            "rays" => Some(Follow::Rays),
             _ => None,
         }
     }

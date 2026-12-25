@@ -6700,12 +6700,20 @@ msgid "Circle"
 msgstr "Círculo"
 
 #: src/studio/dock.rs
+msgid "Rays"
+msgstr "Rayos"
+
+#: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "Las filas siguen el contorno de la forma"
 
 #: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "Las filas giran en círculos, cortadas en el contorno"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "Las filas salen del centro, como los rayos del sol"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6815,6 +6823,14 @@ msgstr "Cada anillo se une al siguiente donde están cerca"
 #: src/studio/dock.rs
 msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
 msgstr "Haz clic en el contorno donde deben unirse los anillos (arrastra el marcador para moverlo)"
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "Los rayos empiezan en el centro de la forma"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "Arrastra el marcador de la forma hasta donde deban empezar los rayos"
 
 #: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"

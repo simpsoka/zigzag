@@ -177,7 +177,7 @@ const SETTINGS: &[(&str, &str)] = &[
     ("cut", "For satin columns on a filled shape, expand [[Shape]] in the **Stitch** panel. Choose [[Cut]], [[Auto]] or [[Mitred]] under [[Corners]]."),
     ("mitred", "In the **Stitch** panel, expand [[Shape]] and choose [[Mitred]] under [[Corners]]."),
     ("spiral", "**Stitch** panel, [[Style]] row: [[Rings]] or [[Spiral]] (contour fills)."),
-    ("contour_follow", "**Stitch** panel, [[Follow]] row: [[Shape]] or [[Circle]] (contour fills)."),
+    ("contour_follow", "**Stitch** panel, [[Follow]] row: [[Shape]], [[Circle]] or [[Rays]] (contour fills)."),
     ("contour_rows", "**Stitch** panel, [[Rows]] row: [[Even]] or [[Flexible]] (contour fills with [[Follow]] set to [[Shape]])."),
     ("contour_corners", "**Stitch** panel, [[Corners]] row: [[Round]] or [[Sharp]] (contour fills with [[Follow]] set to [[Shape]] and [[Rows]] to [[Even]])."),
     ("contour_rings", "**Stitch** panel, [[Join]] row: [[Sewn]] or [[Cut]] (contour fills with [[Style]] set to [[Rings]])."),

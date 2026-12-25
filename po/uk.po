@@ -7035,12 +7035,20 @@ msgid "Circle"
 msgstr "Коло"
 
 #: src/studio/dock.rs
+msgid "Rays"
+msgstr "Промені"
+
+#: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "Ряди йдуть за контуром фігури"
 
 #: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "Ряди йдуть колами, обрізаними по контуру"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "Ряди розходяться від середини, як промені сонця"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -7150,6 +7158,14 @@ msgstr "Кожне кільце переходить у наступне там,
 #: src/studio/dock.rs
 msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
 msgstr "Клацніть контур там, де кільця мають з’єднуватися (перетягніть позначку, щоб перемістити її)"
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "Промені починаються в середині фігури"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "Перетягніть позначку у фігурі туди, де мають починатися промені"
 
 #: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"
