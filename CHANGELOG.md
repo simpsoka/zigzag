@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.29 — unreleased
 
 - The **Curvature** tool previews the curve a click will leave: it runs
   through the snapped point under the pointer, marks that pending point
