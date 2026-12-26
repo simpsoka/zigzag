@@ -8225,7 +8225,7 @@ msgstr ""
 msgid "Rotation angle"
 msgstr ""
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr ""
 
@@ -10386,6 +10386,34 @@ msgstr ""
 
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
 msgstr ""
 
 #: src/studio/settings.rs
@@ -14339,6 +14367,10 @@ msgid "Connect {name}"
 msgstr ""
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr ""
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr ""
 
@@ -14348,6 +14380,10 @@ msgstr ""
 
 #: src/studio/zoom.rs
 msgid "Zoom %"
+msgstr ""
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
 msgstr ""
 
 #: src/studio/zoom.rs

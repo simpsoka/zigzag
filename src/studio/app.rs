@@ -341,6 +341,10 @@ impl Studio {
                 Ok("shapes") => s.ws.view_tools.stitch_view = crate::canvas::StitchView::Shapes,
                 Ok("settings") => s.open_settings(Section::Machines),
                 Ok("settings-general") => s.open_settings(Section::General),
+                Ok("settings-screen-size") => {
+                    s.open_settings(Section::General);
+                    s.settings_ui.to_screen_size = true;
+                }
                 Ok("settings-appearance") => {
                     // (General, where there is no Appearance.)
                     s.open_settings(Section::Appearance);
@@ -2155,6 +2159,7 @@ impl Studio {
 
 impl eframe::App for Studio {
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        self.note_window_frame(ctx, frame);
         self.poll_file_dialog(Some(frame));
         self.poll_export_all();
         if let Some(c) = &mut self.capture {

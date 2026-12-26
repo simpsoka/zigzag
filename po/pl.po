@@ -8334,7 +8334,7 @@ msgstr "Obróć"
 msgid "Rotation angle"
 msgstr "Kąt obrotu"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Zastosuj"
 
@@ -10524,6 +10524,34 @@ msgstr "Powiększenie tego klawisza, w procentach rzeczywistego rozmiaru projekt
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 pokazuje projekt w rzeczywistym rozmiarze na tym ekranie (Widok › Rzeczywisty rozmiar). 2 i 3 przechodzą do tych powiększeń wokół wskaźnika. Ten sam klawisz ponownie wraca tam, gdzie było."
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "Rozmiar ekranu"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "Monitor"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "Skalibrowano"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "Przywróć automatyczne"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "Zmierzono"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "Długość powyższej linijki 100 mm zmierzona fizyczną linijką"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "Przyłóż fizyczną linijkę do powyższej linijki 100 mm i wpisz zmierzoną długość, aby skalibrować rozmiar rzeczywisty (100%) dla tego monitora."
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14496,6 +14524,10 @@ msgid "Connect {name}"
 msgstr "Połącz {name}"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "Powiększenie: 100% to rzeczywisty rozmiar projektu na tym ekranie (skalibrowano)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "Powiększenie: 100% to rzeczywisty rozmiar projektu na tym ekranie"
 
@@ -14506,6 +14538,10 @@ msgstr "Powiększenie: ten ekran nie podaje swojego rozmiaru, więc 100% to w pr
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "Powiększenie %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "Kalibruj ekran…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

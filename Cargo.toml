@@ -99,6 +99,7 @@ tiny_http = { version = "0.12", optional = true }
 portable-pty = { version = "0.9", optional = true }
 # A lesson saved as a GIF (studio). Already here by way of the image reader.
 gif = { version = "0.14", optional = true }
+raw-window-handle = { version = "0.6", optional = true }
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 zigzag-matte = { path = "crates/matte", optional = true, features = ["matte"] }
@@ -120,6 +121,11 @@ objc2-core-foundation = { version = "0.3", optional = true, default-features = f
 [target.'cfg(target_os = "linux")'.dependencies]
 # Lets the native menu code be compile-checked on Linux (needs GTK 3 dev files).
 muda = { version = "0.21", optional = true }
+# Reading the active Wayland surface's wl_output (connector name + physical mm)
+# directly from winit's SurfaceData/OutputData.
+sctk = { package = "smithay-client-toolkit", version = "0.19.2", optional = true, default-features = false }
+wayland-backend = { version = "0.3.10", optional = true, default-features = false, features = ["client_system"] }
+wayland-client = { version = "0.31.10", optional = true }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # Update installer verification and native file dialog positioning.
@@ -131,7 +137,6 @@ windows-sys = { version = "0.61", optional = true, features = [
     "Win32_Security_WinTrust",
     "Win32_Storage_FileSystem",
 ] }
-raw-window-handle = { version = "0.6", optional = true }
 
 [target.'cfg(target_os = "windows")'.build-dependencies]
 winresource.workspace = true
@@ -169,6 +174,7 @@ gui-gl = [
     "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation",
     "dep:objc2-av-foundation", "dep:objc2-core-media", "dep:objc2-core-video",
     "dep:objc2-core-foundation",
+    "dep:sctk", "dep:wayland-backend", "dep:wayland-client",
 ]
 menu-check = ["gui", "dep:muda"]
 wgpu = ["gui-gl", "eframe/wgpu", "render"]

@@ -8122,7 +8122,7 @@ msgstr "Xoay"
 msgid "Rotation angle"
 msgstr "Góc xoay"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -10258,6 +10258,34 @@ msgstr "Mức thu phóng của phím này, tính theo phần trăm cỡ thật c
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 hiện mẫu đúng cỡ thật trên màn hình này (Xem › Cỡ thật). 2 và 3 chuyển đến các mức này, quanh con trỏ. Nhấn lại phím đó để về chỗ cũ."
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "Kích thước màn hình"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "Màn hình"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "Đã hiệu chỉnh"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "Khôi phục tự động"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "Đã đo"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "Chiều dài thước 100 mm ở trên đo bằng thước thật"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "Đặt thước thật lên thước 100 mm ở trên và nhập chiều dài thực tế để hiệu chỉnh Cỡ thật (100%) cho màn hình này."
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14190,6 +14218,10 @@ msgid "Connect {name}"
 msgstr "Kết nối {name}"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "Thu phóng: 100% là cỡ thật của mẫu trên màn hình này (đã hiệu chỉnh)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "Thu phóng: 100% là cỡ thật của mẫu trên màn hình này"
 
@@ -14200,6 +14232,10 @@ msgstr "Thu phóng: màn hình này không báo kích thước, nên 100% chỉ 
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "Thu phóng %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "Hiệu chỉnh màn hình…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

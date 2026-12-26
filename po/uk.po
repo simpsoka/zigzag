@@ -8633,7 +8633,7 @@ msgstr "Обертання"
 msgid "Rotation angle"
 msgstr "Кут обертання"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Застосувати"
 
@@ -10929,6 +10929,34 @@ msgstr "Масштаб, який встановлюється цією клав�
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "Клавіша 1 відображає дизайн на екрані у фактичному розмірі (Вигляд › Фактичний розмір). Клавіші 2 та 3 встановлюють заданий масштаб відносно вказівника. Повторне натискання тієї самої клавіші повертає попередній масштаб."
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "Розмір екрана"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "Монітор"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "Відкалібровано"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "Відновити автоматично"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "Виміряно"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "Довжина лінійки 100 мм вище, виміряна фізичною лінійкою"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "Прикладіть фізичну лінійку до лінійки 100 мм вище та введіть її реальну довжину, щоб відкалібрувати фактичний розмір (100%) для цього монітора."
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -15056,6 +15084,10 @@ msgid "Connect {name}"
 msgstr "Підключити {name}"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "Масштабування: 100% відповідає фактичному розміру дизайну на цьому екрані (відкалібровано)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "Масштабування: 100% відповідає фактичному розміру дизайну на цьому екрані"
 
@@ -15066,6 +15098,10 @@ msgstr "Масштабування: фізичний розмір цього е�
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "Масштаб, %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "Калібрувати екран…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

@@ -8228,7 +8228,7 @@ msgstr "Ruota"
 msgid "Rotation angle"
 msgstr "Angolo di rotazione"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Applica"
 
@@ -10391,6 +10391,34 @@ msgstr "Lo zoom di questo tasto, in percentuale delle dimensioni reali del diseg
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 mostra il disegno alle sue dimensioni reali su questo schermo (Vista › Dimensioni reali). 2 e 3 passano a questi zoom, attorno al puntatore. Lo stesso tasto di nuovo torna dov'eri."
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "Dimensioni schermo"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "Monitor"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "Calibrato"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "Ripristina automatico"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "Misurato"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "Lunghezza del righello da 100 mm sopra misurata con un righello fisico"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "Appoggia un righello fisico sul righello da 100 mm sopra e inserisci la lunghezza reale per calibrare le dimensioni reali (100%) di questo monitor."
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14343,6 +14371,10 @@ msgid "Connect {name}"
 msgstr "Connetti {name}"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "Zoom: 100% sono le dimensioni reali del disegno su questo schermo (calibrato)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "Zoom: 100% sono le dimensioni reali del disegno su questo schermo"
 
@@ -14353,6 +14385,10 @@ msgstr "Zoom: questo schermo non indica le sue dimensioni, quindi 100% è circa 
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "Zoom %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "Calibra schermo…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

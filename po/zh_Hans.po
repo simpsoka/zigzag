@@ -8122,7 +8122,7 @@ msgstr "旋转"
 msgid "Rotation angle"
 msgstr "旋转角度"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "应用"
 
@@ -10258,6 +10258,34 @@ msgstr "此键的缩放比例，以设计实际大小的百分比表示"
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 在此屏幕上以实际大小显示设计（显示 › 实际大小）。2 和 3 以指针为中心切换到这些缩放比例。再按同一键即可返回。"
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "屏幕尺寸"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "显示器"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "已校准"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "恢复自动"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "实测长度"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "用实体尺测量的上方 100 mm 标尺长度"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "将实体尺贴在上方 100 mm 标尺旁并输入实际测量长度，以校准此显示器的实际大小 (100%)。"
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14190,6 +14218,10 @@ msgid "Connect {name}"
 msgstr "连接 {name}"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "缩放：100% 是设计在此屏幕上的实际大小（已校准）"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "缩放：100% 是设计在此屏幕上的实际大小"
 
@@ -14200,6 +14232,10 @@ msgstr "缩放：此显示器未报告其尺寸，因此 100% 约为实际大小
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "缩放 %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "校准屏幕…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

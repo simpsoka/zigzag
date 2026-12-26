@@ -8228,7 +8228,7 @@ msgstr "Roteer"
 msgid "Rotation angle"
 msgstr "Rotatiehoek"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Pas toe"
 
@@ -10391,6 +10391,34 @@ msgstr "De zoom van deze toets, in procent van de ware grootte van je ontwerp"
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 toont je ontwerp op ware grootte op dit scherm (Weergave › Ware grootte). 2 en 3 gaan naar deze zooms, rond de aanwijzer. Dezelfde toets nog eens gaat terug naar waar je was."
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "Schermgrootte"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "Monitor"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "Gekalibreerd"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "Automatisch herstellen"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "Gemeten"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "Lengte van de 100 mm-liniaal hierboven gemeten met een fysieke liniaal"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "Houd een fysieke liniaal langs de 100 mm-liniaal hierboven en vul de gemeten lengte in om Ware grootte (100%) voor deze monitor te kalibreren."
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14343,6 +14371,10 @@ msgid "Connect {name}"
 msgstr "Verbind {name}"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "Zoom: 100% is de ware grootte van je ontwerp op dit scherm (gekalibreerd)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "Zoom: 100% is de ware grootte van je ontwerp op dit scherm"
 
@@ -14353,6 +14385,10 @@ msgstr "Zoom: dit scherm geeft zijn grootte niet door, dus 100% is ongeveer de w
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "Zoom %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "Scherm kalibreren…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

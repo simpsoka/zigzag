@@ -8228,7 +8228,7 @@ msgstr "ঘোরান"
 msgid "Rotation angle"
 msgstr "ঘোরানোর অ্যাঙ্গেল"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "প্রয়োগ করুন"
 
@@ -10391,6 +10391,34 @@ msgstr "এই কী যে জুমে নেয়, ডিজাইনের
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 চাপলে এই স্ক্রিনে ডিজাইন আসল মাপে দেখায় (ভিউ › আসল মাপ)। 2 ও 3 মাউসের জায়গা ধরে এই জুমে যায়। একই কী আবার চাপলে আগের জায়গায় ফেরে।"
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "স্ক্রিনের মাপ"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "মনিটর"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "ক্যালিব্রেটেড"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "স্বয়ংক্রিয় ফিরিয়ে আনুন"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "মাপা দৈর্ঘ্য"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "আসল স্কেল দিয়ে মাপা উপরের 100 mm স্কেলের দৈর্ঘ্য"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "এই মনিটরের আসল মাপ (100%) ক্যালিব্রেট করতে উপরের 100 mm স্কেলের পাশে একটি আসল স্কেল ধরে মাপা দৈর্ঘ্য লিখুন।"
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14343,6 +14371,10 @@ msgid "Connect {name}"
 msgstr "{name} যুক্ত করুন"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "জুম: 100% মানে এই স্ক্রিনে ডিজাইনের আসল মাপ (ক্যালিব্রেটেড)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "জুম: 100% মানে এই স্ক্রিনে ডিজাইনের আসল মাপ"
 
@@ -14353,6 +14385,10 @@ msgstr "জুম: ডিসপ্লে নিজের মাপ জানা�
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "জুম %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "স্ক্রিন ক্যালিব্রেট করুন…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

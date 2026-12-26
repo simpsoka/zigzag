@@ -8228,7 +8228,7 @@ msgstr "Rotation"
 msgid "Rotation angle"
 msgstr "Angle de rotation"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Appliquer"
 
@@ -10391,6 +10391,34 @@ msgstr "Le zoom de cette touche, en pourcentage de la taille réelle du motif"
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 affiche le motif à sa taille réelle sur cet écran (Présentation › Taille réelle). 2 et 3 passent à ces zooms, autour du pointeur. La même touche à nouveau revient où vous étiez."
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "Taille de l’écran"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "Moniteur"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "Calibré"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "Rétablir l’automatique"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "Mesuré"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "Longueur de la règle de 100 mm ci-dessus mesurée avec une règle physique"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "Placez une règle physique contre la règle de 100 mm ci-dessus et saisissez sa longueur réelle pour calibrer la taille réelle (100 %) de ce moniteur."
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14343,6 +14371,10 @@ msgid "Connect {name}"
 msgstr "Connecter {name}"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "Zoom : 100 % est la taille réelle du motif sur cet écran (calibré)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "Zoom : 100 % est la taille réelle du motif sur cet écran"
 
@@ -14353,6 +14385,10 @@ msgstr "Zoom : cet écran n’indique pas sa taille, 100 % est donc environ la t
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "Zoom %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "Calibrer l’écran…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

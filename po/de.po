@@ -8226,7 +8226,7 @@ msgstr "Drehen"
 msgid "Rotation angle"
 msgstr "Drehwinkel"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -10389,6 +10389,34 @@ msgstr "Die Zoomstufe dieser Taste, in Prozent der echten Größe deines Designs
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 zeigt dein Design in echter Größe auf diesem Bildschirm (Ansicht › Originalgröße). 2 und 3 springen zu diesen Zoomstufen, um den Zeiger herum. Dieselbe Taste noch einmal führt zurück."
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "Bildschirmgröße"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "Monitor"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "Kalibriert"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "Automatik wiederherstellen"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "Gemessen"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "Mit einem physischen Lineal gemessene Länge des 100-mm-Lineals oben"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "Halte ein physisches Lineal an das 100-mm-Lineal oben und gib die gemessene Länge ein, um die Originalgröße (100 %) für diesen Monitor zu kalibrieren."
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14341,6 +14369,10 @@ msgid "Connect {name}"
 msgstr "{name} verbinden"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "Zoom: 100 % ist die echte Größe deines Designs auf diesem Bildschirm (kalibriert)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "Zoom: 100 % ist die echte Größe deines Designs auf diesem Bildschirm"
 
@@ -14351,6 +14383,10 @@ msgstr "Zoom: Dieser Bildschirm meldet seine Größe nicht, daher ist 100 % unge
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "Zoom %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "Bildschirm kalibrieren…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"

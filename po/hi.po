@@ -8228,7 +8228,7 @@ msgstr "घुमाएँ"
 msgid "Rotation angle"
 msgstr "घुमाने का एंगल"
 
-#: src/studio/layout.rs src/studio/trace_ui.rs
+#: src/studio/layout.rs src/studio/settings.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "लागू करें"
 
@@ -10391,6 +10391,34 @@ msgstr "यह कुंजी किस ज़ूम पर ले जाए, �
 #: src/studio/settings.rs
 msgid "1 shows your design at its real size on this screen (View › Actual Size). 2 and 3 go to these zooms, about the pointer. The same key again goes back to where you were."
 msgstr "1 इस स्क्रीन पर डिज़ाइन को असली साइज़ में दिखाता है (व्यू › असली साइज़)। 2 और 3 पॉइंटर की जगह पर इन ज़ूम तक ले जाते हैं। वही कुंजी फिर दबाने पर आप वहीं लौटते हैं जहाँ थे।"
+
+#: src/studio/settings.rs
+msgid "Screen Size"
+msgstr "स्क्रीन का साइज़"
+
+#: src/studio/settings.rs
+msgid "Monitor"
+msgstr "मॉनिटर"
+
+#: src/studio/settings.rs
+msgid "Calibrated"
+msgstr "कैलिब्रेटेड"
+
+#: src/studio/settings.rs
+msgid "Restore Automatic"
+msgstr "स्वचालित बहाल करें"
+
+#: src/studio/settings.rs
+msgid "Measured"
+msgstr "मापा गया"
+
+#: src/studio/settings.rs
+msgid "Length of the 100 mm ruler above measured with a physical ruler"
+msgstr "असली स्केल से मापी गई ऊपर के 100 mm स्केल की लंबाई"
+
+#: src/studio/settings.rs
+msgid "Hold a physical ruler against the 100 mm ruler above and enter its actual length to calibrate Actual Size (100%) for this monitor."
+msgstr "इस मॉनिटर के लिए असली साइज़ (100%) कैलिब्रेट करने हेतु ऊपर के 100 mm स्केल के सामने असली स्केल रखकर उसकी मापी गई लंबाई दर्ज करें।"
 
 #: src/studio/settings.rs
 msgid "AI"
@@ -14343,6 +14371,10 @@ msgid "Connect {name}"
 msgstr "{name} कनेक्ट करें"
 
 #: src/studio/zoom.rs
+msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
+msgstr "ज़ूम: 100% इस स्क्रीन पर आपके डिज़ाइन का असली साइज़ है (कैलिब्रेटेड)"
+
+#: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
 msgstr "ज़ूम: 100% इस स्क्रीन पर आपके डिज़ाइन का असली साइज़ है"
 
@@ -14353,6 +14385,10 @@ msgstr "ज़ूम: यह डिस्प्ले अपना साइज�
 #: src/studio/zoom.rs
 msgid "Zoom %"
 msgstr "ज़ूम %"
+
+#: src/studio/zoom.rs
+msgid "Calibrate Screen…"
+msgstr "स्क्रीन कैलिब्रेट करें…"
 
 #: src/studio/zoom.rs
 msgid "Zoom level"
