@@ -148,10 +148,11 @@ fn curve_preview(pts: &[(P, bool)], pending: Option<(P, bool)>, closing: bool) -
 
 /// The real curvature handles of the newest stretches of `sp`: each
 /// `(anchor, handle)` of the two inner points of the last `segments`
-/// segments (from the start of the path when `newest_at_start`, else from
-/// the end). Those are the handles of the last two points and of the point
-/// the next click would place; handles that fall on their anchor (a
-/// corner, or the straight line of two points) are left out.
+/// segments (from the closing stretch and the start when `newest_at_start`
+/// on a closed path, from the start of an open path when `newest_at_start`,
+/// else from the end). Those are the handles of the last two points and of
+/// the point the next click would place; handles that fall on their anchor
+/// (a corner, or the straight line of two points) are left out.
 fn preview_handles(sp: &SubPath, newest_at_start: bool, segments: usize) -> Vec<(P, P)> {
     let n = sp.anchors.len();
     if n < 2 {
@@ -161,7 +162,13 @@ fn preview_handles(sp: &SubPath, newest_at_start: bool, segments: usize) -> Vec<
     let count = segments.min(total);
     let mut out = Vec::with_capacity(count * 2);
     for k in 0..count {
-        let seg = if newest_at_start { k } else { total - 1 - k };
+        let seg = if newest_at_start && sp.closed {
+            if k == 0 { total - 1 } else { k - 1 }
+        } else if newest_at_start {
+            k
+        } else {
+            total - 1 - k
+        };
         let (a, b) = if sp.closed && seg == n - 1 { (n - 1, 0) } else { (seg, seg + 1) };
         let c = sp.cubic(a, b);
         let (ap, bp) = (sp.anchors[a].p, sp.anchors[b].p);

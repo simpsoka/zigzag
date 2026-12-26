@@ -473,6 +473,37 @@ mod tests {
     }
 
     #[test]
+    fn closing_from_the_start_previews_the_closing_and_first_stretches() {
+        let mut h = studio();
+        let at = line(&mut h);
+        click(&mut h, at[0]);
+        h.run_steps(30);
+        assert_eq!(h.state().ws.path_edit.selected, vec![(0, 0)]);
+        h.hover_at(at[2]);
+        h.run_steps(2);
+        assert!(pending_circles(&h).is_empty(), "closing adds no point");
+        let closed = {
+            let s = h.state();
+            let mut sp = s.ed.doc.edit_path(0).unwrap()[0].clone();
+            let uid = s.ed.doc.shapes[0].uid;
+            let how = s.ws.curvature_end_curve(uid, 0, true, sp.anchors.len());
+            bezier::curvature_close(&mut sp, true, how);
+            sp
+        };
+        let want = handles_of(&h, &closed, &[(2, 0), (0, 1)]);
+        assert_eq!(want.len(), 4);
+        assert!(
+            same_places(handle_dots(&h), &want),
+            "the handles of the closing stretch and the first one"
+        );
+        let got = blue_line_from(&h, at[0]);
+        assert!(
+            (got.last().copied().unwrap() - at[0]).length() < 0.5,
+            "the blue path runs back to its start"
+        );
+    }
+
+    #[test]
     fn shift_keeps_the_next_point_at_45_degrees() {
         let mut h = studio();
         let c = h.state().ws.canvas_rect.center();
