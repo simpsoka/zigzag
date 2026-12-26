@@ -127,7 +127,7 @@ Source: "{srcexe}"; DestDir: "{app}"; DestName: "ZigZag-setup.exe"; Flags: exter
 
 #ifndef UpdaterTrial
 [Icons]
-Name: "{autoprograms}\ZigZag"; Filename: "{app}\ZigZag.exe"
+Name: "{autoprograms}\ZigZag"; Filename: "{app}\ZigZag.exe"; AppUserModelID: "ZigZag"
 Name: "{autodesktop}\ZigZag"; Filename: "{app}\ZigZag.exe"; Tasks: desktopicon
 
 [Registry]
@@ -143,6 +143,10 @@ Root: HKA; Subkey: "Software\Classes\zigzag\shell\open\command"; ValueType: stri
 ; Installed for everyone, ZigZag.exe still writes the link under the user
 ; who runs it: take that away too when uninstalling.
 Root: HKCU; Subkey: "Software\Classes\zigzag"; Flags: dontcreatekey uninsdeletekey; Check: IsAdminInstallMode
+
+; The name and icon ZigZag.exe registers for its banners (src/studio/notify.rs)
+; go when it's uninstalled.
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\ZigZag"; Flags: dontcreatekey uninsdeletekey
 
 ; Open with: ZigZag is offered for the files it reads and stays out of the
 ; way of whatever opens them now.
