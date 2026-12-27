@@ -13302,6 +13302,46 @@ mod tests {
         assert_eq!(rays(&|p| p.rings = Some(RingJoin::Cut)), plain);
     }
 
+    /// Shapes for solid rays, by name: round ones, with a hole or without, and others.
+    fn ray_shapes() -> Vec<(&'static str, Shape)> {
+        let about = |n: usize, r: &dyn Fn(f64) -> f64| -> Polyline {
+            let at = |t: f64| P::new(500.0, 500.0) + P::new(t.cos(), t.sin()) * r(t);
+            (0..n).map(|k| at(std::f64::consts::TAU * k as f64 / n as f64)).collect()
+        };
+        let disc = |r: f64| about(180, &|_| r);
+        let of = |rings: Vec<Polyline>| {
+            let mut s = shape(Geometry::Fill { rings, rule: FillRule::EvenOdd }, Kind::Contour, [0, 0, 0]);
+            s.params.follow = Some(Follow::Rays);
+            s
+        };
+        let mut aside = of(vec![disc(450.0)]);
+        aside.params.middle = Some(contour_middle_from(&aside, P::new(300.0, 420.0)));
+        vec![
+            ("60 mm circle", of(vec![disc(300.0)])),
+            ("80 mm circle", of(vec![disc(400.0)])),
+            ("85 mm circle", of(vec![disc(425.0)])),
+            ("90 mm circle", of(vec![disc(450.0)])),
+            ("100 mm circle", of(vec![disc(500.0)])),
+            ("ring", of(vec![disc(450.0), disc(200.0)])),
+            ("square", of(vec![sq(100.0, 100.0, 800.0)])),
+            ("star", of(vec![about(10, &|t| if (t * 5.0 / std::f64::consts::PI).round() as i64 % 2 == 0 { 450.0 } else { 200.0 })])),
+            ("flower", of(vec![about(240, &|t| 360.0 + 80.0 * (t * 6.0).cos())])),
+            ("off center", aside),
+        ]
+    }
+
+    #[test]
+    fn solid_rays_are_sewn_without_trims() {
+        // At the spacing it has unless it's set, and a closer and a wider one.
+        for spacing in [None, Some(0.3), Some(0.8)] {
+            for (name, mut s) in ray_shapes() {
+                s.params.spacing = spacing;
+                let d = plan("t", &[s], &PlanOptions::default());
+                assert_eq!(d.trim_count(), 0, "{name} at {spacing:?}");
+            }
+        }
+    }
+
     #[test]
     fn solid_rays_take_about_as_much_thread_as_circles() {
         let thread = |s: Shape| {

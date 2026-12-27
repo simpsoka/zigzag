@@ -1,17 +1,17 @@
 //! Contour fill's rows as rays: out from a middle, like a sunburst.
 //!
 //! Rays spread as they go, so there are twice as many from one distance out
-//! to the next, twice as far. Rows that cover the cloth are sewn a band at a
-//! time, in along one and back out beside it: pairs, with more of them begun
-//! here and there across the band where the others leave room. Open ones are
-//! each sewn there and back, so every one is as bold and nothing shows
-//! between them.
+//! to the next, twice as far. Rows that cover the cloth come in pairs, each
+//! sewn in from the outline along one and back out beside it, so they're one
+//! line however many begin further out. Open ones are each sewn there and
+//! back, so every one is as bold and nothing shows between them.
 
 use super::patterns::cut_at_outline;
 use crate::geom::{Banded, FillRule, P, Polyline};
 
-/// How far past where a band begins the last of its pairs do, as a share of
-/// that distance: each somewhere else, for their ends not to show as a circle.
+/// Where more pairs begin, as a share of the distance they're due at: each
+/// somewhere else from here on, for their ends not to show as a circle.
+const SOONEST: f64 = 0.9;
 const SPREAD: f64 = 0.4;
 
 /// The rays that open rows begin with.
@@ -28,11 +28,60 @@ fn scattered(k: usize) -> f64 {
     (k as f64 * 0.618_034).fract()
 }
 
-/// One of a solid band's rays: its lines inside the shape, each from its
-/// inner end out, and whether it's the one of its pair that's sewn outward.
+/// One of a pair of solid rays: its lines inside the shape, each from its
+/// inner end out, and how far from the middle it begins.
 struct Ray {
     lines: Vec<Polyline>,
+    begin: f64,
+    /// Whether it's the one of its pair that's sewn outward.
     outward: bool,
+}
+
+/// The pairs of solid rays, however far out: `fewest` that begin near the
+/// middle, and at each level after the first as many again between them.
+struct Pairs {
+    fewest: usize,
+    /// How far out the first of them are as far apart as they should be.
+    /// (Those of the next level are at twice that, and so on.)
+    first: f64,
+}
+
+impl Pairs {
+    fn count(&self, level: usize) -> usize {
+        self.fewest << level
+    }
+    fn full(&self, level: usize) -> f64 {
+        self.first * (1u64 << level) as f64
+    }
+    /// How far out the `k`th of a level's pairs begins, if it's new there.
+    fn begin(&self, level: usize, k: usize) -> f64 {
+        match level {
+            0 => self.first * (0.2 + SPREAD * scattered(k)),
+            _ => self.full(level - 1) * (SOONEST + SPREAD * scattered(k / 2)),
+        }
+    }
+    /// One of the rays of the `k`th of a level's pairs, new there, out past
+    /// `reach`: where it bends, each a distance and the turns to it.
+    fn ray(&self, level: usize, k: usize, side: f64, reach: f64) -> Vec<(f64, f64)> {
+        let middle = k as f64 / self.count(level) as f64;
+        // Rays are as far from their pair's other as from the next pair's
+        // where a level is full. From where a new pair begins beside it, each
+        // comes nearer to the other to make room.
+        let aside = |level: usize| middle + side * 0.25 / self.count(level) as f64;
+        let mut bends = vec![(self.begin(level, k), middle), (self.full(level), aside(level))];
+        let mut at = level;
+        while self.full(at) < reach {
+            let next = self.count(at + 1);
+            let beside = (k << (at + 1 - level)) + if side > 0.0 { 1 } else { next - 1 };
+            let begin = self.begin(at + 1, beside % next);
+            if begin > self.full(at) {
+                bends.push((begin, aside(at)));
+            }
+            at += 1;
+            bends.push((self.full(at), aside(at)));
+        }
+        bends
+    }
 }
 
 /// Rays that cover the cloth, out to `reach`: lines of needle points `len`
@@ -41,44 +90,40 @@ struct Ray {
 pub fn solid(rings: &[Polyline], rule: FillRule, center: P, spacing: f64, len: f64, reach: f64) -> Vec<Polyline> {
     let shape = Banded::new(rings, rule);
     let len = len.max(10.0);
-    // Pairs round the innermost band, and how far out that goes.
-    let mut pairs = ((std::f64::consts::TAU * len / spacing / 4.0).round() as usize).max(2) * 2;
-    let mut from = 0.0;
-    let mut to = len;
-    let mut out = Vec::new();
-    while from < reach {
-        let mut rays = Vec::with_capacity(pairs * 2);
-        for pair in 0..pairs {
-            // (Every other one goes on from the band before.)
-            let new = from == 0.0 || pair % 2 == 1;
-            let begin = match from == 0.0 {
-                true => to * (0.2 + SPREAD * scattered(pair)),
-                false => from * (1.0 + SPREAD * scattered(pair / 2)),
-            };
-            let end = to * (1.0 + SPREAD * scattered(pair));
-            // A pair's rays are half a pair's way apart where a band ends,
-            // as far as from the next pair's. From there on, each comes
-            // nearer to the other to make room for a new pair beside it.
-            let aside = |r: f64| match r <= to {
-                true if new => 0.25 * (r - begin) / (to - begin),
-                true => 0.5 - 0.25 * (r - from) / (to - from),
-                false => 0.25 - 0.125 * (r - to) / to,
-            };
-            for side in [-1.0, 1.0] {
-                let at = |r: f64| center + direction((pair as f64 + side * aside(r)) / pairs as f64) * r;
-                let shift = scattered(pair * 2 + usize::from(side > 0.0));
-                let lines = cut_at_outline(&[at(begin), at(to), at(end)], rings, rule)
-                    .iter()
-                    .filter_map(|line| needle_points(line, center, len, shift))
-                    .collect();
-                rays.push(Ray { lines, outward: side > 0.0 });
-            }
+    let fewest = ((std::f64::consts::TAU * len / spacing / 4.0).round() as usize).max(2) * 2;
+    let pairs = Pairs { fewest, first: len };
+    let last = (0..).find(|level| pairs.full(*level) * SOONEST >= reach).unwrap_or(0);
+    let mut rays = Vec::new();
+    for turn in 0..pairs.count(last) {
+        // (The level it's new in, and which one it is there.)
+        let level = last - (turn.trailing_zeros() as usize).min(last);
+        let k = turn >> (last - level);
+        let mut begin = pairs.begin(level, k);
+        let mut two = [-1.0, 1.0].map(|side| {
+            let bends: Vec<P> =
+                pairs.ray(level, k, side, reach).iter().map(|(r, turns)| center + direction(*turns) * *r).collect();
+            cut_at_outline(&bends, rings, rule)
+        });
+        // A pair that would begin right beside the outline is left out there:
+        // its neighbors are still near enough to each other.
+        let stub = |lines: &Vec<Polyline>| {
+            let (from, to) = ends(lines.first()?);
+            (from.dist(center) < begin + 1.0 && from.dist(to) < len).then(|| to.dist(center))
+        };
+        if let Some(end) = two.iter().filter_map(stub).reduce(f64::max) {
+            two.iter_mut().for_each(|lines| lines.retain(|line| line[0].dist(center) >= end));
+            begin = end;
         }
-        out.extend(there_and_back(rays, &shape, spacing * 2.0));
-        pairs *= 2;
-        (from, to) = (to, to * 2.0);
+        if level > 0 && two.iter().all(Vec::is_empty) {
+            continue;
+        }
+        for (side, lines) in two.into_iter().enumerate() {
+            let shift = scattered(turn * 2 + side);
+            let lines = lines.iter().filter_map(|line| needle_points(line, center, len, shift)).collect();
+            rays.push(Ray { lines, begin, outward: side == 1 });
+        }
     }
-    out
+    there_and_back(rays, &shape, center, spacing * 2.0)
 }
 
 /// Needle points along a ray's line, a whole number of stitches from
@@ -118,13 +163,13 @@ fn ends(line: &Polyline) -> (P, P) {
 /// Neighboring rays sewn as one line, in along one and back out along the
 /// next, while each has just one beside it and the step over (no longer than
 /// `most`, or inside the shape) is out of sight.
-fn there_and_back(rays: Vec<Ray>, shape: &Banded, most: f64) -> Vec<Polyline> {
+fn there_and_back(rays: Vec<Ray>, shape: &Banded, center: P, most: f64) -> Vec<Polyline> {
     let mut done = Vec::new();
     // Lines that may go on, and the stretch of a ray each was last sewn along.
     let mut going: Vec<Polyline> = Vec::new();
     let mut last: Vec<(P, P)> = Vec::new();
     for ray in rays {
-        let these: Vec<(P, P)> = ray.lines.iter().map(ends).collect();
+        let mut these: Vec<(P, P)> = ray.lines.iter().map(ends).collect();
         let mut next = Vec::new();
         for (k, mut pts) in ray.lines.into_iter().enumerate() {
             if !ray.outward {
@@ -143,8 +188,16 @@ fn there_and_back(rays: Vec<Ray>, shape: &Banded, most: f64) -> Vec<Polyline> {
             }
             next.push(pts);
         }
-        done.extend(std::mem::replace(&mut going, next).into_iter().filter(|line| !line.is_empty()));
-        last = these;
+        for (line, stretch) in going.into_iter().zip(last).filter(|(line, _)| !line.is_empty()) {
+            // (One that begins further out than a line parts nothing there.)
+            if stretch.1.dist(center) < ray.begin {
+                next.push(line);
+                these.push(stretch);
+            } else {
+                done.push(line);
+            }
+        }
+        (going, last) = (next, these);
     }
     done.extend(going);
     done
@@ -207,12 +260,11 @@ mod tests {
     }
 
     #[test]
-    fn solid_rays_cover_a_disc_evenly_in_one_line_a_band() {
+    fn solid_rays_cover_a_disc_evenly_in_one_line() {
         let c = P::new(300.0, 300.0);
         let (sp, len) = (4.5, 25.0);
         let lines = solid(&[disc(c, 190.0)], FillRule::NonZero, c, sp, len, 190.0);
-        // To 2.5, 5, 10 and 20 mm.
-        assert_eq!(lines.len(), 4);
+        assert_eq!(lines.len(), 1);
         for line in &lines {
             assert!(along_rays(line, c) * 5 > line.len(), "{}", along_rays(line, c));
             assert!(line.windows(2).all(|w| w[0].dist(w[1]) < len * 1.7));
