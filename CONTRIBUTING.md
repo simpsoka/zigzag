@@ -10,12 +10,14 @@ us what you're trying to make.
 
 ## What we're building
 
-ZigZag aims to make machine embroidery easy for anyone to get into. You
-should be able to stitch your first design without spending a fortune on
-software or wrestling with a clunky, outdated editor.
+ZigZag is for everyone who embroiders, from beginners to professionals. It
+should be easy enough for your first design and powerful enough for any
+professional workflow, without spending a fortune on software or wrestling
+with a clunky, outdated editor.
 
-Keep the interface simple and clean. Before adding a button or setting,
-ask what someone making their first design would need to know to use it.
+Keep the interface simple and clean as it gets more capable. Before adding a
+button or setting, think about both ends. Will it get in the way of someone
+making their first design? Does it give a professional the control they need?
 Could a better default, a clearer label, or a small change to an existing
 tool solve the problem? If a new control helps, explain when someone would
 reach for it.
@@ -63,8 +65,10 @@ cargo run --profile trial --features gui --bin zigzag-studio
 To try Bluetooth upload to a Brother Skitch, use `--features gui,ble` in
 the last command.
 
-GitHub runs the second one on Linux, Windows and macOS for every pull
-request. (A first contribution's run waits for one of us to start it.)
+For every pull request, GitHub runs
+`cargo test --locked --features gui,connect-direct --no-fail-fast`
+on Linux, Windows and macOS. A first contribution's run waits for one of
+us to start it.
 
 ### Optional pre-commit checks
 
@@ -79,22 +83,56 @@ or `pre-commit run cargo-clippy --hook-stage manual --all-files`.
 
 ## Using AI
 
-AI-assisted contributions are welcome. You're responsible for what you
-submit. Read the whole diff, remove unrelated changes, and check that the
-result works. If you used AI to write instructions, try them yourself.
+AI-assisted contributions are welcome. We strongly recommend using a
+frontier model at its highest reasoning setting.
+
+You're responsible for what you submit. Read the whole diff, remove
+unrelated changes, and check that the result works. If you used AI to
+write instructions, try them yourself.
 If you used it to fix a bug, reproduce the problem and verify the fix.
 Be ready to explain the change in your own words and say what you couldn't
 test.
 
+Point your agent at [AGENTS.md](AGENTS.md). It covers how we make decisions
+about the interface and stitches, and what has to be updated together. It's
+worth a read if you're writing the code yourself, too.
+
 ## Open a pull request
 
 Keep the change focused on one problem. Describe what changed, why it helps,
-and how you checked it. Link a related issue if there is one.
+and how you checked it. A few sentences is plenty. Link a related issue if
+there is one.
 
+Small pull requests are the most likely to be merged. If yours does several
+things, send them separately, and leave out unrelated fixes and formatting.
+
+**Adding a tool, panel or setting?** You can still go straight to a pull
+request, but a quick sketch in an issue can save you work. New controls often
+change shape in review, and we may have something similar underway that isn't
+on `main` yet.
+
+Before you open it:
+
+- **Run `cargo test --features gui`.** Plain `cargo test` skips the editor.
 - **For changes that affect how a design stitches out**, include a test or
-  a before-and-after example using the same design and settings. Photos of
-  an actual sew-out are welcome and always optional.
-- **For visible changes to the editor**, a screenshot or short recording
-  helps reviewers see the difference.
+  a before-and-after example using the same design and settings. Try shapes
+  other than the one you built it for, like thin bars, rings and tight curves,
+  and check that existing designs still sew the same. Photos of an actual
+  sew-out are welcome and always optional.
+- **For commands that change objects**, try undo, saving and reopening, and
+  copying the result into another design.
+- **For visible changes to the editor**, add a screenshot or short recording.
+- **For anything that runs while someone is editing**, try it on a large
+  design, such as `examples/bench-grid.svg`, and say if it got slower.
 - **For machine or file format changes**, mention which machines or
   software you tried and what you were able to verify.
+- **For anything people will notice**, add a line to the
+  [changelog](CHANGELOG.md).
+
+### What happens next
+
+We try your change as well as read it, so you may hear about designs or
+shapes where it goes wrong. We might merge it and finish the small things
+ourselves, or build on part of it in a different way. If we use your work,
+we'll credit you in the changelog. Sometimes we'll pass on a good idea because
+an existing tool can already do it, or could with a small change.
