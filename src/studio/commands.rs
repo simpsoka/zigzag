@@ -137,6 +137,11 @@ pub enum Action {
     BreakIntoColumns,
     BreakApartApplique,
     AddAppliqueAround,
+    /// Object › Add Shape Around: a shape around the selection, linked to
+    /// it, so it follows it.
+    AddShapeAround,
+    /// Object › Unlink Shape: a shape put around a design stops following it.
+    UnlinkShape,
     SewAppliqueTogether,
     SewAppliqueEachPiece,
     FindStitch,
@@ -510,6 +515,9 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                         .collect(),
                 ),
                 Item(Action::CreatePattern, "Create Pattern…", None),
+                Sep,
+                Item(Action::AddShapeAround, "Add Shape Around", None),
+                Item(Action::UnlinkShape, "Unlink Shape", None),
             ],
         ),
         (
@@ -1114,7 +1122,8 @@ impl Studio {
             | Action::TransformAgain
             | Action::RotateDialog => has_objects,
             Action::BreakApartApplique => self.can_break_apart_applique(),
-            Action::AddAppliqueAround => has_objects,
+            Action::AddAppliqueAround | Action::AddShapeAround => has_objects,
+            Action::UnlinkShape => self.can_unlink(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::DiscardStitchEdits => self.has_stitch_edits(),
@@ -1259,7 +1268,8 @@ impl Studio {
             | Action::TransformAgain
             | Action::RotateDialog => has_objects,
             Action::BreakApartApplique => self.can_break_apart_applique(),
-            Action::AddAppliqueAround => has_objects,
+            Action::AddAppliqueAround | Action::AddShapeAround => has_objects,
+            Action::UnlinkShape => self.can_unlink(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::DiscardStitchEdits => self.has_stitch_edits(),
@@ -1633,6 +1643,8 @@ impl Studio {
             Action::BreakIntoColumns => self.break_into_columns_selected(),
             Action::BreakApartApplique => self.break_apart_applique_selected(Sewn::Apart),
             Action::AddAppliqueAround => self.add_applique_around_selected(),
+            Action::AddShapeAround => self.add_shape_around_selected(),
+            Action::UnlinkShape => self.unlink_selected(),
             Action::SewAppliqueTogether => self.break_apart_applique_selected(Sewn::Together),
             Action::SewAppliqueEachPiece => self.break_apart_applique_selected(Sewn::EachPiece),
             Action::FindStitch => self.open_find_stitch(),

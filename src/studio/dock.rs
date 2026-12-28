@@ -220,6 +220,101 @@ fn name_field(ui: &mut egui::Ui, field: Rect, text: &mut String, fresh: &mut boo
     }
 }
 
+/// A shape put around a design, first in its Stitch panel: how far it
+/// reaches past the design (`around`, design units, one for each object),
+/// and for one linked to it (`gaps`, likewise) whether the design is cut
+/// out of it and with how much room. What's moved goes in `distance` and
+/// `gap_to`, in mm: shown until it's let go.
+fn around_rows(
+    fm: &mut Form,
+    kind: Kind,
+    around: &[f64],
+    gaps: &[Option<f64>],
+    distance: &mut Option<f64>,
+    gap_to: &mut Option<Option<f64>>,
+) {
+    use zigzag::editor::tools::around::{GAP_MM, GAP_SLIDER_MM, RANGE_MM, SHAPE_MM, SHAPE_RANGE_MM, USUAL_MM};
+    let Some(&first) = around.first() else {
+        return;
+    };
+    if !fm.basic() {
+        return;
+    }
+    let mm_of = |units: f64| (units * 10.0).round() / 100.0;
+    // (A slider's steps can come out a hair off what it was given, 0.3 as
+    // 0.30000000000000004: that's no change, or the shape would be redrawn
+    // on every frame.)
+    let moved = |to: Option<f64>, was: f64| to.is_some_and(|to| ((to * 100.0).round() / 100.0 - was).abs() > 1e-9);
+    let applique = kind == Kind::Applique;
+    let (usual, range, tip) = if applique {
+        (USUAL_MM, RANGE_MM, tr("How far the fabric reaches past the design"))
+    } else {
+        (SHAPE_MM, SHAPE_RANGE_MM, tr("How far it reaches past the objects it's around"))
+    };
+    // (A heading and a line under them: these are the shape's, not its
+    // stitches'.)
+    fm.wide(|ui| {
+        let title = if applique { tr("Appliqué Around") } else { tr("Shape Around") };
+        ui.label(egui::RichText::new(title).strong());
+    });
+    // (Cut out, it reaches 0.1 mm past its widest gap at least.)
+    let widest = if applique { None } else { gaps.iter().flatten().copied().reduce(f64::max) };
+    let range = match widest {
+        Some(g) => range.start().max(mm_of(g + zigzag::document::AROUND_BAND))..=*range.end(),
+        None => range,
+    };
+    let mut mm = Some(mm_of(first));
+    let many = around.iter().any(|d| (d - first).abs() > 1e-6);
+    let (r, set) = theme::spread_row_of(fm, tr("Distance"), &mut mm, usual, range, " mm", 0.1, tip, many);
+    // (Double-clicked back to its default: no value, written as that.)
+    if set || (r.changed() && (many || mm.is_none() || moved(mm, mm_of(first)))) {
+        *distance = Some(mm.unwrap_or(usual));
+    }
+    // (An appliqué's fabric goes under the whole design: always filled.)
+    let gap = match gaps.first() {
+        Some(&gap) if !applique => gap,
+        _ => return fm.divider(),
+    };
+    let mixed_inside = gaps.iter().any(|g| g.is_some() != gap.is_some());
+    fm.row(tr("Inside"), |ui, _| {
+        let mut cut = gap.is_some();
+        if theme::segmented_tips_of(
+            ui,
+            "around-inside",
+            &mut cut,
+            &[(true, tr("Cut out")), (false, tr("Filled"))],
+            &[
+                tr("The objects it's around are cut out of it, with a gap round them"),
+                tr("It's filled under the objects it's around too"),
+            ],
+            mixed_inside,
+        ) {
+            *gap_to = Some(cut.then_some(GAP_MM));
+        }
+    });
+    if let (Some(g), false) = (gap, mixed_inside) {
+        let mut mm = Some(mm_of(g));
+        let many = gaps.iter().any(|x| x.is_some_and(|x| (x - g).abs() > 1e-6));
+        // (Even steps from none at all: a gap of 0 cuts along them. No
+        // default marked on it, which would catch the handle near 0.)
+        let (r, set) = theme::value_row_of(
+            fm,
+            tr("Gap"),
+            &mut mm,
+            f64::NAN,
+            GAP_SLIDER_MM,
+            " mm",
+            0.1,
+            tr("Room left round the objects it's around"),
+            many,
+        );
+        if set || (r.changed() && (many || moved(mm, mm_of(g)))) {
+            *gap_to = Some(Some(mm.unwrap_or(GAP_MM)));
+        }
+    }
+    fm.divider();
+}
+
 /// A layer's name in its row, inside `rect`: a name too long for it ends
 /// in "…" rather than being cut off mid-letter. Whether it was.
 fn row_name(painter: &egui::Painter, rect: Rect, name: &str, color: Color32) -> bool {
@@ -495,6 +590,9 @@ pub struct DockUi {
     /// The Sequence panel's color blocks that are closed (each known by
     /// the uid of the first object it sews).
     pub(crate) closed_blocks: std::collections::HashSet<String>,
+    /// The shapes linked to a design they were put around (by element
+    /// id), for the revision of the document they were read from.
+    pub(crate) linked: Option<(u64, std::sync::Arc<std::collections::HashSet<String>>)>,
     /// A layer's row the teacher is looking for (its object's uid, in the
     /// Sequence's list or in Layers', and when it was asked for): the list
     /// is scrolled to it, and a group or a color block it's under that's
@@ -1729,6 +1827,47 @@ impl Studio {
                             ui.close();
                         }
                     }
+                    ui.menu_button(tr("Notify When Done"), |ui| {
+                        ui.set_min_width(130.0);
+                        ui.spacing_mut().button_padding = Vec2::new(8.0, 4.0);
+                        for mode in crate::notify::AgentNotify::ALL {
+                            let checked = self.prefs.agent_notify == mode;
+                            let mut atoms = egui::Atoms::default();
+                            atoms.push_right(egui::Atom::paint(
+                                Vec2::splat(12.0),
+                                move |ui, args| {
+                                    if checked {
+                                        icons::paint(
+                                            ui.painter(),
+                                            args.rect,
+                                            Icon::Check,
+                                            args.fallback_text_color,
+                                        );
+                                    }
+                                },
+                            ));
+                            atoms.push_right(mode.label());
+                            let resp = ui.add(egui::Button::new(atoms));
+                            resp.widget_info(|| {
+                                egui::WidgetInfo::selected(
+                                    egui::Role::RadioButton,
+                                    true,
+                                    checked,
+                                    mode.label(),
+                                )
+                            });
+                            if resp.clicked() {
+                                if !checked {
+                                    self.prefs.agent_notify = mode;
+                                    self.prefs.save();
+                                    if mode == crate::notify::AgentNotify::Banner {
+                                        crate::notify::prepare_banners();
+                                    }
+                                }
+                                ui.close();
+                            }
+                        }
+                    });
                     if ui
                         .button(tr("Turn Off AI Features"))
                         .on_hover_text(crate::ai::about_off())
@@ -3829,6 +3968,16 @@ impl Studio {
             .filter(|x| x.level >= Level::Warning)
             .filter_map(|x| x.shape)
             .collect();
+        // (Read again only when the document changes.)
+        let rev = self.ed.doc.rev();
+        let linked = match &self.dock_ui.linked {
+            Some((r, l)) if *r == rev => l.clone(),
+            _ => {
+                let l = std::sync::Arc::new(self.ed.doc.linked_ids());
+                self.dock_ui.linked = Some((rev, l.clone()));
+                l
+            }
+        };
         let toggle = ui.input(|i| i.modifiers.shift || i.modifiers.command);
         let mut clicked = None;
         let mut group_click: Option<Vec<usize>> = None;
@@ -5131,6 +5280,40 @@ impl Studio {
                         }
                         name_right -= 20.0;
                     }
+                    if linked.contains(&self.ed.doc.shapes[i].id) {
+                        // A shape put around a design follows it: what
+                        // it's around, pointed at.
+                        let lr = Rect::from_center_size(
+                            Pos2::new(name_right - 10.0, rect.center().y),
+                            Vec2::splat(11.0),
+                        );
+                        icons::paint(painter, lr, Icon::Link, if selected { fg } else { p.accent });
+                        let id = ui.scope_id().with(("link of", sequence, self.ed.doc.shapes[i].uid));
+                        let mark = ui.interact(lr.expand2(Vec2::new(4.0, (ROW - lr.height()) / 2.0)), id, Sense::hover());
+                        if mark.hovered() {
+                            let to = self.ed.doc.linked_to(&[i]);
+                            let names: Vec<String> = to
+                                .first()
+                                .map(|(_, src)| {
+                                    let mut seen = Vec::new();
+                                    for &j in src {
+                                        let n = self.ed.names.get(j).cloned().unwrap_or_default();
+                                        let n = n.strip_suffix(" (outline)").unwrap_or(&n).to_string();
+                                        if !seen.contains(&n) {
+                                            seen.push(n);
+                                        }
+                                    }
+                                    seen
+                                })
+                                .unwrap_or_default();
+                            mark.on_hover_text(if names.is_empty() {
+                                tr("Linked, but the objects it was around are gone: it stays as it is.").to_string()
+                            } else {
+                                tr!("Follows {objects}", objects = names.join(", "))
+                            });
+                        }
+                        name_right -= 20.0;
+                    }
                     let name_rect = Rect::from_min_max(
                         Pos2::new(rect.left() + indent + cols.name, rect.top()),
                         Pos2::new(name_right, rect.bottom()),
@@ -6153,6 +6336,13 @@ impl Studio {
                 return;
             }
         }
+        // A shape put around a design: leave it as it is.
+        if self.can_unlink() {
+            menu_separator(ui);
+            if self.action_row(ui, A::UnlinkShape, tr("Unlink Shape"), RowIcon::Icon(Icon::Link)) {
+                return;
+            }
+        }
         // Its stitches, one by one; and, once they've been edited, the way
         // back to the ones its shape and settings give it.
         let edit_stitches = self.can_edit_stitches();
@@ -6822,13 +7012,16 @@ impl Studio {
         let bends = design::contour_bends(&self.ed.doc.shapes[i]);
         let joining = self.ws.view_tools.marker_pick == Some(crate::view_tools::Marker::Join);
         let mut place: Option<(crate::view_tools::Marker, bool)> = None;
-        // (How far an appliqué is from the design it was put around.)
-        let around = if current == Kind::Applique && steps_alike == Some(None) {
+        // (How far a shape is from the design it was put around, and the
+        // gap it leaves round it. An appliqué's: on the whole appliqué.)
+        let around = if current != Kind::Applique || steps_alike == Some(None) {
             self.ws.around_distances(&self.ed, &subjects)
         } else {
             Vec::new()
         };
+        let gaps = if around.is_empty() { Vec::new() } else { self.ws.around_gaps() };
         let mut distance = None;
+        let mut gap_to: Option<Option<f64>> = None;
         let pr = &mut self.ed.doc.shapes[i].params;
         let warnings = if matches!(current, Kind::Fill | Kind::Motif) && !mixed.has(Setting::Motif) {
             design::shape_motif(pr).map(|m| {
@@ -6858,7 +7051,9 @@ impl Studio {
                 _ => None,
             };
         }
-        let mut rows = |fm: &mut Form| match current {
+        let mut rows = |fm: &mut Form| {
+        around_rows(fm, current, &around, &gaps, &mut distance, &mut gap_to);
+        match current {
             Kind::Fill => {
                 if fm.basic() {
                     motif_rows(fm, pr, &mixed, &warnings);
@@ -7541,25 +7736,6 @@ impl Studio {
                 // appliqué, whose steps they are.
                 use zigzag::params::{AppliqueCover, AppliqueStep, AppliqueTack};
                 let whole = steps_alike == Some(None);
-                if let Some(&first) = around.first()
-                    && fm.basic()
-                {
-                    use zigzag::editor::tools::around::{RANGE_MM, USUAL_MM};
-                    let mut mm = Some((first * 10.0).round() / 100.0);
-                    let many = around.iter().any(|d| (d - first).abs() > 1e-6);
-                    let (r, set) = theme::spread_row_of(
-                        fm,
-                        tr("Distance"),
-                        &mut mm,
-                        USUAL_MM,
-                        RANGE_MM,
-                        " mm",
-                        0.1,
-                        tr("How far the fabric reaches past the design"),
-                        many,
-                    );
-                    distance = (r.changed() || set).then(|| mm.unwrap_or(USUAL_MM));
-                }
                 // The cover first, with its settings, then what holds the piece
                 // down under it.
                 if whole && fm.basic() {
@@ -7918,6 +8094,7 @@ impl Studio {
                     });
                 }
             }
+        }
         };
         let left_out = theme::basic_form(ui, "stitch-form", &of, how, &mut rows);
         if how == (Advanced::Folded { open: true }) && left_out > 0 {
@@ -7973,6 +8150,9 @@ impl Studio {
         }
         if let Some(mm) = distance {
             self.ws.show_around(&mut self.ed, mm * 10.0);
+        }
+        if let Some(gap) = gap_to {
+            self.ws.show_around_gap(&mut self.ed, gap.map(|mm| mm * 10.0));
         }
         if let Some((m, set)) = place {
             use crate::view_tools::Marker;

@@ -186,7 +186,8 @@ pub(super) fn meet(a: (P, P), b: (P, P)) -> bool {
 /// A new object for [`Document::insert_made`]: its outline, the object
 /// it goes beside (and is sewn just before), its thread and settings, the
 /// name its id is made from, how many of that object's groups it stays in
-/// (`None`: all), and for a line, its stroke width (mm).
+/// (`None`: all), and for a line, its stroke width (mm). Where that object
+/// goes, a shape linked to it is around what was made (see `around.rs`).
 pub(super) struct Made {
     pub path: BezPath,
     pub beside: usize,
@@ -503,6 +504,9 @@ impl Document {
                                 paint.push_str(&format!(r#" {attr}="{}""#, super::xml_escape(value)));
                             }
                         }
+                    }
+                    if gone_set.contains(&m.beside) {
+                        paint.push_str(&super::around::keys_of(orig));
                     }
                     // What holds it at the depth it's to go in: the element itself,
                     // or the ancestor just inside the last group kept.

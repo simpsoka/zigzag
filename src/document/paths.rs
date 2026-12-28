@@ -3,7 +3,7 @@
 //! its id, paint and transform. Circles, rects and other basic shapes become
 //! `<path>` elements the first time they're edited, as in Illustrator.
 
-use super::around::AROUND;
+use super::around::{AROUND, LINK};
 use super::effects::EFFECT;
 use super::{Document, xml_escape};
 use crate::bezier::{self, Anchor, BezPath, LiveCorners, SubPath};
@@ -564,8 +564,9 @@ impl Document {
             if n.tag_name().name() == "path" {
                 // Corners kept from before are for the path as it was, and
                 // so are an effect (`effects.rs`) and the distance from a
-                // design (`around.rs`).
-                for a in n.attributes().filter(|a| [CORNERS, RADIAL, EFFECT, AROUND].contains(&a.name())) {
+                // design, or the link to one (`around.rs`): a shape whose
+                // points are moved by hand is the path it is.
+                for a in n.attributes().filter(|a| [CORNERS, RADIAL, EFFECT, AROUND, LINK].contains(&a.name())) {
                     let r = a.range();
                     let space = self.xml[..r.start].ends_with(|c: char| c.is_ascii_whitespace());
                     writes.push((r.start - usize::from(space)..r.end, String::new()));
@@ -1230,6 +1231,19 @@ impl Document {
             .ok_or_else(|| anyhow!("the result has no area"))?;
         let s = self.shapes.remove(made);
         let at = self.shapes.iter().position(|s| s.uid == before).unwrap_or(made);
+        self.shapes.insert(at, s);
+        Ok(at)
+    }
+
+    /// As [`Document::sew_before`], just after object `after` (a uid).
+    pub(super) fn sew_after(&mut self, id: &str, after: usize) -> Result<usize> {
+        let made = self
+            .shapes
+            .iter()
+            .position(|s| s.id == id)
+            .ok_or_else(|| anyhow!("the result has no area"))?;
+        let s = self.shapes.remove(made);
+        let at = self.shapes.iter().position(|s| s.uid == after).map_or(made, |i| i + 1);
         self.shapes.insert(at, s);
         Ok(at)
     }
@@ -2064,9 +2078,10 @@ impl Document {
                 continue;
             }
             // Everything but the id and the path data goes onto each piece.
+            // (And what it's linked to: each would be drawn as all of it.)
             let mut attrs = String::new();
             for a in n.attributes() {
-                if a.namespace().is_none() && (a.name() == "id" || a.name() == "d") {
+                if a.namespace().is_none() && (matches!(a.name(), "id" | "d") || a.name() == super::around::LINK) {
                     continue;
                 }
                 attrs.push(' ');

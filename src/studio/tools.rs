@@ -257,6 +257,8 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "break_into_columns"
             | "break_apart_applique"
             | "add_applique_around"
+            | "add_shape_around"
+            | "unlink_shape"
             | "create_outlines"
             | "convert_trace"
             | "edit_path"
@@ -961,12 +963,37 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "add_applique_around",
-            "description": "Put an appliqué piece under a design (Stitch › Appliqué › Add Appliqué Around, PE-Design's Applique Wizard output Add): one new appliqué object whose outline is the objects' together, grown by `distance_mm` with rounded corners and its holes filled, sewn just before the first of them. The objects stay as they are. With set_object, applique_distance_mm changes the distance afterwards, and its steps are set like any appliqué's (applique_cover, applique_tack, applique_material, applique_place_twice).",
+            "description": "Put an appliqué piece under a design (Stitch › Appliqué › Add Appliqué Around, PE-Design's Applique Wizard output Add): one new appliqué object whose outline is the objects' together, grown by `distance_mm` with rounded corners and its holes filled, sewn just before the first of them. The objects stay as they are, and it follows them: moved, turned, sized or reshaped, it's drawn again around them (unlink_shape stops that). With set_object, applique_distance_mm changes the distance afterwards, and its steps are set like any appliqué's (applique_cover, applique_tack, applique_material, applique_place_twice).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "objects": { "description": "The design to put the piece under: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] },
                     "distance_mm": { "type": "number", "description": "How far the piece reaches past the design, mm (0.5 to 30; default 3)." }
+                },
+                "required": ["objects"]
+            }
+        }),
+        json!({
+            "name": "add_shape_around",
+            "description": "Put a shape around objects (Object › Add Shape Around): one new filled shape whose outline is theirs together, grown by `distance_mm` with rounded corners. It's linked to them: moved, turned, sized or reshaped, it's drawn again around them. It's filled under them too and sewn before them; with `cut_out` they're cut out of it with `gap_mm` of room round them, and it's sewn after them. It can go around another such shape (an appliqué around a shape around a design), and follows it. Give it any stitch type with set_object, as any shape (contour fill rings follow its edges, for echo quilting); set_object's around_distance_mm and around_gap_mm change it afterwards, and unlink_shape stops it following them.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "objects": { "description": "The objects to put it around: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] },
+                    "distance_mm": { "type": "number", "description": "How far it reaches past them, mm (0.1 to 100, at least 0.1 more than gap_mm; default 3)." },
+                    "cut_out": { "type": "boolean", "description": "Whether they're cut out of it (default false: filled under them too)." },
+                    "gap_mm": { "type": "number", "description": "With cut_out, the room left round them, mm (0 to 20, 0 cuts right along them; at least 0.1 less than distance_mm; default 1)." }
+                },
+                "required": ["objects"]
+            }
+        }),
+        json!({
+            "name": "unlink_shape",
+            "description": "Stop shapes made by add_shape_around or add_applique_around following the objects they're around (Object › Unlink Shape): they stay where they are, as ordinary shapes.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "objects": { "description": "The shapes: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
                 },
                 "required": ["objects"]
             }
@@ -5843,7 +5870,7 @@ mod tests {
         };
         let read = names(&remote_specs(&all, Scope::Read));
         let edit = names(&remote_specs(&all, Scope::Edit));
-        assert_eq!((read.len(), edit.len()), (16, 57), "{read:?} {edit:?}");
+        assert_eq!((read.len(), edit.len()), (16, 59), "{read:?} {edit:?}");
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
             "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",

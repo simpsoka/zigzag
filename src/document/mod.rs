@@ -45,7 +45,7 @@ mod uses;
 pub use stitch_trace::{Apart, CELL as TRACE_CELL, Doubt, Needle, Picture, Reading, SeenText, SewnAs, SewnText, StitchReader, StitchTrace, TextReader, TextReaders, TracedRun, TracedText, differing_cells};
 pub use stitches::NoStitchEdit;
 pub use applique::Sewn;
-pub use around::{Around, grown};
+pub use around::{Around, BAND as AROUND_BAND, Link, around_path, grown};
 pub use build::Face;
 pub use bucket::enclosed;
 pub use cleanup::{CleanUp, CleanUpReport};
@@ -812,7 +812,23 @@ impl Document {
     }
 
     /// (Re)build `shapes` from `xml`, keeping uids for elements we already had.
+    /// Shapes linked to a design (`around.rs`) are drawn again from where it
+    /// is now, if that's moved.
     fn import(&mut self, old_uids: &HashMap<(String, Part), usize>) -> Result<()> {
+        self.import_xml(old_uids)?;
+        // (A shape around one that's around something else is drawn once
+        // that one has been: again, as far as a chain of them goes.)
+        for _ in 0..around::DEEPEST {
+            if !self.refresh_links()? {
+                break;
+            }
+            let uids = self.uid_map(&HashMap::new());
+            self.import_xml(&uids)?;
+        }
+        Ok(())
+    }
+
+    fn import_xml(&mut self, old_uids: &HashMap<(String, Part), usize>) -> Result<()> {
         self.rev = next_rev();
         self.plan_rev = self.rev;
         // (Stitches edited by hand, as each element keeps them: the ones

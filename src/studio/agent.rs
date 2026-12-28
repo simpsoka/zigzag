@@ -639,9 +639,15 @@ pub struct AgentState {
     pub queued: Vec<String>,
     /// It was working last frame (this chat's), to tell when a turn ends.
     was_running: bool,
+    /// The turn that's ending ran out of time (this chat's): told by this,
+    /// not by the chat's words, which are translated.
+    out_of_time: bool,
     /// A turn ended while the panel was put away: the tool strip's Agent
     /// button shows a dot until it's opened.
     pub unread: bool,
+    /// Last background notification triggered by `agent_tick` (tests only).
+    #[cfg(test)]
+    pub(crate) last_notice: Option<crate::notify::Delivery>,
     /// A lookup running off the UI thread: (login PATH, what was found).
     lookup: Option<Receiver<(Option<String>, [Option<PathBuf>; AgentKind::COUNT])>>,
     /// The model chosen for each agent (by [`AgentKind::index`]); `None`
@@ -751,6 +757,7 @@ pub struct Chat {
     attach: Vec<PathBuf>,
     queued: Vec<String>,
     was_running: bool,
+    out_of_time: bool,
 }
 
 impl Chat {
@@ -1755,6 +1762,7 @@ impl AgentState {
         swap(&mut self.attach, &mut c.attach);
         swap(&mut self.queued, &mut c.queued);
         swap(&mut self.was_running, &mut c.was_running);
+        swap(&mut self.out_of_time, &mut c.out_of_time);
     }
 
     /// Stopped, with the AI features turned off: nothing of its last turn
@@ -1764,6 +1772,15 @@ impl AgentState {
         self.held = None;
         self.fix_held = None;
         self.work = Default::default();
+    }
+
+    /// Queue what's in the prompt box, if anything is.
+    fn queue_prompt(&mut self) {
+        let text = self.prompt.trim().to_string();
+        if !text.is_empty() {
+            self.queued.push(text);
+            self.prompt.clear();
+        }
     }
 
     /// Put what was queued back in the prompt box, before anything being
@@ -1945,11 +1962,21 @@ impl AgentState {
         // (Done, and its program never left: that's all it was.)
         let done = matches!(self.log.last(), Some(Entry::Done(_)));
         self.settle(done);
+        self.out_of_time = !done;
         if !done {
             self.log.push(Entry::Info(tr!(
                 "Out of time: stopped after {n} minutes. Its changes are kept, but the last one may be unfinished. Ask it to carry on, or undo them.",
                 n = elapsed.as_secs() / 60
             )));
+        }
+    }
+
+    /// How the turn that has just ended went, for the notification.
+    fn turn_outcome(&mut self) -> crate::notify::Outcome {
+        if std::mem::take(&mut self.out_of_time) {
+            crate::notify::Outcome::OutOfTime
+        } else {
+            crate::notify::outcome_from_log(&self.log)
         }
     }
 
@@ -3477,9 +3504,20 @@ impl Studio {
             if done {
                 // (And a note that was waiting for it goes, to it.)
                 self.visit(i, |s| {
+                    s.agent.was_running = false;
+                    if !s.agent_showing() {
+                        s.agent.unread = true;
+                    }
+                    if matches!(s.agent.log.last(), Some(Entry::Error(_))) {
+                        let kind = s.agent.kind;
+                        s.agent.setup.recheck(kind);
+                    }
+                    let outcome = s.agent.turn_outcome();
                     s.end_turn();
                     s.send_queued(ctx);
                     s.send_queued_notes(ctx);
+                    s.agent.was_running = s.agent.running();
+                    s.notify_agent_done(ctx, false, outcome);
                 });
             } else {
                 ctx.request_repaint_after(Duration::from_millis(100));
@@ -3499,21 +3537,102 @@ impl Studio {
                 self.agent.catalogs[kind.index()] = None;
                 self.agent.catalog_rx[kind.index()] = None;
             }
+            let outcome = ended.then(|| self.agent.turn_outcome());
             self.end_turn();
             self.send_queued(ctx);
             self.send_queued_notes(ctx);
+            if let Some(outcome) = outcome {
+                self.notify_agent_done(ctx, stopped, outcome);
+            }
         }
         self.agent.was_running = self.agent.running();
-        if self.agent.running() {
+        if self.agent.running() || self.follow_up_waits() {
             ctx.request_repaint_after(Duration::from_millis(100));
+        }
+    }
+
+    /// What's just been sent goes when the stitches are in.
+    pub(crate) fn say_waiting(&mut self) {
+        self.ws.status = tr("Waiting for the stitches, then asking the agent…").into();
+    }
+
+    /// Whether a message (or the notes) for the document in front waits for
+    /// its stitches, to go when they're in: the agent isn't done yet.
+    pub(crate) fn follow_up_waits(&self) -> bool {
+        let here = self.session.rec;
+        self.agent.held.is_some_and(|(rec, _)| rec == here)
+            || self.agent.fix_held == Some(here)
+            || ((!self.agent.queued.is_empty() || self.review.queued == Some(here)) && !self.agent.running())
+    }
+
+    /// Whether an agent turn is running, finishing or about to start, so
+    /// `eframe::App::logic` keeps polling it even while the window is hidden
+    /// or minimized.
+    pub(crate) fn agent_needs_tick(&self) -> bool {
+        self.ai()
+            && (self.agent.running()
+                || self.agent.was_running
+                || self.agent_tab().is_some()
+                || self.follow_up_waits())
+    }
+
+    /// [`Self::agent_tick`] from `eframe::App::logic`, which runs with the
+    /// window out of sight too. No frame is drawn then to plan the stitches
+    /// a waiting message needs, so they're planned from here.
+    pub(crate) fn agent_logic(&mut self, ctx: &egui::Context) {
+        if !self.agent_needs_tick() {
+            return;
+        }
+        if self.follow_up_waits() {
+            self.hurry_plan();
+            self.take_plan();
+            if self.ed.dirty && !self.fonts_hold_plan() {
+                self.plan_changes(ctx);
+            }
+            self.tick_held_plan(ctx);
+        }
+        self.agent_tick(ctx);
+    }
+
+    /// Notify the user that the current tab's agent turn finished while ZigZag
+    /// is in the background.
+    fn notify_agent_done(
+        &mut self,
+        ctx: &egui::Context,
+        stopped: bool,
+        outcome: crate::notify::Outcome,
+    ) {
+        if self.capture.is_some() {
+            return;
+        }
+        let focused = ctx.input(|i| {
+            i.viewport().focused.unwrap_or(true) && !i.viewport().minimized.unwrap_or(false)
+        });
+        let delivery = crate::notify::agent_notice(
+            self.prefs.agent_notify,
+            focused,
+            stopped,
+            self.agent.running() || self.follow_up_waits(),
+            self.agent.kind.name(),
+            &self.ed.doc.name,
+            outcome,
+        );
+        if let Some(delivery) = delivery {
+            #[cfg(test)]
+            {
+                self.agent.last_notice = Some(delivery.clone());
+            }
+            crate::notify::send(ctx, delivery);
         }
     }
 
     /// Its turn is over: what was written meanwhile goes now, as one
     /// message (with the notes pinned for it, as a send would take them),
-    /// and anything being written in the box stays there.
+    /// and anything being written in the box stays there. With the stitches
+    /// still being planned it stays queued until they're in: held in the box
+    /// instead (see `AgentState::held`), it would take in what's being typed.
     fn send_queued(&mut self, ctx: &egui::Context) {
-        if self.agent.queued.is_empty() || self.agent.running() {
+        if self.agent.queued.is_empty() || self.agent.running() || self.ed.planner.pending {
             return;
         }
         let draft = std::mem::take(&mut self.agent.prompt);
@@ -3844,7 +3963,7 @@ impl Studio {
         // made, not the one before.)
         if self.ed.planner.pending {
             self.agent.fix_held = Some(self.session.rec);
-            self.ws.status = tr("Waiting for the stitches, then asking the agent…").into();
+            self.say_waiting();
             return;
         }
         // What needs no judgement first, by ZigZag itself: the agent is
@@ -4658,7 +4777,18 @@ impl Studio {
     /// notes pinned on the canvas go with it; and the document as it is
     /// now is kept, to compare with what the agent makes of it.
     pub fn agent_send(&mut self, ctx: &egui::Context) {
+        // What's queued is waiting for the stitches (see `send_queued`):
+        // this goes with it, not ahead of it.
+        if self.ed.planner.pending && !self.agent.queued.is_empty() && !self.prompt_is_slash() {
+            self.agent.queue_prompt();
+            return;
+        }
         self.agent_send_with(ctx, true);
+    }
+
+    /// What's in the prompt box is a slash command: it runs here.
+    fn prompt_is_slash(&self) -> bool {
+        self.agent.prompt.trim_start().starts_with('/') && Studio::is_slash(&self.agent.prompt)
     }
 
     /// Which of the panel's two agents tab `i`'s chat is with now (see
@@ -4725,7 +4855,7 @@ impl Studio {
         let here = self.session.rec;
         let has_notes = notes && self.review.pending(here) > 0;
         // A slash command runs here (it isn't sent), even while the agent works.
-        if self.agent.prompt.trim_start().starts_with('/') && Studio::is_slash(&self.agent.prompt) {
+        if self.prompt_is_slash() {
             let text = self.agent.prompt.clone();
             self.run_slash(&text, ctx);
             return;
@@ -4742,11 +4872,7 @@ impl Studio {
         }
         // Written while it works: it goes when the turn is done.
         if self.agent.running() {
-            let text = self.agent.prompt.trim().to_string();
-            if !text.is_empty() {
-                self.agent.queued.push(text);
-                self.agent.prompt.clear();
-            }
+            self.agent.queue_prompt();
             return;
         }
         if self.agent.prompt.trim().is_empty() && !has_notes && self.agent.attach.is_empty() {
@@ -4756,7 +4882,7 @@ impl Studio {
         // box and goes when they're in (see `AgentState::held`).
         if self.ed.planner.pending {
             self.agent.held = Some((here, notes));
-            self.ws.status = tr("Waiting for the stitches, then asking the agent…").into();
+            self.say_waiting();
             return;
         }
         let addr = self.mcp.as_ref().map(|m| m.addr);
@@ -7178,6 +7304,202 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// The studio at the end of a turn, with `queued` written during it and
+    /// `draft` in the box, and the stitches still being planned. (Its agent
+    /// is a shell script that runs for a moment and says nothing; the lock
+    /// is what keeps it this test's.)
+    #[cfg(unix)]
+    fn turn_ends_while_planning(
+        queued: &[&str],
+        draft: &str,
+    ) -> (std::sync::MutexGuard<'static, ()>, egui_kittest::Harness<'static, Studio>) {
+        use std::os::unix::fs::PermissionsExt;
+        let env = AGENT_ENV.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("tl-queue-plan-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fake = dir.join("claude");
+        std::fs::write(&fake, "#!/bin/sh\nread -r p\nsleep 0.3\n").unwrap();
+        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        unsafe { std::env::set_var("ZIGZAG_CLAUDE", &fake) };
+        let mut h = studio();
+        let s = h.state_mut();
+        s.agent.kind = AgentKind::Claude;
+        s.agent.config = None;
+        s.mcp = Some(crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap());
+        s.agent.queued = queued.iter().map(|q| q.to_string()).collect();
+        s.agent.prompt = draft.into();
+        s.agent.was_running = true;
+        s.ed.planner.pending = true;
+        h.run_steps(3);
+        assert!(!h.state().agent.running(), "not before the stitches are in");
+        (env, h)
+    }
+
+    /// What's been sent in the chat, once there are `n` of them.
+    #[cfg(unix)]
+    fn sent(h: &mut egui_kittest::Harness<'static, Studio>, n: usize) -> Vec<String> {
+        let said = |h: &egui_kittest::Harness<'static, Studio>| -> Vec<String> {
+            let log = h.state().agent.log.iter();
+            log.filter_map(|e| if let Entry::You(t) = e { Some(t.clone()) } else { None }).collect()
+        };
+        for _ in 0..300 {
+            h.run_steps(1);
+            if said(h).len() >= n {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        said(h)
+    }
+
+    /// Its turn over while the stitches are still being planned, what was
+    /// queued goes on its own when they're in: what's being written stays
+    /// in the box, and can be gone on with meanwhile.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_queued_message_waits_for_the_stitches_without_the_draft() {
+        for (draft, more) in [("half a thou", "ght"), ("half a thou", ""), ("", "")] {
+            let (_env, mut h) = turn_ends_while_planning(&["now a moon"], draft);
+            h.state_mut().agent.prompt.push_str(more);
+            h.run_steps(2);
+            h.state_mut().ed.planner.pending = false;
+            assert_eq!(sent(&mut h, 1), ["now a moon"]);
+            assert!(h.state().agent.running() && h.state().agent.queued.is_empty());
+            assert_eq!(h.state().agent.prompt, format!("{draft}{more}"), "the draft stays");
+            h.state_mut().agent.stop();
+            unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        }
+    }
+
+    /// A message sent while a queued one waits for the stitches goes with
+    /// it, after it.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_message_sent_while_a_queued_one_waits_goes_after_it() {
+        let (_env, mut h) = turn_ends_while_planning(&["now a moon"], "in blue");
+        let ctx = h.ctx.clone();
+        h.state_mut().agent_send(&ctx);
+        h.run_steps(2);
+        h.state_mut().ed.planner.pending = false;
+        assert_eq!(sent(&mut h, 1), ["now a moon\n\nin blue"]);
+        assert!(h.state().agent.running() && h.state().agent.queued.is_empty());
+        assert!(h.state().agent.prompt.is_empty());
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
+    /// Send Now on one of two that wait for the stitches: that one goes
+    /// first, on its own, and the draft it set aside is back in the box.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn send_now_while_the_stitches_are_planned_keeps_the_rest_and_the_draft() {
+        let (_env, mut h) = turn_ends_while_planning(&[], "half a thought");
+        let ctx = h.ctx.clone();
+        h.state_mut().agent.queued = vec!["now a moon".into(), "in blue".into()];
+        h.state_mut().send_queued_now(1, &ctx);
+        h.run_steps(3);
+        h.state_mut().ed.planner.pending = false;
+        assert_eq!(sent(&mut h, 1), ["in blue"]);
+        assert_eq!(h.state().agent.queued, ["now a moon"]);
+        assert_eq!(h.state().agent.prompt, "half a thought");
+        assert_eq!(sent(&mut h, 2), ["in blue", "now a moon"]);
+        assert_eq!(h.state().agent.prompt, "half a thought");
+        assert_eq!(h.state().agent.set_aside, None);
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
+    /// Another design brought to the front while a queued message waits for
+    /// the stitches: it isn't lost, nor what was being written.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_queued_message_waiting_for_the_stitches_outlasts_a_look_at_another_design() {
+        let (_env, mut h) = turn_ends_while_planning(&["now a moon"], "half a thought");
+        h.state_mut().new_tab();
+        h.run_steps(3);
+        assert!(!h.state().agent.running() && h.state().agent.prompt.is_empty());
+        h.state_mut().switch_tab(0);
+        assert_eq!(sent(&mut h, 1), ["now a moon"]);
+        assert_eq!(h.state().agent.prompt, "half a thought");
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
+    /// A comment pinned on the canvas, written and not sent yet.
+    fn pin(s: &mut Studio, text: &str) {
+        s.add_note(zigzag::geom::P::new(0.0, 0.0), None);
+        s.review.notes.last_mut().unwrap().text = text.into();
+        s.review.editing = None;
+    }
+
+    /// Comments sent while the stitches are being planned go on their own
+    /// when they're in, another design looked at meanwhile or not: what's
+    /// being written stays in the box, and can be gone on with.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn comments_wait_for_the_stitches_without_the_draft() {
+        for (draft, more, away) in [("half a thou", "ght", false), ("", "", false), ("half a thought", "", true)] {
+            let (_env, mut h) = turn_ends_while_planning(&[], draft);
+            let ctx = h.ctx.clone();
+            let s = h.state_mut();
+            pin(s, "rounder here");
+            s.send_notes(&ctx);
+            s.agent.prompt.push_str(more);
+            h.run_steps(2);
+            assert!(!h.state().agent.running(), "not before the stitches are in");
+            if away {
+                h.state_mut().new_tab();
+                h.run_steps(3);
+                h.state_mut().switch_tab(0);
+            } else {
+                h.state_mut().ed.planner.pending = false;
+            }
+            for _ in 0..300 {
+                h.run_steps(1);
+                if h.state().agent.running() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            let s = h.state();
+            assert!(s.agent.running(), "sent (another design looked at: {away})");
+            assert!(s.agent.log.iter().any(|e| matches!(e, Entry::Notes(n) if n.len() == 1)), "{:?}", s.agent.log);
+            assert!(!s.agent.log.iter().any(|e| matches!(e, Entry::You(_))), "only the comment: {:?}", s.agent.log);
+            assert_eq!(s.agent.prompt, format!("{draft}{more}"), "the draft stays");
+            assert_eq!(s.review.queued, None);
+            h.state_mut().agent.stop();
+            unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        }
+    }
+
+    /// A message and comments both waiting for the stitches go together,
+    /// once.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_queued_message_and_comments_waiting_for_the_stitches_go_together() {
+        let (_env, mut h) = turn_ends_while_planning(&["now a moon"], "half a thought");
+        let ctx = h.ctx.clone();
+        pin(h.state_mut(), "rounder here");
+        h.state_mut().send_notes(&ctx);
+        h.run_steps(2);
+        h.state_mut().ed.planner.pending = false;
+        assert_eq!(sent(&mut h, 1), ["now a moon"]);
+        // (Its turn over, nothing's left to go.)
+        for _ in 0..300 {
+            h.run_steps(1);
+            if !h.state().agent.running() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        h.run_steps(3);
+        let s = h.state();
+        assert!(!s.agent.running());
+        assert_eq!(s.agent.log.iter().filter(|e| matches!(e, Entry::Notes(_))).count(), 1, "{:?}", s.agent.log);
+        assert_eq!(s.agent.prompt, "half a thought");
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
     /// A queued message's Send Now stops the turn and sends that one at
     /// once, in the same chat; the rest wait for its turn to end.
     /// Written to the teacher on a lesson's bar while it's at something
@@ -8183,6 +8505,281 @@ mod tests {
         h.state_mut().agent.stopped = true;
         h.run_steps(2);
         assert_eq!(h.state().agent.setup.signed_in[i], Some(true));
+    }
+
+    #[test]
+    fn agent_panel_menu_switches_notify_mode() {
+        use crate::dock::PanelId;
+        use crate::notify::AgentNotify;
+        use egui_kittest::kittest::Queryable;
+        let mut h = studio();
+        h.state_mut().dock.reveal(PanelId::Agent);
+        h.run_steps(5);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Off);
+        h.get_by_label("Agent menu").click();
+        h.run_steps(4);
+        h.get_by_label("Notify When Done").hover();
+        h.run_steps(4);
+        h.get_by_label("Banner").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Banner);
+        h.get_by_label("Agent menu").click();
+        h.run_steps(4);
+        h.get_by_label("Notify When Done").hover();
+        h.run_steps(4);
+        h.get_by_label("App Icon").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Icon);
+    }
+
+    #[test]
+    fn agent_tick_notifies_only_when_unfocused_and_turn_finishes() {
+        use crate::notify::{AgentNotify, Delivery, Notice};
+        let mut h = studio();
+        h.state_mut().agent.kind = AgentKind::Claude;
+        h.state_mut().ed.doc.name = "Star Patch".into();
+        h.state_mut().prefs.agent_notify = AgentNotify::Banner;
+
+        // Focused window: finishing a turn does not notify.
+        h.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .focused = Some(true);
+        h.state_mut().agent.was_running = true;
+        h.state_mut().agent.log = vec![Entry::You("Make a star".into()), Entry::Done("ok".into())];
+        h.run_steps(2);
+        assert_eq!(h.state().agent.last_notice, None);
+
+        // Unfocused window + Banner mode: fires banner with agent & doc name.
+        h.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .focused = Some(false);
+        h.state_mut().agent.was_running = true;
+        h.run_steps(2);
+        assert_eq!(
+            h.state().agent.last_notice,
+            Some(Delivery::Banner(Notice {
+                title: "Claude Code finished".into(),
+                body: "Ready in Star Patch".into(),
+            }))
+        );
+
+        // Unfocused + user clicked Stop: no notification.
+        h.state_mut().agent.last_notice = None;
+        h.state_mut().agent.was_running = true;
+        h.state_mut().agent.stopped = true;
+        h.state_mut().agent.log.push(Entry::Error("Stopped.".into()));
+        h.run_steps(2);
+        assert_eq!(h.state().agent.last_notice, None);
+
+        // Unfocused + Off mode: no notification.
+        h.state_mut().prefs.agent_notify = AgentNotify::Off;
+        h.state_mut().agent.was_running = true;
+        h.state_mut().agent.log = vec![Entry::You("hi".into()), Entry::Done("ok".into())];
+        h.run_steps(2);
+        assert_eq!(h.state().agent.last_notice, None);
+
+        // Unfocused + App Icon mode: icon-only delivery.
+        h.state_mut().prefs.agent_notify = AgentNotify::Icon;
+        h.state_mut().agent.was_running = true;
+        h.run_steps(2);
+        assert_eq!(h.state().agent.last_notice, Some(Delivery::IconOnly));
+
+        // Unfocused + Banner + pending choices card: question copy.
+        h.state_mut().prefs.agent_notify = AgentNotify::Banner;
+        h.state_mut().agent.last_notice = None;
+        h.state_mut().agent.was_running = true;
+        h.state_mut().agent.log = vec![
+            Entry::You("help".into()),
+            Entry::Choices {
+                title: "Options".into(),
+                question: "Pick one".into(),
+                choices: vec![],
+                applied: None,
+            },
+        ];
+        h.run_steps(2);
+        assert_eq!(
+            h.state().agent.last_notice,
+            Some(Delivery::Banner(Notice {
+                title: "Claude Code has a question".into(),
+                body: "Waiting for your choice in Star Patch".into(),
+            }))
+        );
+    }
+
+    /// As if ZigZag were behind another window, with banners on.
+    fn in_the_background(h: &mut egui_kittest::Harness<'static, Studio>) {
+        h.state_mut().agent.kind = AgentKind::Claude;
+        h.state_mut().ed.doc.name = "Star Patch".into();
+        h.state_mut().prefs.agent_notify = crate::notify::AgentNotify::Banner;
+        h.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .focused = Some(false);
+        h.run_steps(1);
+    }
+
+    /// The title of the banner sent, if one was.
+    fn banner(h: &egui_kittest::Harness<'static, Studio>) -> Option<String> {
+        match &h.state().agent.last_notice {
+            Some(crate::notify::Delivery::Banner(n)) => Some(n.title.clone()),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn a_turn_out_of_time_says_so_in_its_banner() {
+        for parked in [false, true] {
+            let mut h = at_work_on_a_problem();
+            in_the_background(&mut h);
+            let s = h.state_mut();
+            s.agent.started = Instant::now().checked_sub(Duration::from_secs(901));
+            if parked {
+                s.new_tab();
+            }
+            h.run_steps(3);
+            assert_eq!(
+                banner(&h).as_deref(),
+                Some("Claude Code ran out of time"),
+                "parked: {parked}"
+            );
+            // The next turn's end is its own.
+            let s = h.state_mut();
+            if parked {
+                s.switch_tab(0);
+            }
+            s.agent.last_notice = None;
+            s.agent.log.extend([Entry::You("go on".into()), Entry::Done("ok".into())]);
+            s.agent.was_running = true;
+            h.run_steps(2);
+            assert_eq!(banner(&h).as_deref(), Some("Claude Code finished"));
+        }
+    }
+
+    /// A message queued while the agent worked, whose stitches aren't in
+    /// yet when its turn ends: the agent isn't done, so nothing says it is,
+    /// and the message goes though no frame is drawn (the window hidden).
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_follow_up_waiting_for_the_stitches_goes_unseen_and_unannounced() {
+        use std::os::unix::fs::PermissionsExt;
+        let _env = AGENT_ENV.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("tl-unseen-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fake = dir.join("claude");
+        std::fs::write(&fake, "#!/bin/sh\nread -r p\nsleep 2\n").unwrap();
+        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        unsafe { std::env::set_var("ZIGZAG_CLAUDE", &fake) };
+        // The plan waits for a pause in editing, or is slow enough for the
+        // worker, or is with it and the document has been edited since.
+        // What waits is a message, or a comment pinned on the canvas.
+        for case in ["paused", "slow", "edited", "comment"] {
+            let mut h = studio();
+            h.state_mut().agent.config = None;
+            in_the_background(&mut h);
+            let ctx = h.ctx.clone();
+            let s = h.state_mut();
+            s.mcp = Some(
+                crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap(),
+            );
+            s.agent.log = vec![Entry::You("a star".into()), Entry::Done("ok".into())];
+            if case == "comment" {
+                pin(s, "rounder here");
+                s.review.queued = Some(s.session.rec);
+            } else {
+                s.agent.queued = vec!["now a moon".into()];
+            }
+            s.agent.was_running = true;
+            s.ed.planner.slow = case != "paused";
+            if case == "edited" {
+                s.plan_changes(&ctx);
+            } else {
+                // (With only the shapes shown, it waits for the pause.)
+                s.ws.view_tools.stitch_view = crate::canvas::StitchView::Shapes;
+                s.ed.planner.hold(f64::INFINITY);
+            }
+            s.agent_tick(&ctx);
+            assert!(
+                s.follow_up_waits() && !s.agent.running(),
+                "waiting for the stitches"
+            );
+            assert_eq!(s.agent.last_notice, None, "not finished: there's more to do");
+            s.ed.dirty = case == "edited";
+            for _ in 0..500 {
+                if s.agent.running() {
+                    break;
+                }
+                s.agent_logic(&ctx);
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert!(s.agent.running(), "sent with no frame drawn: {case}");
+            assert!(!s.follow_up_waits());
+            assert_eq!(s.agent.last_notice, None);
+            s.agent.stop();
+        }
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
+    #[test]
+    fn agent_tick_notifies_finished_even_when_end_turn_adds_issue_error() {
+        use crate::notify::{AgentNotify, Delivery, Notice};
+        let mut h = studio();
+        h.state_mut().agent.kind = AgentKind::Claude;
+        h.state_mut().ed.doc.name = "Star Patch".into();
+        h.state_mut().prefs.agent_notify = AgentNotify::Banner;
+        h.state_mut().agent.log = vec![Entry::You("Add a giant box".into())];
+        h.state_mut().begin_turn("Add a giant box".into(), 0);
+        // Add a shape that extends past the 100 × 100 mm hoop so `end_turn`
+        // appends its design-problem summary as an `Entry::Error` after the
+        // turn ends.
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="120mm" height="10mm" viewBox="0 0 120 10"><rect x="0" y="0" width="120" height="10" fill="red"/></svg>"#;
+        let mut big = zigzag::document::Document::from_svg(svg, "big", None).unwrap();
+        let next_uid = h
+            .state()
+            .ed
+            .doc
+            .shapes
+            .iter()
+            .map(|s| s.uid)
+            .max()
+            .unwrap_or(0)
+            + 1;
+        for (k, sh) in big.shapes.iter_mut().enumerate() {
+            sh.uid = next_uid + k;
+        }
+        h.state_mut().ed.doc.shapes.extend(big.shapes);
+        h.state_mut().ed.dirty = true;
+        h.state_mut().plan_now();
+        assert!(
+            !h.state().problems().is_empty(),
+            "test setup should produce a design problem"
+        );
+        h.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .focused = Some(false);
+        h.state_mut().agent.log.push(Entry::Done("ok".into()));
+        h.state_mut().agent.was_running = true;
+        h.run_steps(2);
+        assert!(
+            matches!(h.state().agent.log.last(), Some(Entry::Error(_))),
+            "end_turn should have appended its design-problem note: {:?}",
+            h.state().agent.log
+        );
+        assert_eq!(
+            h.state().agent.last_notice,
+            Some(Delivery::Banner(Notice {
+                title: "Claude Code finished".into(),
+                body: "Ready in Star Patch".into(),
+            })),
+            "banner outcome must be computed before end_turn adds design-problem notes"
+        );
     }
 
     #[test]

@@ -175,6 +175,10 @@ impl Document {
                 let hex = format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2]);
                 let group = fresh(&format!("{name}_columns"));
                 let mut body = String::new();
+                // (A shape around it is around its columns.)
+                let keys = by_id
+                    .get(self.shapes[i].id.as_str())
+                    .map_or_else(String::new, |n| super::around::keys_of(*n));
                 for (k, (path, params, what)) in pieces.paths.iter().enumerate() {
                     // (All of theirs, what the shape's groups give it too.)
                     let mut tokens = params.tokens();
@@ -193,7 +197,7 @@ impl Document {
                         )
                     };
                     body.push_str(&format!(
-                        "<path id=\"{}\" d=\"{d}\" {paint}/>",
+                        "<path id=\"{}\" d=\"{d}\" {paint}{keys}/>",
                         xml_escape(&id)
                     ));
                     made_ids.push((id, color, i));

@@ -2,6 +2,7 @@
 
 ## 0.1.29 — unreleased
 
+- ZigZag is in Danish (Dansk).
 - Contour rows can be **Rays**: they run out from the middle like a
   sunburst, and more join in further out to keep the spacing. Set a wide
   **Spacing** for separate rays, and drag **Center** to move where they
@@ -13,12 +14,42 @@
   and points — on the two newest stretches; they go once the point is
   placed. Pointing at the first point shows the closed shape, and going on
   from an open end previews the next point and closing too.
+- Agents can connect on Windows PCs where another program was damaging
+  ZigZag's replies on their way.
 - The **Brush** and **Pencil** now turn a hand-drawn line, rectangle,
   triangle, diamond, regular polygon, star or ellipse into a clean shape:
   hold the pointer still at the end of the stroke, drag to resize before
   letting go, then use the selection box in Direct Selection to resize or
   rotate it. Click away to go back to the Brush or Pencil. Strokes that
   aren't close to a standard shape stay smoothed.
+- **Notify When Done** in the Agent panel's ≡ menu (or **Settings › Agent**)
+  tells you when an agent finishes, asks a question, runs out of time or
+  stops with an error while ZigZag is in the background: with the app icon
+  or a silent banner.
+  It's off until you turn it on.
+- A message queued for the agent, or a comment sent from the canvas, no
+  longer takes what you're still writing with it while the stitches are
+  being planned. It goes on its own once they're in, and your draft stays
+  in the prompt box.
+
+- **Object › Add Shape Around** puts a filled shape around the selected
+  objects, 3 mm out, as an appliqué piece is; or cut out, with a gap round
+  them. Give it any stitch type, as a patch, a frame or for echo quilting. It's linked to
+  them: move, turn, size or reshape them and it's drawn again around them.
+  Its **Distance**, **Inside** (Filled or Cut out) and **Gap** are under
+  their own heading at the top of the Stitch panel, and Layers marks it
+  with a link (pointing at it says what it follows). **Object › Unlink
+  Shape**, also in the right-click menu, leaves it where it is, as an
+  ordinary shape. A shape or an appliqué can go around another such shape,
+  and follows it. It follows what they're made into too: pieces left by
+  the Eraser, a satin's columns, lettering's outlines, or the one shape
+  several are united into. Copied with its objects, the copy follows the
+  copies; copied alone, it isn't linked.
+- **Stitch › Appliqué › Add Appliqué Around** makes the same linked shape,
+  filled, so the piece now follows its design when the design is moved or
+  changed. Pieces made before stay as they were.
+- Agents: `add_shape_around` and `unlink_shape`, and `around_distance_mm`
+  and `around_gap_mm` in `set_object`.
 
 ## 0.1.28 — 2026-12-24
 

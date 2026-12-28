@@ -1296,6 +1296,45 @@ impl Studio {
         }
     }
 
+    /// Object › Add Shape Around: one undo step; the new shape is
+    /// selected, its distance the first thing in the Stitch panel.
+    pub fn add_shape_around_selected(&mut self) {
+        use zigzag::editor::tools::around::SHAPE_MM;
+        let idx = self.subjects();
+        let mut new = 0;
+        match self.structural(|d| {
+            new = d.add_shape_around(&idx, SHAPE_MM * 10.0, None, None)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                self.set_selection(&[new]);
+                self.ws.status = tr("Shape added around the selection.").to_string();
+            }
+            Err(e) => {
+                self.ws.status = tr!("Couldn't add the shape: {error}", error = format!("{e:#}"))
+            }
+        }
+    }
+
+    /// Whether a selected shape follows a design it was put around.
+    pub fn can_unlink(&self) -> bool {
+        let sel = self.sel_indices();
+        !sel.is_empty() && !self.ed.doc.linked_to(&sel).is_empty()
+    }
+
+    /// Object › Unlink Shape: the selected shapes put around a design stay
+    /// where they are, no longer following it. One undo step.
+    pub fn unlink_selected(&mut self) {
+        let idx = self.subjects();
+        let selected: Vec<usize> =
+            self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
+        match self.structural(|d| d.unlink(&idx).map(|_| ())) {
+            Ok(()) => self.ws.status = tr("Unlinked: it no longer follows its objects.").to_string(),
+            Err(e) => self.ws.status = tr!("Couldn't unlink the shape: {error}", error = format!("{e:#}")),
+        }
+        self.restore_selection(&selected);
+    }
+
     /// Stitch › Appliqué › Add Appliqué Around: one undo step; the new
     /// piece is selected, its distance the first thing in the Stitch panel.
     pub fn add_applique_around_selected(&mut self) {
@@ -1315,10 +1354,10 @@ impl Studio {
         }
     }
 
-    /// The distance of an appliqué from its design, let go in the Stitch
-    /// panel: written, as one undo step.
+    /// The distance of a shape put around a design, or the gap it leaves
+    /// round it, let go in the Stitch panel: written, as one undo step.
     pub(crate) fn keep_around(&mut self) {
-        let Some((uids, by)) = self.ws.take_around(&mut self.ed) else {
+        let Some(zigzag::editor::tools::around::Chosen { uids, by, gap }) = self.ws.take_around(&mut self.ed) else {
             return;
         };
         let indices: Vec<usize> = (0..self.ed.doc.shapes.len())
@@ -1330,7 +1369,15 @@ impl Studio {
         // moved it.)
         let joins = self.ed.join_burst && self.ed.last_burst == Some(self.ed.undo.len());
         let first = joins.then(|| self.ed.undo.pop()).flatten();
-        let done = self.structural(|d| d.set_around(&indices, by).map(|_| ()));
+        let done = self.structural(|d| {
+            match (by, gap) {
+                (Some(by), Some(gap)) => d.set_around_and_gap(&indices, by, gap)?,
+                (Some(by), None) => d.set_around(&indices, by)?,
+                (None, Some(gap)) => d.set_around_gap(&indices, gap)?,
+                (None, None) => 0,
+            };
+            Ok(())
+        });
         match (first, &done) {
             (Some(first), Ok(())) => {
                 if let Some(step) = self.ed.undo.last_mut() {

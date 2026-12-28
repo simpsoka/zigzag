@@ -408,6 +408,14 @@ msgid "Create Pattern…"
 msgstr "パターンを作成…"
 
 #: src/studio/commands.rs
+msgid "Add Shape Around"
+msgstr "周囲に図形を追加"
+
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Unlink Shape"
+msgstr "図形のリンクを解除"
+
+#: src/studio/commands.rs
 msgid "Type"
 msgstr "書式"
 
@@ -1423,7 +1431,7 @@ msgstr "クロスステッチ"
 msgid "Manual"
 msgstr "手動"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "オフ"
 
@@ -3675,7 +3683,7 @@ msgstr "スターを描きました（{what}）。"
 msgid "Drew a line ({what})."
 msgstr "直線を描きました（{what}）。"
 
-#: src/editor/tools/shapes.rs
+#: src/editor/tools/shapes.rs src/studio/layout.rs
 msgid "Couldn't add the shape: {error}"
 msgstr "シェイプを追加できませんでした：{error}"
 
@@ -5907,6 +5915,54 @@ msgid "Layer name"
 msgstr "レイヤー名"
 
 #: src/studio/dock.rs
+msgid "How far the fabric reaches past the design"
+msgstr "布がデザインの外側にどれだけ出るか"
+
+#: src/studio/dock.rs
+msgid "How far it reaches past the objects it's around"
+msgstr "囲んでいるオブジェクトからはみ出す距離"
+
+#: src/studio/dock.rs
+msgid "Appliqué Around"
+msgstr "周囲のアップリケ"
+
+#: src/studio/dock.rs
+msgid "Shape Around"
+msgstr "周囲の図形"
+
+#: src/studio/dock.rs
+msgid "Distance"
+msgstr "距離"
+
+#: src/studio/dock.rs
+msgid "Inside"
+msgstr "内側"
+
+#: src/studio/dock.rs
+msgid "Cut out"
+msgstr "くり抜く"
+
+#: src/studio/dock.rs
+msgid "Filled"
+msgstr "塗りつぶす"
+
+#: src/studio/dock.rs
+msgid "The objects it's around are cut out of it, with a gap round them"
+msgstr "囲んでいるオブジェクトを、すき間をあけてくり抜きます"
+
+#: src/studio/dock.rs
+msgid "It's filled under the objects it's around too"
+msgstr "囲んでいるオブジェクトの下も塗りつぶします"
+
+#: src/studio/dock.rs
+msgid "Gap"
+msgstr "すき間"
+
+#: src/studio/dock.rs
+msgid "Room left round the objects it's around"
+msgstr "囲んでいるオブジェクトの周りに残す余白"
+
+#: src/studio/dock.rs
 msgid "Setup"
 msgstr "設定"
 
@@ -5970,6 +6026,10 @@ msgstr "自動的に隠す"
 #: src/studio/dock.rs
 msgid "Put the panel away when you click the canvas or pick another tool. The Agent button brings it back, with a dot when there's a reply."
 msgstr "カンバスをクリックするか別のツールを選ぶとパネルを片付けます。エージェントボタンで戻せます。返信があると点が付きます。"
+
+#: src/studio/dock.rs
+msgid "Notify When Done"
+msgstr "完了時に通知"
 
 #: src/studio/dock.rs
 msgid "List in Sewing Order"
@@ -6289,6 +6349,14 @@ msgstr "このオブジェクトの後：ZigZagに任せる"
 #: src/studio/dock.rs
 msgid "After this object"
 msgstr "このオブジェクトの後"
+
+#: src/studio/dock.rs
+msgid "Linked, but the objects it was around are gone: it stays as it is."
+msgstr "リンクされていますが、囲んでいたオブジェクトがありません: そのまま残ります。"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "{objects} に追従"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -6845,14 +6913,6 @@ msgstr "三角形が毛糸をまたぐ幅"
 #: src/studio/dock.rs
 msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350 stitches a minute. The machine stops before each line."
 msgstr "カウチング押さえ「Y」に毛糸を通し、毎分350針で刺しゅうします。線ごとに、その前でミシンが止まります。"
-
-#: src/studio/dock.rs
-msgid "Distance"
-msgstr "距離"
-
-#: src/studio/dock.rs
-msgid "How far the fabric reaches past the design"
-msgstr "布がデザインの外側にどれだけ出るか"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
@@ -7510,10 +7570,6 @@ msgid "Start and end follow the fill direction"
 msgstr "始点と終点は面縫いの方向に従います"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "内側"
-
-#: src/studio/dock.rs
 msgid "Outside"
 msgstr "外側"
 
@@ -8109,6 +8165,18 @@ msgstr "オフセット距離"
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
 msgstr "選択した各オブジェクトの周りに新しいシェイプを作り（負の値なら内側）、その直前に縫います。"
+
+#: src/studio/layout.rs
+msgid "Shape added around the selection."
+msgstr "選択範囲の周囲に図形を追加しました。"
+
+#: src/studio/layout.rs
+msgid "Unlinked: it no longer follows its objects."
+msgstr "リンクを解除しました: オブジェクトに追従しなくなります。"
+
+#: src/studio/layout.rs
+msgid "Couldn't unlink the shape: {error}"
+msgstr "図形のリンクを解除できませんでした: {error}"
 
 #: src/studio/layout.rs
 msgid "Appliqué added."
@@ -8948,6 +9016,54 @@ msgstr "フルスクリーンにする"
 #: src/studio/native_menu.rs
 msgid "Bring All to Front"
 msgstr "すべてを手前に移動"
+
+#: src/studio/notify.rs
+msgid "App Icon"
+msgstr "アプリアイコン"
+
+#: src/studio/notify.rs
+msgid "Banner"
+msgstr "バナー"
+
+#: src/studio/notify.rs
+msgid "{agent} finished"
+msgstr "{agent} が完了しました"
+
+#: src/studio/notify.rs
+msgid "Ready in {doc}"
+msgstr "{doc} で準備完了"
+
+#: src/studio/notify.rs
+msgid "Ready in ZigZag"
+msgstr "ZigZag で準備完了"
+
+#: src/studio/notify.rs
+msgid "{agent} has a question"
+msgstr "{agent} から質問があります"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in {doc}"
+msgstr "{doc} で選択を待っています"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in ZigZag"
+msgstr "ZigZag で選択を待っています"
+
+#: src/studio/notify.rs
+msgid "{agent} stopped with an error"
+msgstr "{agent} がエラーで停止しました"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in {doc}"
+msgstr "{doc} のエージェントパネルを確認してください"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in ZigZag"
+msgstr "ZigZag のエージェントパネルを確認してください"
+
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent} が時間切れになりました"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
@@ -10483,6 +10599,14 @@ msgstr "労力"
 #: src/studio/settings.rs
 msgid "Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."
 msgstr "デフォルトはエージェント自身の設定です。変更は次のメッセージから適用されます。エージェントごとに保持されます。"
+
+#: src/studio/settings.rs
+msgid "Notify"
+msgstr "通知"
+
+#: src/studio/settings.rs
+msgid "When an agent finishes while ZigZag is in the background."
+msgstr "ZigZag がバックグラウンドにあるときにエージェントが完了した場合。"
 
 #: src/studio/settings.rs
 msgid "Prompts"

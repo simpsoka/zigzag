@@ -871,6 +871,8 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "applique_tack": { "type": ["string", "null"], "enum": ["off", "zigzag", "e", "v", "run", null], "description": "An appliqué's tack-down, which holds the piece before it's trimmed (with a satin cover only: an E or V cover has none). Zigzag (the default; null puts it back): a narrow zigzag on the edge. E or V: E or V stitch on the edge, prongs into the piece. Run: a running line 1 mm inside the edge, so it catches the piece even if it shifted. Off: no tack-down and no stop for it; the piece is cut to shape before it's laid down." },
         "applique_material": { "type": ["boolean", "null"], "description": "An appliqué first sews its outline on the appliqué fabric, then stops so the piece can be cut out on that line (PE-Design's Appliqué material step). false or null: not sewn (the default)." },
         "applique_place_twice": { "type": ["boolean", "null"], "description": "An appliqué's placement line is sewn there and back, so it's easier to see. false or null: once (the default)." },
+        "around_distance_mm": { "type": ["number", "null"], "description": "How far a shape made by add_shape_around reaches past the objects it's around, mm (0.1 to 100, and at least 0.1 more than its gap; null: 3). For an appliqué made by add_applique_around it's the same as applique_distance_mm. Only for one that still follows its objects (get_design shows the setting then)." },
+        "around_gap_mm": { "type": ["number", "null"], "description": "For a shape made by add_shape_around that follows its objects: they're cut out of it with this much room round them, mm (0 to 20: 0 cuts right along them; a gap within 0.1 mm of its distance takes the distance out with it). null: it's filled under them too." },
         "applique_distance_mm": { "type": ["number", "null"], "description": "How far an appliqué made by add_applique_around reaches past the design it's under, mm (0.5 to 30; null: 3, the usual). It's drawn again from the design's outline as it was then, so it can go in as well as out. Only for one whose own outline hasn't been changed since (get_design shows the setting then)." },
         "satin_corner": { "type": ["string", "null"], "enum": ["auto", "hand", "mitre", "cap", null], "description": "How a satin stroke or border turns the sharp corners of its line (45 to 150 degrees of turn), as Pulse names them. Auto (the default; null puts it back): one column all the way round, its stitches fanning round the inside. Hand (Hand Sewn Corner): the column into the corner runs on square to the far side of the next, which starts square against it. Mitre (Mitered Corner): both columns end on the line from the inside of the corner to its outside point, their stitches square and meeting along it. Cap (Capped Corner): both end square where they meet inside, and a cap of its own covers the corner, its point cut off. A tapered brush always turns as Auto does." },
         "satin_brush_angle": { "type": ["number", "null"], "description": "The angle a flat or an oval satin_brush's edge is held at, degrees, like a calligraphy pen: 0 lying flat, 90 upright, anticlockwise as it's seen (45 leans like a slash). Lines across the edge sew at width_mm, lines along it thin. null: the brush's own (flat 45, oval 0). Choosing another satin_brush puts it back to that brush's own. Turning the object turns it too." },
@@ -937,16 +939,35 @@ pub fn effect_lengths(e: &crate::distort::Effect, k: f64) -> crate::distort::Eff
     out
 }
 
-/// How far an appliqué is to reach past its design (mm), as `key` says:
-/// null, the usual distance.
-fn around_mm(args: &Value, key: &str) -> Result<Option<f64>, String> {
-    let range = super::around::RANGE_MM;
+/// How far an appliqué (or with `applique` false, a shape put around a
+/// design) is to reach past its design (mm), as `key` says: null, the
+/// usual distance.
+fn around_mm(args: &Value, key: &str, applique: bool) -> Result<Option<f64>, String> {
+    let (range, usual) = if applique {
+        (super::around::RANGE_MM, super::around::USUAL_MM)
+    } else {
+        (super::around::SHAPE_RANGE_MM, super::around::SHAPE_MM)
+    };
     match args.get(key) {
         None => Ok(None),
-        Some(Value::Null) => Ok(Some(super::around::USUAL_MM)),
+        Some(Value::Null) => Ok(Some(usual)),
         Some(v) => match v.as_f64().filter(|d| range.contains(d)) {
             Some(mm) => Ok(Some(mm)),
             None => Err(format!("`{key}` must be a number from {} to {}", range.start(), range.end())),
+        },
+    }
+}
+
+/// The gap a shape put around a design leaves round it (mm), as `key`
+/// says: null, filled (no gap); left out, as it is.
+fn gap_mm(args: &Value, key: &str) -> Result<Option<Option<f64>>, String> {
+    let range = super::around::GAP_RANGE_MM;
+    match args.get(key) {
+        None => Ok(None),
+        Some(Value::Null) => Ok(Some(None)),
+        Some(v) => match v.as_f64().filter(|d| range.contains(d)) {
+            Some(mm) => Ok(Some(Some(mm))),
+            None => Err(format!("`{key}` must be null or a number from {} to {}", range.start(), range.end())),
         },
     }
 }
@@ -1128,6 +1149,13 @@ impl Workspace {
                 })
                 .collect();
             settings.insert("route_mm".into(), Value::Array(via));
+        }
+        if kind != Kind::Applique
+            && ed.doc.has_links()
+            && let Some(a) = ed.doc.arounds(&[i]).first()
+        {
+            settings.insert("around_distance_mm".into(), json!((a.by * 10.0).round() / 100.0));
+            settings.insert("around_gap_mm".into(), json!(a.gap.map(|g| (g * 10.0).round() / 100.0)));
         }
         match kind {
             Kind::Fill => {
@@ -1330,6 +1358,9 @@ impl Workspace {
                 settings.insert("applique_place_twice".into(), json!(p.applique_place_twice == Some(true)));
                 if let Some(a) = ed.doc.arounds(&[i]).first() {
                     settings.insert("applique_distance_mm".into(), json!((a.by * 10.0).round() / 100.0));
+                    if a.linked && a.gap.is_some() {
+                        settings.insert("around_gap_mm".into(), json!(a.gap.map(|g| (g * 10.0).round() / 100.0)));
+                    }
                 }
                 if cover == crate::params::AppliqueCover::Satin {
                     settings.insert("spacing_mm".into(), json!(p.satin_spacing(&f)));
@@ -2569,9 +2600,47 @@ impl Workspace {
         ))
     }
 
+    pub fn tool_add_shape_around(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
+        let idx = self.resolve_many(ed, args.get("objects"))?;
+        let mm = around_mm(args, "distance_mm", false)?.unwrap_or(super::around::SHAPE_MM);
+        let cut = match args.get("cut_out") {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(b)) => *b,
+            Some(_) => return Err("`cut_out` must be true or false".into()),
+        };
+        let gap = match gap_mm(args, "gap_mm")? {
+            Some(Some(g)) => g,
+            // (Never as far as the edge: something's left between them.)
+            Some(None) | None => super::around::GAP_MM.min(mm - 0.1).max(0.0),
+        };
+        let mut new = 0;
+        self.structural(ed, |d| {
+            new = d.add_shape_around(&idx, mm * 10.0, cut.then_some(gap * 10.0), None)?;
+            Ok(())
+        })
+        .map_err(|e| format!("{e:#}"))?;
+        self.replan_soon(ed);
+        ed.set_selection(&[new]);
+        Ok(ToolResult::json(&json!({ "made": self.object_json(ed, new) })))
+    }
+
+    pub fn tool_unlink_shape(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
+        let idx = self.resolve_many(ed, args.get("objects"))?;
+        let mut n = 0;
+        self.structural(ed, |d| {
+            n = d.unlink(&idx)?;
+            Ok(())
+        })
+        .map_err(|e| format!("{e:#}"))?;
+        if n == 0 {
+            return Err("none of them follows a design".into());
+        }
+        Ok(ToolResult::json(&json!({ "unlinked": n })))
+    }
+
     pub fn tool_add_applique_around(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
         let idx = self.resolve_many(ed, args.get("objects"))?;
-        let mm = around_mm(args, "distance_mm")?.unwrap_or(super::around::USUAL_MM);
+        let mm = around_mm(args, "distance_mm", true)?.unwrap_or(super::around::USUAL_MM);
         let mut new = 0;
         self.structural(ed, |d| {
             new = d.add_applique_around(&idx, mm * 10.0)?;
@@ -3863,12 +3932,19 @@ impl Workspace {
                 .map(|x| x.clamp(-crate::params::MAX_LEAN, crate::params::MAX_LEAN))
                 .filter(|x| *x != 0.0);
         }
-        let distance = around_mm(args, "applique_distance_mm")?;
-        if distance.is_some() && ed.doc.arounds(&[i]).is_empty() {
+        let distance = match around_mm(args, "around_distance_mm", false)? {
+            Some(mm) => Some(mm),
+            None => around_mm(args, "applique_distance_mm", true)?,
+        };
+        let gap = gap_mm(args, "around_gap_mm")?;
+        if (distance.is_some() || gap.is_some()) && ed.doc.arounds(&[i]).is_empty() {
             return Err(format!(
-                "{} isn't an appliqué that add_applique_around made, or its outline has been changed since: it has no distance to set",
+                "{} isn't a shape that add_shape_around or add_applique_around made, or its outline has been changed since: it has no distance to set",
                 ed.names[i]
             ));
+        }
+        if gap.is_some() && !ed.doc.arounds(&[i]).iter().any(|a| a.linked) {
+            return Err(format!("{} doesn't follow a design (unlinked or made before): it has no gap to set", ed.names[i]));
         }
         if let Some(v) = flag("applique_material")? {
             p.applique_material = v.filter(|&x| x);
@@ -4378,9 +4454,12 @@ impl Workspace {
                 d.sync()?;
                 d.lay_satin(idx, directions.as_deref(), breaks.as_deref())?;
             }
-            if let Some(mm) = distance {
-                d.set_around(&[idx], mm * 10.0)?;
-            }
+            match (distance.map(|mm| mm * 10.0), gap.map(|g| g.map(|mm| mm * 10.0))) {
+                (Some(by), Some(gap)) => d.set_around_and_gap(&[idx], by, gap)?,
+                (Some(by), None) => d.set_around(&[idx], by)?,
+                (None, Some(gap)) => d.set_around_gap(&[idx], gap)?,
+                (None, None) => 0,
+            };
             if let Some(pin) = &pin {
                 pin.apply(d);
             }
@@ -6870,6 +6949,8 @@ impl Workspace {
             "break_into_columns" => self.tool_break_into_columns(ed, args),
             "break_apart_applique" => self.tool_break_apart_applique(ed, args),
             "add_applique_around" => self.tool_add_applique_around(ed, args),
+            "add_shape_around" => self.tool_add_shape_around(ed, args),
+            "unlink_shape" => self.tool_unlink_shape(ed, args),
             "create_outlines" => self.tool_create_outlines(ed, args),
             "convert_trace" => self.tool_convert_trace(ed, args),
             "measure_stitching" => self.tool_measure_stitching(ed, args),

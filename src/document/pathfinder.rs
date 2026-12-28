@@ -358,6 +358,15 @@ impl Document {
         // (With their outlines: those were the old shapes' edges, not the
         // new one's.)
         let gone = self.with_outlines(&members);
+        // (A shape around any of them is around what they make; one that's
+        // taken away isn't in it.)
+        let of = match op {
+            PathOp::MinusFront => &idx[0],
+            PathOp::MinusBack => idx.last().unwrap(),
+            _ => &members,
+        };
+        let of: Vec<String> = of.iter().map(|&i| self.shapes[i].id.clone()).collect();
+        self.pass_keys(&of, &self.shapes[idx[0][0]].id.clone())?;
         let at = self.insert_made(vec![made], &gone)?;
         at.first()
             .copied()

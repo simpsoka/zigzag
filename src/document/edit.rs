@@ -891,6 +891,7 @@ impl Document {
                 super::carry::inherited_attributes(&f.inherits, &here, &names),
             ));
         }
+        super::around::rekey(&self.xml, &mut pieces);
         let mut body = String::new();
         // (The names came with the copies: from this document or another.)
         let group_names: HashMap<String, String> = fragments

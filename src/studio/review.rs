@@ -205,7 +205,8 @@ pub struct Review {
     /// (With the document's revision the fingerprint was taken at: it's
     /// only taken again when that moves.)
     watch: Option<(crate::app::Tool, u64, u64)>,
-    /// A note was sent while the agent was busy: it goes when it's done.
+    /// A note was sent while the agent was busy, or the stitches were being
+    /// planned: it goes when they're done.
     /// (For the document with this recovery number.)
     pub queued: Option<u32>,
     /// What the person chose in a comparison since the last prompt, for
@@ -1533,10 +1534,17 @@ impl Studio {
     }
 
     /// Give the open notes to the agent now (the prompt being typed stays
-    /// for later), or when it's done with what it's doing.
-    fn send_notes(&mut self, ctx: &egui::Context) {
+    /// for later), or when it's done with what it's doing and the stitches
+    /// are in: held in the box meanwhile (see `AgentState::held`), they'd
+    /// take what's typed there with them.
+    pub(crate) fn send_notes(&mut self, ctx: &egui::Context) {
         if self.agent.running() {
             self.review.queued = Some(self.session.rec);
+            return;
+        }
+        if self.ed.planner.pending {
+            self.review.queued = Some(self.session.rec);
+            self.say_waiting();
             return;
         }
         let typed = std::mem::take(&mut self.agent.prompt);
@@ -1544,9 +1552,10 @@ impl Studio {
         self.agent.prompt = typed;
     }
 
-    /// A note sent while the agent was busy goes once it's done.
+    /// A note sent while the agent was busy, or the stitches were being
+    /// planned, goes once they're done.
     pub(crate) fn send_queued_notes(&mut self, ctx: &egui::Context) {
-        if self.review.queued == Some(self.session.rec) && !self.agent.running() {
+        if self.review.queued == Some(self.session.rec) && !self.agent.running() && !self.ed.planner.pending {
             self.review.queued = None;
             if self.review.pending(self.session.rec) > 0 {
                 self.send_notes(ctx);

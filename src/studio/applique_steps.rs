@@ -403,6 +403,85 @@ mod tests {
         x().fold(f64::MIN, f64::max) - x().fold(f64::MAX, f64::min)
     }
 
+    /// Object › Add Shape Around: a shape cut out round the design, its
+    /// rows first in the Stitch panel; it follows the design until it's
+    /// unlinked.
+    #[test]
+    fn add_shape_around_follows_its_design_until_its_unlinked() {
+        let mut h = studio();
+        assert!(!h.state_mut().run_tool("set_object", &json!({ "object": "moon", "kind": "fill" })).is_error);
+        planned(&mut h);
+        let moon = named(&h, "moon");
+        h.state_mut().set_selection(&[moon]);
+        assert!(h.state().action_enabled(Action::AddShapeAround));
+        assert!(!h.state().action_enabled(Action::UnlinkShape));
+        h.state_mut().run_action(Action::AddShapeAround);
+        planned(&mut h);
+        let shape = named(&h, "around moon");
+        assert_eq!(h.state().sel_indices(), [shape]);
+        assert!(shape < named(&h, "moon"), "filled: sewn before the design");
+        let a = h.state().ed.doc.arounds(&[shape])[0].clone();
+        assert_eq!((a.by, a.gap, a.linked), (30.0, None, true), "as an appliqué's");
+        for row in ["Shape Around", "Distance", "Inside"] {
+            assert!(h.query_all_by_label(row).count() > 0, "{row} in the Stitch panel");
+        }
+        assert_eq!(h.query_all_by_label("Gap").count(), 0);
+        assert!(h.state().action_enabled(Action::UnlinkShape));
+        // Cut out, from the panel: a gap, one step.
+        let undo = h.state().ed.undo.len();
+        h.get_by_label("Cut out").click();
+        h.run_steps(2);
+        planned(&mut h);
+        let shape = named(&h, "around moon");
+        assert_eq!(h.state().ed.doc.arounds(&[shape])[0].gap, Some(10.0));
+        assert_eq!(h.state().ed.undo.len(), undo + 1);
+        assert!(h.query_all_by_label("Gap").count() > 0);
+        // Its slider, dragged: all the way left is no gap; a little way
+        // in, a little.
+        let slider = |h: &Harness<'_, Studio>| {
+            h.get_all_by_label("Gap")
+                .find(|n| n.accesskit_node().role() == eframe::egui::accesskit::Role::Slider)
+                .expect("a Gap slider")
+                .rect()
+        };
+        let gap = |h: &Harness<'_, Studio>| h.state().ed.doc.arounds(&[named(h, "around moon")])[0].gap;
+        for (at, want) in [(0.0, 0.0), (0.05, 0.5)] {
+            let r = slider(&h);
+            let to = eframe::egui::pos2(r.left() + 4.0 + (r.width() - 8.0) * at, r.center().y);
+            let from = eframe::egui::pos2(r.left() + 4.0 + (r.width() - 8.0) * 0.5, r.center().y);
+            h.hover_at(from);
+            h.run_steps(2);
+            h.drag_at(from);
+            h.run_steps(2);
+            h.drag_at(to);
+            h.run_steps(2);
+            h.drop_at(to);
+            planned(&mut h);
+            let mm = gap(&h).unwrap() / 10.0;
+            assert!((mm - want).abs() <= 0.35, "dragged to {at}: {mm} mm");
+        }
+        // The design moved: the shape comes with it.
+        let x = |h: &Harness<'_, Studio>| {
+            let s = &h.state().ed.doc.shapes[named(h, "around moon")];
+            let zigzag::svg::Geometry::Fill { rings, .. } = &s.geometry else { panic!("a filled shape") };
+            rings.iter().flatten().map(|p| p.x).fold(f64::MAX, f64::min)
+        };
+        let before = x(&h);
+        let moon = named(&h, "moon");
+        h.state_mut().ed.doc.transform(&[moon], [1.0, 0.0, 0.0, 1.0, 50.0, 0.0]).unwrap();
+        assert!((x(&h) - before - 50.0).abs() < 0.5, "{} {}", x(&h), before);
+        // Unlinked, it stays.
+        let shape = named(&h, "around moon");
+        h.state_mut().set_selection(&[shape]);
+        h.state_mut().run_action(Action::UnlinkShape);
+        planned(&mut h);
+        assert!(h.state().ed.doc.linked_ids().is_empty());
+        let before = x(&h);
+        let moon = named(&h, "moon");
+        h.state_mut().ed.doc.transform(&[moon], [1.0, 0.0, 0.0, 1.0, 50.0, 0.0]).unwrap();
+        assert!((x(&h) - before).abs() < 0.5);
+    }
+
     #[test]
     fn add_applique_around_puts_a_piece_under_the_design_at_once() {
         let mut h = around();
@@ -413,6 +492,7 @@ mod tests {
         assert!(piece < named(&h, "moon"), "sewn before the design");
         assert_eq!(distance(&h), Some(3.0));
         assert!(h.query_all_by_label("Distance").count() > 0, "in the Stitch panel");
+        assert_eq!(h.query_all_by_label("Inside").count(), 0, "an appliqué's always filled");
         h.key_press_modifiers(eframe::egui::Modifiers::COMMAND, eframe::egui::Key::Z);
         h.run_steps(3);
         assert_eq!(h.state().ed.doc.shapes.len(), 2);
@@ -515,6 +595,26 @@ mod tests {
         assert_eq!(p.applique_cover(), zigzag::params::AppliqueCover::E);
         assert!(!h.state_mut().run_tool("set_object", &json!({ "object": "moon patch", "applique_distance_mm": null })).is_error);
         assert_eq!(distance(&h), Some(3.0));
+        // A shape around the leaf: cut out, then filled, then unlinked.
+        let mut run = |tool: &str, args: serde_json::Value| h.state_mut().run_tool(tool, &args);
+        assert!(!run("set_object", json!({ "object": "leaf", "kind": "fill" })).is_error);
+        assert!(run("add_shape_around", json!({ "objects": "leaf", "distance_mm": 10, "cut_out": true, "gap_mm": 10 })).is_error, "gap as wide as it");
+        let r = run("add_shape_around", json!({ "objects": "leaf", "distance_mm": 10, "cut_out": true, "gap_mm": 3 }));
+        assert!(!r.is_error && format!("{r:?}").contains("around_gap_mm"), "{r:?}");
+        assert!(!run("set_object", json!({ "object": "around leaf", "around_gap_mm": null, "around_distance_mm": 20 })).is_error);
+        let a = h.state().ed.doc.arounds(&[named(&h, "around leaf")])[0].clone();
+        assert_eq!((a.by, a.gap), (200.0, None));
+        let mut run = |tool: &str, args: serde_json::Value| h.state_mut().run_tool(tool, &args);
+        // Both at once, less than the gap it had.
+        assert!(!run("set_object", json!({ "object": "around leaf", "around_gap_mm": 8 })).is_error);
+        assert!(!run("set_object", json!({ "object": "around leaf", "around_distance_mm": 3, "around_gap_mm": 1 })).is_error);
+        let a = h.state().ed.doc.arounds(&[named(&h, "around leaf")])[0].clone();
+        assert_eq!((a.by, a.gap), (30.0, Some(10.0)));
+        let mut run = |tool: &str, args: serde_json::Value| h.state_mut().run_tool(tool, &args);
+        assert!(!run("unlink_shape", json!({ "objects": "around leaf" })).is_error);
+        assert!(run("unlink_shape", json!({ "objects": "around leaf" })).is_error);
+        let r = run("set_object", json!({ "object": "around leaf", "around_gap_mm": 2 }));
+        assert!(r.is_error, "{r:?}");
     }
 
     /// The design's in the block its appliqué's cover began: the machine
@@ -537,5 +637,40 @@ mod tests {
         planned(&mut h);
         assert_eq!(of(&h, "moon patch"), ((4, 6), true));
         assert_eq!(of(&h, "moon"), ((6, 6), false));
+    }
+
+    /// Double-clicked, the Distance slider goes back to 3 mm.
+    #[test]
+    fn a_double_click_puts_the_distance_back() {
+        let mut h = around();
+        let piece = named(&h, "moon patch");
+        h.state_mut().ed.doc.set_around(&[piece], 100.0).unwrap();
+        planned(&mut h);
+        assert_eq!(distance(&h), Some(10.0));
+        let r = h
+            .get_all_by_label("Distance")
+            .find(|n| n.accesskit_node().role() == eframe::egui::accesskit::Role::Slider)
+            .expect("a Distance slider")
+            .rect();
+        crate::app::tests::double_click(&mut h, r.right_center() - Vec2::new(20.0, 0.0));
+        planned(&mut h);
+        assert_eq!(distance(&h), Some(3.0));
+    }
+
+    /// A gap that isn't on the slider's own steps (0.3 mm comes out of it
+    /// a hair off): shown, it isn't taken for a change, and the design's
+    /// stitched once, not on every frame.
+    #[test]
+    fn a_gap_off_the_sliders_steps_is_stitched_once() {
+        let mut h = studio();
+        assert!(!h.state_mut().run_tool("set_object", &json!({ "object": "moon", "kind": "fill" })).is_error);
+        for g in [0.0, 0.3, 1.7] {
+            let r = h.state_mut().run_tool("add_shape_around", &json!({ "objects": "moon", "distance_mm": 3, "cut_out": true, "gap_mm": g }));
+            assert!(!r.is_error, "{r:?}");
+            planned(&mut h);
+            assert!(!h.state().mid_gesture(), "{g}");
+            h.state_mut().run_action(Action::Undo);
+            planned(&mut h);
+        }
     }
 }

@@ -408,6 +408,14 @@ msgid "Create Pattern…"
 msgstr "Tạo hoa văn…"
 
 #: src/studio/commands.rs
+msgid "Add Shape Around"
+msgstr "Thêm hình bao quanh"
+
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Unlink Shape"
+msgstr "Bỏ liên kết hình"
+
+#: src/studio/commands.rs
 msgid "Type"
 msgstr "Chữ"
 
@@ -1423,7 +1431,7 @@ msgstr "Chữ thập"
 msgid "Manual"
 msgstr "Thủ công"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Tắt"
 
@@ -3675,7 +3683,7 @@ msgstr "Đã vẽ ngôi sao ({what})."
 msgid "Drew a line ({what})."
 msgstr "Đã vẽ đường thẳng ({what})."
 
-#: src/editor/tools/shapes.rs
+#: src/editor/tools/shapes.rs src/studio/layout.rs
 msgid "Couldn't add the shape: {error}"
 msgstr "Không thêm được hình: {error}"
 
@@ -5907,6 +5915,54 @@ msgid "Layer name"
 msgstr "Tên lớp"
 
 #: src/studio/dock.rs
+msgid "How far the fabric reaches past the design"
+msgstr "Vải nhô ra ngoài mẫu bao xa"
+
+#: src/studio/dock.rs
+msgid "How far it reaches past the objects it's around"
+msgstr "Hình vượt ra ngoài các đối tượng nó bao bao xa"
+
+#: src/studio/dock.rs
+msgid "Appliqué Around"
+msgstr "Đắp vải bao quanh"
+
+#: src/studio/dock.rs
+msgid "Shape Around"
+msgstr "Hình bao quanh"
+
+#: src/studio/dock.rs
+msgid "Distance"
+msgstr "Khoảng cách"
+
+#: src/studio/dock.rs
+msgid "Inside"
+msgstr "Bên trong"
+
+#: src/studio/dock.rs
+msgid "Cut out"
+msgstr "Khoét"
+
+#: src/studio/dock.rs
+msgid "Filled"
+msgstr "Đầy"
+
+#: src/studio/dock.rs
+msgid "The objects it's around are cut out of it, with a gap round them"
+msgstr "Các đối tượng nó bao được khoét ra, chừa khoảng hở xung quanh"
+
+#: src/studio/dock.rs
+msgid "It's filled under the objects it's around too"
+msgstr "Nó cũng được lấp đầy dưới các đối tượng nó bao"
+
+#: src/studio/dock.rs
+msgid "Gap"
+msgstr "Khoảng hở"
+
+#: src/studio/dock.rs
+msgid "Room left round the objects it's around"
+msgstr "Khoảng chừa quanh các đối tượng nó bao"
+
+#: src/studio/dock.rs
 msgid "Setup"
 msgstr "Thiết lập"
 
@@ -5970,6 +6026,10 @@ msgstr "Tự ẩn"
 #: src/studio/dock.rs
 msgid "Put the panel away when you click the canvas or pick another tool. The Agent button brings it back, with a dot when there's a reply."
 msgstr "Cất bảng đi khi bạn nhấp vào vùng vẽ hoặc chọn công cụ khác. Nút Trợ lý sẽ mở lại bảng, có chấm báo khi có trả lời."
+
+#: src/studio/dock.rs
+msgid "Notify When Done"
+msgstr "Thông báo khi xong"
 
 #: src/studio/dock.rs
 msgid "List in Sewing Order"
@@ -6289,6 +6349,14 @@ msgstr "Sau đối tượng này: để ZigZag quyết định"
 #: src/studio/dock.rs
 msgid "After this object"
 msgstr "Sau đối tượng này"
+
+#: src/studio/dock.rs
+msgid "Linked, but the objects it was around are gone: it stays as it is."
+msgstr "Đã liên kết, nhưng các đối tượng nó bao không còn: nó giữ nguyên."
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "Theo {objects}"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -6845,14 +6913,6 @@ msgstr "Độ rộng của tam giác vắt qua sợi len"
 #: src/studio/dock.rs
 msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350 stitches a minute. The machine stops before each line."
 msgstr "May bằng chân vịt đính sợi \"Y\", sợi len luồn qua chân vịt, ở tốc độ 350 mũi một phút. Máy dừng trước mỗi đường."
-
-#: src/studio/dock.rs
-msgid "Distance"
-msgstr "Khoảng cách"
-
-#: src/studio/dock.rs
-msgid "How far the fabric reaches past the design"
-msgstr "Vải nhô ra ngoài mẫu bao xa"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
@@ -7510,10 +7570,6 @@ msgid "Start and end follow the fill direction"
 msgstr "Điểm đầu và cuối theo hướng thêu phủ"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "Bên trong"
-
-#: src/studio/dock.rs
 msgid "Outside"
 msgstr "Bên ngoài"
 
@@ -8109,6 +8165,18 @@ msgstr "Khoảng offset"
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
 msgstr "Một hình mới quanh mỗi đối tượng đang chọn (nằm trong nếu số âm), thêu ngay trước đối tượng đó."
+
+#: src/studio/layout.rs
+msgid "Shape added around the selection."
+msgstr "Đã thêm hình bao quanh vùng chọn."
+
+#: src/studio/layout.rs
+msgid "Unlinked: it no longer follows its objects."
+msgstr "Đã bỏ liên kết: nó không còn theo các đối tượng của nó."
+
+#: src/studio/layout.rs
+msgid "Couldn't unlink the shape: {error}"
+msgstr "Không thể bỏ liên kết hình: {error}"
 
 #: src/studio/layout.rs
 msgid "Appliqué added."
@@ -8948,6 +9016,54 @@ msgstr "Vào toàn màn hình"
 #: src/studio/native_menu.rs
 msgid "Bring All to Front"
 msgstr "Đưa tất cả ra trước"
+
+#: src/studio/notify.rs
+msgid "App Icon"
+msgstr "Biểu tượng"
+
+#: src/studio/notify.rs
+msgid "Banner"
+msgstr "Biểu ngữ"
+
+#: src/studio/notify.rs
+msgid "{agent} finished"
+msgstr "{agent} đã hoàn tất"
+
+#: src/studio/notify.rs
+msgid "Ready in {doc}"
+msgstr "Sẵn sàng trong {doc}"
+
+#: src/studio/notify.rs
+msgid "Ready in ZigZag"
+msgstr "Sẵn sàng trong ZigZag"
+
+#: src/studio/notify.rs
+msgid "{agent} has a question"
+msgstr "{agent} có câu hỏi"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in {doc}"
+msgstr "Đang chờ bạn chọn trong {doc}"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in ZigZag"
+msgstr "Đang chờ bạn chọn trong ZigZag"
+
+#: src/studio/notify.rs
+msgid "{agent} stopped with an error"
+msgstr "{agent} đã dừng vì lỗi"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in {doc}"
+msgstr "Kiểm tra Bảng Trợ lý trong {doc}"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in ZigZag"
+msgstr "Kiểm tra Bảng Trợ lý trong ZigZag"
+
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent} đã hết giờ"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
@@ -10483,6 +10599,14 @@ msgstr "Mức suy nghĩ"
 #: src/studio/settings.rs
 msgid "Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."
 msgstr "Mặc định là mức trợ lý tự dùng. Thay đổi áp dụng từ tin nhắn sau. Mỗi trợ lý có mức riêng."
+
+#: src/studio/settings.rs
+msgid "Notify"
+msgstr "Thông báo"
+
+#: src/studio/settings.rs
+msgid "When an agent finishes while ZigZag is in the background."
+msgstr "Khi trợ lý hoàn tất lúc ZigZag đang ở nền."
 
 #: src/studio/settings.rs
 msgid "Prompts"

@@ -97,6 +97,34 @@ Drafted by Claude; to be checked by someone whose language it is. Informal
 | outline | Umrandung (stitched) / Kontur |
 | button | Schaltfläche |
 
+## Danish
+
+Drafted by Claude; to be checked by someone who digitizes in Danish. Short
+labels, informal ("du"), ellipsis with a space ("Åbn …"), quotes “…”.
+
+| English | Dansk |
+|---|---|
+| stitch / stitches | sting |
+| fill / satin / run (stitch) | fyld / satin / løbesting |
+| underlay | underlag |
+| density | tæthed |
+| pull compensation | trækkompensation |
+| jump stitch | springsting |
+| trim (thread cut) | klip |
+| color change | farveskift |
+| thread | tråd |
+| hoop | ramme |
+| fabric | stof |
+| sewing order | syrækkefølge |
+| sew | sy |
+| layer | lag |
+| canvas | lærred |
+| issue (a design problem) | problem |
+| lettering | tekst |
+| font | skrifttype |
+| path / anchor point | sti / ankerpunkt |
+| outline | kontur |
+
 ## Vietnamese, Hindi and Bengali
 
 Drafted by Claude; to be checked by people who digitize in them. Labels

@@ -102,6 +102,14 @@ fn column_indices(s: &Shape) -> Option<(usize, usize)> {
         .or_else(|| satin::rails_of_subpaths(lines, None))
 }
 
+/// What a satin column drawn as rails and rungs covers, as rings.
+pub(super) fn column_outline(s: &Shape) -> Option<Vec<Polyline>> {
+    let Geometry::Stroke { lines, .. } = &s.geometry else {
+        return None;
+    };
+    Some(satin::rails_from_subpaths(lines, Some(column_indices(s)?))?.outline())
+}
+
 struct Column<'a> {
     a: &'a SubPath,
     b: SubPath,

@@ -1437,6 +1437,10 @@ impl Document {
             if n.attribute("class").is_some() || has_clip_path(n) {
                 return Ok(false);
             }
+            // (A shape put around it is drawn again with it: see `around`.)
+            if n.attribute(super::around::KEY).is_some() && self.has_links() {
+                return Ok(false);
+            }
             let mut ancestors: Vec<(&str, &str)> = Vec::new();
             let mut cur = n.parent_element();
             while let Some(a) = cur {
@@ -1500,6 +1504,7 @@ impl Document {
                 }
             };
             let el = spec.element(&id, &arc_id, transform.as_deref());
+            let el = super::around::keep_key(el, n.attribute(super::around::KEY));
             let mut mini = String::with_capacity(root_open.len() + el.len() + 128);
             mini.push_str(root_open);
             for &(open, _) in &ancestors {
@@ -1651,6 +1656,7 @@ impl Document {
         });
         // Keep the stitch settings already in the id.
         let el = spec.element(&id, &arc_id, transform.as_deref());
+        let el = super::around::keep_key(el, n.attribute(super::around::KEY));
         drop(doc);
         let before = self.xml.clone();
         self.xml.replace_range(range, &el);
@@ -1825,6 +1831,8 @@ impl Document {
         // (Finely enough that they're sewn as the text was: moved by half
         // a thousandth of a millimeter, a point can cost or gain a stitch.)
         let id = self.insert_shape_painted(&path, Some(index), &name, &paint, 6)?;
+        // (A shape around the text is around its outlines.)
+        self.pass_keys(&[self.shapes[index].id.clone()], &id)?;
         let uid_old = self.shapes[index].uid;
         let map = self.uid_map(&HashMap::new());
         self.import(&map)?;

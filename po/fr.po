@@ -408,6 +408,14 @@ msgid "Create Pattern…"
 msgstr "Créer un motif…"
 
 #: src/studio/commands.rs
+msgid "Add Shape Around"
+msgstr "Ajouter une forme autour"
+
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Unlink Shape"
+msgstr "Délier la forme"
+
+#: src/studio/commands.rs
 msgid "Type"
 msgstr "Texte"
 
@@ -1423,7 +1431,7 @@ msgstr "Point de croix"
 msgid "Manual"
 msgstr "Manuel"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Désactivé"
 
@@ -3721,7 +3729,7 @@ msgstr "Étoile tracée ({what})."
 msgid "Drew a line ({what})."
 msgstr "Ligne tracée ({what})."
 
-#: src/editor/tools/shapes.rs
+#: src/editor/tools/shapes.rs src/studio/layout.rs
 msgid "Couldn't add the shape: {error}"
 msgstr "Impossible d’ajouter la forme : {error}"
 
@@ -5986,6 +5994,54 @@ msgid "Layer name"
 msgstr "Nom du calque"
 
 #: src/studio/dock.rs
+msgid "How far the fabric reaches past the design"
+msgstr "De combien le tissu dépasse du dessin"
+
+#: src/studio/dock.rs
+msgid "How far it reaches past the objects it's around"
+msgstr "Jusqu'où elle dépasse les objets qu'elle entoure"
+
+#: src/studio/dock.rs
+msgid "Appliqué Around"
+msgstr "Appliqué autour"
+
+#: src/studio/dock.rs
+msgid "Shape Around"
+msgstr "Forme autour"
+
+#: src/studio/dock.rs
+msgid "Distance"
+msgstr "Distance"
+
+#: src/studio/dock.rs
+msgid "Inside"
+msgstr "Intérieur"
+
+#: src/studio/dock.rs
+msgid "Cut out"
+msgstr "Évidée"
+
+#: src/studio/dock.rs
+msgid "Filled"
+msgstr "Pleine"
+
+#: src/studio/dock.rs
+msgid "The objects it's around are cut out of it, with a gap round them"
+msgstr "Les objets qu'elle entoure y sont évidés, avec un espace autour"
+
+#: src/studio/dock.rs
+msgid "It's filled under the objects it's around too"
+msgstr "Elle est remplie aussi sous les objets qu'elle entoure"
+
+#: src/studio/dock.rs
+msgid "Gap"
+msgstr "Écart"
+
+#: src/studio/dock.rs
+msgid "Room left round the objects it's around"
+msgstr "Espace laissé autour des objets qu'elle entoure"
+
+#: src/studio/dock.rs
 msgid "Setup"
 msgstr "Configuration"
 
@@ -6050,6 +6106,10 @@ msgstr "Masquage auto"
 #: src/studio/dock.rs
 msgid "Put the panel away when you click the canvas or pick another tool. The Agent button brings it back, with a dot when there's a reply."
 msgstr "Range le panneau quand vous cliquez sur le plan de travail ou choisissez un autre outil. Le bouton Agent le fait revenir, avec un point quand il y a une réponse."
+
+#: src/studio/dock.rs
+msgid "Notify When Done"
+msgstr "Avertir à la fin"
 
 #: src/studio/dock.rs
 msgid "List in Sewing Order"
@@ -6372,6 +6432,14 @@ msgstr "Après cet objet : ZigZag décide"
 #: src/studio/dock.rs
 msgid "After this object"
 msgstr "Après cet objet"
+
+#: src/studio/dock.rs
+msgid "Linked, but the objects it was around are gone: it stays as it is."
+msgstr "Liée, mais les objets qu'elle entourait ont disparu : elle reste telle quelle."
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "Suit {objects}"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -6935,14 +7003,6 @@ msgstr "Largeur des triangles de part et d’autre de la laine"
 #: src/studio/dock.rs
 msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350 stitches a minute. The machine stops before each line."
 msgstr "Brodez avec le pied de couching « Y », la laine enfilée dedans, à 350 points par minute. La machine s’arrête avant chaque ligne."
-
-#: src/studio/dock.rs
-msgid "Distance"
-msgstr "Distance"
-
-#: src/studio/dock.rs
-msgid "How far the fabric reaches past the design"
-msgstr "De combien le tissu dépasse du dessin"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
@@ -7603,10 +7663,6 @@ msgid "Start and end follow the fill direction"
 msgstr "Le début et la fin suivent le sens du remplissage"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "Intérieur"
-
-#: src/studio/dock.rs
 msgid "Outside"
 msgstr "Extérieur"
 
@@ -8215,6 +8271,18 @@ msgstr "Distance de décalage"
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
 msgstr "Une nouvelle forme autour de chaque objet sélectionné (à l’intérieur, si négatif), brodée juste avant lui."
+
+#: src/studio/layout.rs
+msgid "Shape added around the selection."
+msgstr "Forme ajoutée autour de la sélection."
+
+#: src/studio/layout.rs
+msgid "Unlinked: it no longer follows its objects."
+msgstr "Déliée : elle ne suit plus ses objets."
+
+#: src/studio/layout.rs
+msgid "Couldn't unlink the shape: {error}"
+msgstr "Impossible de délier la forme : {error}"
 
 #: src/studio/layout.rs
 msgid "Appliqué added."
@@ -9058,6 +9126,54 @@ msgstr "Passer en mode plein écran"
 #: src/studio/native_menu.rs
 msgid "Bring All to Front"
 msgstr "Tout ramener au premier plan"
+
+#: src/studio/notify.rs
+msgid "App Icon"
+msgstr "Icône"
+
+#: src/studio/notify.rs
+msgid "Banner"
+msgstr "Bannière"
+
+#: src/studio/notify.rs
+msgid "{agent} finished"
+msgstr "{agent} a terminé"
+
+#: src/studio/notify.rs
+msgid "Ready in {doc}"
+msgstr "Prêt dans {doc}"
+
+#: src/studio/notify.rs
+msgid "Ready in ZigZag"
+msgstr "Prêt dans ZigZag"
+
+#: src/studio/notify.rs
+msgid "{agent} has a question"
+msgstr "{agent} a une question"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in {doc}"
+msgstr "En attente de votre choix dans {doc}"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in ZigZag"
+msgstr "En attente de votre choix dans ZigZag"
+
+#: src/studio/notify.rs
+msgid "{agent} stopped with an error"
+msgstr "{agent} s'est arrêté avec une erreur"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in {doc}"
+msgstr "Vérifiez le Panneau Agent dans {doc}"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in ZigZag"
+msgstr "Vérifiez le Panneau Agent dans ZigZag"
+
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "Temps écoulé pour {agent}"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
@@ -10617,6 +10733,14 @@ msgstr "Effort"
 #: src/studio/settings.rs
 msgid "Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."
 msgstr "Par défaut correspond à ce que l’agent utilise de lui-même. Un changement s’applique à partir du message suivant. Chaque agent garde le sien."
+
+#: src/studio/settings.rs
+msgid "Notify"
+msgstr "Notifications"
+
+#: src/studio/settings.rs
+msgid "When an agent finishes while ZigZag is in the background."
+msgstr "Lorsqu'un agent termine pendant que ZigZag est en arrière-plan."
 
 #: src/studio/settings.rs
 msgid "Prompts"

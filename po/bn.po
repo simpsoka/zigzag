@@ -408,6 +408,14 @@ msgid "Create Pattern…"
 msgstr "প্যাটার্ন তৈরি করুন…"
 
 #: src/studio/commands.rs
+msgid "Add Shape Around"
+msgstr "চারপাশে আকৃতি যোগ করুন"
+
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Unlink Shape"
+msgstr "আকৃতির লিংক সরান"
+
+#: src/studio/commands.rs
 msgid "Type"
 msgstr "টেক্সট"
 
@@ -1423,7 +1431,7 @@ msgstr "ক্রস-স্টিচ"
 msgid "Manual"
 msgstr "ম্যানুয়াল"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "বন্ধ"
 
@@ -3721,7 +3729,7 @@ msgstr "তারা আঁকা হয়েছে ({what})।"
 msgid "Drew a line ({what})."
 msgstr "লাইন আঁকা হয়েছে ({what})।"
 
-#: src/editor/tools/shapes.rs
+#: src/editor/tools/shapes.rs src/studio/layout.rs
 msgid "Couldn't add the shape: {error}"
 msgstr "শেপ যোগ করা যায়নি: {error}"
 
@@ -5986,6 +5994,54 @@ msgid "Layer name"
 msgstr "লেয়ারের নাম"
 
 #: src/studio/dock.rs
+msgid "How far the fabric reaches past the design"
+msgstr "কাপড় নকশার বাইরে কতটা ছড়াবে"
+
+#: src/studio/dock.rs
+msgid "How far it reaches past the objects it's around"
+msgstr "যে অবজেক্টগুলো ঘিরে আছে তার বাইরে কতদূর যায়"
+
+#: src/studio/dock.rs
+msgid "Appliqué Around"
+msgstr "চারপাশে অ্যাপ্লিক"
+
+#: src/studio/dock.rs
+msgid "Shape Around"
+msgstr "চারপাশে আকৃতি"
+
+#: src/studio/dock.rs
+msgid "Distance"
+msgstr "দূরত্ব"
+
+#: src/studio/dock.rs
+msgid "Inside"
+msgstr "ভিতরে"
+
+#: src/studio/dock.rs
+msgid "Cut out"
+msgstr "কেটে ফাঁকা"
+
+#: src/studio/dock.rs
+msgid "Filled"
+msgstr "ভরা"
+
+#: src/studio/dock.rs
+msgid "The objects it's around are cut out of it, with a gap round them"
+msgstr "যে অবজেক্টগুলো ঘিরে আছে সেগুলো চারপাশে ফাঁক রেখে কেটে বাদ যায়"
+
+#: src/studio/dock.rs
+msgid "It's filled under the objects it's around too"
+msgstr "যে অবজেক্টগুলো ঘিরে আছে তার নিচেও ভরা হয়"
+
+#: src/studio/dock.rs
+msgid "Gap"
+msgstr "ফাঁক"
+
+#: src/studio/dock.rs
+msgid "Room left round the objects it's around"
+msgstr "ঘেরা অবজেক্টের চারপাশে রাখা জায়গা"
+
+#: src/studio/dock.rs
 msgid "Setup"
 msgstr "সেটআপ"
 
@@ -6050,6 +6106,10 @@ msgstr "নিজে লুকাবে"
 #: src/studio/dock.rs
 msgid "Put the panel away when you click the canvas or pick another tool. The Agent button brings it back, with a dot when there's a reply."
 msgstr "ক্যানভাসে ক্লিক করলে বা অন্য টুল নিলে প্যানেল সরে যায়। এজেন্ট বাটনে ফিরে আসে; উত্তর এলে তাতে ডট দেখায়।"
+
+#: src/studio/dock.rs
+msgid "Notify When Done"
+msgstr "কাজ শেষ হলে জানান"
 
 #: src/studio/dock.rs
 msgid "List in Sewing Order"
@@ -6372,6 +6432,14 @@ msgstr "এই অবজেক্টের পর: ZigZag ঠিক করবে
 #: src/studio/dock.rs
 msgid "After this object"
 msgstr "এই অবজেক্টের পর"
+
+#: src/studio/dock.rs
+msgid "Linked, but the objects it was around are gone: it stays as it is."
+msgstr "লিংক আছে, কিন্তু যে অবজেক্টগুলো ঘিরে ছিল সেগুলো নেই: যেমন আছে তেমন থাকে।"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "{objects} অনুসরণ করে"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -6935,14 +7003,6 @@ msgstr "ত্রিভুজগুলো সুতোর আড়াআড়�
 #: src/studio/dock.rs
 msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350 stitches a minute. The machine stops before each line."
 msgstr "কাউচিং ফুট \"Y\" দিয়ে, তার মধ্য দিয়ে সুতো পরিয়ে, মিনিটে 350 ফোঁড়ে সেলাই করুন। প্রতিটি রেখার আগে মেশিন থামে।"
-
-#: src/studio/dock.rs
-msgid "Distance"
-msgstr "দূরত্ব"
-
-#: src/studio/dock.rs
-msgid "How far the fabric reaches past the design"
-msgstr "কাপড় নকশার বাইরে কতটা ছড়াবে"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
@@ -7603,10 +7663,6 @@ msgid "Start and end follow the fill direction"
 msgstr "শুরু ও শেষ ভরাটের দিক অনুসরণ করে"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "ভিতরে"
-
-#: src/studio/dock.rs
 msgid "Outside"
 msgstr "বাইরে"
 
@@ -8215,6 +8271,18 @@ msgstr "অফসেটের দূরত্ব"
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
 msgstr "সিলেক্ট করা প্রতিটি অবজেক্টের চারপাশে নতুন শেপ (ঋণাত্মক হলে ভেতরে), ঠিক তার আগে সেলাই হয়।"
+
+#: src/studio/layout.rs
+msgid "Shape added around the selection."
+msgstr "নির্বাচনের চারপাশে আকৃতি যোগ হয়েছে।"
+
+#: src/studio/layout.rs
+msgid "Unlinked: it no longer follows its objects."
+msgstr "লিংক সরানো হয়েছে: আর তার অবজেক্ট অনুসরণ করে না।"
+
+#: src/studio/layout.rs
+msgid "Couldn't unlink the shape: {error}"
+msgstr "আকৃতির লিংক সরানো গেল না: {error}"
 
 #: src/studio/layout.rs
 msgid "Appliqué added."
@@ -9058,6 +9126,54 @@ msgstr "ফুল স্ক্রিন করুন"
 #: src/studio/native_menu.rs
 msgid "Bring All to Front"
 msgstr "সব সামনে আনুন"
+
+#: src/studio/notify.rs
+msgid "App Icon"
+msgstr "অ্যাপ আইকন"
+
+#: src/studio/notify.rs
+msgid "Banner"
+msgstr "ব্যানার"
+
+#: src/studio/notify.rs
+msgid "{agent} finished"
+msgstr "{agent} কাজ শেষ করেছে"
+
+#: src/studio/notify.rs
+msgid "Ready in {doc}"
+msgstr "{doc}-এ প্রস্তুত"
+
+#: src/studio/notify.rs
+msgid "Ready in ZigZag"
+msgstr "ZigZag-এ প্রস্তুত"
+
+#: src/studio/notify.rs
+msgid "{agent} has a question"
+msgstr "{agent}-এর একটি প্রশ্ন আছে"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in {doc}"
+msgstr "{doc}-এ আপনার পছন্দের অপেক্ষায়"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in ZigZag"
+msgstr "ZigZag-এ আপনার পছন্দের অপেক্ষায়"
+
+#: src/studio/notify.rs
+msgid "{agent} stopped with an error"
+msgstr "ত্রুটির কারণে {agent} থেমে গেছে"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in {doc}"
+msgstr "{doc}-এ এজেন্ট প্যানেল দেখুন"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in ZigZag"
+msgstr "ZigZag-এ এজেন্ট প্যানেল দেখুন"
+
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent}-এর সময় শেষ হয়ে গেছে"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
@@ -10617,6 +10733,14 @@ msgstr "ভাবনার মাত্রা"
 #: src/studio/settings.rs
 msgid "Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."
 msgstr "ডিফল্টে এজেন্ট নিজের মাত্রাই ব্যবহার করে। বদল পরের মেসেজ থেকে খাটে। প্রতিটি এজেন্টের মাত্রা আলাদা থাকে।"
+
+#: src/studio/settings.rs
+msgid "Notify"
+msgstr "বিজ্ঞপ্তি"
+
+#: src/studio/settings.rs
+msgid "When an agent finishes while ZigZag is in the background."
+msgstr "ZigZag ব্যাকগ্রাউন্ডে থাকাকালীন কোনো এজেন্ট কাজ শেষ করলে।"
 
 #: src/studio/settings.rs
 msgid "Prompts"
