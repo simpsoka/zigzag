@@ -137,7 +137,8 @@ impl Editor {
     /// A change that fails leaves the document as it was.
     pub fn edit(&mut self, f: impl FnOnce(&mut Document) -> anyhow::Result<()>) -> anyhow::Result<usize> {
         let before = self.doc.clone();
-        match f(&mut self.doc) {
+        // (With an object gone, a Background closes over where it was.)
+        match f(&mut self.doc).and_then(|()| self.doc.follow_background().map(drop)) {
             Ok(()) => {
                 let stitches_changed = plan_changed(&self.doc, &before);
                 if stitches_changed {

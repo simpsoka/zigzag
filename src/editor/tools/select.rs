@@ -40,7 +40,10 @@ impl Workspace {
         );
         (0..ed.doc.shapes.len())
             .filter(|&i| {
-                ed.in_scope(i) && ed.free(i) && crate::editor::objects::touches_box(&ed.doc.shapes[i], lo, hi)
+                ed.in_scope(i)
+                    && ed.free(i)
+                    && !ed.doc.shapes[i].background
+                    && crate::editor::objects::touches_box(&ed.doc.shapes[i], lo, hi)
             })
             .collect()
     }
@@ -214,8 +217,12 @@ impl Workspace {
 
 
 impl Workspace {
-    /// Screen rect of the selection box (with a little margin).
+    /// Screen rect of the selection box (with a little margin). A
+    /// Background has none: it isn't moved or resized by hand.
     pub fn selection_screen_rect(&self, ed: &Editor, rect: Rect) -> Option<Rect> {
+        if ed.background_alone() {
+            return None;
+        }
         let b = self.selection_bounds(ed);
         if b.is_empty() {
             return None;
@@ -1044,6 +1051,21 @@ impl Workspace {
         }
         for j in ed.sel_indices().into_iter().skip(1) {
             draw_outline(overlay, rect, clip, &self.view, &ed.doc.shapes[j], Stroke::new(1.2, accent));
+        }
+        // A linked shape selected: what it goes around (or follows), in a
+        // light halo that shows on any thread, so it's clear which is which.
+        if let Some(i) = ed.sel_index() {
+            let asked = Some((ed.doc.rev(), ed.doc.shapes[i].uid));
+            if self.followed.0 != asked {
+                let to = ed.doc.linked_to(&[i]).into_iter().next().map(|(_, src)| src).unwrap_or_default();
+                self.followed = (asked, to);
+            }
+            for &j in &self.followed.1 {
+                if let Some(s) = ed.doc.shapes.get(j) {
+                    draw_outline(overlay, rect, clip, &self.view, s, Stroke::new(4.0, Color32::from_white_alpha(190)));
+                    draw_outline(overlay, rect, clip, &self.view, s, Stroke::new(1.5, accent.gamma_multiply(0.8)));
+                }
+            }
         }
         if !self.window().playing
             && (self.tool == Tool::Select || self.direct_shape_box(ed))

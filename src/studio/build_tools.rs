@@ -173,6 +173,18 @@ mod tests {
         h.run_steps(3);
     }
 
+    /// [`click`] with the Paint Bucket, and wait for its answer: what
+    /// encloses the spot is found beside the window, and may take longer
+    /// than the click.
+    fn pour(h: &mut Harness<'_, Studio>, p: P) {
+        click(h, p);
+        let t = std::time::Instant::now();
+        while h.state().ws.has_active_gesture() && t.elapsed().as_secs() < 60 {
+            h.step();
+        }
+        assert!(!h.state().ws.has_active_gesture(), "{}", h.state().ws.status);
+    }
+
     fn with_alt(h: &mut Harness<'_, Studio>, f: impl FnOnce(&mut Harness<'_, Studio>)) {
         h.event(egui::Event::ModifiersChanged(egui::Modifiers::ALT));
         h.run_steps(1);
@@ -527,6 +539,27 @@ mod tests {
         assert!((lo - -180.0).abs() < 2.0, "cut at the box's edge: {lo}");
     }
 
+    /// With nothing selected, the Eraser is for what's sewn on a
+    /// Background, not for it; and what's rubbed out, it closes over.
+    #[test]
+    fn the_eraser_leaves_the_background_alone() {
+        let mut h = studio(&[(-300.0, -200.0, 100.0), (100.0, -200.0, 100.0)]);
+        h.state_mut().structural(|d| d.add_background(50.0, 30.0).map(|_| ())).unwrap();
+        h.state_mut().set_selection(&[]);
+        h.state_mut().set_tool(Tool::Eraser);
+        h.run_steps(2);
+        let holes = |h: &Harness<'_, Studio>| {
+            let doc = &h.state().ed.doc;
+            let Geometry::Fill { rings, .. } = &doc.shapes[doc.background().unwrap()].geometry else { panic!("filled") };
+            rings.len() - 1
+        };
+        assert_eq!(holes(&h), 2);
+        with_alt(&mut h, |h| drag(h, &[P::new(-320.0, -220.0), P::new(-180.0, -80.0)]));
+        h.run_steps(2);
+        assert_eq!(h.state().ed.doc.shapes.len(), 2, "one square gone: {}", h.state().ws.status);
+        assert_eq!(holes(&h), 1, "its hole too");
+    }
+
     #[test]
     fn cut_lines_pen_curves_and_curvature_arcs_in_the_editor() {
         use crate::commands::Action;
@@ -795,10 +828,10 @@ mod tests {
         assert_eq!(h.state().ws.tool, Tool::PaintBucket);
         // Outside them all: nothing.
         let undo = h.state().ed.undo.len();
-        click(&mut h, P::new(400.0, 400.0));
+        pour(&mut h, P::new(400.0, 400.0));
         assert_eq!(h.state().ed.undo.len(), undo);
         assert_eq!(h.state().ed.doc.shapes.len(), 5);
-        click(&mut h, P::new(0.0, 0.0));
+        pour(&mut h, P::new(0.0, 0.0));
         let s = h.state();
         assert_eq!(s.ed.undo.len(), undo + 1);
         assert_eq!(s.ed.doc.shapes.len(), 6);
@@ -857,20 +890,12 @@ mod tests {
         assert!(!h.state().ws.has_active_gesture());
         assert_eq!(h.state().ed.doc.shapes.len(), n);
         assert_eq!(h.state().ws.tool, Tool::PaintBucket);
-        click(&mut h, mid);
-        let t = std::time::Instant::now();
-        while h.state().ed.doc.shapes.len() == n && t.elapsed().as_secs() < 60 {
-            h.step();
-        }
+        pour(&mut h, mid);
         assert_eq!(h.state().ed.doc.shapes.len(), n + 1);
         let s = h.state();
         let new = shape_bounds(&s.ed.doc.shapes[s.sel_indices()[0]]);
         assert!(new.min.dist(b.min) < 20.0 && new.width() < b.width(), "{new:?} in {b:?}");
-        click(&mut h, mid);
-        let t = std::time::Instant::now();
-        while h.state().ws.status.starts_with("Finding") && t.elapsed().as_secs() < 60 {
-            h.step();
-        }
+        pour(&mut h, mid);
         assert!(h.state().ws.status.starts_with("Nothing encloses"), "{}", h.state().ws.status);
         assert_eq!(h.state().ed.doc.shapes.len(), n + 1);
     }

@@ -411,6 +411,14 @@ msgstr "প্যাটার্ন তৈরি করুন…"
 msgid "Add Shape Around"
 msgstr "চারপাশে আকৃতি যোগ করুন"
 
+#: src/studio/commands.rs
+msgid "Use as Shape Around"
+msgstr "চারপাশে আকৃতি হিসেবে ব্যবহার করুন"
+
+#: src/studio/commands.rs
+msgid "Add Background"
+msgstr "পটভূমি যোগ করুন"
+
 #: src/studio/commands.rs src/studio/dock.rs
 msgid "Unlink Shape"
 msgstr "আকৃতির লিংক সরান"
@@ -3497,7 +3505,7 @@ msgstr "এটি আগে থেকেই কোনা: হ্যান্ড�
 msgid "Took the handle in."
 msgstr "হ্যান্ডেল গুটিয়ে নেওয়া হয়েছে।"
 
-#: src/editor/tools/path_edit.rs
+#: src/editor/tools/path_edit.rs src/studio/app.rs
 msgid "This object has no points to edit."
 msgstr "এই অবজেক্টে এডিট করার মতো পয়েন্ট নেই।"
 
@@ -5273,6 +5281,22 @@ msgstr "সীমা {file}-এ এক্সপোর্ট হয়েছে�
 msgid "Couldn't write {file}: {error}."
 msgstr "{file} লেখা যায়নি: {error}।"
 
+#: src/studio/chrome.rs
+msgid "Minimize Window"
+msgstr "উইন্ডো ছোট করুন"
+
+#: src/studio/chrome.rs
+msgid "Restore Window"
+msgstr "উইন্ডো পুনরুদ্ধার করুন"
+
+#: src/studio/chrome.rs
+msgid "Maximize Window"
+msgstr "উইন্ডো বড় করুন"
+
+#: src/studio/chrome.rs
+msgid "Close Window"
+msgstr "উইন্ডো বন্ধ করুন"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "ভার্চুয়াল ভাগ"
@@ -6002,12 +6026,28 @@ msgid "How far it reaches past the objects it's around"
 msgstr "যে অবজেক্টগুলো ঘিরে আছে তার বাইরে কতদূর যায়"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "পটভূমি"
+
+#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "চারপাশে অ্যাপ্লিক"
 
 #: src/studio/dock.rs
+msgid "Shape Around: {objects}"
+msgstr "চারপাশে আকৃতি: {objects}"
+
+#: src/studio/dock.rs
 msgid "Shape Around"
 msgstr "চারপাশে আকৃতি"
+
+#: src/studio/dock.rs
+msgid "Edge margin"
+msgstr "প্রান্তের দূরত্ব"
+
+#: src/studio/dock.rs
+msgid "How far in from the hoop's edge it stops"
+msgstr "ফ্রেমের প্রান্ত থেকে কতটা ভেতরে এটি থামে"
 
 #: src/studio/dock.rs
 msgid "Distance"
@@ -6438,6 +6478,10 @@ msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "লিংক আছে, কিন্তু যে অবজেক্টগুলো ঘিরে ছিল সেগুলো নেই: যেমন আছে তেমন থাকে।"
 
 #: src/studio/dock.rs
+msgid "Goes around {objects}"
+msgstr "{objects}-এর চারপাশে থাকে"
+
+#: src/studio/dock.rs
 msgid "Follows {objects}"
 msgstr "{objects} অনুসরণ করে"
 
@@ -6764,16 +6808,32 @@ msgid "Shape"
 msgstr "শেপ"
 
 #: src/studio/dock.rs
+msgid "Echo"
+msgstr "ইকো"
+
+#: src/studio/dock.rs
 msgid "Circle"
 msgstr "বৃত্ত"
+
+#: src/studio/dock.rs
+msgid "Rays"
+msgstr "রশ্মি"
 
 #: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "সারিগুলো আকৃতির রূপরেখা অনুসরণ করে"
 
 #: src/studio/dock.rs
+msgid "The rows go round the holes in the shape"
+msgstr "সারিগুলো আকৃতির ফাঁকাগুলোর চারপাশে ঘোরে"
+
+#: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "সারিগুলো বৃত্তাকারে ঘোরে এবং রূপরেখায় কাটা পড়ে"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "সারিগুলো সূর্যের রশ্মির মতো মাঝখান থেকে বাইরে ছড়ায়"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6804,6 +6864,10 @@ msgid "The rows are the same distance apart everywhere"
 msgstr "সারিগুলোর মধ্যে সব জায়গায় সমান দূরত্ব থাকে"
 
 #: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "প্রতিটি সারি ফাঁকার একটি বড় প্রতিরূপ। একাধিক ফাঁকার চারপাশে, বা স্পষ্ট মাঝখান নেই এমন ফাঁকার চারপাশে, সারিগুলো সমান দূরত্বে থাকে।"
+
+#: src/studio/dock.rs
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "প্রতিটি সারি রূপরেখার ছোট অনুলিপি, আকৃতি যেখানে সরু সেখানে কাছাকাছি। H-এর মতো স্পষ্ট কেন্দ্রহীন আকৃতি সমান সারি পায়।"
 
@@ -6812,8 +6876,20 @@ msgid "Start"
 msgstr "শুরু"
 
 #: src/studio/dock.rs
+msgid "Holes"
+msgstr "ফাঁকা"
+
+#: src/studio/dock.rs
 msgid "Edge"
 msgstr "কিনারা"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "ফাঁকাগুলোর চারপাশ থেকে শুরু হয়ে বাইরের দিকে ঘোরে"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "রেখা থেকে শুরু হয়ে ফাঁকাগুলোর দিকে ভেতরে ঘোরে"
 
 #: src/studio/dock.rs
 msgid "Starts in the middle and winds outward"
@@ -6861,6 +6937,14 @@ msgid "Sharp"
 msgstr "তীক্ষ্ণ"
 
 #: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "সারিগুলো ফাঁকার কোণগুলো বাঁকা পথে ঘুরে যায়"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "সারিগুলো ফাঁকার কোণগুলো তীক্ষ্ণ রাখে"
+
+#: src/studio/dock.rs
 msgid "The rows go round inner corners in a curve, like at the top of a heart"
 msgstr "সারিগুলো ভেতরের কোণ বাঁক নিয়ে ঘোরে, যেমন হৃদয়ের ওপরে"
 
@@ -6885,12 +6969,36 @@ msgid "Click on the outline where the rings should be joined (drag the marker to
 msgstr "রূপরেখার যেখানে বলয়গুলো যুক্ত হবে সেখানে ক্লিক করুন (সরাতে চিহ্নটি টানুন)"
 
 #: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "রশ্মিগুলো আকৃতির মাঝখান থেকে শুরু হয়"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "আকৃতির চিহ্নটি টেনে রশ্মিগুলো যেখান থেকে শুরু হবে সেখানে নিন"
+
+#: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"
 msgstr "বৃত্তগুলো আকৃতির মাঝখান ঘিরে ঘোরে"
 
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "আকৃতির চিহ্নটি টেনে বৃত্তগুলোর কেন্দ্র যেখানে হবে সেখানে নিন"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E স্টিচ"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V স্টিচ"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "সোজা দাঁত, রেখার সঙ্গে সমকোণে"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "কিছুটা পরপর একটি V, রেখার দিকে খোলা"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6903,6 +7011,66 @@ msgstr "কাঁটা"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "কাঁটার দৈর্ঘ্য"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "দাঁতের পাশ"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "স্বাভাবিক"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "উল্টো"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "দাঁত রেখার স্বাভাবিক পাশে"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "দাঁত রেখার অন্য পাশে"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "বাইরে"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "দাঁত আকৃতির ভেতরের দিকে"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "দাঁত আকৃতির বাইরের দিকে"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "রেখা কতবার"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "পরের সেলাইয়ের আগে প্রতিটি সেলাই কতবার হয়, V-এর সেলাইও"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "পরের সেলাইয়ের আগে রেখা বরাবর প্রতিটি সেলাই কতবার হয়"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "দাঁত কতবার"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "প্রতিটি দাঁত কতবার সেলাই হয়, যাওয়া ও ফেরা"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "রেখা বরাবর সেলাই, আর রেখায় প্রতিটি V কতটা চওড়া"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "দাঁতের মাঝে, রেখা বরাবর সেলাই"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6991,14 +7159,6 @@ msgstr "কাউচিং ফুট \"Y\" দিয়ে, তার মধ্�
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "কভার স্টিচ"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "E স্টিচ"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "V স্টিচ"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7647,10 +7807,6 @@ msgid "Start and end follow the fill direction"
 msgstr "শুরু ও শেষ ভরাটের দিক অনুসরণ করে"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "বাইরে"
-
-#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "মাপ বা পুনরাবৃত্তির ফাঁক দুই দিকেই অন্তত {size} পর্যন্ত বাড়ান।"
 
@@ -8259,6 +8415,26 @@ msgstr "সিলেক্ট করা প্রতিটি অবজেক্
 #: src/studio/layout.rs
 msgid "Shape added around the selection."
 msgstr "নির্বাচনের চারপাশে আকৃতি যোগ হয়েছে।"
+
+#: src/studio/layout.rs
+msgid "Background added: select it in Layers."
+msgstr "পটভূমি যোগ হয়েছে: লেয়ার থেকে এটি নির্বাচন করুন।"
+
+#: src/studio/layout.rs
+msgid "Couldn't add the background: {error}"
+msgstr "পটভূমি যোগ করা যায়নি: {error}"
+
+#: src/studio/layout.rs
+msgid "Use “{shape}” as Shape Around"
+msgstr "“{shape}” চারপাশে আকৃতি হিসেবে ব্যবহার করুন"
+
+#: src/studio/layout.rs
+msgid "It goes around the objects inside it now."
+msgstr "এটি এখন এর ভেতরের বস্তুগুলোর চারপাশে থাকে।"
+
+#: src/studio/layout.rs
+msgid "Couldn't use it as a shape around: {error}"
+msgstr "চারপাশে আকৃতি হিসেবে ব্যবহার করা যায়নি: {error}"
 
 #: src/studio/layout.rs
 msgid "Unlinked: it no longer follows its objects."

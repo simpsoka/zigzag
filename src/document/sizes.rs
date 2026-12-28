@@ -196,7 +196,9 @@ impl Document {
         let mut parts = std::collections::BTreeMap::new();
         let mut kept = std::collections::HashSet::new();
         for s in &self.shapes {
-            if s.params.kind == Some(Kind::Skip) || s.params.hidden() {
+            // (A Background is drawn again in each hoop: it's no part of
+            // the design's size.)
+            if s.params.kind == Some(Kind::Skip) || s.params.hidden() || s.background {
                 continue;
             }
             let b = crate::svg::shapes_bounds(std::slice::from_ref(s));
@@ -257,7 +259,7 @@ impl Document {
         if hoop != m.current {
             doc.settings.set_hoop(hoop, None);
         }
-        let all: Vec<usize> = (0..doc.shapes.len()).collect();
+        let all: Vec<usize> = (0..doc.shapes.len()).filter(|&i| !doc.shapes[i].background).collect();
         let to = affine_mul(
             translation(P::default() - m.extent(scale).center()),
             scale_about(P::default(), scale, scale),
@@ -279,8 +281,13 @@ impl Document {
             .ok_or_else(|| anyhow!("there's nothing to fit in the hoop"))?;
         let hoop = fit.hoop;
         let mut scale = fit.scale;
+        // (How much further in from the hoop's edge a Background is made.)
+        let mut inset = 0.0;
         for left in (0..PLANS).rev() {
-            let doc = self.at_scale(m, scale, hoop)?;
+            let mut doc = self.at_scale(m, scale, hoop)?;
+            if inset > 0.0 {
+                doc.inset_background(inset)?;
+            }
             let design = crate::design::plan_cached(&doc.name, &doc.shapes, &doc.plan_options(), cache);
             let b = design.bounds();
             ensure!(!design.blocks.is_empty() && !b.is_empty(), "nothing to sew");
@@ -303,7 +310,17 @@ impl Document {
                 (fit.width_mm, fit.height_mm) = (b.width() / 10.0, b.height() / 10.0);
                 return Ok((doc, design, fit));
             }
-            if left > 0 {
+            // (A Background is the hoop's size whatever the design's: where
+            // it's the one that reaches past, with no margin say, it's it
+            // that comes in.)
+            let over = doc.background().map_or(0.0, |i| {
+                let own = std::slice::from_ref(&doc.shapes[i]);
+                let own = crate::design::plan_cached(&doc.name, own, &doc.plan_options(), &mut PlanCache::default());
+                0.1 - hoop.room_over(&own.reach_in(&hoop))
+            });
+            if over > 0.1 {
+                inset += over * 10.0;
+            } else if left > 0 {
                 scale *= 0.995 / past;
             }
         }
@@ -546,6 +563,25 @@ mod tests {
 
     fn made(d: &Document, batch: &Batch) -> Vec<Outcome> {
         make_sizes(d, &HOOPS, batch, &AtomicBool::new(false), &|_, _| {}).into_iter().flatten().collect()
+    }
+
+    /// A Background right up to the hoop's edge, whose stitches reach past
+    /// its outline: every size is made, the design as big as without it.
+    #[test]
+    fn a_background_with_no_margin_is_made_in_every_size() {
+        let plain: Vec<f64> = HOOPS.iter().map(|&h| patch().at_hoop(h, &mut PlanCache::default()).unwrap().2.scale).collect();
+        for kind in [Kind::Meander, Kind::Fill, Kind::Contour, Kind::Cross] {
+            let mut d = patch();
+            let at = d.add_background(0.0, 30.0).unwrap();
+            d.shapes[at].params.kind = Some(kind);
+            for (&hoop, plain) in HOOPS.iter().zip(&plain) {
+                let (_, design, fit) = d.at_hoop(hoop, &mut PlanCache::default()).unwrap_or_else(|e| panic!("{kind:?} {hoop:?}: {e}"));
+                let b = design.bounds();
+                assert!(b.max.x <= hoop.0 * 5.0 && b.min.y >= -hoop.1 * 5.0, "{kind:?} {b:?}");
+                assert!(b.width() > hoop.0 * 9.6, "{kind:?} {hoop:?}: as near the edge as it goes: {b:?}");
+                assert!((fit.scale - plain).abs() < 0.01, "{kind:?} {hoop:?}: {} and {plain}", fit.scale);
+            }
+        }
     }
 
     #[test]

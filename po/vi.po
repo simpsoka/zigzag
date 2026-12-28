@@ -411,6 +411,14 @@ msgstr "Tạo hoa văn…"
 msgid "Add Shape Around"
 msgstr "Thêm hình bao quanh"
 
+#: src/studio/commands.rs
+msgid "Use as Shape Around"
+msgstr "Dùng làm hình bao quanh"
+
+#: src/studio/commands.rs
+msgid "Add Background"
+msgstr "Thêm nền"
+
 #: src/studio/commands.rs src/studio/dock.rs
 msgid "Unlink Shape"
 msgstr "Bỏ liên kết hình"
@@ -3463,7 +3471,7 @@ msgstr "Đã là góc: kéo từ điểm này để lấy tay nắm ra."
 msgid "Took the handle in."
 msgstr "Đã thu tay nắm vào."
 
-#: src/editor/tools/path_edit.rs
+#: src/editor/tools/path_edit.rs src/studio/app.rs
 msgid "This object has no points to edit."
 msgstr "Đối tượng này không có điểm để sửa."
 
@@ -5200,6 +5208,22 @@ msgstr "Đã xuất giới hạn ra {file}."
 msgid "Couldn't write {file}: {error}."
 msgstr "Không ghi được {file}: {error}."
 
+#: src/studio/chrome.rs
+msgid "Minimize Window"
+msgstr "Thu nhỏ cửa sổ"
+
+#: src/studio/chrome.rs
+msgid "Restore Window"
+msgstr "Khôi phục cửa sổ"
+
+#: src/studio/chrome.rs
+msgid "Maximize Window"
+msgstr "Phóng to cửa sổ"
+
+#: src/studio/chrome.rs
+msgid "Close Window"
+msgstr "Đóng cửa sổ"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "Đường chia ảo"
@@ -5923,12 +5947,28 @@ msgid "How far it reaches past the objects it's around"
 msgstr "Hình vượt ra ngoài các đối tượng nó bao bao xa"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "Nền"
+
+#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "Đắp vải bao quanh"
 
 #: src/studio/dock.rs
+msgid "Shape Around: {objects}"
+msgstr "Hình bao quanh: {objects}"
+
+#: src/studio/dock.rs
 msgid "Shape Around"
 msgstr "Hình bao quanh"
+
+#: src/studio/dock.rs
+msgid "Edge margin"
+msgstr "Lề mép"
+
+#: src/studio/dock.rs
+msgid "How far in from the hoop's edge it stops"
+msgstr "Dừng cách mép khung bao xa"
 
 #: src/studio/dock.rs
 msgid "Distance"
@@ -6355,6 +6395,10 @@ msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "Đã liên kết, nhưng các đối tượng nó bao không còn: nó giữ nguyên."
 
 #: src/studio/dock.rs
+msgid "Goes around {objects}"
+msgstr "Bao quanh {objects}"
+
+#: src/studio/dock.rs
 msgid "Follows {objects}"
 msgstr "Theo {objects}"
 
@@ -6674,16 +6718,32 @@ msgid "Shape"
 msgstr "Hình"
 
 #: src/studio/dock.rs
+msgid "Echo"
+msgstr "Vọng"
+
+#: src/studio/dock.rs
 msgid "Circle"
 msgstr "Hình tròn"
+
+#: src/studio/dock.rs
+msgid "Rays"
+msgstr "Tia"
 
 #: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "Các hàng đi theo đường viền của hình"
 
 #: src/studio/dock.rs
+msgid "The rows go round the holes in the shape"
+msgstr "Các hàng chạy quanh các lỗ trong hình"
+
+#: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "Các hàng đi theo vòng tròn, cắt tại đường viền"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "Các hàng tỏa ra từ giữa, như tia nắng mặt trời"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6714,6 +6774,10 @@ msgid "The rows are the same distance apart everywhere"
 msgstr "Các hàng cách đều nhau ở mọi nơi"
 
 #: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "Mỗi hàng là một bản sao lớn hơn của lỗ. Quanh nhiều lỗ, hoặc một lỗ không có tâm rõ ràng, các hàng cách đều nhau."
+
+#: src/studio/dock.rs
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Mỗi hàng là bản thu nhỏ của đường viền, sát nhau hơn ở chỗ hình hẹp. Hình không có tâm rõ ràng, như chữ H, sẽ có các hàng đều."
 
@@ -6722,8 +6786,20 @@ msgid "Start"
 msgstr "Bắt đầu"
 
 #: src/studio/dock.rs
+msgid "Holes"
+msgstr "Lỗ"
+
+#: src/studio/dock.rs
 msgid "Edge"
 msgstr "Mép"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "Bắt đầu quanh các lỗ và cuộn ra ngoài"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "Bắt đầu ở đường viền và cuộn vào trong tới các lỗ"
 
 #: src/studio/dock.rs
 msgid "Starts in the middle and winds outward"
@@ -6771,6 +6847,14 @@ msgid "Sharp"
 msgstr "Nhọn"
 
 #: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "Các hàng đi vòng quanh góc của lỗ theo đường cong"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "Các hàng giữ góc của lỗ sắc nhọn"
+
+#: src/studio/dock.rs
 msgid "The rows go round inner corners in a curve, like at the top of a heart"
 msgstr "Các hàng lượn cong quanh góc trong, như ở đỉnh hình trái tim"
 
@@ -6795,12 +6879,36 @@ msgid "Click on the outline where the rings should be joined (drag the marker to
 msgstr "Bấm vào đường viền tại nơi các vòng nối nhau (kéo điểm đánh dấu để di chuyển)"
 
 #: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "Các tia bắt đầu từ giữa hình"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "Kéo điểm đánh dấu trong hình đến nơi các tia bắt đầu"
+
+#: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"
 msgstr "Các vòng tròn đi quanh giữa hình"
 
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Kéo điểm đánh dấu trong hình đến nơi đặt tâm các vòng tròn"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Mũi E"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Mũi V"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "Chân mũi thẳng, vuông góc với đường"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "Cứ một quãng lại có một chữ V, mở về phía đường"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6813,6 +6921,66 @@ msgstr "Chân mũi"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Chiều dài chân mũi"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "Phía chân mũi"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "Thường"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "Lật"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "Chân mũi ở phía thông thường của đường"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "Chân mũi ở phía kia của đường"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "Bên ngoài"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "Chân mũi hướng vào trong hình"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "Chân mũi hướng ra ngoài hình"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "Lượt đường"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "Số lần may mỗi mũi trước khi sang mũi kế tiếp, kể cả các mũi của chữ V"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "Số lần may mỗi mũi dọc theo đường trước khi sang mũi kế tiếp"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "Lượt chân mũi"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "Số lần may mỗi chân mũi, đi và về"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "Các mũi dọc theo đường, và độ rộng của mỗi chữ V tại đường"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "Các mũi dọc theo đường, giữa các chân mũi"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6901,14 +7069,6 @@ msgstr "May bằng chân vịt đính sợi \"Y\", sợi len luồn qua chân v�
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Mũi viền phủ"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "Mũi E"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "Mũi V"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7554,10 +7714,6 @@ msgid "Start and end follow the fill direction"
 msgstr "Điểm đầu và cuối theo hướng thêu phủ"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "Bên ngoài"
-
-#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "Tăng kích thước hoặc khoảng lặp lên ít nhất {size} theo cả hai chiều."
 
@@ -8153,6 +8309,26 @@ msgstr "Một hình mới quanh mỗi đối tượng đang chọn (nằm trong 
 #: src/studio/layout.rs
 msgid "Shape added around the selection."
 msgstr "Đã thêm hình bao quanh vùng chọn."
+
+#: src/studio/layout.rs
+msgid "Background added: select it in Layers."
+msgstr "Đã thêm nền: chọn nó trong Lớp."
+
+#: src/studio/layout.rs
+msgid "Couldn't add the background: {error}"
+msgstr "Không thể thêm nền: {error}"
+
+#: src/studio/layout.rs
+msgid "Use “{shape}” as Shape Around"
+msgstr "Dùng “{shape}” làm hình bao quanh"
+
+#: src/studio/layout.rs
+msgid "It goes around the objects inside it now."
+msgstr "Giờ nó bao quanh các đối tượng bên trong."
+
+#: src/studio/layout.rs
+msgid "Couldn't use it as a shape around: {error}"
+msgstr "Không dùng được làm hình bao quanh: {error}"
 
 #: src/studio/layout.rs
 msgid "Unlinked: it no longer follows its objects."

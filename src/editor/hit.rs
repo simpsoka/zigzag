@@ -42,7 +42,9 @@ pub(super) fn hit_test_on(
         .iter()
         .enumerate()
         .rev()
-        .filter(|(i, _)| keep(*i))
+        // (A Background fills the hoop round everything: it's picked in
+        // Layers, not on the canvas.)
+        .filter(|(i, s)| keep(*i) && !s.background)
         .find_map(|(i, s)| {
             // (A stroke's box is all its lines': a satin drawn as rails and
             // rungs is hit between them, where no one line's box is.)

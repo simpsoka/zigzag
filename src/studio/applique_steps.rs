@@ -378,6 +378,20 @@ mod tests {
         assert_eq!(set(json!({ "object": 0, "applique_cover": null })), (None, Some(2.0)));
     }
 
+    /// A blanket stitch is E or V, and says which.
+    #[test]
+    fn an_agent_makes_a_blanket_a_v_stitch() {
+        let mut h = studio();
+        let mut set = |args: serde_json::Value| {
+            let r = h.state_mut().run_tool("set_object", &args);
+            (r.is_error, h.state().ed.doc.shapes[0].params.blanket_stitch)
+        };
+        let v = Some(zigzag::params::BlanketStitch::V);
+        assert_eq!(set(json!({ "object": 0, "kind": "blanket", "blanket_stitch": "v" })), (false, v));
+        assert_eq!(set(json!({ "object": 0, "blanket_stitch": "w" })), (true, v));
+        assert_eq!(set(json!({ "object": 0, "blanket_stitch": null })), (false, None));
+    }
+
     /// A design that isn't an appliqué, and a piece put around it.
     fn around() -> Harness<'static, Studio> {
         let mut h = studio();
@@ -436,6 +450,16 @@ mod tests {
         assert_eq!(h.state().ed.doc.arounds(&[shape])[0].gap, Some(10.0));
         assert_eq!(h.state().ed.undo.len(), undo + 1);
         assert!(h.query_all_by_label("Gap").count() > 0);
+        // Sewn as an appliqué, it's a shape around still: its rows stay.
+        let shape = named(&h, "around moon");
+        h.state_mut().ed.doc.shapes[shape].params.kind = Some(zigzag::params::Kind::Applique);
+        h.run_steps(3);
+        for row in ["Shape Around", "Distance", "Inside", "Gap"] {
+            assert!(h.query_all_by_label(row).count() > 0, "{row}, sewn as an appliqué");
+        }
+        assert!(h.query_by_label("Appliqué Around").is_none());
+        h.state_mut().ed.doc.shapes[shape].params.kind = Some(zigzag::params::Kind::Fill);
+        h.run_steps(3);
         // Its slider, dragged: all the way left is no gap; a little way
         // in, a little.
         let slider = |h: &Harness<'_, Studio>| {
@@ -493,6 +517,29 @@ mod tests {
         assert_eq!(distance(&h), Some(3.0));
         assert!(h.query_all_by_label("Distance").count() > 0, "in the Stitch panel");
         assert_eq!(h.query_all_by_label("Inside").count(), 0, "an appliqué's always filled");
+        assert!(h.query_by_label("Appliqué Around").is_some());
+        // Sewn as another stitch, it's an ordinary shape around.
+        h.state_mut().ed.doc.shapes[piece].params.kind = Some(zigzag::params::Kind::Fill);
+        h.run_steps(3);
+        assert!(h.query_by_label("Shape Around").is_some() && h.query_all_by_label("Inside").count() > 0);
+        h.state_mut().ed.doc.shapes[piece].params.kind = Some(zigzag::params::Kind::Applique);
+        h.run_steps(3);
+        assert!(h.query_by_label("Appliqué Around").is_some());
+        // Cut out as a fill, then an appliqué again: a shape's rows, so it
+        // can be filled again.
+        let piece = named(&h, "moon patch");
+        h.state_mut().ed.doc.set_around_gap(&[piece], Some(10.0)).unwrap();
+        planned(&mut h);
+        let piece = named(&h, "moon patch");
+        assert_eq!(h.state().ed.doc.shapes[piece].params.kind, Some(zigzag::params::Kind::Applique));
+        assert!(h.query_by_label("Shape Around").is_some() && h.query_all_by_label("Inside").count() > 0, "cut out");
+        h.get_by_label("Filled").click();
+        h.run_steps(2);
+        planned(&mut h);
+        assert_eq!(h.state().ed.doc.arounds(&[named(&h, "moon patch")])[0].gap, None);
+        assert!(h.query_by_label("Appliqué Around").is_some(), "filled again");
+        h.key_press_modifiers(eframe::egui::Modifiers::COMMAND, eframe::egui::Key::Z);
+        h.run_steps(3);
         h.key_press_modifiers(eframe::egui::Modifiers::COMMAND, eframe::egui::Key::Z);
         h.run_steps(3);
         assert_eq!(h.state().ed.doc.shapes.len(), 2);
@@ -673,4 +720,362 @@ mod tests {
             planned(&mut h);
         }
     }
+
+    /// Object › Use as Shape Around: a drawn block round a dot goes around
+    /// it, named in the menu and the panel; one undo step; copied with the
+    /// dot, the copy follows the copy.
+    #[test]
+    fn a_drawn_shape_used_as_a_shape_around_names_what_it_goes_around() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .with_step_dt(1.0 / 60.0)
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="80mm" viewBox="0 0 80 80">
+            <rect id="block" x="5" y="5" width="60" height="60" fill="#336699"/>
+            <rect id="dot" x="30" y="30" width="10" height="10" fill="#993333"/></svg>"##;
+        assert!(!h.state_mut().run_tool("add_svg", &json!({ "svg": svg, "replace": true })).is_error);
+        h.state_mut().request_fit();
+        planned(&mut h);
+        let (block, dot) = (named(&h, "block"), named(&h, "dot"));
+        h.state_mut().set_selection(&[dot]);
+        assert!(!h.state().action_enabled(Action::UseAsShapeAround), "one object: nothing to go around");
+        h.state_mut().set_selection(&[block, dot]);
+        assert!(h.state().action_enabled(Action::UseAsShapeAround));
+        assert_eq!(h.state().menu_label(Action::UseAsShapeAround).as_deref(), Some("Use “block” as Shape Around"));
+        let (count, undo) = (h.state().ed.doc.shapes.len(), h.state().ed.undo.len());
+        h.state_mut().run_action(Action::UseAsShapeAround);
+        planned(&mut h);
+        assert_eq!(h.state().ed.doc.shapes.len(), count, "no new object: {}", h.state().ws.status);
+        assert_eq!(h.state().ed.undo.len(), undo + 1, "{}", h.state().ws.status);
+        let block = named(&h, "block");
+        assert_eq!(h.state().sel_indices(), [block]);
+        assert!(h.state().ed.doc.drawn_around(block));
+        assert_eq!(h.state().ed.doc.arounds(&[block])[0].gap, Some(10.0));
+        // The panel says what it goes around, and has no distance.
+        h.run_steps(3);
+        assert!(h.query_by_label("Shape Around: dot").is_some());
+        assert_eq!(h.query_all_by_label("Distance").count(), 0);
+        assert!(h.query_all_by_label("Gap").count() > 0);
+        // (Always cut out: filled, it would go around nothing.)
+        assert!(h.query_by_label("Inside").is_none() && h.query_by_label("Filled").is_none());
+        // Its rows are at the top, above a Pattern Fill's pattern too, with
+        // a pattern chosen or not.
+        let top = |h: &Harness<'_, Studio>, l: &str| {
+            h.query_all_by_label(l).map(|n| n.rect().top()).fold(f32::INFINITY, f32::min)
+        };
+        h.state_mut().ed.doc.shapes[block].params.kind = Some(zigzag::params::Kind::Motif);
+        h.run_steps(3);
+        assert!(top(&h, "Shape Around: dot") < top(&h, "Pattern"), "above Pattern");
+        assert_eq!(h.query_all_by_label("Shape Around: dot").count(), 1, "once");
+        h.state_mut().ed.doc.shapes[block].params.motif = Some(vec![vec![(0.0, 0.0), (5.0, 0.0), (5.0, 5.0)]]);
+        h.run_steps(3);
+        assert!(top(&h, "Shape Around: dot") < top(&h, "Pattern") && top(&h, "Pattern") < top(&h, "Mode"));
+        assert!(h.query_all_by_label("Gap").count() > 0);
+        // Sewn as an appliqué, the same: a shape around, not an appliqué's.
+        h.state_mut().ed.doc.shapes[block].params.motif = None;
+        h.state_mut().ed.doc.shapes[block].params.kind = Some(zigzag::params::Kind::Applique);
+        h.run_steps(3);
+        assert!(h.query_by_label("Shape Around: dot").is_some());
+        assert!(h.query_by_label("Appliqué Around").is_none());
+        assert!(h.query_all_by_label("Gap").count() > 0);
+        assert_eq!(h.query_all_by_label("Distance").count(), 0);
+        h.state_mut().ed.doc.shapes[block].params.kind = None;
+        h.run_steps(3);
+        assert_eq!(h.state().linked_names(&[block]), ["dot"]);
+        // An agent sees it as one: a gap, no distance.
+        let r = h.state_mut().run_tool("set_object", &json!({ "object": "block", "around_distance_mm": 5 }));
+        assert!(r.is_error, "a drawn one has no distance");
+        // The dot moved: its hole comes with it.
+        let holes = |h: &Harness<'_, Studio>| {
+            let s = &h.state().ed.doc.shapes[named(h, "block")];
+            let zigzag::svg::Geometry::Fill { rings, .. } = &s.geometry else { panic!("a filled shape") };
+            rings.len()
+        };
+        assert_eq!(holes(&h), 2, "the block and the hole round the dot");
+        let dot = named(&h, "dot");
+        h.state_mut().set_selection(&[dot]);
+        h.state_mut().ed.doc.transform(&[dot], [1.0, 0.0, 0.0, 1.0, 50.0, 0.0]).unwrap();
+        planned(&mut h);
+        assert!(h.state().ed.doc.drawn_around(named(&h, "block")));
+        // Copied with the dot, the copy follows the copy.
+        let both = [named(&h, "block"), named(&h, "dot")];
+        h.state_mut().set_selection(&both);
+        h.state_mut().run_action(Action::Copy);
+        h.state_mut().run_action(Action::PasteInPlace);
+        planned(&mut h);
+        assert_eq!(h.state().ed.doc.shapes.len(), count * 2);
+        let pasted = h.state().sel_indices();
+        let linked: Vec<usize> = pasted.iter().copied().filter(|&i| h.state().ed.doc.drawn_around(i)).collect();
+        assert_eq!(linked.len(), 1, "{pasted:?}");
+        let to = &h.state().ed.doc.linked_to(&linked)[0].1;
+        assert!(!to.is_empty() && to.iter().all(|j| pasted.contains(j)), "{to:?} {pasted:?}");
+        // Undone (the paste, then this), it's the block it was.
+        for _ in 0..2 {
+            h.state_mut().run_action(Action::Undo);
+            planned(&mut h);
+        }
+        assert!(!h.state().ed.doc.drawn_around(named(&h, "block")));
+        assert_eq!(holes(&h), 1);
+    }
+
+    /// Object › Add Background: one shape filling the hoop round the
+    /// design, sewn first, its Edge margin and Gap first in the Stitch
+    /// panel; picked in Layers, not on the canvas, and left out of Select
+    /// All, Fit to Hoop and the design's size.
+    #[test]
+    fn add_background_fills_the_hoop_and_is_picked_in_layers() {
+        let mut h = studio();
+        let size = h.state().shown_bounds();
+        assert!(h.state().action_enabled(Action::AddBackground));
+        let undo = h.state().ed.undo.len();
+        h.state_mut().run_action(Action::AddBackground);
+        planned(&mut h);
+        assert_eq!(h.state().ed.undo.len(), undo + 1, "{}", h.state().ws.status);
+        let bg = h.state().ed.doc.background().expect("a Background");
+        assert_eq!(bg, 0, "sewn first");
+        assert_eq!(h.state().sel_indices(), [bg]);
+        assert!(!h.state().action_enabled(Action::AddBackground), "one a design");
+        h.run_steps(3);
+        for row in ["Background", "Edge margin", "Gap"] {
+            assert!(h.query_all_by_label(row).count() > 0, "{row} in the Stitch panel");
+        }
+        for row in ["Distance", "Inside", "Shape Around"] {
+            assert_eq!(h.query_all_by_label(row).count(), 0, "no {row}");
+        }
+        // Not on the canvas: a click where only it is picks nothing.
+        let doc = &h.state().ed.doc;
+        let hoop = doc.settings.hoop();
+        let corner = zigzag::geom::P::new(-(hoop.w / 2.0 - 8.0) * 10.0, -(hoop.h / 2.0 - 8.0) * 10.0);
+        assert!(zigzag::editor::hit::hit_test(&doc.shapes, corner, 2.0).is_none());
+        h.state_mut().run_action(Action::SelectAll);
+        assert!(!h.state().sel_indices().contains(&named(&h, "Background")));
+        // The design's size is the design's.
+        let now = h.state().shown_bounds();
+        assert!((now.width() - size.width()).abs() < 5.0, "{now:?} {size:?}");
+        // Its Edge margin slider, by the pointer: it follows it, and is
+        // written once it's let go, as one step.
+        let undo = h.state().ed.undo.len();
+        let bg = named(&h, "Background");
+        h.state_mut().set_selection(&[bg]);
+        h.run_steps(3);
+        let across = |h: &Harness<'_, Studio>| {
+            let s = h.state();
+            zigzag::svg::shapes_bounds(std::slice::from_ref(&s.ed.doc.shapes[named(h, "Background")])).width()
+        };
+        let r = h
+            .get_all_by_label("Edge margin")
+            .find(|n| n.accesskit_node().role() == eframe::egui::accesskit::Role::Slider)
+            .expect("an Edge margin slider")
+            .rect();
+        let (from, was) = (r.left_center() + Vec2::new(r.width() * 0.25, 0.0), across(&h));
+        h.hover_at(from);
+        h.run_steps(2);
+        h.drag_at(from);
+        h.run_steps(2);
+        for k in 1..=4 {
+            h.hover_at(from + Vec2::new(r.width() * 0.1 * k as f32, 0.0));
+            h.run_steps(2);
+        }
+        let held = h.state().ws.around_background().unwrap();
+        assert!(held > 80.0, "it follows the pointer: {held}");
+        assert!((was - across(&h) - 2.0 * (held - 50.0)).abs() < 1.0, "and so does the edge");
+        assert_eq!(h.state().ed.undo.len(), undo, "not written yet");
+        h.drop_at(from + Vec2::new(r.width() * 0.4, 0.0));
+        planned(&mut h);
+        assert_eq!(h.state().ed.undo.len(), undo + 1);
+        let bg = named(&h, "Background");
+        let margin = h.state().ed.doc.arounds(&[bg])[0].background;
+        assert!(margin.is_some_and(|m| (m - held).abs() < 1e-6), "{margin:?} {held}");
+        // Nothing on the canvas moves or shapes it: no box with handles, no
+        // corners to round, no points; a drag from where its corner's was
+        // does nothing, nor do an arrow key's nudge, the menus and agents.
+        h.state_mut().set_selection(&[bg]);
+        h.run_steps(3);
+        let undo = h.state().ed.undo.len();
+        let link = |h: &Harness<'_, Studio>| {
+            let s = h.state();
+            (s.ed.doc.background(), s.ed.doc.arounds(&s.ed.doc.background().into_iter().collect::<Vec<_>>())[0].background)
+        };
+        let was = (link(&h), across(&h));
+        let canvas = h.state().ws.canvas_rect;
+        // (All of the hoop in view, clear of the panels and the bar.)
+        let b = zigzag::svg::shapes_bounds(std::slice::from_ref(&h.state().ed.doc.shapes[bg]));
+        h.state_mut().ws.view.fit(canvas.shrink(120.0), b.center(), b.width() / 10.0, b.height() / 10.0);
+        h.run_steps(3);
+        assert!(canvas.contains(h.state().ws.view.to_screen(canvas, b.min)), "in view");
+        assert!(h.state().selection_screen_rect(canvas).is_none(), "no box");
+        assert!(h.state().corner_widgets().is_empty(), "no corners");
+        for a in [Action::RoundCorners, Action::SimplifyPath, Action::FlipH, Action::RotateLeft, Action::RotateDialog] {
+            assert!(!h.state().action_enabled(a), "{a:?}");
+        }
+        assert!(h.state().action_enabled(Action::UnlinkShape));
+        for tool in [crate::app::Tool::Select, crate::app::Tool::Direct] {
+            h.state_mut().set_tool(tool);
+            h.state_mut().set_selection(&[bg]);
+            h.run_steps(3);
+            assert!(h.state_mut().editable_path().is_none(), "{tool:?}: no points");
+            let b = zigzag::svg::shapes_bounds(std::slice::from_ref(&h.state().ed.doc.shapes[bg]));
+            for inset in [0.0, 20.0] {
+                h.state_mut().set_selection(&[bg]);
+                h.run_steps(2);
+                let at = h.state().ws.view.to_screen(canvas, b.min + zigzag::geom::P::new(inset, inset));
+                h.hover_at(at);
+                h.run_steps(2);
+                h.drag_at(at);
+                h.run_steps(2);
+                h.hover_at(at + Vec2::new(30.0, 25.0));
+                h.run_steps(2);
+                h.drop_at(at + Vec2::new(30.0, 25.0));
+                planned(&mut h);
+                assert_eq!((link(&h), across(&h)), was, "{tool:?} {inset}");
+            }
+        }
+        // What changes how it's sewn is there, with either tool, and leaves
+        // its outline alone: a circle contour's center (shown before it's
+        // set, too), the start, and a fill's direction line.
+        {
+            use crate::view_tools::Marker;
+            use zigzag::params::Kind;
+            use zigzag::stitch::contour::Follow;
+            let kept = h.state().ed.doc.clone();
+            let drag = |h: &mut Harness<'_, Studio>, a: eframe::egui::Pos2, by: Vec2| {
+                h.hover_at(a);
+                h.run_steps(2);
+                h.drag_at(a);
+                h.run_steps(2);
+                for k in 1..=3 {
+                    h.hover_at(a + by * (k as f32 / 3.0));
+                    h.run_steps(2);
+                }
+                h.drop_at(a + by);
+                planned(h);
+            };
+            for tool in [crate::app::Tool::Select, crate::app::Tool::Direct] {
+                h.state_mut().set_tool(tool);
+                for spiral in [false, true] {
+                    h.state_mut().set_selection(&[bg]);
+                    let p = &mut h.state_mut().ed.doc.shapes[bg].params;
+                    (p.kind, p.follow, p.spiral, p.spacing) = (Some(Kind::Contour), Some(Follow::Circle), Some(spiral), Some(4.0));
+                    (p.middle, p.start) = (None, None);
+                    planned(&mut h);
+                    let marker = |h: &Harness<'_, Studio>, m: Marker| {
+                        let s = h.state();
+                        s.ws.marker_positions(&s.ed, canvas).into_iter().find(|(k, _)| *k == m).map(|(_, at)| at)
+                    };
+                    let from = marker(&h, Marker::Middle).expect("its center");
+                    drag(&mut h, from, Vec2::new(24.0, -18.0));
+                    let now = marker(&h, Marker::Middle).expect("its center");
+                    assert!(h.state().ed.doc.shapes[bg].params.middle.is_some(), "{tool:?} {spiral}: set");
+                    assert!(now.distance(from + Vec2::new(24.0, -18.0)) < 2.0, "{tool:?} {spiral}: {from:?} {now:?}");
+                    // (Where the hoop's edge is in view, clear of the panels and the bar.)
+                    for m in [Marker::Start, Marker::End] {
+                        let set = |h: &mut Harness<'_, Studio>, t: Option<f64>| {
+                            let p = &mut h.state_mut().ed.doc.shapes[bg].params;
+                            (p.start, p.end) = if m == Marker::Start { (t, None) } else { (None, t) };
+                        };
+                        let from = (0..40)
+                            .find_map(|k| {
+                                set(&mut h, Some(k as f64 / 40.0));
+                                let at = marker(&h, m)?;
+                                let clear = h.ctx.layer_id_at(at) == Some(eframe::egui::LayerId::background());
+                                (clear && canvas.shrink(60.0).contains(at)).then_some(at)
+                            })
+                            .expect("in view");
+                        planned(&mut h);
+                        drag(&mut h, from, Vec2::new(30.0, 30.0));
+                        let now = marker(&h, m).expect("still there");
+                        assert!(now.distance(from) > 20.0, "{tool:?} {spiral}: {from:?} {now:?}");
+                        set(&mut h, None);
+                    }
+                    assert_eq!((link(&h), across(&h)), was, "{tool:?} {spiral}");
+                }
+            }
+            h.state_mut().set_selection(&[bg]);
+            let p = &mut h.state_mut().ed.doc.shapes[bg].params;
+            (p.kind, p.angle, p.start) = (Some(Kind::Fill), Some(0.0), None);
+            planned(&mut h);
+            let path = h.state_mut().editable_path().expect("its direction line");
+            assert!(h.state().ws.path_edit.line_only && h.state().corner_widgets().is_empty(), "and no outline");
+            let end = path[0].anchors.last().unwrap().p;
+            let at = h.state().ws.view.to_screen(canvas, end);
+            drag(&mut h, at, Vec2::new(-10.0, 60.0));
+            assert_ne!(h.state().ed.doc.shapes[bg].params.fill_angle(), 0.0, "turned");
+            assert_eq!((link(&h), across(&h)), was);
+            // Satin can be given directions.
+            h.state_mut().ed.doc.shapes[bg].params.kind = Some(Kind::Satin);
+            let guides = h.state().ed.doc.satin_guide_outline(bg).unwrap();
+            h.state_mut().ed.doc.set_satin_guides(bg, guides).unwrap();
+            assert_eq!((link(&h), across(&h)), was);
+            h.state_mut().ed.doc = kept;
+            h.state_mut().ed.undo.truncate(undo);
+            planned(&mut h);
+        }
+        h.state_mut().set_tool(crate::app::Tool::Select);
+        h.state_mut().set_selection(&[bg]);
+        assert!(!h.state_mut().transform_selected([1.0, 0.0, 0.0, 1.0, 10.0, 0.0], "Nudged"));
+        for (tool, args) in [
+            ("transform_objects", json!({ "objects": ["Background"], "move_by_mm": [5, 0] })),
+            ("round_corners", json!({ "objects": ["Background"], "radius_mm": 5 })),
+        ] {
+            assert!(h.state_mut().run_tool(tool, &args).is_error, "{tool}");
+        }
+        planned(&mut h);
+        assert_eq!((link(&h), across(&h)), was);
+        assert_eq!(h.state().ed.undo.len(), undo, "nothing changed");
+        // An outline can still be added to it, which leaves it linked.
+        assert!(!h.state_mut().run_tool("add_outline", &json!({ "objects": ["Background"] })).is_error);
+        planned(&mut h);
+        assert_eq!((link(&h), across(&h)), was);
+        h.state_mut().run_action(Action::Undo);
+        planned(&mut h);
+        let bg = named(&h, "Background");
+        // Selected with the design, that moves and the Background stays.
+        let leaf = named(&h, "leaf");
+        let at = |h: &Harness<'_, Studio>| {
+            let s = h.state();
+            zigzag::svg::shapes_bounds(std::slice::from_ref(&s.ed.doc.shapes[named(h, "leaf")])).center()
+        };
+        let from = at(&h);
+        h.state_mut().set_selection(&[bg, leaf]);
+        assert!(h.state_mut().transform_selected([1.0, 0.0, 0.0, 1.0, 10.0, 0.0], "Nudged"));
+        planned(&mut h);
+        assert!((at(&h).x - from.x - 10.0).abs() < 0.1);
+        assert_eq!((link(&h), across(&h)), was);
+        // Fit to Hoop sizes the design, not the Background.
+        h.state_mut().set_selection(&[]);
+        h.state_mut().fit_to_hoop(false);
+        planned(&mut h);
+        let bg = named(&h, "Background");
+        assert_eq!(h.state().ed.doc.arounds(&[bg])[0].background, margin);
+        assert!(!h.state().sel_indices().contains(&bg));
+        // An agent: one a design; its margin and gap set, and read back.
+        let mut run = |tool: &str, args: serde_json::Value| h.state_mut().run_tool(tool, &args);
+        assert!(run("add_background", json!({})).is_error, "one a design");
+        assert!(!run("set_object", json!({ "object": "Background", "background_margin_mm": 8, "around_gap_mm": 2 })).is_error);
+        assert!(run("set_object", json!({ "object": "Background", "around_distance_mm": 8 })).is_error, "no distance");
+        assert!(run("set_object", json!({ "object": "leaf", "background_margin_mm": 8 })).is_error, "not a Background");
+        let r = run("get_design", json!({}));
+        let text = format!("{:?}", r);
+        assert!(text.contains("background_margin_mm"), "{text}");
+        let bg = named(&h, "Background");
+        let a = h.state().ed.doc.arounds(&[bg])[0].clone();
+        assert_eq!((a.background, a.gap), (Some(80.0), Some(20.0)));
+        assert!(!h.state_mut().run_tool("delete_object", &json!({ "object": "Background" })).is_error);
+        assert!(!h.state_mut().run_tool("add_background", &json!({ "edge_margin_mm": 2, "gap_mm": 1 })).is_error);
+        let bg = named(&h, "Background");
+        let a = h.state().ed.doc.arounds(&[bg])[0].clone();
+        assert_eq!((a.background, a.gap), (Some(20.0), Some(10.0)));
+        // An agent changes the hoop: drawn again in the new one at once.
+        let width = |h: &Harness<'_, Studio>| {
+            let s = h.state();
+            let b = zigzag::svg::shapes_bounds(std::slice::from_ref(&s.ed.doc.shapes[named(h, "Background")]));
+            b.width()
+        };
+        let before = width(&h);
+        assert!(!h.state_mut().run_tool("set_document", &json!({ "hoop": "180x130" })).is_error);
+        let after = width(&h);
+        assert!((after - (1800.0 - 40.0)).abs() < 1.0, "{before} -> {after}");
+    }
+
 }

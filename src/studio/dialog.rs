@@ -24,6 +24,41 @@ const BUTTON_GAP: f32 = space::S;
 pub const MAX_W: f32 = 420.0;
 pub const MIN_W: f32 = 320.0;
 
+/// Screen rectangles of all modal dialogs shown during the current pass.
+#[derive(Clone, Default)]
+struct OpenDialogs {
+    pass: u64,
+    rects: Vec<egui::Rect>,
+}
+
+fn open_dialogs_id() -> egui::Id {
+    egui::Id::unique("zigzag-open-dialogs")
+}
+
+/// Rectangles of modal dialog frames drawn so far this pass (excluding their
+/// full-window backdrops).
+pub(crate) fn open_rects(ctx: &egui::Context) -> Vec<egui::Rect> {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data(|d| {
+        d.get_temp::<OpenDialogs>(open_dialogs_id())
+            .filter(|o| o.pass == pass)
+            .map(|o| o.rects)
+            .unwrap_or_default()
+    })
+}
+
+fn record_open_rect(ctx: &egui::Context, rect: egui::Rect) {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data_mut(|d| {
+        let entry = d.get_temp_mut_or_default::<OpenDialogs>(open_dialogs_id());
+        if entry.pass != pass {
+            entry.pass = pass;
+            entry.rects.clear();
+        }
+        entry.rects.push(rect);
+    });
+}
+
 /// Where a dialog opens.
 #[derive(Clone, Copy)]
 pub enum Place {
@@ -114,6 +149,7 @@ pub fn show_with<R>(
         modal = modal.backdrop_color(Color32::TRANSPARENT);
     }
     let mut dragged = None;
+    let mut dialog_rect = None;
     let shown = modal.show(ctx, |ui| {
         // The whole dialog, margin and all, takes the drag; the controls
         // drawn on it take theirs first.
@@ -123,11 +159,15 @@ pub fn show_with<R>(
                 .show(ui, add)
                 .inner
         });
+        dialog_rect = Some(all.response.rect);
         if all.response.dragged_by(egui::PointerButton::Primary) {
             dragged = Some(all.response.drag_delta());
         }
         all.inner
     });
+    if let Some(rect) = dialog_rect {
+        record_open_rect(ctx, rect);
+    }
     if let Some(by) = dragged {
         // No further than the window's edges (where it's drawn is kept
         // inside them anyway; this keeps what's remembered the same, so a

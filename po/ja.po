@@ -411,6 +411,14 @@ msgstr "パターンを作成…"
 msgid "Add Shape Around"
 msgstr "周囲に図形を追加"
 
+#: src/studio/commands.rs
+msgid "Use as Shape Around"
+msgstr "周囲の図形として使う"
+
+#: src/studio/commands.rs
+msgid "Add Background"
+msgstr "背景を追加"
+
 #: src/studio/commands.rs src/studio/dock.rs
 msgid "Unlink Shape"
 msgstr "図形のリンクを解除"
@@ -3463,7 +3471,7 @@ msgstr "すでにコーナーです：ドラッグしてハンドルを引き出
 msgid "Took the handle in."
 msgstr "ハンドルを格納しました。"
 
-#: src/editor/tools/path_edit.rs
+#: src/editor/tools/path_edit.rs src/studio/app.rs
 msgid "This object has no points to edit."
 msgstr "このオブジェクトには編集できるポイントがありません。"
 
@@ -5200,6 +5208,22 @@ msgstr "制限を {file} に書き出しました。"
 msgid "Couldn't write {file}: {error}."
 msgstr "{file} を書き込めませんでした：{error}。"
 
+#: src/studio/chrome.rs
+msgid "Minimize Window"
+msgstr "ウィンドウを最小化"
+
+#: src/studio/chrome.rs
+msgid "Restore Window"
+msgstr "ウィンドウを元のサイズに戻す"
+
+#: src/studio/chrome.rs
+msgid "Maximize Window"
+msgstr "ウィンドウを最大化"
+
+#: src/studio/chrome.rs
+msgid "Close Window"
+msgstr "ウィンドウを閉じる"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "仮想分割"
@@ -5923,12 +5947,28 @@ msgid "How far it reaches past the objects it's around"
 msgstr "囲んでいるオブジェクトからはみ出す距離"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "背景"
+
+#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "周囲のアップリケ"
 
 #: src/studio/dock.rs
+msgid "Shape Around: {objects}"
+msgstr "周囲の図形：{objects}"
+
+#: src/studio/dock.rs
 msgid "Shape Around"
 msgstr "周囲の図形"
+
+#: src/studio/dock.rs
+msgid "Edge margin"
+msgstr "縁からの余白"
+
+#: src/studio/dock.rs
+msgid "How far in from the hoop's edge it stops"
+msgstr "枠の縁からどれだけ内側で止まるか"
 
 #: src/studio/dock.rs
 msgid "Distance"
@@ -6355,6 +6395,10 @@ msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "リンクされていますが、囲んでいたオブジェクトがありません: そのまま残ります。"
 
 #: src/studio/dock.rs
+msgid "Goes around {objects}"
+msgstr "{objects} を囲む"
+
+#: src/studio/dock.rs
 msgid "Follows {objects}"
 msgstr "{objects} に追従"
 
@@ -6674,16 +6718,32 @@ msgid "Shape"
 msgstr "形状"
 
 #: src/studio/dock.rs
+msgid "Echo"
+msgstr "エコー"
+
+#: src/studio/dock.rs
 msgid "Circle"
 msgstr "円"
+
+#: src/studio/dock.rs
+msgid "Rays"
+msgstr "放射"
 
 #: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "列が図形の輪郭に沿います"
 
 #: src/studio/dock.rs
+msgid "The rows go round the holes in the shape"
+msgstr "列が図形の穴の周りに沿います"
+
+#: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "列が円を描き、輪郭で切れます"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "列が太陽の光のように中央から外へ広がります"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6714,6 +6774,10 @@ msgid "The rows are the same distance apart everywhere"
 msgstr "列の間隔がどこでも同じです"
 
 #: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "各列は穴を大きくしたコピーです。穴が複数ある場合や、はっきりした中心のない穴では、列は等間隔になります。"
+
+#: src/studio/dock.rs
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "各列が輪郭を小さくした形になり、図形の細い所では間隔が狭くなります。H のようにはっきりした中心がない図形は均等な列になります。"
 
@@ -6722,8 +6786,20 @@ msgid "Start"
 msgstr "スタート"
 
 #: src/studio/dock.rs
+msgid "Holes"
+msgstr "穴"
+
+#: src/studio/dock.rs
 msgid "Edge"
 msgstr "外周"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "穴の周りから始まり、外側へ巻いていきます"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "輪郭から始まり、穴に向かって内側へ巻いていきます"
 
 #: src/studio/dock.rs
 msgid "Starts in the middle and winds outward"
@@ -6771,6 +6847,14 @@ msgid "Sharp"
 msgstr "鋭く"
 
 #: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "列は穴の角を曲線で回ります"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "列は穴の角をとがったまま保ちます"
+
+#: src/studio/dock.rs
 msgid "The rows go round inner corners in a curve, like at the top of a heart"
 msgstr "ハートの上部のような内側の角を、列が曲線で回ります"
 
@@ -6795,12 +6879,36 @@ msgid "Click on the outline where the rings should be joined (drag the marker to
 msgstr "リングをつなぐ位置を輪郭上でクリックします（マーカーをドラッグして移動）"
 
 #: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "放射は図形の中央から始まります"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "図形内のマーカーを放射の始点にしたい位置へドラッグします"
+
+#: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"
 msgstr "円は図形の中央を中心に回ります"
 
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "図形内のマーカーを円の中心にしたい位置へドラッグします"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Eステッチ"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Vステッチ"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "線に直角な、まっすぐな突起"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "一定の間隔でV字、線の側が開く"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6813,6 +6921,66 @@ msgstr "突起"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "突起の長さ"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "突起の側"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "標準"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "反転"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "線の通常の側に突起"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "線の反対側に突起"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "外側"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "突起が図形の内側を向く"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "突起が図形の外側を向く"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "線の回数"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "次の針目に進む前に各針目を縫う回数（V字も含む）"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "次の針目に進む前に線に沿った各針目を縫う回数"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "突起の回数"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "各突起を往復で縫う回数"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "線に沿ったステッチの長さと、線の位置でのV字の幅"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "突起の間の、線に沿ったステッチの長さ"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6901,14 +7069,6 @@ msgstr "カウチング押さえ「Y」に毛糸を通し、毎分350針で刺�
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "カバーステッチ"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "Eステッチ"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "Vステッチ"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7554,10 +7714,6 @@ msgid "Start and end follow the fill direction"
 msgstr "始点と終点は面縫いの方向に従います"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "外側"
-
-#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "「サイズ」または「繰り返し間隔」を縦横ともに{size}以上にしてください。"
 
@@ -8153,6 +8309,26 @@ msgstr "選択した各オブジェクトの周りに新しいシェイプを作
 #: src/studio/layout.rs
 msgid "Shape added around the selection."
 msgstr "選択範囲の周囲に図形を追加しました。"
+
+#: src/studio/layout.rs
+msgid "Background added: select it in Layers."
+msgstr "背景を追加しました。レイヤーで選択できます。"
+
+#: src/studio/layout.rs
+msgid "Couldn't add the background: {error}"
+msgstr "背景を追加できませんでした: {error}"
+
+#: src/studio/layout.rs
+msgid "Use “{shape}” as Shape Around"
+msgstr "「{shape}」を周囲の図形として使う"
+
+#: src/studio/layout.rs
+msgid "It goes around the objects inside it now."
+msgstr "内側のオブジェクトを囲むようになりました。"
+
+#: src/studio/layout.rs
+msgid "Couldn't use it as a shape around: {error}"
+msgstr "周囲の図形として使えませんでした：{error}"
 
 #: src/studio/layout.rs
 msgid "Unlinked: it no longer follows its objects."

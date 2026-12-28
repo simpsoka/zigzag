@@ -6,6 +6,7 @@ pub mod fill;
 pub mod motif;
 pub(crate) mod near;
 pub mod patterns;
+pub mod rays;
 pub mod satin;
 mod skeleton;
 pub mod stroke;

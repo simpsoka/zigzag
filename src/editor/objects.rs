@@ -164,6 +164,21 @@ impl Editor {
             .is_some_and(|s| !s.params.locked() && !s.params.hidden())
     }
 
+    /// The selected objects that are moved, scaled and turned by hand: not
+    /// a Background, which is where the hoop is.
+    pub fn sel_movable(&self) -> Vec<usize> {
+        let mut sel = self.sel_indices();
+        sel.retain(|&i| !self.doc.shapes[i].background);
+        sel
+    }
+
+    /// Whether a Background is all that's selected.
+    pub fn background_alone(&self) -> bool {
+        self.images.is_empty()
+            && self.sel_index().is_some_and(|i| self.doc.shapes[i].background)
+            && self.sel_movable().is_empty()
+    }
+
     /// The shape that object `i` is the outline of, or `i` itself: for
     /// anything else, and for an outline whose shape can't be picked
     /// (locked or hidden), which is then all there is to pick.
@@ -709,6 +724,9 @@ mod tests {
             origin: P::default(),
             joined: Vec::new(),
             photo: None,
+            linked: false,
+            background: false,
+            echo_holes: None,
             satin_guides: None,
             layered: Vec::new(),
             stitches: None,
@@ -784,6 +802,13 @@ impl Editor {
                     p.edge_b = from.edge_b;
                     p.satin_brush = from.satin_brush;
                     p.satin_brush_turn = from.satin_brush_turn;
+                }
+                if p.kind == Some(Kind::Blanket) && from.kind == Some(Kind::Blanket) {
+                    p.blanket_stitch = from.blanket_stitch;
+                    p.prong_side = from.prong_side;
+                    p.prong_strokes = from.prong_strokes;
+                    p.blanket_passes = from.blanket_passes;
+                    p.blanket_pitch = from.blanket_pitch;
                 }
                 p.pull = from.pull;
                 p.underlay_inset = from.underlay_inset;

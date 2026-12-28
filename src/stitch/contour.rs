@@ -16,6 +16,12 @@ pub enum Follow {
     Shape,
     /// Circles, cut off where they meet the outline.
     Circle,
+    /// Nothing: they run out from the middle (see [`super::rays`]).
+    Rays,
+    /// Round the shape's holes (such as a Shape Around's, cut out round the
+    /// objects it follows), growing outward and cut off where they meet the
+    /// outline: echo quilting.
+    Echo,
 }
 
 impl Follow {
@@ -23,12 +29,16 @@ impl Follow {
         match self {
             Follow::Shape => "shape",
             Follow::Circle => "circle",
+            Follow::Rays => "rays",
+            Follow::Echo => "echo",
         }
     }
     pub fn parse(s: &str) -> Option<Follow> {
         match s {
             "shape" => Some(Follow::Shape),
             "circle" => Some(Follow::Circle),
+            "rays" => Some(Follow::Rays),
+            "echo" => Some(Follow::Echo),
             _ => None,
         }
     }
@@ -667,6 +677,185 @@ pub fn circles(rings: &[Polyline], rule: FillRule, center: P, spacing: f64, reac
     out
 }
 
+/// Rows round a shape's holes, `spacing` apart and growing outward, as
+/// far as they reach into it: the lines of each that are inside it, the
+/// nearest the holes first, and whether that's a whole ring (its first
+/// point then isn't repeated). None for a shape without a hole.
+pub fn echoes(rings: &[Polyline], rule: FillRule, spacing: f64) -> Vec<(Polyline, bool)> {
+    echo_parts(rings, rule, spacing, false, Bends::Round)
+        .iter()
+        .flatten()
+        .flat_map(|ring| cut_ring(ring, rings, rule))
+        .collect()
+}
+
+/// `rings` sorted for echo rows: the shape itself, then each separate piece
+/// of it that's inside one of its holes, which rows growing outward from
+/// that hole never reach. Each has its own holes with it.
+pub fn echo_groups(rings: &[Polyline], rule: FillRule) -> Vec<Vec<Polyline>> {
+    let pieces = boolean::parts(rings, rule);
+    let holes = |k: usize| pieces[k].iter().skip(1);
+    let within = |k: usize| {
+        let at = pieces[k].first().and_then(|r| r.first());
+        at.is_some_and(|&at| {
+            (0..pieces.len())
+                .filter(|&j| j != k)
+                .any(|j| holes(j).any(|h| point_inside(std::slice::from_ref(h), FillRule::NonZero, at)))
+        })
+    };
+    let inner: Vec<bool> = (0..pieces.len()).map(within).collect();
+    let mut out: Vec<Vec<Polyline>> = vec![Vec::new()];
+    for (piece, inner) in pieces.into_iter().zip(inner) {
+        if inner { out.push(piece) } else { out[0].extend(piece) }
+    }
+    out
+}
+
+/// The holes of `rings`: what echo rows go round.
+fn holes_of(rings: &[Polyline], rule: FillRule) -> Vec<Polyline> {
+    boolean::parts(rings, rule)
+        .into_iter()
+        .flat_map(|piece| piece.into_iter().skip(1))
+        .filter(|r| r.len() >= 3)
+        .collect()
+}
+
+/// Echo rows round the holes of `rings`, whole (not yet cut at the
+/// outline), `spacing` apart and growing outward until they're past the
+/// whole shape: by part, each the rings that go round one another, the
+/// innermost first. Rings round two holes that have met begin another
+/// part. `flexible`: for a single hole with a middle that sees all of it
+/// (see [`middle_seeing_all`]), each ring a larger copy of it, `spacing`
+/// apart where it's usually as far; otherwise even. `bends`: how the
+/// rings go round its corners.
+pub fn echo_parts(rings: &[Polyline], rule: FillRule, spacing: f64, flexible: bool, bends: Bends) -> Vec<Part> {
+    echo_parts_round(holes_of(rings, rule), rings, rule, spacing, flexible, bends)
+}
+
+/// [`echo_parts`] round `holes`, given: rows round them inside `rings`.
+/// (A Background's, round each object also where the edge margin cuts
+/// off what's cut out for it.)
+pub fn echo_parts_round(
+    holes: Vec<Polyline>,
+    rings: &[Polyline],
+    rule: FillRule,
+    spacing: f64,
+    flexible: bool,
+    bends: Bends,
+) -> Vec<Part> {
+    if holes.is_empty() {
+        return Vec::new();
+    }
+    let mut shape = Bounds::empty();
+    rings.iter().flatten().for_each(|&p| shape.add(p));
+    let past = |level: &[Polyline]| {
+        let mut reach = Bounds::empty();
+        level.iter().flatten().for_each(|&p| reach.add(p));
+        // (Round past it, and with nothing of them left inside: a round
+        // ring's box covers a square's long before it reaches the corners.)
+        reach.min.x <= shape.min.x
+            && reach.min.y <= shape.min.y
+            && reach.max.x >= shape.max.x
+            && reach.max.y >= shape.max.y
+            && level.iter().all(|r| cut_ring(r, rings, rule).is_empty())
+    };
+    // (No more than would go round the whole shape from any point of
+    // it, nor too many to sew.)
+    let most = (((shape.max.x - shape.min.x).hypot(shape.max.y - shape.min.y) / spacing).ceil() as usize * 4 + 4).min(20_000);
+    if flexible
+        && let [hole] = &holes[..]
+        && let Some(c) = middle_seeing_all(hole)
+    {
+        let mut far: Vec<f64> = walk(hole, spacing.max(5.0)).iter().map(|p| p.dist(c)).collect();
+        far.sort_by(f64::total_cmp);
+        let usual = far[far.len() * 3 / 5].max(spacing * 0.5);
+        let mut part = Vec::new();
+        for k in 0..most {
+            let size = 1.0 + spacing * (k as f64 + 0.5) / usual;
+            let ring: Polyline = hole.iter().map(|&p| c + (p - c) * size).collect();
+            let done = past(std::slice::from_ref(&ring));
+            part.push(ring);
+            if done {
+                break;
+            }
+        }
+        return vec![part];
+    }
+    let around = boolean::Outline::new(&holes, FillRule::NonZero);
+    let mut out: Vec<Part> = Vec::new();
+    // (Each ring of the level before, with its part.)
+    let mut before: Vec<(Polyline, usize)> = Vec::new();
+    for k in 0..most {
+        let d = spacing * (k as f64 + 0.5);
+        let level: Vec<Polyline> = match bends {
+            Bends::Round => around.offset_round(d),
+            Bends::Sharp => around.offset_sharp(d),
+        }
+        .into_iter()
+        .filter(|r| r.len() >= 3)
+        .collect();
+        if level.is_empty() {
+            break;
+        }
+        let holds = |r: &Polyline, q: &Polyline| point_inside(std::slice::from_ref(r), FillRule::NonZero, q[0]);
+        // (A ring goes on the part of the one inside it, if that's the
+        // only one it holds and nothing else holds that one.)
+        let held: Vec<Vec<usize>> =
+            level.iter().map(|r| (0..before.len()).filter(|&j| holds(r, &before[j].0)).collect()).collect();
+        let done = past(&level);
+        before = level
+            .into_iter()
+            .zip(held)
+            .map(|(ring, held)| {
+                let part = match held[..] {
+                    [j] => before[j].1,
+                    _ => {
+                        out.push(Vec::new());
+                        out.len() - 1
+                    }
+                };
+                out[part].push(ring.clone());
+                (ring, part)
+            })
+            .collect();
+        if done {
+            break;
+        }
+    }
+    out.retain(|part| !part.is_empty());
+    out
+}
+
+/// A whole ring cut where it's outside `rings`: the pieces inside, and
+/// whether the ring was whole, inside all along. A ring cut where it
+/// begins is joined up again there.
+pub fn cut_ring(ring: &[P], rings: &[Polyline], rule: FillRule) -> Vec<(Polyline, bool)> {
+    let mut line = ring.to_vec();
+    line.push(line[0]);
+    let mut cut = super::patterns::cut_at_outline(&line, rings, rule);
+    let seam = line[0];
+    let met = |p: Option<&P>| p.is_some_and(|p| p.dist(seam) < 1e-6);
+    if let [whole] = &mut cut[..]
+        && met(whole.first())
+        && met(whole.last())
+    {
+        whole.pop();
+        return vec![(std::mem::take(whole), true)];
+    }
+    // (Where the ring was begun is no place to cut it.)
+    if cut.len() > 1 && met(cut[0].first()) && met(cut.last().unwrap().last()) {
+        let mut joined = cut.pop().unwrap();
+        joined.extend(cut[0].iter().skip(1));
+        cut[0] = joined;
+    }
+    cut.into_iter().filter(|l| l.len() >= 2).map(|line| (line, false)).collect()
+}
+
+/// A line cut where it's outside `rings`: the pieces inside, in order.
+pub fn cut_line(line: &[P], rings: &[Polyline], rule: FillRule) -> Vec<Polyline> {
+    super::patterns::cut_at_outline(line, rings, rule).into_iter().filter(|l| l.len() >= 2).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -816,6 +1005,28 @@ mod tests {
             assert_eq!(thread(&flexible) != thread(&even), copied, "{w} by {h}");
         }
         assert!(copies(&star()[0], P::new(400.0, 400.0), 4.0).is_some());
+    }
+
+    #[test]
+    fn echoes_go_round_the_hole_and_are_cut_at_the_outline() {
+        let sq = |c: f64, r: f64, cw: bool| {
+            let mut v = vec![P::new(c - r, c - r), P::new(c + r, c - r), P::new(c + r, c + r), P::new(c - r, c + r)];
+            if cw {
+                v.reverse();
+            }
+            v
+        };
+        // A 100-wide square with a 20-wide hole in the middle, rows 10 apart.
+        let rings = vec![sq(0.0, 50.0, false), sq(0.0, 10.0, true)];
+        let rows = echoes(&rings, FillRule::EvenOdd, 10.0);
+        let whole: Vec<_> = rows.iter().filter(|(_, w)| *w).collect();
+        // Round the hole at 5, 15, 25 and 35 out: 15, 25, 35, 45 from the
+        // middle, all inside; then cut at the edge.
+        assert_eq!(whole.len(), 4);
+        assert!(rows[0].1 && rows[0].0.iter().all(|p| p.x.abs().max(p.y.abs()) < 15.5));
+        assert!(rows.iter().any(|(_, w)| !w), "the corners are cut off");
+        assert!(rows.iter().flat_map(|(l, _)| l).all(|p| p.x.abs() <= 50.01 && p.y.abs() <= 50.01));
+        assert!(echoes(&rings[..1], FillRule::EvenOdd, 10.0).is_empty(), "nothing to go round");
     }
 
     #[test]

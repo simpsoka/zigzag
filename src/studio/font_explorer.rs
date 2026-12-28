@@ -1376,7 +1376,11 @@ mod tests {
         e.rows.retain(|r| r.font.name == chosen || bundled.iter().any(|(f, _)| *f == r.font.name));
         e.chosen = e.rows.iter().position(|r| r.font.name == chosen).unwrap();
         e.anchor.0 = e.chosen;
-        // (Rows are known by their number: start again.)
+        // (Rows are known by their number: start again. The list with
+        // them: what was listed can have the same numbers as what is now,
+        // and it would stay where the old rows were until the next font
+        // came in, then jump.)
+        e.listed.clear();
         e.supported.clear();
         e.checking = None;
         e.revision += 1;

@@ -900,18 +900,37 @@ mod system {
     }
 
     /// The clip a video ends on, its picture ready to be read.
-    struct Clip {
-        reader: Retained<AVAssetReader>,
+    pub(super) struct Clip {
+        pub(super) reader: Retained<AVAssetReader>,
         picture: Retained<AVAssetReaderTrackOutput>,
-        _file: Temp,
+        /// When in the clip the last frame read is shown, in seconds.
+        read: Option<f64>,
+        /// How many more times it may be read again.
+        again: u32,
+        file: Temp,
     }
 
     type Settings = NSDictionary<NSString, AnyObject>;
 
     impl Clip {
+        /// How many times a clip is read again, should the reading stop
+        /// before its end.
+        const AGAIN: u32 = 5;
+
         /// The clip, and its sound if it has one that can be read.
-        fn open(ending: Ending) -> Option<(Clip, Option<(CFRetained<CMFormatDescription>, Vec<u8>)>)> {
+        pub(super) fn open(ending: Ending) -> Option<(Clip, Option<(CFRetained<CMFormatDescription>, Vec<u8>)>)> {
             let file = Temp::new(ending.mp4)?;
+            let (asset, reader, picture) = Self::reader(&file)?;
+            // SAFETY: on the thread the asset was made on.
+            let sound = unsafe { Self::sound(&asset) };
+            Some((Clip { reader, picture, read: None, again: Self::AGAIN, file }, sound))
+        }
+
+        /// The clip in `file`, and what reads its picture from the start.
+        #[allow(clippy::type_complexity)]
+        fn reader(
+            file: &Temp,
+        ) -> Option<(Retained<AVURLAsset>, Retained<AVAssetReader>, Retained<AVAssetReaderTrackOutput>)> {
             let url = NSURL::from_file_path(&file.0)?;
             // SAFETY: AVFoundation's objects, made and used on this thread
             // alone; the settings are of the kind a track's output
@@ -932,8 +951,45 @@ mod system {
                     return None;
                 }
                 reader.addOutput(&picture);
-                let sound = Self::sound(&asset);
-                Some((Clip { reader, picture, _file: file }, sound))
+                Some((asset, reader, picture))
+            }
+        }
+
+        /// The clip's next frame, or none at its end.
+        ///
+        /// The Mac's decoder can stop part way (it's shared, and does on a
+        /// busy machine), which looks like the end but for what the reader
+        /// says of it. The clip is then read again, from the frame after
+        /// the last one it gave.
+        pub(super) fn next(&mut self) -> Option<Retained<CMSampleBuffer>> {
+            loop {
+                // SAFETY: on the thread the reader was made on; each is
+                // started once, and read from only if that went well.
+                let reading = unsafe {
+                    self.reader.status() != AVAssetReaderStatus::Unknown || self.reader.startReading()
+                };
+                // (What the reading leaves behind is let go of frame by
+                // frame.)
+                while let Some(s) = autoreleasepool(|_| {
+                    // SAFETY: as above.
+                    reading.then(|| unsafe { self.picture.copyNextSampleBuffer() }).flatten()
+                }) {
+                    // SAFETY: only asked of the buffer.
+                    let (at, shown) = unsafe { (s.presentation_time_stamp().seconds(), s.image_buffer().is_some()) };
+                    if shown && self.read.is_none_or(|last| at > last) {
+                        self.read = Some(at);
+                        return Some(s);
+                    }
+                }
+                // SAFETY: as above.
+                if unsafe { self.reader.status() } == AVAssetReaderStatus::Completed || self.again == 0 {
+                    return None;
+                }
+                self.again -= 1;
+                std::thread::sleep(Duration::from_millis(50));
+                // (From the file: what was made of it before is no good
+                // once the system's own video service has restarted.)
+                (_, self.reader, self.picture) = Self::reader(&self.file)?;
             }
         }
 
@@ -1321,20 +1377,11 @@ mod system {
         }
 
         fn ending(&mut self, last: &[u8], from: Duration) -> Result<Duration, String> {
-            let Some(clip) = self.clip.take() else { return Ok(from) };
-            // The clip's next frame (what the reading leaves behind let go
-            // of frame by frame).
-            let next = |w: &Writer| {
-                autoreleasepool(|_| {
-                    // SAFETY: on the thread the reader was made on, once
-                    // it's reading.
-                    unsafe { clip.picture.copyNextSampleBuffer() }.and_then(|s| w.picture(&s))
-                })
+            let Some(mut clip) = self.clip.take() else { return Ok(from) };
+            let mut next = |w: &Writer| {
+                let s = clip.next()?;
+                autoreleasepool(|_| w.picture(&s))
             };
-            // SAFETY: as above; started once.
-            if !unsafe { clip.reader.startReading() } {
-                return Ok(from);
-            }
             // (Nothing of it can be read: no fade either.)
             let Some(mut frame) = next(self) else { return Ok(from) };
             let step = |k: u32| Duration::from_secs_f64(k as f64 / FPS);
@@ -1509,6 +1556,23 @@ mod tests {
         assert_eq!(size, (160, 100));
         assert!(sound);
         let _ = std::fs::remove_file(&path);
+    }
+
+    /// The Mac's decoder stopping part way through a clip isn't taken for
+    /// the clip's end: every frame is still read, once.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_clip_is_read_to_its_end_when_the_decoder_stops() {
+        let (mut clip, _) = system::Clip::open(CLIP).unwrap();
+        let mut shown = Vec::new();
+        while let Some(s) = clip.next() {
+            shown.push(unsafe { s.presentation_time_stamp().seconds() });
+            if [1, 2, 40].contains(&shown.len()) {
+                unsafe { clip.reader.cancelReading() };
+            }
+        }
+        assert_eq!(shown.len(), 70);
+        assert!(shown.windows(2).all(|w| w[0] < w[1]), "{shown:?}");
     }
 
     #[cfg(target_os = "macos")]

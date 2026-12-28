@@ -2495,12 +2495,31 @@ pub fn segmented_tips_of<T: PartialEq + Copy>(
     tips: &[&str],
     mixed: bool,
 ) -> bool {
+    segmented_icons_of(ui, id, value, options, tips, None, mixed)
+}
+
+/// What draws a segment's icon: in a square [`SEGMENT_ICON`] wide.
+pub type SegmentIcon<'a, T> = &'a dyn Fn(&egui::Painter, Rect, T, Color32);
+pub const SEGMENT_ICON: f32 = 16.0;
+
+/// [`segmented_tips_of`], each option's label after an icon that `icon` draws.
+pub fn segmented_icons_of<T: PartialEq + Copy>(
+    ui: &mut egui::Ui,
+    id: &str,
+    value: &mut T,
+    options: &[(T, &str)],
+    tips: &[&str],
+    icon: Option<SegmentIcon<'_, T>>,
+    mixed: bool,
+) -> bool {
     let p = pal_ui(ui);
     let font = FontId::proportional(12.0);
+    // (An icon, and the gap after it.)
+    let lead = if icon.is_some() { SEGMENT_ICON + 4.0 } else { 0.0 };
     let text: Vec<f32> = options
         .iter()
         .map(|(_, l)| {
-            ui.painter()
+            lead + ui.painter()
                 .layout_no_wrap(l.to_string(), font.clone(), p.text)
                 .size()
                 .x
@@ -2577,12 +2596,20 @@ pub fn segmented_tips_of<T: PartialEq + Copy>(
             ui.painter().rect_filled(r, 5.0, p.hover);
         }
         ui.painter().text(
-            r.center(),
+            r.center() + Vec2::new(lead / 2.0, 0.0),
             egui::Align2::CENTER_CENTER,
             *label,
             font.clone(),
             p.text,
         );
+        if let Some(draw) = icon {
+            let left = r.center().x - text[k] / 2.0;
+            let at = Rect::from_center_size(
+                Pos2::new(left + SEGMENT_ICON / 2.0, r.center().y),
+                Vec2::splat(SEGMENT_ICON),
+            );
+            draw(ui.painter(), at, *v, p.text);
+        }
         if resp.clicked() && !on {
             *value = *v;
             changed = true;

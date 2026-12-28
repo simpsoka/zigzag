@@ -41,7 +41,7 @@ impl Document {
     }
 
     pub fn satin_guide_outline(&self, index: usize) -> Result<SatinGuides> {
-        self.require_editable_paths([index])?;
+        self.require_untraced([index])?;
         let (outline, frame) = self.usvg_path(self.parsed()?.as_ref(), index)?;
         if outline.is_empty() || outline.iter().any(|sub| !sub.closed) {
             bail!("guided satin needs closed outlines");
@@ -144,8 +144,8 @@ impl Document {
     }
 
     pub fn set_satin_guides(&mut self, index: usize, mut guides: SatinGuides) -> Result<()> {
-        self.require_editable_paths([index])?;
-        let outline = self.edit_path(index)?;
+        self.require_untraced([index])?;
+        let outline = self.drawn_path(index)?;
         let s = self
             .shapes
             .get_mut(index)

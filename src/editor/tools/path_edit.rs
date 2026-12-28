@@ -625,8 +625,9 @@ impl Workspace {
         // line to take hold of too, where the arrow is drawn: by its ends
         // and its middle, see `direct_hit`.)
         let straight = matches!(self.tool, Tool::Direct | Tool::Anchor);
-        let lined =
-            self.is_fill(ed, i) && (alone || ((has || straight) && tools && edit_line && outline.is_some()));
+        // (A Background has no outline to edit, but its line is its own.)
+        let lined = self.is_fill(ed, i)
+            && (alone || ((has || straight) && tools && edit_line && (outline.is_some() || s.background)));
         let straight_bounds = if lined && !has {
             let b = crate::editor::objects::shape_bounds(s);
             self.path_edit.middle = Some(b.center());

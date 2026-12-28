@@ -163,7 +163,7 @@ impl Workspace {
         let inside = |p: P| point_inside(&ring, FillRule::EvenOdd, p);
         let paths = ed.doc.all_edit_paths();
         (0..ed.doc.shapes.len())
-            .filter(|&i| ed.in_scope(i) && ed.free(i))
+            .filter(|&i| ed.in_scope(i) && ed.free(i) && !ed.doc.shapes[i].background)
             // (A shape and its outline are one element with one set of
             // points: caught as the shape, as a click on either is.)
             .filter(|&i| ed.shape_of(i) == i)

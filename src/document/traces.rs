@@ -59,6 +59,19 @@ impl Document {
         &self,
         indices: impl IntoIterator<Item = usize>,
     ) -> Result<()> {
+        for i in indices {
+            self.require_untraced([i])?;
+            // (Its outline is the hoop's and the design's.)
+            anyhow::ensure!(
+                !self.shapes.get(i).is_some_and(|s| s.background),
+                super::around::BACKGROUND_HELD
+            );
+        }
+        Ok(())
+    }
+
+    /// For what's added to a shape, its outline left as it is.
+    pub(super) fn require_untraced(&self, indices: impl IntoIterator<Item = usize>) -> Result<()> {
         anyhow::ensure!(
             !indices.into_iter().any(|i| self.trace_id(i).is_some()),
             "Convert the trace to stitches before editing paths"

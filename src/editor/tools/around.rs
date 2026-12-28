@@ -41,14 +41,18 @@ pub struct Held {
     pub by: f64,
     /// The gap shown (design units; None: filled), when it's being changed.
     pub gap: Option<Option<f64>>,
+    /// A Background's edge margin shown (design units), when it's being
+    /// changed.
+    pub margin: Option<f64>,
 }
 
-/// What's let go: for which objects, and the distance and the gap chosen,
+/// What's let go: for which objects, and the distance, gap and margin chosen,
 /// each only if it's another than they had.
 pub struct Chosen {
     pub uids: Vec<usize>,
     pub by: Option<f64>,
     pub gap: Option<Option<f64>>,
+    pub margin: Option<f64>,
 }
 
 impl Workspace {
@@ -83,48 +87,83 @@ impl Workspace {
         pieces.iter().map(|a| a.gap).collect()
     }
 
+    /// Whether every one of the pieces last asked for was made by Add
+    /// Appliqué Around (see [`Around::applique`]): sewn as an appliqué, it
+    /// has the appliqué's rows, not a shape's.
+    ///
+    /// [`Around::applique`]: crate::document::Around::applique
+    pub fn around_applique(&self) -> bool {
+        self.around_found.pieces.as_ref().is_some_and(|p| !p.is_empty() && p.iter().all(|a| a.applique))
+    }
+
+    /// The edge margin (design units) of the pieces last asked for, when
+    /// they're all Backgrounds (see [`Around::background`]). While it's
+    /// dragged, the margin shown.
+    ///
+    /// [`Around::background`]: crate::document::Around::background
+    pub fn around_background(&self) -> Option<f64> {
+        let pieces = self.around_found.pieces.as_ref()?;
+        let first = pieces.first()?.background?;
+        let held = self.around.as_ref().and_then(|h| h.margin);
+        pieces.iter().all(|a| a.background.is_some()).then_some(held.unwrap_or(first))
+    }
+
+    /// Whether any of the pieces last asked for is a drawn shape used as a
+    /// shape around (it has no distance).
+    pub fn around_drawn(&self) -> bool {
+        self.around_found.pieces.iter().flatten().any(|a| a.edge.is_some())
+    }
+
     /// Show the pieces last asked for `by` units from their designs,
     /// without writing it: see [`Workspace::take_around`].
     pub fn show_around(&mut self, ed: &mut Editor, by: f64) {
-        let gap = self.around.as_ref().and_then(|h| h.gap);
-        self.show(ed, by, gap);
+        let (gap, margin) = self.around.as_ref().map_or((None, None), |h| (h.gap, h.margin));
+        self.show(ed, by, gap, margin);
     }
 
     /// Show the linked pieces last asked for with a gap of `gap` units
     /// round their designs (None: filled), without writing it.
     pub fn show_around_gap(&mut self, ed: &mut Editor, gap: Option<f64>) {
-        let Some(pieces) = &self.around_found.pieces else {
+        let Some(by) = self.around_by() else {
             return;
         };
-        let by = match &self.around {
-            Some(h) => h.by,
-            None => match pieces.first() {
-                Some(a) => a.by,
-                None => return,
-            },
-        };
-        self.show(ed, by, Some(gap));
+        let margin = self.around.as_ref().and_then(|h| h.margin);
+        self.show(ed, by, Some(gap), margin);
     }
 
-    fn show(&mut self, ed: &mut Editor, by: f64, gap: Option<Option<f64>>) {
+    /// Show the Background last asked for `margin` units in from the hoop's
+    /// edge, without writing it.
+    pub fn show_background_margin(&mut self, ed: &mut Editor, margin: f64) {
+        let Some(by) = self.around_by() else {
+            return;
+        };
+        let gap = self.around.as_ref().and_then(|h| h.gap);
+        self.show(ed, by, gap, Some(margin));
+    }
+
+    /// The distance shown of the pieces last asked for.
+    fn around_by(&self) -> Option<f64> {
+        let first = self.around_found.pieces.as_ref()?.first()?;
+        Some(self.around.as_ref().map_or(first.by, |h| h.by))
+    }
+
+    fn show(&mut self, ed: &mut Editor, by: f64, gap: Option<Option<f64>>, margin: Option<f64>) {
         let (Some((_, uids)), Some(pieces)) = (&self.around_found.asked, &self.around_found.pieces) else {
             return;
         };
-        if self.around.as_ref().is_some_and(|h| h.by == by && h.gap == gap) {
+        if self.around.as_ref().is_some_and(|h| h.by == by && h.gap == gap && h.margin == margin) {
             return;
         }
         for a in pieces {
-            let path = match gap {
-                Some(g) if a.linked => {
-                    let band = crate::document::AROUND_BAND;
-                    crate::document::around_path(&a.outline, by.max(g.map_or(0.0, |g| g + band)), g)
-                }
-                _ if a.linked => crate::document::around_path(&a.outline, by.max(a.gap.map_or(0.0, |g| g + crate::document::AROUND_BAND)), a.gap),
-                _ => a.path(by),
+            let gap = gap.unwrap_or(a.gap);
+            let edge = margin.filter(|_| a.background.is_some()).and_then(|m| ed.doc.hoop_edge(m));
+            let path = match edge {
+                Some(edge) => Around { edge: Some(edge), ..a.clone() }.drawn(by, gap),
+                None => a.drawn(by, gap),
             };
             ed.doc.preview_path(a.index, &path);
         }
-        self.around = Some(Held { uids: uids.clone(), by, gap });
+        self.around = Some(Held { uids: uids.clone(), by, gap, margin });
         ed.dirty = true;
     }
 
@@ -137,6 +176,7 @@ impl Workspace {
         let pieces = self.around_found.pieces.iter().flatten();
         let by = (!pieces.clone().all(|a| (a.by - held.by).abs() < 1e-6)).then_some(held.by);
         let gap = held.gap.filter(|g| !pieces.clone().all(|a| a.gap == *g));
-        (by.is_some() || gap.is_some()).then_some(Chosen { uids: held.uids, by, gap })
+        let margin = held.margin.filter(|m| !pieces.clone().all(|a| a.background == Some(*m)));
+        (by.is_some() || gap.is_some() || margin.is_some()).then_some(Chosen { uids: held.uids, by, gap, margin })
     }
 }

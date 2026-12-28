@@ -60,7 +60,12 @@ escapes are decoded, and group settings apply to everything inside the group.
 | `ss=0` | short stitches off |
 | `r=3` | running passes (3 = bean) |
 | `contour` `blanket` `couching` `applique` `manual` | the other stitch types |
-| `follow=circle` | what a contour's rows go round: the outline (`shape`) or circles (`circle`); unset, circles for a spiral |
+| `prongs=v` | a blanket stitch with Vs (V stitch) instead of straight prongs (`e`, the default) |
+| `prongside=outside` | a blanket's prongs outside the shape instead of `inside`; on an open line, the other side |
+| `passes=3` | times each stitch of a blanket's line is sewn before the next: 1, 3 or 5 |
+| `strokes=3` | times each prong of a blanket's E stitch is sewn (1 to 3) |
+| `pitch=2` | stitch length along a blanket's line (mm), and how wide a V stitch's Vs are |
+| `follow=circle` | what a contour's rows go round: the outline (`shape`), its holes (`echo`), circles (`circle`), or nothing: out from the middle (`rays`); unset, circles for a spiral |
 | `spiral` | a contour wound as a spiral instead of rings |
 | `rows=flexible` | a contour's rows as smaller copies of the outline, instead of evenly spaced (`even`) |
 | `rings=cut` | each of a contour's rings tied off and cut, or a stitch sewn from one to the next (`sewn`); unset, sewn where they're close |

@@ -329,7 +329,8 @@ impl Document {
         effect: Option<&Effect>,
         across: Across,
     ) -> Result<usize> {
-        let uids: Vec<usize> = indices
+        let uids: Vec<usize> = self
+            .but_background(indices)?
             .iter()
             .filter_map(|&i| self.shapes.get(i))
             .map(|s| s.uid)

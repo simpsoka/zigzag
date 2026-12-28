@@ -46,7 +46,7 @@ mod uses;
 pub use stitch_trace::{Apart, CELL as TRACE_CELL, Doubt, Needle, Picture, Reading, SeenText, SewnAs, SewnText, StitchReader, StitchTrace, TextReader, TextReaders, TracedRun, TracedText, differing_cells};
 pub use stitches::NoStitchEdit;
 pub use applique::Sewn;
-pub use around::{Around, BAND as AROUND_BAND, Link, around_path, grown};
+pub use around::{Around, BACKGROUND_GAP, BACKGROUND_MARGIN, BAND as AROUND_BAND, Link, around_path, grown};
 pub use build::Face;
 pub use bucket::enclosed;
 pub use cleanup::{CleanUp, CleanUpReport};
@@ -621,6 +621,11 @@ pub struct Document {
     /// Imported stitch geometry; native image edits keep this revision.
     /// In-place params/colors/settings are compared separately by Studio.
     plan_rev: u64,
+    /// The hoop a Background was last drawn in and the objects it was drawn
+    /// round (see [`Document::follow_background`]).
+    bg_from: Option<(crate::hoop::Hoop, Vec<usize>)>,
+    /// The Background as it was last worked out, and from what.
+    bg_made: Option<std::sync::Arc<around::Made>>,
 }
 
 /// A root transform measured at a revision, shared by a document's copies.
@@ -757,13 +762,21 @@ impl Document {
             renaming: None,
             rev: next_rev(),
             plan_rev: next_rev(),
+            bg_from: None,
+            bg_made: None,
             hoop_to_fit: false,
             incomplete: false,
             notes: Vec::new(),
             file: None,
         };
-        d.import(&HashMap::new())?;
-        let mut b = svg::shapes_bounds(&d.shapes);
+        // (Read first without drawing linked shapes again: a Background is
+        // drawn round the hoop, which is only known once the offset is.)
+        d.import_xml(&HashMap::new())?;
+        // (A Background is always the hoop's: it doesn't say where the
+        // design is.)
+        let designed: Vec<Shape> = d.shapes.iter().filter(|s| !s.background).cloned().collect();
+        let mut b = svg::shapes_bounds(&designed);
+        drop(designed);
         let mut on_hoop = false;
         if !d.traces.is_empty()
             || (b.is_empty() && !d.references.is_empty())
@@ -806,6 +819,7 @@ impl Document {
             }
             translate(&mut d.shapes, -d.offset);
         }
+        d.refresh_all_links()?;
         d.adopt_foreign_lettering()?;
         Ok(d)
     }
@@ -831,6 +845,21 @@ impl Document {
     /// is now, if that's moved.
     fn import(&mut self, old_uids: &HashMap<(String, Part), usize>) -> Result<()> {
         self.import_xml(old_uids)?;
+        self.refresh_all_links()
+    }
+
+    /// Draw linked shapes again from where what they follow is now.
+    fn refresh_all_links(&mut self) -> Result<()> {
+        self.redraw_links()?;
+        // (Drawn as it was, the Background still learns what it goes round.)
+        let holes = self.bg_made.as_ref().map(|made| made.holes.clone());
+        for s in self.shapes.iter_mut().filter(|s| s.background) {
+            s.echo_holes = holes.clone();
+        }
+        Ok(())
+    }
+
+    fn redraw_links(&mut self) -> Result<()> {
         // (A shape around one that's around something else is drawn once
         // that one has been: again, as far as a chain of them goes.)
         for _ in 0..around::DEEPEST {
@@ -973,6 +1002,14 @@ impl Document {
                 None if s.params.kind == Some(crate::params::Kind::Photo) => s.params.kind = None,
                 None => {}
             }
+        }
+        // (What a linked shape's rows follow.)
+        let linked = self.linked_ids();
+        let backgrounds = self.background_ids();
+        for s in &mut shapes {
+            s.linked = linked.contains(&s.id);
+            s.background = backgrounds.contains(&s.id);
+            s.echo_holes = if s.background { self.bg_made.as_ref().map(|made| made.holes.clone()) } else { None };
         }
         translate(&mut shapes, -self.offset);
         self.shapes = shapes;
@@ -1885,9 +1922,13 @@ impl Document {
         let root = doc.root_element();
         // Where the design is on the hoop, if it isn't where it would be put
         // when it's opened: in the middle.
+        // (A Background is always centred on the hoop: it says nothing of
+        // where the design is, so a design with one always says.)
         let b = svg::shapes_bounds(&self.shapes);
         let c = b.center();
-        let centered = if b.is_empty() {
+        let centered = if self.background().is_some() {
+            false
+        } else if b.is_empty() {
             self.references.is_empty()
         } else {
             c.x.abs().max(c.y.abs()) < 0.499

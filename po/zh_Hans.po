@@ -411,6 +411,14 @@ msgstr "创建图样…"
 msgid "Add Shape Around"
 msgstr "在周围添加形状"
 
+#: src/studio/commands.rs
+msgid "Use as Shape Around"
+msgstr "用作周围形状"
+
+#: src/studio/commands.rs
+msgid "Add Background"
+msgstr "添加背景"
+
 #: src/studio/commands.rs src/studio/dock.rs
 msgid "Unlink Shape"
 msgstr "取消形状链接"
@@ -3463,7 +3471,7 @@ msgstr "已经是角点：从它拖出即可拉出手柄。"
 msgid "Took the handle in."
 msgstr "已收回手柄。"
 
-#: src/editor/tools/path_edit.rs
+#: src/editor/tools/path_edit.rs src/studio/app.rs
 msgid "This object has no points to edit."
 msgstr "此对象没有可编辑的锚点。"
 
@@ -5200,6 +5208,22 @@ msgstr "已将限制导出到 {file}。"
 msgid "Couldn't write {file}: {error}."
 msgstr "无法写入 {file}：{error}。"
 
+#: src/studio/chrome.rs
+msgid "Minimize Window"
+msgstr "最小化窗口"
+
+#: src/studio/chrome.rs
+msgid "Restore Window"
+msgstr "还原窗口"
+
+#: src/studio/chrome.rs
+msgid "Maximize Window"
+msgstr "最大化窗口"
+
+#: src/studio/chrome.rs
+msgid "Close Window"
+msgstr "关闭窗口"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "虚拟分区"
@@ -5923,12 +5947,28 @@ msgid "How far it reaches past the objects it's around"
 msgstr "超出所围对象的距离"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "背景"
+
+#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "周围贴布"
 
 #: src/studio/dock.rs
+msgid "Shape Around: {objects}"
+msgstr "周围形状：{objects}"
+
+#: src/studio/dock.rs
 msgid "Shape Around"
 msgstr "周围形状"
+
+#: src/studio/dock.rs
+msgid "Edge margin"
+msgstr "边缘留白"
+
+#: src/studio/dock.rs
+msgid "How far in from the hoop's edge it stops"
+msgstr "在离绣框边缘多远处停止"
 
 #: src/studio/dock.rs
 msgid "Distance"
@@ -6355,6 +6395,10 @@ msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "已链接，但所围对象已不存在：保持原样。"
 
 #: src/studio/dock.rs
+msgid "Goes around {objects}"
+msgstr "围绕 {objects}"
+
+#: src/studio/dock.rs
 msgid "Follows {objects}"
 msgstr "跟随 {objects}"
 
@@ -6674,16 +6718,32 @@ msgid "Shape"
 msgstr "形状"
 
 #: src/studio/dock.rs
+msgid "Echo"
+msgstr "回声"
+
+#: src/studio/dock.rs
 msgid "Circle"
 msgstr "圆形"
+
+#: src/studio/dock.rs
+msgid "Rays"
+msgstr "放射"
 
 #: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "各行沿着形状的轮廓"
 
 #: src/studio/dock.rs
+msgid "The rows go round the holes in the shape"
+msgstr "各行绕着形状的孔走"
+
+#: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "各行绕成圆形，在轮廓处截断"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "各行从中间向外散开，像太阳的光芒"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6714,6 +6774,10 @@ msgid "The rows are the same distance apart everywhere"
 msgstr "各行之间的距离处处相同"
 
 #: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "每一行都是孔的放大副本。绕多个孔，或绕没有明确中心的孔时，各行间距均匀。"
+
+#: src/studio/dock.rs
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "每一行都是缩小的轮廓，形状窄的地方更密。像 H 这样没有明确中心的形状会使用均匀的行。"
 
@@ -6722,8 +6786,20 @@ msgid "Start"
 msgstr "开始"
 
 #: src/studio/dock.rs
+msgid "Holes"
+msgstr "孔"
+
+#: src/studio/dock.rs
 msgid "Edge"
 msgstr "边缘"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "从孔的周围开始，向外盘绕"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "从轮廓开始，向内盘绕到孔"
 
 #: src/studio/dock.rs
 msgid "Starts in the middle and winds outward"
@@ -6771,6 +6847,14 @@ msgid "Sharp"
 msgstr "尖角"
 
 #: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "各行以弧线绕过孔的拐角"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "各行保持孔的拐角尖锐"
+
+#: src/studio/dock.rs
 msgid "The rows go round inner corners in a curve, like at the top of a heart"
 msgstr "各行以曲线绕过内角，例如心形的顶部"
 
@@ -6795,12 +6879,36 @@ msgid "Click on the outline where the rings should be joined (drag the marker to
 msgstr "在轮廓上点击要连接各环的位置（拖动标记可移动）"
 
 #: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "放射线从形状的中间开始"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "将形状内的标记拖到放射线应开始的位置"
+
+#: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"
 msgstr "圆形围绕形状的中间"
 
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "将形状内的标记拖到圆心应在的位置"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E 字针"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V 字针"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "直齿，与线条垂直"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "每隔一段一个 V 形，开口朝向线条"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6813,6 +6921,66 @@ msgstr "齿"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "齿长"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "齿的一侧"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "正常"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "翻转"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "齿在线条的常规一侧"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "齿在线条的另一侧"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "外部"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "齿指向形状内侧"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "齿指向形状外侧"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "线条遍数"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "每一针在下一针之前缝几遍，V 形的针也一样"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "沿线条的每一针在下一针之前缝几遍"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "齿的遍数"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "每个齿往返缝几遍"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "沿线条的针距，以及每个 V 在线条处的宽度"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "齿之间沿线条的针距"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6901,14 +7069,6 @@ msgstr "使用钉线绣压脚“Y”并将毛线穿过其中，以每分钟 350 
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "包边针法"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "E 字针"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "V 字针"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7554,10 +7714,6 @@ msgid "Start and end follow the fill direction"
 msgstr "起点和终点取决于填充方向"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "外部"
-
-#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "将大小或重复间距在两个方向上都增至至少 {size}。"
 
@@ -8153,6 +8309,26 @@ msgstr "在每个所选对象周围生成一个新形状（为负值时在内侧
 #: src/studio/layout.rs
 msgid "Shape added around the selection."
 msgstr "已在所选内容周围添加形状。"
+
+#: src/studio/layout.rs
+msgid "Background added: select it in Layers."
+msgstr "已添加背景：在图层中选择它。"
+
+#: src/studio/layout.rs
+msgid "Couldn't add the background: {error}"
+msgstr "无法添加背景：{error}"
+
+#: src/studio/layout.rs
+msgid "Use “{shape}” as Shape Around"
+msgstr "将“{shape}”用作周围形状"
+
+#: src/studio/layout.rs
+msgid "It goes around the objects inside it now."
+msgstr "它现在围绕着其中的对象。"
+
+#: src/studio/layout.rs
+msgid "Couldn't use it as a shape around: {error}"
+msgstr "无法用作周围形状：{error}"
 
 #: src/studio/layout.rs
 msgid "Unlinked: it no longer follows its objects."

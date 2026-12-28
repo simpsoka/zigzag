@@ -342,6 +342,38 @@ pub fn satin_corner_icon(corner: zigzag::stitch::satin::SatinCorner, side: f32) 
     })
 }
 
+/// Which side of its line a blanket stitch's prongs are on, in a square 16
+/// points wide: a ring with ticks into it or out of it, or for an open line
+/// that goes `along`, a line that way with ticks on the side they're sewn.
+pub fn draw_prong_side(
+    p: &egui::Painter,
+    r: Rect,
+    side: zigzag::params::ProngSide,
+    along: Option<Vec2>,
+    c: Color32,
+) {
+    let s = kind_stroke(p, c);
+    let inside = side == zigzag::params::ProngSide::Inside;
+    let at = r.center();
+    if let Some(along) = along {
+        let way = along.normalized();
+        // (Its right, as it's seen, with y down.)
+        let to = Vec2::new(-way.y, way.x) * if inside { 1.0 } else { -1.0 };
+        let mid = at - to * 2.5;
+        p.line_segment([mid - way * 7.0, mid + way * 7.0], s);
+        for d in [-5.0, 0.0, 5.0] {
+            p.line_segment([mid + way * d, mid + way * d + to * 5.0], s);
+        }
+        return;
+    }
+    let (ring, tip) = if inside { (7.0, 4.0) } else { (4.5, 7.5) };
+    p.circle_stroke(at, ring, s);
+    for k in 0..8 {
+        let out = Vec2::angled(k as f32 * std::f32::consts::FRAC_PI_4);
+        p.line_segment([at + out * ring, at + out * tip], s);
+    }
+}
+
 /// How a satin's top stitches cross its column, 16 by 14 points: straight
 /// lines, S-curves, or one open zigzag.
 pub fn satin_style_icon(style: zigzag::stitch::satin::SatinStyle) -> egui::Atom<'static> {

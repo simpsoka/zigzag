@@ -266,9 +266,17 @@ pub fn hatch(rings: &[Vec<Pos2>], gap: f32) -> Vec<[Pos2; 2]> {
 
 impl Workspace {
     /// The objects one of these tools may change: free, and inside the
-    /// group that's been entered.
+    /// group that's been entered. (Not a Background, whose outline isn't
+    /// drawn by hand.)
     pub fn workable(&self, ed: &Editor, i: usize) -> bool {
-        ed.in_scope(i) && ed.free(i)
+        ed.in_scope(i) && ed.free(i) && !ed.doc.shapes[i].background
+    }
+
+    /// Of what's selected, what one of these tools changes: a Background
+    /// only on its own, to be told why it can't be.
+    fn picked(&self, ed: &Editor) -> Vec<usize> {
+        let alone = ed.background_alone();
+        ed.sel_indices().into_iter().filter(|&i| ed.free(i) && (alone || !ed.doc.shapes[i].background)).collect()
     }
 
     /// Start, grow and end the drag these tools share. Returns the drag
@@ -387,7 +395,7 @@ impl Workspace {
                 .filter(|&i| self.workable(ed, i))
                 .collect()
         } else {
-            sel.into_iter().filter(|&i| ed.free(i)).collect()
+            self.picked(ed)
         };
         let mut pieces = Vec::new();
         match self.edit(ed, |d| {
@@ -411,7 +419,7 @@ impl Workspace {
                 .filter(|&i| self.workable(ed, i))
                 .collect()
         } else {
-            sel.into_iter().filter(|&i| ed.free(i)).collect()
+            self.picked(ed)
         }
     }
 
@@ -833,11 +841,7 @@ impl Workspace {
     /// that can be changed), and the faces they divide each other into:
     /// found once for a document and a selection.
     pub fn builder_faces(&mut self, ed: &mut Editor) -> (Arc<[usize]>, Arc<[Face]>) {
-        let sel: Vec<usize> = ed
-            .sel_indices()
-            .into_iter()
-            .filter(|&i| ed.free(i) && ed.doc.builds(i))
-            .collect();
+        let sel: Vec<usize> = self.picked(ed).into_iter().filter(|&i| ed.doc.builds(i)).collect();
         let key = (
             ed.doc.rev(),
             sel.iter()

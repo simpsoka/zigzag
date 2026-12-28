@@ -189,11 +189,15 @@ impl Studio {
             name: name.into(),
             tip: tip.map(Into::into),
         };
-        if single.is_some() {
+        // (A Background's outline isn't edited by hand.)
+        let shaped = !self.ed.background_alone();
+        if single.is_some() && shaped {
             top.push(action("edit-points", Icon::Direct, tr("Edit Points"), Some(tr("Edit points (Direct Selection, A)"))));
         }
-        top.push(action("round-corners", Icon::RoundCorner, tr("Round Corners"), Some(tr("Round Corners…"))));
-        top.push(action("simplify", Icon::Simplify, tr("Simplify"), Some(tr("Simplify… (fewer points, smoother curves)"))));
+        if shaped {
+            top.push(action("round-corners", Icon::RoundCorner, tr("Round Corners"), Some(tr("Round Corners…"))));
+            top.push(action("simplify", Icon::Simplify, tr("Simplify"), Some(tr("Simplify… (fewer points, smoother curves)"))));
+        }
         // A shape's outline: its button adds one, and then shows the
         // outline's thread and opens and closes its row (the outline
         // stays; the struck-through outline in its row takes it off).
@@ -249,7 +253,7 @@ impl Studio {
                             )
                         } else {
                             (
-                                zigzag::params::defaults::BLANKET_WIDTH,
+                                s.params.blanket_default_width(),
                                 (1.0, 6.0),
                                 tr("How far the prongs reach into the shape"),
                             )

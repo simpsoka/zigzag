@@ -182,7 +182,7 @@ impl Workspace {
     pub fn selection_bounds(&self, ed: &Editor) -> Bounds {
         if !ed.images.is_empty() {
             let mut b = Bounds::empty();
-            for i in ed.sel_indices() {
+            for i in ed.sel_movable() {
                 let sb = shape_bounds(&ed.doc.shapes[i]);
                 if !sb.is_empty() {
                     b.add(sb.min);
@@ -219,7 +219,11 @@ impl Workspace {
         {
             return b;
         }
-        let indices = ed.sel_indices();
+        // (A Background selected with others doesn't move with them.)
+        let mut indices = ed.sel_movable();
+        if indices.is_empty() {
+            indices = ed.sel_indices();
+        }
         let mut b = Bounds::empty();
         for i in indices {
             let sb = shape_bounds(&ed.doc.shapes[i]);
@@ -252,7 +256,11 @@ impl Workspace {
 
     /// Transform the selection by `m` (design units) as one undo step.
     pub fn transform_selected(&mut self, ed: &mut Editor, m: Affine, what: &str) -> bool {
-        let idx = ed.sel_indices();
+        // (A Background alone: the document says why it stays.)
+        let mut idx = ed.sel_indices();
+        if !ed.background_alone() {
+            idx = ed.sel_movable();
+        }
         let images = ed.selected_images();
         if (idx.is_empty() && images.is_empty()) || m == IDENTITY {
             return false;
@@ -399,7 +407,7 @@ impl Workspace {
 
     /// Start a move/scale/rotate gesture at design point `p`.
     pub fn begin_drag(&mut self, ed: &mut Editor, handle: Option<Handle>, p: P) {
-        let indices = ed.sel_indices();
+        let indices = ed.sel_movable();
         let images = ed.selected_images();
         if indices.is_empty() && images.is_empty() {
             return;

@@ -191,6 +191,9 @@ pub struct Workspace {
     /// pieces it was last asked of.
     pub around: Option<super::tools::around::Held>,
     pub around_found: super::tools::around::Found,
+    /// The objects the selected linked shape follows, outlined while it's
+    /// selected, and for which (document revision, its uid) they were found.
+    pub followed: (Option<(u64, usize)>, Vec<usize>),
     /// Smart guides: what points snap to, and the snap to show.
     pub snap: super::snap::SnapState,
     /// How points are caught (see [`Workspace::set_guides`]).
@@ -253,6 +256,7 @@ impl Default for Workspace {
             bracket_hot: None,
             around: None,
             around_found: Default::default(),
+            followed: (None, Vec::new()),
             snap: Default::default(),
             guides: Cell::new(Default::default()),
         }

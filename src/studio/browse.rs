@@ -2436,6 +2436,29 @@ mod tests {
         assert!(list(&dir).unwrap().is_empty());
     }
 
+    /// Up in the toolbar, where ZigZag draws the title bar itself (Linux),
+    /// the window to send from is still what its heading drags.
+    #[test]
+    fn the_send_window_comes_back_down_from_the_title_bar() {
+        let mut h = gallery("title-bar");
+        h.state_mut().custom_titlebar = true;
+        h.get_by_label("a.pes").click();
+        h.run_steps(3);
+        h.get_by_label("Send to Device…").click();
+        h.run_steps(4);
+        assert!(h.state().browse_send_open());
+        let top = |h: &Harness<'_, Studio>| h.ctx.memory(|m| m.area_rect(egui::Id::unique("wlan-window"))).unwrap();
+        let mut pull = |by: f32| {
+            let from = top(&h).center_top() + egui::vec2(0.0, 14.0);
+            drag(&mut h, from, from + egui::vec2(0.0, by));
+            top(&h).top()
+        };
+        let up = pull(-600.0);
+        assert!(up < 16.0, "in the toolbar: {up}");
+        let down = pull(200.0);
+        assert!(down > up + 150.0, "{up}, then {down}");
+    }
+
     #[test]
     fn right_click_sends_only_the_selected_files_and_reports_each_in_popup() {
         let mut h = gallery("right-click");

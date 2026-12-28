@@ -3,6 +3,13 @@
 ## 0.1.29 — unreleased
 
 - ZigZag is in Danish (Dansk).
+- On Linux, the window's title bar and ZigZag's toolbar are one bar, in the
+  colors of your theme, with the buttons to minimize, maximize and close at
+  its right. Set `ZIGZAG_TITLEBAR=system` to keep your desktop's own.
+- Contour rows can be **Rays**: they run out from the middle like a
+  sunburst, and more join in further out to keep the spacing. Set a wide
+  **Spacing** for separate rays, and drag **Center** to move where they
+  start. Agents can set `contour_follow` to `rays`.
 - The **Curvature** tool previews the curve a click will leave: it runs
   through the snapped point under the pointer, marks that pending point
   (round for smooth, square for a corner), and shows the real curvature
@@ -44,8 +51,70 @@
 - **Stitch › Appliqué › Add Appliqué Around** makes the same linked shape,
   filled, so the piece now follows its design when the design is moved or
   changed. Pieces made before stay as they were.
+- **Blanket** can be sewn as a **V stitch**, as an appliqué's cover can: a
+  line along the edge with a V into the shape every so often. Choose **E
+  stitch** or **V stitch** in the Stitch panel's **Stitch** row
+  (`prongs=v` in an id; `blanket_stitch` for agents). Existing Blanket
+  objects stay an E stitch.
+- **Blanket** has more settings, for E and V stitch: **Prong side** puts
+  the prongs inside the shape or outside it (or flips them to the other
+  side of an open line), **Run passes** sews each stitch of the line
+  1, 3 or 5 times before the next,
+  **Stitch length** sets the stitches along the line and how wide a V is,
+  and **Spacing** goes up to 10 mm. For E stitch, **Stroke passes** sews
+  each prong up to 3 times. The passes and Stitch length are among the
+  advanced settings. In an id: `prongside=outside`, `passes=3`,
+  `pitch=2`, `strokes=3`.
+- Changing an object from **Blanket** to another stitch type, or back, no
+  longer takes the **Spacing** with it: a blanket stitch's prongs are a few
+  times as far apart as a fill's rows, so each keeps its own.
 - Agents: `add_shape_around` and `unlink_shape`, and `around_distance_mm`
   and `around_gap_mm` in `set_object`.
+- **Object › Use as Shape Around**: select a shape you drew and the
+  objects inside it, and it goes around them. It keeps its own outline,
+  they're cut out of it with a 1 mm **Gap** round them, and the holes
+  follow them when they're moved or reshaped. The menu names the shape,
+  the **Stitch** panel's heading names what it goes around, and while it's
+  selected those objects are outlined in a light halo. It's always cut out
+  (no **Inside** row): filled, it would go around nothing.
+- A shape made by **Add Shape Around** or **Use as Shape Around** and
+  sewn as an appliqué keeps its **Shape Around** rows (Distance, Inside,
+  Gap). Only one made by **Add Appliqué Around** has the appliqué's.
+- **Contour Fill** can **Follow Echo** (between **Shape** and **Circle**):
+  rings go round the shape's holes only, such as those of a Shape Around
+  cut out round its objects, and grow outward, cut off at its edge, for
+  echo quilting. **Shape** follows the outline and the holes; objects that
+  merely lie over the shape aren't ringed: with rows close enough to be
+  cut out under them, they stop at their edge. Arcs cut off at the edge go
+  on along it, or with **Join: Cut** are each tied off. Echo has Shape's
+  rows too: **Style** Rings or Spiral (**Start** at the **Holes** or the
+  **Edge**; rings the outline cuts into arcs stay arcs), **Rows** Even or
+  **Flexible** (larger copies of the hole), **Corners** and **Join at**. A
+  shape without holes gets rows that follow its outline, and so does a
+  separate piece of the shape inside one of its holes.
+  A linked shape's **Shape** rows stop at an object on top it isn't linked
+  to just the same; other shapes' rows still go round it.
+- **Unlink Shape** on a shape used as a Shape Around gives it back its
+  outline as drawn: its own holes stay, the ones cut round the objects go.
+- Agents: `use_as_shape_around`, and `contour_follow` takes `echo`.
+- **Object › Add Background** fills the hoop around the design: one shape,
+  the hoop's sewing field 5 mm in from its edge (**Edge margin**), with
+  every object on the hoop cut out of it with 3 mm round it (**Gap**). Both
+  rows are at the top of its **Stitch** panel, under a **Background**
+  heading. It's sewn first, as a Meander, and takes any stitch type: a
+  Contour that follows **Echo** rings the whole design, its arcs cut off at
+  the edge margin going on along it, or with **Join: Cut** each tied off.
+  It's drawn again when an object is added, moved, changed or deleted, and
+  when the hoop changes. One a design. On the canvas a click or a selection
+  box goes through it, and **Select All** leaves it out: select it in
+  **Layers**. The hoop decides its outline, so there it has no box, corners
+  or points to drag, only the handles for how it's sewn (a circle contour's
+  center, its start and end, its stitch direction): **Object › Unlink
+  Shape** makes it an ordinary shape. **Fit to Hoop**, **Export Sizes** and
+  the design's size in the status bar leave it out too. Agents:
+  `add_background`, and `set_object`'s `background_margin_mm`.
+- On a Mac, a lesson video keeps its whole closing clip when the computer
+  is busy. It could stop a moment into it.
 - **Embrilliance .be files open as objects.** Lettering comes in as text you
   can retype, in the same BX font; drawn runs, bean stitches included, and
   satin columns come in as runs and satins with their own settings. Each is

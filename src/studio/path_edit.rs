@@ -2275,6 +2275,22 @@ mod tests {
         h.state_mut().ed.doc.shapes[0].params.spacing = Some(0.5);
         h.state_mut().set_kind_selected(Kind::Fill);
         assert_eq!(spacing(&h), Some(0.5), "kept between the others");
+        // A blanket stitch's is how far apart its prongs are: its own too.
+        h.state_mut().set_kind_selected(Kind::Blanket);
+        assert_eq!(spacing(&h), None, "a blanket's own default");
+        h.state_mut().ed.doc.shapes[0].params.spacing = Some(8.0);
+        h.state_mut().set_kind_selected(Kind::Couching);
+        assert_eq!(spacing(&h), Some(4.0), "the couching's, not the blanket's");
+        h.state_mut().set_kind_selected(Kind::Blanket);
+        assert_eq!(spacing(&h), Some(8.0), "the blanket's again");
+        // Turned off, it's as it was; and on again as something else, its.
+        h.state_mut().set_kind_selected(Kind::Skip);
+        assert_eq!(spacing(&h), Some(8.0));
+        h.state_mut().set_kind_selected(Kind::Blanket);
+        assert_eq!(spacing(&h), Some(8.0));
+        h.state_mut().set_kind_selected(Kind::Skip);
+        h.state_mut().set_kind_selected(Kind::Fill);
+        assert_eq!(spacing(&h), Some(0.5), "the fill's, not the blanket's");
         // Another design's objects, whose uids start over, have none of it.
         let other = h.state().ed.doc.clone();
         h.state_mut().set_document(other);

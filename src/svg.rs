@@ -97,6 +97,17 @@ pub struct Shape {
     /// Only a document gives a shape one (see
     /// [`crate::document::Document::add_photo`]).
     pub photo: Option<crate::document::references::ReferenceSource>,
+    /// A shape linked to objects it goes around (`data-tl-link`): what's
+    /// cut out of it for them its rows follow, and nothing else that's on
+    /// top of it.
+    pub linked: bool,
+    /// A Background (`document::around`): it fills the hoop around the
+    /// design. Not picked on the canvas, nor counted in the design's size.
+    pub background: bool,
+    /// A Background's: what its Echo rows go round (design units): every
+    /// object on the hoop grown by the gap, whole, also where that's cut
+    /// off by the edge margin rather than a hole of its own.
+    pub echo_holes: Option<std::sync::Arc<Vec<crate::geom::Polyline>>>,
 }
 
 impl Shape {
@@ -1678,6 +1689,9 @@ fn push<'a>(
         joined: Vec::new(),
         stitches: None,
         photo: None,
+        linked: false,
+        background: false,
+        echo_holes: None,
         satin_guides: None,
     });
     out.last_mut()

@@ -287,7 +287,7 @@ impl Document {
         if m == IDENTITY || indices.is_empty() {
             return Ok(());
         }
-        let mut expanded = indices.to_vec();
+        let mut expanded = self.but_background(indices)?;
         self.expand_traces(&mut expanded);
         let indices = &expanded;
         affine_inv(m).ok_or_else(|| anyhow!("that would flatten the object to nothing"))?;
@@ -308,7 +308,7 @@ impl Document {
         let affected: HashSet<&str> = ids.iter().map(String::as_str).collect();
         // The whole design moved: hand-drawn thread routes go with it. (One
         // object moved alone keeps its route where it is, its ends following.)
-        let whole = self.shapes.iter().all(|s| affected.contains(s.id.as_str()));
+        let whole = self.shapes.iter().all(|s| s.background || affected.contains(s.id.as_str()));
         // Every part of a moved element turns its fill angle.
         let angles: Vec<(usize, f64)> = self
             .shapes

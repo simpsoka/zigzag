@@ -3378,7 +3378,11 @@ impl Studio {
                 // the menu has come down over, which is under it there.)
                 let in_menu = |s: &Seen| {
                     let c = s.rect.center();
-                    let front = |l: egui::LayerId| l.order == egui::Order::Foreground && l.id != bar_layer();
+                    let front = |l: egui::LayerId| {
+                        l.order == egui::Order::Foreground
+                            && l.id != bar_layer()
+                            && !crate::chrome::is_window_chrome_layer(l.id)
+                    };
                     screen.contains(c) && layer_of(ctx, s).or_else(|| ctx.layer_id_at(c)).is_some_and(front) && ctx.layer_id_at(c).is_some_and(front)
                 };
                 let row = self.teach.seen().into_iter().find(|s| {
@@ -4494,7 +4498,7 @@ impl Studio {
     /// What's open over the window: each window by its title, a dialog
     /// that has to be answered, and whatever else is open in front (a
     /// popup, an open menu, a mode's bar), with its place and its layer.
-    fn teach_windows(&self, ctx: Option<&egui::Context>) -> Vec<(String, Rect, Option<egui::LayerId>)> {
+    pub(crate) fn teach_windows(&self, ctx: Option<&egui::Context>) -> Vec<(String, Rect, Option<egui::LayerId>)> {
         // (Not the one everything is in.)
         let canvas = self.ws.canvas_rect;
         let seen = self.teach.seen();
@@ -4510,7 +4514,12 @@ impl Studio {
                 .areas()
                 .visible_layer_ids()
                 .into_iter()
-                .filter(|l| l.order == egui::Order::Foreground && l.id != bar_layer() && l.id != bar_menu())
+                .filter(|l| {
+                    l.order == egui::Order::Foreground
+                        && l.id != bar_layer()
+                        && l.id != bar_menu()
+                        && !crate::chrome::is_window_chrome_layer(l.id)
+                })
                 .filter_map(|l| m.area_rect(l.id).map(|r| (l, r)))
                 .collect();
             let modal = m.top_modal_layer();
@@ -6570,7 +6579,11 @@ impl Studio {
                             // (From one thing open in front to another:
                             // a menu to its submenu.)
                             let front = |at: Pos2| {
-                                ctx.layer_id_at(at).filter(|l| l.order == egui::Order::Foreground && l.id != bar_layer())
+                                ctx.layer_id_at(at).filter(|l| {
+                                    l.order == egui::Order::Foreground
+                                        && l.id != bar_layer()
+                                        && !crate::chrome::is_window_chrome_layer(l.id)
+                                })
                             };
                             if let (Some(from), Some(into)) = (front(run.pointer), front(to))
                                 && from != into

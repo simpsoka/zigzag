@@ -411,6 +411,14 @@ msgstr "Crear patrón…"
 msgid "Add Shape Around"
 msgstr "Añadir forma alrededor"
 
+#: src/studio/commands.rs
+msgid "Use as Shape Around"
+msgstr "Usar como forma alrededor"
+
+#: src/studio/commands.rs
+msgid "Add Background"
+msgstr "Añadir fondo"
+
 #: src/studio/commands.rs src/studio/dock.rs
 msgid "Unlink Shape"
 msgstr "Desvincular forma"
@@ -3497,7 +3505,7 @@ msgstr "Ya es una esquina: arrastra desde ella para sacar manejadores."
 msgid "Took the handle in."
 msgstr "Manejador recogido."
 
-#: src/editor/tools/path_edit.rs
+#: src/editor/tools/path_edit.rs src/studio/app.rs
 msgid "This object has no points to edit."
 msgstr "Este objeto no tiene puntos que editar."
 
@@ -5273,6 +5281,22 @@ msgstr "Límites exportados a {file}."
 msgid "Couldn't write {file}: {error}."
 msgstr "No se pudo escribir {file}: {error}."
 
+#: src/studio/chrome.rs
+msgid "Minimize Window"
+msgstr "Minimizar ventana"
+
+#: src/studio/chrome.rs
+msgid "Restore Window"
+msgstr "Restaurar ventana"
+
+#: src/studio/chrome.rs
+msgid "Maximize Window"
+msgstr "Maximizar ventana"
+
+#: src/studio/chrome.rs
+msgid "Close Window"
+msgstr "Cerrar ventana"
+
 #: src/studio/chrome.rs src/studio/guide/workflows.rs src/studio/satin_guides.rs src/studio/stitch_edit.rs
 msgid "Virtual Divisions"
 msgstr "Divisiones virtuales"
@@ -6002,12 +6026,28 @@ msgid "How far it reaches past the objects it's around"
 msgstr "Cuánto sobresale de los objetos que rodea"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "Fondo"
+
+#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "Aplique alrededor"
 
 #: src/studio/dock.rs
+msgid "Shape Around: {objects}"
+msgstr "Forma alrededor: {objects}"
+
+#: src/studio/dock.rs
 msgid "Shape Around"
 msgstr "Forma alrededor"
+
+#: src/studio/dock.rs
+msgid "Edge margin"
+msgstr "Margen del borde"
+
+#: src/studio/dock.rs
+msgid "How far in from the hoop's edge it stops"
+msgstr "A qué distancia del borde del bastidor se detiene"
 
 #: src/studio/dock.rs
 msgid "Distance"
@@ -6438,6 +6478,10 @@ msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "Vinculada, pero los objetos que rodeaba ya no están: se queda como está."
 
 #: src/studio/dock.rs
+msgid "Goes around {objects}"
+msgstr "Rodea a {objects}"
+
+#: src/studio/dock.rs
 msgid "Follows {objects}"
 msgstr "Sigue a {objects}"
 
@@ -6764,16 +6808,32 @@ msgid "Shape"
 msgstr "Forma"
 
 #: src/studio/dock.rs
+msgid "Echo"
+msgstr "Eco"
+
+#: src/studio/dock.rs
 msgid "Circle"
 msgstr "Círculo"
+
+#: src/studio/dock.rs
+msgid "Rays"
+msgstr "Rayos"
 
 #: src/studio/dock.rs
 msgid "The rows follow the shape's outline"
 msgstr "Las filas siguen el contorno de la forma"
 
 #: src/studio/dock.rs
+msgid "The rows go round the holes in the shape"
+msgstr "Las filas rodean los huecos de la forma"
+
+#: src/studio/dock.rs
 msgid "The rows go round in circles, cut off at the outline"
 msgstr "Las filas giran en círculos, cortadas en el contorno"
+
+#: src/studio/dock.rs
+msgid "The rows run out from the middle, like rays of the sun"
+msgstr "Las filas salen del centro, como los rayos del sol"
 
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
@@ -6804,6 +6864,10 @@ msgid "The rows are the same distance apart everywhere"
 msgstr "Las filas están a la misma distancia en todas partes"
 
 #: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "Cada fila es una copia más grande del hueco. Alrededor de más de un hueco, o de uno sin un centro claro, las filas son uniformes."
+
+#: src/studio/dock.rs
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Cada fila es una copia más pequeña del contorno, más juntas donde la forma es estrecha. Una forma sin un centro claro, como una H, recibe filas uniformes."
 
@@ -6812,8 +6876,20 @@ msgid "Start"
 msgstr "Iniciar"
 
 #: src/studio/dock.rs
+msgid "Holes"
+msgstr "Huecos"
+
+#: src/studio/dock.rs
 msgid "Edge"
 msgstr "Borde"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "Empieza alrededor de los huecos y se enrolla hacia fuera"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "Empieza en el contorno y se enrolla hacia dentro hasta los huecos"
 
 #: src/studio/dock.rs
 msgid "Starts in the middle and winds outward"
@@ -6861,6 +6937,14 @@ msgid "Sharp"
 msgstr "Agudas"
 
 #: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "Las filas rodean las esquinas de los huecos con una curva"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "Las filas mantienen afiladas las esquinas de los huecos"
+
+#: src/studio/dock.rs
 msgid "The rows go round inner corners in a curve, like at the top of a heart"
 msgstr "Las filas rodean las esquinas interiores en curva, como en lo alto de un corazón"
 
@@ -6885,12 +6969,36 @@ msgid "Click on the outline where the rings should be joined (drag the marker to
 msgstr "Haz clic en el contorno donde deben unirse los anillos (arrastra el marcador para moverlo)"
 
 #: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "Los rayos empiezan en el centro de la forma"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "Arrastra el marcador de la forma hasta donde deban empezar los rayos"
+
+#: src/studio/dock.rs
 msgid "The circles go round the middle of the shape"
 msgstr "Los círculos giran alrededor del centro de la forma"
 
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Arrastra el marcador de la forma hasta donde deba estar el centro de los círculos"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Puntada E"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Puntada V"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "Púas rectas, perpendiculares a la línea"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "Una V cada cierto trecho, abierta hacia la línea"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6903,6 +7011,66 @@ msgstr "Púa"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Longitud de púa"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "Lado de púas"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "Normal"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "Invertido"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "Púas en el lado habitual de la línea"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "Púas en el otro lado de la línea"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "Fuera"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "Las púas apuntan hacia dentro de la forma"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "Las púas apuntan hacia fuera de la forma"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "Pasadas línea"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "Cuántas veces se cose cada puntada antes de la siguiente, también las de las V"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "Cuántas veces se cose cada puntada a lo largo de la línea antes de la siguiente"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "Pasadas púa"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "Cuántas veces se cose cada púa, ida y vuelta"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "Las puntadas a lo largo de la línea y el ancho de cada V en la línea"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "Las puntadas a lo largo de la línea, entre las púas"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6991,14 +7159,6 @@ msgstr "Borda con el prensatelas de couching \"Y\" y la lana enhebrada en él, a
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Puntada de cubierta"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "Puntada E"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "Puntada V"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7647,10 +7807,6 @@ msgid "Start and end follow the fill direction"
 msgstr "El inicio y el final siguen la dirección del relleno"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "Fuera"
-
-#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "Aumenta Tamaño o Repetición hasta al menos {size} en ambas direcciones."
 
@@ -8259,6 +8415,26 @@ msgstr "Una forma nueva alrededor de cada objeto seleccionado (por dentro, si es
 #: src/studio/layout.rs
 msgid "Shape added around the selection."
 msgstr "Forma añadida alrededor de la selección."
+
+#: src/studio/layout.rs
+msgid "Background added: select it in Layers."
+msgstr "Fondo añadido: selecciónalo en Capas."
+
+#: src/studio/layout.rs
+msgid "Couldn't add the background: {error}"
+msgstr "No se pudo añadir el fondo: {error}"
+
+#: src/studio/layout.rs
+msgid "Use “{shape}” as Shape Around"
+msgstr "Usar «{shape}» como forma alrededor"
+
+#: src/studio/layout.rs
+msgid "It goes around the objects inside it now."
+msgstr "Ahora rodea a los objetos que contiene."
+
+#: src/studio/layout.rs
+msgid "Couldn't use it as a shape around: {error}"
+msgstr "No se pudo usar como forma alrededor: {error}"
 
 #: src/studio/layout.rs
 msgid "Unlinked: it no longer follows its objects."
