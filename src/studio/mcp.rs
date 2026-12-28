@@ -298,12 +298,16 @@ fn local_origin(origin: &str) -> bool {
     local_host(rest)
 }
 
+/// Every reply goes out chunked, an empty one too: on some Windows PCs
+/// another program rewrites the ones that say their length, and they arrive
+/// damaged. (tiny_http chunks only those of 32 KB and up by itself.)
 fn respond(req: tiny_http::Request, status: u16, body: Option<Value>) {
     let mut resp = match body {
         Some(v) => tiny_http::Response::from_string(v.to_string())
             .with_status_code(status)
+            .with_chunked_threshold(0)
             .boxed(),
-        None => tiny_http::Response::empty(status).boxed(),
+        None => tiny_http::Response::empty(status).with_chunked_threshold(0).boxed(),
     };
     if let Ok(h) = tiny_http::Header::from_bytes("Content-Type", "application/json") {
         resp.add_header(h);
@@ -581,6 +585,33 @@ pub fn serve_stdio(
 #[cfg(test)]
 mod tests {
     use super::local_host;
+
+    /// Nothing goes out with its length: not a reply, short or long, nor
+    /// the empty one to a notification.
+    #[test]
+    fn every_reply_goes_out_chunked() {
+        use std::io::{Read, Write};
+        let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
+        let addr = server.server_addr().to_ip().unwrap();
+        for (status, body) in [
+            (200, Some(serde_json::json!({ "ok": true }))),
+            (200, Some(serde_json::json!("x".repeat(40_000)))),
+            (202, None),
+            (404, None),
+        ] {
+            let mut s = std::net::TcpStream::connect(addr).unwrap();
+            s.set_read_timeout(Some(std::time::Duration::from_secs(10))).unwrap();
+            write!(s, "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+            super::respond(server.recv().unwrap(), status, body);
+            let mut raw = String::new();
+            s.read_to_string(&mut raw).unwrap();
+            let (head, rest) = raw.split_once("\r\n\r\n").unwrap();
+            let head = head.to_ascii_lowercase();
+            assert!(head.starts_with(&format!("http/1.1 {status} ")), "{head}");
+            assert!(head.contains("transfer-encoding: chunked") && !head.contains("content-length"), "{head}");
+            assert!(rest.ends_with("0\r\n\r\n"), "{status}: its last chunk");
+        }
+    }
 
     #[test]
     fn local_host_validates_brackets_and_ports() {

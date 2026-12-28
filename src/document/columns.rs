@@ -175,6 +175,10 @@ impl Document {
                 let hex = format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2]);
                 let group = fresh(&format!("{name}_columns"));
                 let mut body = String::new();
+                // (A shape around it is around its columns.)
+                let keys = by_id
+                    .get(self.shapes[i].id.as_str())
+                    .map_or_else(String::new, |n| super::around::keys_of(*n));
                 for (k, (path, params, what)) in pieces.paths.iter().enumerate() {
                     // (All of theirs, what the shape's groups give it too.)
                     let mut tokens = params.tokens();
@@ -193,7 +197,7 @@ impl Document {
                         )
                     };
                     body.push_str(&format!(
-                        "<path id=\"{}\" d=\"{d}\" {paint}/>",
+                        "<path id=\"{}\" d=\"{d}\" {paint}{keys}/>",
                         xml_escape(&id)
                     ));
                     made_ids.push((id, color, i));
@@ -424,11 +428,15 @@ impl Document {
 fn rails_path(r: &Rails) -> BezPath {
     let mut path = vec![rail(&r.a), rail(&r.b)];
     let pairs = satin::pairs(r, RUNG_EVERY);
-    for (a, b) in pairs.iter().skip(1).take(pairs.len().saturating_sub(2)) {
-        let over = (*b - *a) * RUNG_OVER;
-        path.push(open(&[*a - over, *b + over]));
-    }
+    let inner = pairs.iter().skip(1).take(pairs.len().saturating_sub(2));
+    path.extend(inner.map(|&(a, b)| rung(a, b)));
     path
+}
+
+/// A rung from `a` on one rail to `b` on the other.
+pub(super) fn rung(a: P, b: P) -> SubPath {
+    let over = (b - a) * RUNG_OVER;
+    open(&[a - over, b + over])
 }
 
 /// A rail as few points as follow it (curves fitted as path operations'
@@ -439,7 +447,7 @@ fn rail(pts: &[P]) -> SubPath {
         .unwrap_or_else(|| open(pts))
 }
 
-fn open(pts: &[P]) -> SubPath {
+pub(super) fn open(pts: &[P]) -> SubPath {
     SubPath {
         anchors: pts.iter().map(|&p| Anchor::corner(p)).collect(),
         closed: false,

@@ -50,7 +50,7 @@ const TOUCHING: f64 = 1.0;
 /// shrunk back, the outline elsewhere kept as it was. Shapes drawn side by
 /// side, or snapped to edges a rounding apart, are one piece, not two in
 /// one object (sewn as two, with a seam).
-fn close_gaps(rings: Vec<Polyline>) -> Vec<Polyline> {
+pub(super) fn close_gaps(rings: Vec<Polyline>) -> Vec<Polyline> {
     let closed = boolean::offset(
         &boolean::offset(&rings, FillRule::NonZero, TOUCHING / 2.0),
         FillRule::NonZero,
@@ -87,7 +87,7 @@ fn bounds_of(rings: &[Polyline]) -> Bounds {
 }
 
 /// Whether boxes `a` and `b` come within `pad` of one another.
-fn boxes_meet(a: &Bounds, b: &Bounds, pad: f64) -> bool {
+pub(super) fn boxes_meet(a: &Bounds, b: &Bounds, pad: f64) -> bool {
     a.min.x <= b.max.x + pad
         && b.min.x <= a.max.x + pad
         && a.min.y <= b.max.y + pad
@@ -358,6 +358,15 @@ impl Document {
         // (With their outlines: those were the old shapes' edges, not the
         // new one's.)
         let gone = self.with_outlines(&members);
+        // (A shape around any of them is around what they make; one that's
+        // taken away isn't in it.)
+        let of = match op {
+            PathOp::MinusFront => &idx[0],
+            PathOp::MinusBack => idx.last().unwrap(),
+            _ => &members,
+        };
+        let of: Vec<String> = of.iter().map(|&i| self.shapes[i].id.clone()).collect();
+        self.pass_keys(&of, &self.shapes[idx[0][0]].id.clone())?;
         let at = self.insert_made(vec![made], &gone)?;
         at.first()
             .copied()

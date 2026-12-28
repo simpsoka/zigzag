@@ -3,6 +3,7 @@
 //! and the agents' ([`agent`]).
 
 pub mod agent;
+pub mod around;
 pub mod brush;
 pub mod column;
 pub mod eyedropper;
@@ -24,3 +25,4 @@ pub mod path_tools;
 pub mod select;
 
 pub mod satin_guides;
+pub mod sketch;

@@ -220,6 +220,101 @@ fn name_field(ui: &mut egui::Ui, field: Rect, text: &mut String, fresh: &mut boo
     }
 }
 
+/// A shape put around a design, first in its Stitch panel: how far it
+/// reaches past the design (`around`, design units, one for each object),
+/// and for one linked to it (`gaps`, likewise) whether the design is cut
+/// out of it and with how much room. What's moved goes in `distance` and
+/// `gap_to`, in mm: shown until it's let go.
+fn around_rows(
+    fm: &mut Form,
+    kind: Kind,
+    around: &[f64],
+    gaps: &[Option<f64>],
+    distance: &mut Option<f64>,
+    gap_to: &mut Option<Option<f64>>,
+) {
+    use zigzag::editor::tools::around::{GAP_MM, GAP_SLIDER_MM, RANGE_MM, SHAPE_MM, SHAPE_RANGE_MM, USUAL_MM};
+    let Some(&first) = around.first() else {
+        return;
+    };
+    if !fm.basic() {
+        return;
+    }
+    let mm_of = |units: f64| (units * 10.0).round() / 100.0;
+    // (A slider's steps can come out a hair off what it was given, 0.3 as
+    // 0.30000000000000004: that's no change, or the shape would be redrawn
+    // on every frame.)
+    let moved = |to: Option<f64>, was: f64| to.is_some_and(|to| ((to * 100.0).round() / 100.0 - was).abs() > 1e-9);
+    let applique = kind == Kind::Applique;
+    let (usual, range, tip) = if applique {
+        (USUAL_MM, RANGE_MM, tr("How far the fabric reaches past the design"))
+    } else {
+        (SHAPE_MM, SHAPE_RANGE_MM, tr("How far it reaches past the objects it's around"))
+    };
+    // (A heading and a line under them: these are the shape's, not its
+    // stitches'.)
+    fm.wide(|ui| {
+        let title = if applique { tr("Appliqué Around") } else { tr("Shape Around") };
+        ui.label(egui::RichText::new(title).strong());
+    });
+    // (Cut out, it reaches 0.1 mm past its widest gap at least.)
+    let widest = if applique { None } else { gaps.iter().flatten().copied().reduce(f64::max) };
+    let range = match widest {
+        Some(g) => range.start().max(mm_of(g + zigzag::document::AROUND_BAND))..=*range.end(),
+        None => range,
+    };
+    let mut mm = Some(mm_of(first));
+    let many = around.iter().any(|d| (d - first).abs() > 1e-6);
+    let (r, set) = theme::spread_row_of(fm, tr("Distance"), &mut mm, usual, range, " mm", 0.1, tip, many);
+    // (Double-clicked back to its default: no value, written as that.)
+    if set || (r.changed() && (many || mm.is_none() || moved(mm, mm_of(first)))) {
+        *distance = Some(mm.unwrap_or(usual));
+    }
+    // (An appliqué's fabric goes under the whole design: always filled.)
+    let gap = match gaps.first() {
+        Some(&gap) if !applique => gap,
+        _ => return fm.divider(),
+    };
+    let mixed_inside = gaps.iter().any(|g| g.is_some() != gap.is_some());
+    fm.row(tr("Inside"), |ui, _| {
+        let mut cut = gap.is_some();
+        if theme::segmented_tips_of(
+            ui,
+            "around-inside",
+            &mut cut,
+            &[(true, tr("Cut out")), (false, tr("Filled"))],
+            &[
+                tr("The objects it's around are cut out of it, with a gap round them"),
+                tr("It's filled under the objects it's around too"),
+            ],
+            mixed_inside,
+        ) {
+            *gap_to = Some(cut.then_some(GAP_MM));
+        }
+    });
+    if let (Some(g), false) = (gap, mixed_inside) {
+        let mut mm = Some(mm_of(g));
+        let many = gaps.iter().any(|x| x.is_some_and(|x| (x - g).abs() > 1e-6));
+        // (Even steps from none at all: a gap of 0 cuts along them. No
+        // default marked on it, which would catch the handle near 0.)
+        let (r, set) = theme::value_row_of(
+            fm,
+            tr("Gap"),
+            &mut mm,
+            f64::NAN,
+            GAP_SLIDER_MM,
+            " mm",
+            0.1,
+            tr("Room left round the objects it's around"),
+            many,
+        );
+        if set || (r.changed() && (many || moved(mm, mm_of(g)))) {
+            *gap_to = Some(Some(mm.unwrap_or(GAP_MM)));
+        }
+    }
+    fm.divider();
+}
+
 /// A layer's name in its row, inside `rect`: a name too long for it ends
 /// in "…" rather than being cut off mid-letter. Whether it was.
 fn row_name(painter: &egui::Painter, rect: Rect, name: &str, color: Color32) -> bool {
@@ -495,6 +590,9 @@ pub struct DockUi {
     /// The Sequence panel's color blocks that are closed (each known by
     /// the uid of the first object it sews).
     pub(crate) closed_blocks: std::collections::HashSet<String>,
+    /// The shapes linked to a design they were put around (by element
+    /// id), for the revision of the document they were read from.
+    pub(crate) linked: Option<(u64, std::sync::Arc<std::collections::HashSet<String>>)>,
     /// A layer's row the teacher is looking for (its object's uid, in the
     /// Sequence's list or in Layers', and when it was asked for): the list
     /// is scrolled to it, and a group or a color block it's under that's
@@ -1729,6 +1827,47 @@ impl Studio {
                             ui.close();
                         }
                     }
+                    ui.menu_button(tr("Notify When Done"), |ui| {
+                        ui.set_min_width(130.0);
+                        ui.spacing_mut().button_padding = Vec2::new(8.0, 4.0);
+                        for mode in crate::notify::AgentNotify::ALL {
+                            let checked = self.prefs.agent_notify == mode;
+                            let mut atoms = egui::Atoms::default();
+                            atoms.push_right(egui::Atom::paint(
+                                Vec2::splat(12.0),
+                                move |ui, args| {
+                                    if checked {
+                                        icons::paint(
+                                            ui.painter(),
+                                            args.rect,
+                                            Icon::Check,
+                                            args.fallback_text_color,
+                                        );
+                                    }
+                                },
+                            ));
+                            atoms.push_right(mode.label());
+                            let resp = ui.add(egui::Button::new(atoms));
+                            resp.widget_info(|| {
+                                egui::WidgetInfo::selected(
+                                    egui::Role::RadioButton,
+                                    true,
+                                    checked,
+                                    mode.label(),
+                                )
+                            });
+                            if resp.clicked() {
+                                if !checked {
+                                    self.prefs.agent_notify = mode;
+                                    self.prefs.save();
+                                    if mode == crate::notify::AgentNotify::Banner {
+                                        crate::notify::prepare_banners();
+                                    }
+                                }
+                                ui.close();
+                            }
+                        }
+                    });
                     if ui
                         .button(tr("Turn Off AI Features"))
                         .on_hover_text(crate::ai::about_off())
@@ -3466,12 +3605,28 @@ impl Studio {
         let n = self.ed.doc.shapes.len();
         let runs = &self.dock_ui.seq_runs;
         let mut rows = Vec::new();
-        for (k, run) in runs.iter().enumerate() {
+        // An appliqué's steps in one thread are under one bar, numbered as a
+        // whole appliqué's is (1–4), rather than the same thread again for
+        // each step: the stops between them are marked on their rows.
+        let steps = |r: &SeqRun| {
+            r.at.is_some() && r.members.iter().all(|&i| self.ed.doc.shapes[i].params.step.is_some())
+        };
+        let mut bars: Vec<SeqRun> = Vec::with_capacity(runs.len());
+        for run in runs {
+            match bars.last_mut() {
+                Some(b) if run.stop && b.color == run.color && steps(b) && steps(run) => {
+                    b.at = b.at.zip(run.at).map(|((a, _), (_, z))| (a, z));
+                    b.members.extend(&run.members);
+                }
+                _ => bars.push(run.clone()),
+            }
+        }
+        for (k, run) in bars.iter().enumerate() {
             let members = &run.members;
             let id = self.ed.doc.shapes[members[0]].uid.to_string();
             let open = !self.dock_ui.closed_blocks.contains(&id);
             // What's listed after the block: the next one's first object.
-            let after = runs.get(k + 1).map_or(n, |r| r.members[0]);
+            let after = bars.get(k + 1).map_or(n, |r| r.members[0]);
             rows.push(ObjRow::Group {
                 id,
                 depth: 0,
@@ -3813,6 +3968,16 @@ impl Studio {
             .filter(|x| x.level >= Level::Warning)
             .filter_map(|x| x.shape)
             .collect();
+        // (Read again only when the document changes.)
+        let rev = self.ed.doc.rev();
+        let linked = match &self.dock_ui.linked {
+            Some((r, l)) if *r == rev => l.clone(),
+            _ => {
+                let l = std::sync::Arc::new(self.ed.doc.linked_ids());
+                self.dock_ui.linked = Some((rev, l.clone()));
+                l
+            }
+        };
         let toggle = ui.input(|i| i.modifiers.shift || i.modifiers.command);
         let mut clicked = None;
         let mut group_click: Option<Vec<usize>> = None;
@@ -4666,6 +4831,11 @@ impl Studio {
                         Sense::click_and_drag(),
                     );
                     let label = self.ed.names.get(i).cloned().unwrap_or_default();
+                    // A step of an appliqué broken apart: its row says which
+                    // step, in words and in its own picture. (Which shape's
+                    // it is, its outline beside that shows.)
+                    let step = self.ed.doc.shapes[i].params.step.filter(|_| kind == Kind::Applique);
+                    let shown = crate::widgets::step_row_name(&label, step);
                     let selected = all_sel.contains(&i);
                     // Dragged over: above this layer, or below it.
                     if let Some(q) = over.filter(|q| rect.contains(*q)) {
@@ -4738,7 +4908,7 @@ impl Studio {
                         if self.ed.doc.edited_by_hand(i) && kind != Kind::Skip {
                             r.on_hover_text(tr!("{kind}: stitches edited by hand", kind = kind_label(kind)))
                         } else {
-                            r.on_hover_text(kind_label(kind))
+                            r.on_hover_text(step.map_or_else(|| kind_label(kind), crate::widgets::step_label))
                         }
                     });
                     let kind_open = kind_place.as_ref().is_some_and(|r| {
@@ -4835,6 +5005,8 @@ impl Studio {
                                 icon,
                                 if selected { fg } else { crate::stitch_edit::EDITED_BLUE },
                             );
+                        } else if let Some(step) = step {
+                            crate::widgets::draw_step_icon(painter, icon, step, if on_kind { fg } else { fg2 });
                         } else {
                             draw_kind_icon(painter, icon, kind, if on_kind { fg } else { fg2 });
                         }
@@ -5108,6 +5280,40 @@ impl Studio {
                         }
                         name_right -= 20.0;
                     }
+                    if linked.contains(&self.ed.doc.shapes[i].id) {
+                        // A shape put around a design follows it: what
+                        // it's around, pointed at.
+                        let lr = Rect::from_center_size(
+                            Pos2::new(name_right - 10.0, rect.center().y),
+                            Vec2::splat(11.0),
+                        );
+                        icons::paint(painter, lr, Icon::Link, if selected { fg } else { p.accent });
+                        let id = ui.scope_id().with(("link of", sequence, self.ed.doc.shapes[i].uid));
+                        let mark = ui.interact(lr.expand2(Vec2::new(4.0, (ROW - lr.height()) / 2.0)), id, Sense::hover());
+                        if mark.hovered() {
+                            let to = self.ed.doc.linked_to(&[i]);
+                            let names: Vec<String> = to
+                                .first()
+                                .map(|(_, src)| {
+                                    let mut seen = Vec::new();
+                                    for &j in src {
+                                        let n = self.ed.names.get(j).cloned().unwrap_or_default();
+                                        let n = n.strip_suffix(" (outline)").unwrap_or(&n).to_string();
+                                        if !seen.contains(&n) {
+                                            seen.push(n);
+                                        }
+                                    }
+                                    seen
+                                })
+                                .unwrap_or_default();
+                            mark.on_hover_text(if names.is_empty() {
+                                tr("Linked, but the objects it was around are gone: it stays as it is.").to_string()
+                            } else {
+                                tr!("Follows {objects}", objects = names.join(", "))
+                            });
+                        }
+                        name_right -= 20.0;
+                    }
                     let name_rect = Rect::from_min_max(
                         Pos2::new(rect.left() + indent + cols.name, rect.top()),
                         Pos2::new(name_right, rect.bottom()),
@@ -5129,7 +5335,7 @@ impl Studio {
                             renamed = Some(keep.then(|| (RenameOf::Object(uid), text.clone())));
                         }
                     } else {
-                        cut = row_name(painter, name_rect, &label, name_color) && cols.compact;
+                        cut = row_name(painter, name_rect, shown, name_color) && cols.compact;
                     }
                     // A double-click on the name itself renames it (as in
                     // Illustrator's Layers). One click only selects, however
@@ -5390,7 +5596,10 @@ impl Studio {
                                 s.params.trim = None;
                             }
                         }
-                        RowCommand::Stop(on) => s.params.stop = on.then_some(true),
+                        RowCommand::Stop(on) => {
+                            s.params.stop = on.then_some(true);
+                            s.params.piece_stop = false;
+                        }
                     }
                     // (Set by hand now, whoever set them before.)
                     s.params.agent_set = None;
@@ -6107,14 +6316,32 @@ impl Studio {
             zigzag::svg::Geometry::Fill { rings, .. } => rings.len() > 1,
             zigzag::svg::Geometry::Stroke { lines, .. } => lines.len() > 1,
         };
-        if compound && self.ed.doc.lettering(i).is_none() {
+        let release = compound && self.ed.doc.lettering(i).is_none();
+        let merge = self.action_enabled(A::MergeRuns);
+        if release || merge {
             menu_separator(ui);
-            self.action_row(
-                ui,
-                A::ReleaseCompound,
-                tr("Release Compound Path"),
-                RowIcon::None,
-            );
+            if release
+                && self.action_row(
+                    ui,
+                    A::ReleaseCompound,
+                    tr("Release Compound Path"),
+                    RowIcon::None,
+                )
+            {
+                return;
+            }
+            if merge
+                && self.action_row(ui, A::MergeRuns, tr("Merge Run Segments"), RowIcon::None)
+            {
+                return;
+            }
+        }
+        // A shape put around a design: leave it as it is.
+        if self.can_unlink() {
+            menu_separator(ui);
+            if self.action_row(ui, A::UnlinkShape, tr("Unlink Shape"), RowIcon::Icon(Icon::Link)) {
+                return;
+            }
         }
         // Its stitches, one by one; and, once they've been edited, the way
         // back to the ones its shape and settings give it.
@@ -6122,38 +6349,48 @@ impl Studio {
         let discard_stitches = self.has_stitch_edits();
         if edit_stitches || discard_stitches {
             menu_separator(ui);
-            if edit_stitches {
-                self.action_row(ui, A::EditStitches, tr("Edit Stitches"), RowIcon::None);
+            if edit_stitches
+                && self.action_row(ui, A::EditStitches, tr("Edit Stitches"), RowIcon::None)
+            {
+                return;
             }
-            if discard_stitches {
-                self.action_row(
+            if discard_stitches
+                && self.action_row(
                     ui,
                     A::DiscardStitchEdits,
                     tr("Discard Stitch Edits"),
                     RowIcon::None,
-                );
+                )
+            {
+                return;
             }
         }
         if self.ed.doc.shapes[i].outline || self.outline_index(i).is_some() {
-            self.action_row(ui, A::DetachOutline, tr("Detach Outline"), RowIcon::None);
+            if self.action_row(ui, A::DetachOutline, tr("Detach Outline"), RowIcon::None) {
+                return;
+            }
         }
         // A filled shape with no outline yet: offer one.
         if self.can_outline(i) {
             menu_separator(ui);
-            self.action_row(
+            if self.action_row(
                 ui,
                 A::AddOutline,
                 tr("Add Outline"),
                 RowIcon::Icon(Icon::AddOutline),
-            );
+            ) {
+                return;
+            }
         } else if self.outline_index(i).is_some() {
             menu_separator(ui);
-            self.action_row(
+            if self.action_row(
                 ui,
                 A::RemoveOutline,
                 tr("Remove Outline"),
                 RowIcon::Icon(Icon::NoOutline),
-            );
+            ) {
+                return;
+            }
         }
         menu_separator(ui);
         if menu_row(ui, RowIcon::Icon(Icon::Close), tr("Delete"), "", false, true).clicked() {
@@ -6679,7 +6916,13 @@ impl Studio {
         }
         // The thread color is picked from the swatch in the tool strip.
         let f = self.ed.doc.settings.fabric();
-        theme::section_break(ui);
+        // (An appliqué's step before its cover has no settings here: one
+        // line under the stitch types, not two with nothing between.)
+        let bare = current == Kind::Applique
+            && steps_alike.flatten().is_some_and(|s| s != zigzag::params::AppliqueStep::Cover);
+        if !bare {
+            theme::section_break(ui);
+        }
 
         if current == Kind::Motif && self.pattern_controls(ui, &subjects) {
             return;
@@ -6769,6 +7012,16 @@ impl Studio {
         let bends = design::contour_bends(&self.ed.doc.shapes[i]);
         let joining = self.ws.view_tools.marker_pick == Some(crate::view_tools::Marker::Join);
         let mut place: Option<(crate::view_tools::Marker, bool)> = None;
+        // (How far a shape is from the design it was put around, and the
+        // gap it leaves round it. An appliqué's: on the whole appliqué.)
+        let around = if current != Kind::Applique || steps_alike == Some(None) {
+            self.ws.around_distances(&self.ed, &subjects)
+        } else {
+            Vec::new()
+        };
+        let gaps = if around.is_empty() { Vec::new() } else { self.ws.around_gaps() };
+        let mut distance = None;
+        let mut gap_to: Option<Option<f64>> = None;
         let pr = &mut self.ed.doc.shapes[i].params;
         let warnings = if matches!(current, Kind::Fill | Kind::Motif) && !mixed.has(Setting::Motif) {
             design::shape_motif(pr).map(|m| {
@@ -6798,7 +7051,9 @@ impl Studio {
                 _ => None,
             };
         }
-        let mut rows = |fm: &mut Form| match current {
+        let mut rows = |fm: &mut Form| {
+        around_rows(fm, current, &around, &gaps, &mut distance, &mut gap_to);
+        match current {
             Kind::Fill => {
                 if fm.basic() {
                     motif_rows(fm, pr, &mixed, &warnings);
@@ -7153,24 +7408,6 @@ impl Studio {
                                 pr.rows = Some(rows);
                             }
                         });
-                        if !pr.contour_flexible() {
-                            use zigzag::stitch::contour::Bends;
-                            fm.row(tr("Corners"), |ui, _| {
-                                let mut bends = bends;
-                                if mixed_choice(&mixed, Setting::Bends, |many| theme::segmented_tips_of(
-                                    ui,
-                                    "contour-bends",
-                                    &mut bends,
-                                    &[(Bends::Round, trc("rows", "Round")), (Bends::Sharp, trc("rows", "Sharp"))],
-                                    &[
-                                        tr("The rows go round inner corners in a curve, like at the top of a heart"),
-                                        tr("The rows keep inner corners sharp. A spiral may divide there, a heart into two."),
-                                    ],
-                                    many)) {
-                                    pr.bends = Some(bends);
-                                }
-                            });
-                        }
                     }
                     if spiral {
                         fm.row(tr("Start"), |ui, _| {
@@ -7205,44 +7442,6 @@ impl Studio {
                             }
                         });
                     }
-                    if placed && !spiral && pr.contour_rings() == RingJoin::Sewn {
-                        fm.row(tr("Join at"), |ui, _| {
-                            let mut set = pr.join_at.is_some() || joining;
-                            if theme::segmented_tips_of(
-                                ui,
-                                "contour-join-at",
-                                &mut set,
-                                &[(false, tr("Auto")), (true, tr("Custom"))],
-                                &[
-                                    tr("Each ring is joined to the next where they're close together"),
-                                    tr("Click on the outline where the rings should be joined (drag the marker to move it)"),
-                                ],
-                                false,
-                            ) {
-                                pr.join_at = None;
-                                place = Some((crate::view_tools::Marker::Join, set));
-                            }
-                        });
-                    }
-                    if placed && pr.contour_follow() == Follow::Circle {
-                        fm.row(tr("Center"), |ui, _| {
-                            let mut set = pr.middle.is_some();
-                            if theme::segmented_tips_of(
-                                ui,
-                                "contour-middle",
-                                &mut set,
-                                &[(false, tr("Auto")), (true, tr("Custom"))],
-                                &[
-                                    tr("The circles go round the middle of the shape"),
-                                    tr("Drag the marker in the shape to where the circles should have their center"),
-                                ],
-                                false,
-                            ) {
-                                pr.middle = middle.filter(|_| set);
-                                place = Some((crate::view_tools::Marker::Middle, set));
-                            }
-                        });
-                    }
                     let many = mixed.has(Setting::Spacing);
                     let (r, set) = theme::spread_row_of(
                         fm,
@@ -7259,6 +7458,69 @@ impl Studio {
                         pr.spacing = mixed.unset(defaults::CONTOUR_SPACING);
                     }
                     mixed.set(Setting::Spacing, set);
+                }
+                if pr.contour_follow() == Follow::Shape
+                    && !pr.contour_flexible()
+                    && fm.advanced(pr.bends.is_some() || mixed.has(Setting::Bends))
+                {
+                    use zigzag::stitch::contour::Bends;
+                    fm.row(tr("Corners"), |ui, _| {
+                        let mut bends = bends;
+                        if mixed_choice(&mixed, Setting::Bends, |many| theme::segmented_tips_of(
+                            ui,
+                            "contour-bends",
+                            &mut bends,
+                            &[(Bends::Round, trc("rows", "Round")), (Bends::Sharp, trc("rows", "Sharp"))],
+                            &[
+                                tr("The rows go round inner corners in a curve, like at the top of a heart"),
+                                tr("The rows keep inner corners sharp. A spiral may divide there, a heart into two."),
+                            ],
+                            many)) {
+                            pr.bends = Some(bends);
+                        }
+                    });
+                }
+                if placed
+                    && pr.spiral != Some(true)
+                    && pr.contour_rings() == RingJoin::Sewn
+                    && fm.advanced(pr.join_at.is_some() || joining)
+                {
+                    fm.row(tr("Join at"), |ui, _| {
+                        let mut set = pr.join_at.is_some() || joining;
+                        if theme::segmented_tips_of(
+                            ui,
+                            "contour-join-at",
+                            &mut set,
+                            &[(false, tr("Auto")), (true, tr("Custom"))],
+                            &[
+                                tr("Each ring is joined to the next where they're close together"),
+                                tr("Click on the outline where the rings should be joined (drag the marker to move it)"),
+                            ],
+                            false,
+                        ) {
+                            pr.join_at = None;
+                            place = Some((crate::view_tools::Marker::Join, set));
+                        }
+                    });
+                }
+                if placed && pr.contour_follow() == Follow::Circle && fm.advanced(pr.middle.is_some()) {
+                    fm.row(tr("Center"), |ui, _| {
+                        let mut set = pr.middle.is_some();
+                        if theme::segmented_tips_of(
+                            ui,
+                            "contour-middle",
+                            &mut set,
+                            &[(false, tr("Auto")), (true, tr("Custom"))],
+                            &[
+                                tr("The circles go round the middle of the shape"),
+                                tr("Drag the marker in the shape to where the circles should have their center"),
+                            ],
+                            false,
+                        ) {
+                            pr.middle = middle.filter(|_| set);
+                            place = Some((crate::view_tools::Marker::Middle, set));
+                        }
+                    });
                 }
                 if fm.advanced(pr.len.is_some() || mixed.has(Setting::Len)) {
                     set_row(
@@ -7457,58 +7719,13 @@ impl Studio {
                 }
             }
             Kind::Applique => {
-                // (One step of an appliqué broken apart: what it sews, and
-                // the cover's settings only on the cover.)
-                use zigzag::params::AppliqueStep;
-                if let Some(step) = steps_alike.flatten() {
-                    let said = match step {
-                        AppliqueStep::Material => tr(
-                            "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué).",
-                        ),
-                        AppliqueStep::Placement => tr(
-                            "Sews the placement line alone, then the machine stops (Break Apart Appliqué).",
-                        ),
-                        AppliqueStep::TackDown => tr(
-                            "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).",
-                        ),
-                        AppliqueStep::Cover => tr("Sews the cover alone (Break Apart Appliqué)."),
-                    };
-                    fm.row("", |ui, _| {
-                        let dim = pal_ui(ui).secondary;
-                        ui.add(egui::Label::new(egui::RichText::new(said).size(11.0).color(dim)).wrap());
-                    });
-                }
                 // How the piece is held down and its edge covered
                 // (PE-Design's tack-down and covering stitches): on a whole
                 // appliqué, whose steps they are.
-                use zigzag::params::{AppliqueCover, AppliqueTack};
+                use zigzag::params::{AppliqueCover, AppliqueStep, AppliqueTack};
                 let whole = steps_alike == Some(None);
-                if whole && fm.basic() {
-                    // (PE-Design's Appliqué material step, and a placement
-                    // line that's easier to see.)
-                    fm.row(tr("Steps"), |ui, _| {
-                        ui.vertical(|ui| {
-                            let mut on = pr.applique_material == Some(true);
-                            let many = mixed.has(Setting::AppliqueMaterial);
-                            if theme::check_of(ui, &mut on, tr("Appliqué material"), many)
-                                .on_hover_text(tr("First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."))
-                                .changed()
-                            {
-                                mixed.set(Setting::AppliqueMaterial, true);
-                                pr.applique_material = on.then_some(true);
-                            }
-                            let mut on = pr.applique_place_twice == Some(true);
-                            let many = mixed.has(Setting::AppliquePlaceTwice);
-                            if theme::check_of(ui, &mut on, tr("Placement line twice"), many)
-                                .on_hover_text(tr("Sews the placement line there and back, so it's easier to see."))
-                                .changed()
-                            {
-                                mixed.set(Setting::AppliquePlaceTwice, true);
-                                pr.applique_place_twice = on.then_some(true);
-                            }
-                        });
-                    });
-                }
+                // The cover first, with its settings, then what holds the piece
+                // down under it.
                 if whole && fm.basic() {
                     fm.row(tr("Cover stitch"), |ui, lid| {
                         let many = mixed.has(Setting::AppliqueCover);
@@ -7541,36 +7758,6 @@ impl Studio {
                             .response
                             .labelled_by(lid)
                             .on_hover_text(tr("The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."));
-                    });
-                }
-                if whole && fm.basic() && pr.applique_cover().tacks() {
-                    fm.row(tr("Tack-down"), |ui, lid| {
-                        let many = mixed.has(Setting::AppliqueTack);
-                        let now = pr.applique_tack.unwrap_or_default();
-                        let name = |t: AppliqueTack| match t {
-                            AppliqueTack::Off => tr("Off"),
-                            AppliqueTack::Zigzag => tr("Zigzag"),
-                            AppliqueTack::E => tr("E stitch"),
-                            AppliqueTack::V => tr("V stitch"),
-                            AppliqueTack::Run => tr("Run"),
-                        };
-                        let label = if many { theme::MIXED } else { name(now) };
-                        egui::ComboBox::from_id_salt("applique-tack")
-                            .selected_text(theme::value_text(ui, label))
-                            .width(ui.available_width().min(ui.spacing().combo_width))
-                            .truncate()
-                            .show_ui(ui, |ui| {
-                                for t in AppliqueTack::ALL {
-                                    if ui.selectable_label(!many && now == t, name(t)).clicked() {
-                                        pr.applique_tack = (t != AppliqueTack::Zigzag).then_some(t);
-                                        mixed.set(Setting::AppliqueTack, true);
-                                        ui.close();
-                                    }
-                                }
-                            })
-                            .response
-                            .labelled_by(lid)
-                            .on_hover_text(tr("What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."));
                     });
                 }
                 let cover = steps_alike.is_none_or(|s| s.is_none_or(|s| s == AppliqueStep::Cover));
@@ -7612,7 +7799,7 @@ impl Studio {
                         fm,
                         &mixed,
                         Setting::Width,
-                        tr("Cover"),
+                        tr("Width"),
                         &mut pr.width,
                         defaults::APPLIQUE_WIDTH,
                         1.5..=6.0,
@@ -7664,6 +7851,63 @@ impl Studio {
                         let many = mixed.has(Setting::Underlay);
                         let clicked = underlay_box(ui, pr, tr("Under the cover"), many);
                         mixed.set(Setting::Underlay, clicked);
+                    });
+                }
+                if whole && fm.basic() && pr.applique_cover().tacks() {
+                    fm.row(tr("Tack-down"), |ui, lid| {
+                        let many = mixed.has(Setting::AppliqueTack);
+                        let now = pr.applique_tack.unwrap_or_default();
+                        let name = |t: AppliqueTack| match t {
+                            AppliqueTack::Off => tr("Off"),
+                            AppliqueTack::Zigzag => tr("Zigzag"),
+                            AppliqueTack::E => tr("E stitch"),
+                            AppliqueTack::V => tr("V stitch"),
+                            AppliqueTack::Run => tr("Run"),
+                        };
+                        let label = if many { theme::MIXED } else { name(now) };
+                        egui::ComboBox::from_id_salt("applique-tack")
+                            .selected_text(theme::value_text(ui, label))
+                            .width(ui.available_width().min(ui.spacing().combo_width))
+                            .truncate()
+                            .show_ui(ui, |ui| {
+                                for t in AppliqueTack::ALL {
+                                    if ui.selectable_label(!many && now == t, name(t)).clicked() {
+                                        pr.applique_tack = (t != AppliqueTack::Zigzag).then_some(t);
+                                        mixed.set(Setting::AppliqueTack, true);
+                                        ui.close();
+                                    }
+                                }
+                            })
+                            .response
+                            .labelled_by(lid)
+                            .on_hover_text(tr("What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."));
+                    });
+                }
+                // Two extras, off until they're ticked: a placement line
+                // that's easier to see, and PE-Design's Appliqué material
+                // step.
+                if whole && fm.basic() {
+                    fm.row(tr("Placement line"), |ui, _| {
+                        let mut on = pr.applique_place_twice == Some(true);
+                        let many = mixed.has(Setting::AppliquePlaceTwice);
+                        if theme::check_of(ui, &mut on, tr("Sew twice"), many)
+                            .on_hover_text(tr("Sews the placement line there and back, so it's easier to see."))
+                            .changed()
+                        {
+                            mixed.set(Setting::AppliquePlaceTwice, true);
+                            pr.applique_place_twice = on.then_some(true);
+                        }
+                    });
+                    fm.row(tr("Cutting guide"), |ui, _| {
+                        let mut on = pr.applique_material == Some(true);
+                        let many = mixed.has(Setting::AppliqueMaterial);
+                        if theme::check_of(ui, &mut on, tr("Sew on the appliqué fabric first"), many)
+                            .on_hover_text(tr("First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."))
+                            .changed()
+                        {
+                            mixed.set(Setting::AppliqueMaterial, true);
+                            pr.applique_material = on.then_some(true);
+                        }
                     });
                 }
             }
@@ -7838,6 +8082,7 @@ impl Studio {
                     });
                 }
             }
+        }
         };
         let left_out = theme::basic_form(ui, "stitch-form", &of, how, &mut rows);
         if how == (Advanced::Folded { open: true }) && left_out > 0 {
@@ -7890,6 +8135,12 @@ impl Studio {
             for &j in &subjects {
                 self.ed.doc.shapes[j].params.set_fill_texture(texture);
             }
+        }
+        if let Some(mm) = distance {
+            self.ws.show_around(&mut self.ed, mm * 10.0);
+        }
+        if let Some(gap) = gap_to {
+            self.ws.show_around_gap(&mut self.ed, gap.map(|mm| mm * 10.0));
         }
         if let Some((m, set)) = place {
             use crate::view_tools::Marker;
@@ -7991,6 +8242,7 @@ impl Studio {
                 pr.trim = None;
                 pr.trim_before = None;
                 pr.stop = None;
+                pr.piece_stop = false;
                 pr.join = None;
                 if pr.letters.is_none() {
                     pr.agent_set = None;
@@ -8292,6 +8544,7 @@ impl Studio {
                 }
                 if let Some(on) = set_stop {
                     pr.stop = on.then_some(true);
+                    pr.piece_stop = false;
                 }
                 let thread = |q: &Params| (q.trim, q.trim_before, q.stop, q.join);
                 if thread(&pr) != thread(&shape.params) {
@@ -8371,9 +8624,9 @@ impl Studio {
                 });
                 // The hoops to choose from: the machine's, then the standard
                 // ones. Any other size is a custom hoop.
-                let here = self.ed.doc.settings.hoop;
+                let here = self.ed.doc.settings.hoop();
                 let listed_label = (!self.hoop_custom)
-                    .then(|| self.hoop_selected_label(here))
+                    .then(|| self.hoop_selected_label())
                     .flatten();
                 let custom = self.hoop_custom || listed_label.is_none();
                 fm.row(tr("Hoop"), |ui, lid| {
@@ -8390,25 +8643,21 @@ impl Studio {
                             let preset = self.ed.doc.settings.hoop_preset.clone();
                             let listed = hoops
                                 .iter()
-                                .position(|x| zigzag::machine::profile::same_hoop(x.0, here));
-                            for (k, (size, name, rule)) in hoops.iter().enumerate() {
+                                .position(|x| x.0.shape == here.shape && zigzag::machine::profile::same_hoop(x.0.size(), here.size()));
+                            for (k, (hoop, name, rule)) in hoops.iter().enumerate() {
                                 if *rule {
                                     ui.separator();
                                 }
                                 let on = !custom && preset.is_none() && listed == Some(k);
                                 if ui.selectable_label(on, name).clicked() {
-                                    self.ed.doc.settings.hoop = *size;
-                                    self.ed.doc.settings.hoop_preset = None;
+                                    self.ed.doc.settings.set_hoop(*hoop, None);
                                     self.hoop_custom = false;
                                     ui.close();
                                 }
                             }
                             ui.separator();
-                            if let Some((preset_id, size)) =
-                                self.mighty_hoop_menu(ui, here, preset.as_deref(), custom)
-                            {
-                                self.ed.doc.settings.hoop = size;
-                                self.ed.doc.settings.hoop_preset = Some(preset_id.into());
+                            if let Some((id, hoop)) = self.accessory_hoop_menu(ui, custom) {
+                                self.ed.doc.settings.set_hoop(hoop, Some(id));
                                 self.hoop_custom = false;
                             }
                             ui.separator();
@@ -8419,8 +8668,10 @@ impl Studio {
                                 ))
                                 .clicked()
                             {
+                                // (A plain rectangle, as its size is all
+                                // that's typed.)
                                 self.hoop_custom = true;
-                                self.ed.doc.settings.hoop_preset = None;
+                                self.ed.doc.settings.set_hoop(zigzag::hoop::Hoop::rect(here.w, here.h), None);
                                 ui.close();
                             }
                         })
@@ -8451,7 +8702,8 @@ impl Studio {
                             egui::WidgetInfo::labeled(egui::Role::SpinButton, true, tr("Hoop height"))
                         });
                         if edited {
-                            self.ed.doc.settings.hoop_preset = None;
+                            let (w, h) = self.ed.doc.settings.hoop;
+                            self.ed.doc.settings.set_hoop(zigzag::hoop::Hoop::rect(w, h), None);
                         }
                     });
                 }
@@ -9155,6 +9407,64 @@ mod tests {
     }
 
     use std::path::PathBuf;
+
+    #[test]
+    fn merging_from_the_object_menu_does_not_keep_a_stale_shape_index() {
+        let mut s = Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <path id="left" d="M10 10 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="right" d="M30 10 L50 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+        s.set_selection(&[0, 1]);
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(600.0, 600.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.object_menu_items(ui, None),
+                s,
+            );
+        h.run_steps(2);
+        h.get_by_label("Merge Run Segments").click();
+        h.run_steps(2);
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+    }
+
+    #[test]
+    fn the_merge_row_shows_only_for_two_or_more_run_objects() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <rect id="fill" x="5" y="5" width="20" height="20" fill="#cc0000"/>
+            <path id="a" d="M10 30 L30 30" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 30 L50 30" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <text id="words" x="5" y="25" font-size="5" fill="#000000">Hi</text>
+        </svg>"##;
+        let shown = |sel: Vec<&str>| -> bool {
+            let mut s = Studio::with_file(None, None);
+            s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+            let idx: Vec<usize> = sel
+                .iter()
+                .map(|name| {
+                    s.ed
+                        .doc
+                        .shapes
+                        .iter()
+                        .position(|sh| sh.id.starts_with(name))
+                        .unwrap()
+                })
+                .collect();
+            s.set_selection(&idx);
+            let mut h = Harness::builder()
+                .with_size(Vec2::new(600.0, 600.0))
+                .build_ui_state(|ui, s: &mut Studio| s.object_menu_items(ui, None), s);
+            h.run_steps(2);
+            h.query_all_by_label("Merge Run Segments").count() > 0
+        };
+        assert!(!shown(vec!["fill"]));
+        assert!(!shown(vec!["words"]));
+        assert!(!shown(vec!["a"]));
+        assert!(!shown(vec!["fill", "a"]));
+        assert!(shown(vec!["a", "b"]));
+    }
 
     /// Started from Explorer, Windows sets no HOME: the settings (and the
     /// open tabs with them) are still kept, in AppData.
@@ -11050,6 +11360,44 @@ mod tests {
         assert!(h.query_by_label_contains("· stop").is_some());
         // Under the list: the blocks and the trims.
         assert!(h.query_by_label_contains("2 color blocks ·").is_some());
+    }
+
+    #[test]
+    fn an_appliques_steps_in_one_thread_are_under_one_bar() {
+        use egui_kittest::kittest::Queryable;
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 60 40">
+            <rect id="patch_applique_material=1" x="5" y="5" width="20" height="20" fill="#c00000"/>
+        </svg>"##;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.state_mut().set_document(zigzag::document::Document::from_svg(svg, "t", None).unwrap());
+        h.state_mut().dock.active[PanelId::Objects.index()] = Some(PanelId::Sequence);
+        h.state_mut().replan();
+        h.state_mut().set_selection(&[0]);
+        h.state_mut().break_apart_applique_selected(zigzag::document::Sewn::Apart);
+        h.state_mut().replan();
+        h.run_steps(4);
+        // Four blocks at the machine, a stop between them, one bar here.
+        let bars = |h: &Harness<'_, Studio>| -> Vec<(Option<(usize, usize)>, usize)> {
+            h.state()
+                .sequence_rows()
+                .iter()
+                .filter_map(|r| match r {
+                    ObjRow::Group { block: Some(b), part, .. } => Some((b.at, part.len())),
+                    _ => None,
+                })
+                .collect()
+        };
+        assert_eq!(h.state().sequence_blocks().len(), 4);
+        assert_eq!(bars(&h), [(Some((1, 4)), 4)]);
+        assert!(h.query_by_label_contains("· stop").is_none());
+        assert!(h.query_by_label_contains("4 color blocks ·").is_some());
+        // The cover in a thread of its own has a bar of its own.
+        h.state_mut().ed.doc.shapes[3].color = [0, 0, 0xc0];
+        h.state_mut().replan();
+        h.run_steps(4);
+        assert_eq!(bars(&h), [(Some((1, 3)), 3), (Some((4, 4)), 1)]);
     }
 
     #[test]
@@ -14543,6 +14891,19 @@ mod tests {
         assert!(h.query_by_label("Ripple").is_none() && h.query_by_label("Solid").is_none());
         assert_eq!((of(&h, 0).kind, of(&h, 0).spacing), (Some(Kind::Contour), Some(3.0)));
         assert!(["Contour", "Rings", "Even", "Sewn"].iter().all(|l| lit(&h, l)));
+        // The few rows most need are there; the rest are advanced ones: put
+        // away, they're there once they're set (an older design's corners
+        // are).
+        assert!(["Corners", "Join at"].iter().all(|l| h.query_by_label(l).is_some()));
+        h.state_mut().prefs.advanced = false;
+        h.run_steps(3);
+        assert!(["Follow", "Style", "Rows", "Join", "Spacing"].iter().all(|l| h.query_all_by_label(l).next().is_some()));
+        assert!(h.query_by_label("Corners").is_some() && h.query_by_label("Join at").is_none());
+        h.state_mut().ed.doc.shapes[0].params.bends = None;
+        h.run_steps(3);
+        assert!(h.query_by_label("Corners").is_none());
+        h.state_mut().prefs.advanced = true;
+        h.run_steps(3);
         // Contour again from its key changes nothing.
         let undo = h.state().ed.undo.len();
         h.state_mut().run_action(Action::Kind(Kind::Contour));

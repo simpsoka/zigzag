@@ -48,7 +48,8 @@ pub struct Erased {
 /// on, so they stay with the first piece.
 const OUTLINE_ATTRS: &[&str] = &[
     "id", "d", "x", "y", "width", "height", "rx", "ry", "cx", "cy", "r", "x1", "y1", "x2", "y2",
-    "points", "pathLength", "data-tl-corners", "data-tl-effect", "data-tl-path",
+    "points", "pathLength", "data-tl-corners", "data-tl-effect", "data-tl-around",
+    "data-tl-path",
 ];
 
 /// The settings of the first piece of something cut in two: where along
@@ -99,6 +100,14 @@ fn column_indices(s: &Shape) -> Option<(usize, usize)> {
     s.params
         .satin_rails()
         .or_else(|| satin::rails_of_subpaths(lines, None))
+}
+
+/// What a satin column drawn as rails and rungs covers, as rings.
+pub(super) fn column_outline(s: &Shape) -> Option<Vec<Polyline>> {
+    let Geometry::Stroke { lines, .. } = &s.geometry else {
+        return None;
+    };
+    Some(satin::rails_from_subpaths(lines, Some(column_indices(s)?))?.outline())
 }
 
 struct Column<'a> {

@@ -182,6 +182,9 @@ pub struct Prefs {
     /// Keep the prompt the Agent panel's agent was given with each object
     /// it makes, in the design (see `Document::set_prompt`).
     pub agent_prompts: bool,
+    /// How ZigZag lets you know when an agent finishes while ZigZag is in the
+    /// background (Settings › Agent › Agent Panel). Local to this computer.
+    pub agent_notify: crate::notify::AgentNotify,
     /// Teaching mode: the Agent panel's agent shows how a thing is done,
     /// in the window, instead of only doing it (see `teach`). For as long
     /// as ZigZag is open: it isn't kept, and each start is with it off,
@@ -235,12 +238,21 @@ pub struct Prefs {
     /// Draw the jump stitches between parts of a design (View › Jump
     /// Stitches): for every document, and kept from one launch to the next.
     pub show_jumps: bool,
+    /// Draw where the hoop lets the machine sew, and the room to leave at
+    /// its edge (View › Sewing Area): kept the same way.
+    pub show_sewing_area: bool,
     /// Snap to the grid while it's showing (View › Snap to Grid): kept the
     /// same way.
     pub snap_to_grid: bool,
     /// Snap to other objects and the hoop while dragging (View › Smart
     /// Guides, ⌘U): kept the same way.
     pub smart_guides: bool,
+    /// Smart Guides for the Pen and Curvature tools (Settings › General):
+    /// kept the same way.
+    pub pen_smart_guides: bool,
+    /// Snap to the grid for the Pen and Curvature tools (Settings ›
+    /// General): kept the same way.
+    pub pen_grid: bool,
     /// Whether the pointer takes hold of the connections the thread is
     /// carried between objects by (View › Editable Connections) and of a
     /// selected fill's direction line or arrow (View › Editable Stitch
@@ -298,6 +310,7 @@ impl Default for Prefs {
             folds: Default::default(),
             agent_log: true,
             agent_prompts: true,
+            agent_notify: crate::notify::AgentNotify::default(),
             teaching: false,
             teach_speed: 1.0,
             teach_shape: crate::teach::Shape::Window,
@@ -315,8 +328,11 @@ impl Default for Prefs {
             share_defaults: None,
             advanced: true,
             show_jumps: true,
+            show_sewing_area: false,
             snap_to_grid: true,
             smart_guides: true,
+            pen_smart_guides: true,
+            pen_grid: true,
             edit_connections: true,
             edit_direction: true,
             view: KeptView::default(),
@@ -499,6 +515,9 @@ impl Prefs {
         if let Some(on) = v["show_jumps"].as_bool() {
             p.show_jumps = on;
         }
+        if let Some(on) = v["show_sewing_area"].as_bool() {
+            p.show_sewing_area = on;
+        }
         p.view = KeptView::from_json(&v["view"]);
         if let Some(on) = v["fabric_list"].as_bool() {
             p.fabric_list = on;
@@ -534,6 +553,12 @@ impl Prefs {
         }
         if let Some(on) = v["smart_guides"].as_bool() {
             p.smart_guides = on;
+        }
+        if let Some(on) = v["pen_smart_guides"].as_bool() {
+            p.pen_smart_guides = on;
+        }
+        if let Some(on) = v["pen_grid"].as_bool() {
+            p.pen_grid = on;
         }
         if let Some(on) = v["edit_connections"].as_bool() {
             p.edit_connections = on;
@@ -606,6 +631,12 @@ impl Prefs {
         }
         if let Some(on) = v["agent_prompts"].as_bool() {
             p.agent_prompts = on;
+        }
+        if let Some(n) = v["agent_notify"]
+            .as_str()
+            .and_then(crate::notify::AgentNotify::from_id)
+        {
+            p.agent_notify = n;
         }
         if let Some(s) = v["teach_shape"].as_str().and_then(crate::teach::Shape::from_key) {
             p.teach_shape = s;
@@ -725,7 +756,11 @@ impl Prefs {
             v["night_theme"] = self.night_theme.clone().into();
         }
         v["snap_to_grid"] = self.snap_to_grid.into();
+        v["show_sewing_area"] = self.show_sewing_area.into();
+        v["agent_notify"] = self.agent_notify.id().into();
         v["font_preview_share"] = self.font_preview_share.into();
+        v["pen_smart_guides"] = self.pen_smart_guides.into();
+        v["pen_grid"] = self.pen_grid.into();
         v["view"] = self.view.to_json();
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
@@ -2090,9 +2125,36 @@ impl Studio {
                 }
                 if let Some(k) = drop {
                     p.hoops.remove(k);
-                    if !p.has_hoop(p.default_hoop) {
+                    if !p.hoops.iter().any(|&h| profile::same_hoop(h, p.default_hoop)) {
                         p.default_hoop = p.hoops[0];
                     }
+                }
+                // Round ones and the like: to choose for a design, but not
+                // what a new document starts in.
+                let mut drop: Option<usize> = None;
+                for (k, &h) in p.shaped_hoops.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        ui.set_min_height(ROW_H);
+                        let name = crate::machines::shaped_hoop_name(h);
+                        if !e_hoops {
+                            value(ui, &name);
+                            return;
+                        }
+                        ui.allocate_ui_with_layout(
+                            Vec2::new(HOOP_W, ROW_H),
+                            egui::Layout::left_to_right(egui::Align::Center),
+                            |ui| {
+                                ui.set_min_width(HOOP_W);
+                                ui.label(name);
+                            },
+                        );
+                        if icon_button(ui, Icon::Close, tr("Remove Hoop"), false, 20.0).clicked() {
+                            drop = Some(k);
+                        }
+                    });
+                }
+                if let Some(k) = drop {
+                    p.shaped_hoops.remove(k);
                 }
             });
         });
@@ -2113,7 +2175,7 @@ impl Studio {
                         egui::WidgetInfo::labeled(egui::Role::SpinButton, true, tr("New hoop height"))
                     });
                 if ui
-                    .add_enabled(!p.has_hoop(new_hoop), egui::Button::new(tr("Add Hoop")))
+                    .add_enabled(!p.hoops.iter().any(|&h| profile::same_hoop(h, new_hoop)), egui::Button::new(tr("Add Hoop")))
                     .clicked()
                 {
                     p.hoops.push(new_hoop);
@@ -2257,6 +2319,21 @@ impl Studio {
         note(
             ui,
             tr("More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."),
+        );
+
+        group(ui, tr("Pen and Curvature"), false);
+        row(ui, tr("Smart Guides"), |ui, _| {
+            ui.checkbox(
+                &mut prefs.pen_smart_guides,
+                tr("Snap to guides and other objects"),
+            );
+        });
+        row(ui, tr("Grid"), |ui, _| {
+            ui.checkbox(&mut prefs.pen_grid, tr("Snap to the grid"));
+        });
+        note(
+            ui,
+            tr("These settings apply to the Pen and Curvature tools only; other tools keep their snapping."),
         );
 
         if !THEMES {
@@ -2865,6 +2942,14 @@ impl Studio {
             ui,
             tr("Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."),
         );
+        row(ui, tr("Notify"), |ui, _| {
+            let options = crate::notify::AgentNotify::ALL.map(|m| (m, m.label()));
+            crate::theme::segmented(ui, "settings-agent-notify", &mut prefs.agent_notify, &options);
+        });
+        note(
+            ui,
+            tr("When an agent finishes while ZigZag is in the background."),
+        );
         row(ui, tr("Prompts"), |ui, _| {
             ui.checkbox(
                 &mut prefs.agent_prompts,
@@ -3001,10 +3086,15 @@ impl Studio {
         }
         if prefs != self.prefs {
             let log = prefs.agent_log != self.prefs.agent_log;
+            let banner = prefs.agent_notify == crate::notify::AgentNotify::Banner
+                && self.prefs.agent_notify != crate::notify::AgentNotify::Banner;
             self.prefs = prefs;
             self.prefs.save();
             if log {
                 self.apply_agent_log();
+            }
+            if banner {
+                crate::notify::prepare_banners();
             }
         }
         // (After the settings above are kept: on Windows the folder is
@@ -3443,6 +3533,58 @@ mod tests {
     }
 
     #[test]
+    fn pen_and_curvature_snapping_toggles_are_in_general_settings() {
+        use egui::accesskit::Toggled;
+        use egui_kittest::kittest::{NodeT, Queryable};
+        let dir = std::env::temp_dir().join(format!("zigzag-pen-snap-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("settings.json");
+        std::fs::write(&file, r#"{"pen_smart_guides":true,"pen_grid":true}"#).unwrap();
+        let mut s = crate::app::Studio::with_file(None, None);
+        s.prefs = Prefs::load_from(Some(file.clone()));
+        s.open_settings(Section::General);
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1360.0, 860.0))
+            .build_ui_state(
+                |ui, s: &mut crate::app::Studio| s.frame(ui),
+                s,
+            );
+        h.run_steps(5);
+        h.get_by_label("Snap to guides and other objects").scroll_to_me();
+        h.run_steps(20);
+        assert_eq!(
+            h.get_by_label("Snap to guides and other objects").accesskit_node().toggled(),
+            Some(Toggled::True)
+        );
+        assert_eq!(
+            h.get_by_label("Snap to the grid").accesskit_node().toggled(),
+            Some(Toggled::True)
+        );
+        h.get_by_label("Snap to guides and other objects").click();
+        h.run_steps(4);
+        assert!(!h.state().prefs.pen_smart_guides && h.state().prefs.pen_grid);
+        assert_eq!(
+            h.get_by_label("Snap to guides and other objects").accesskit_node().toggled(),
+            Some(Toggled::False)
+        );
+        assert_eq!(
+            h.get_by_label("Snap to the grid").accesskit_node().toggled(),
+            Some(Toggled::True)
+        );
+        let kept = Prefs::load_from(Some(file.clone()));
+        assert!(!kept.pen_smart_guides && kept.pen_grid);
+
+        h.get_by_label("Snap to the grid").scroll_to_me();
+        h.run_steps(20);
+        h.get_by_label("Snap to the grid").click();
+        h.run_steps(4);
+        assert!(!h.state().prefs.pen_smart_guides && !h.state().prefs.pen_grid);
+        let kept = Prefs::load_from(Some(file.clone()));
+        assert!(!kept.pen_smart_guides && !kept.pen_grid);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn settings_are_remembered_and_odd_ones_ignored() {
         let file =
             std::env::temp_dir().join(format!("zigzag-settings-{}.json", std::process::id()));
@@ -3471,6 +3613,8 @@ mod tests {
         p.agent_port = 9000;
         p.agent_log = false;
         p.agent_prompts = false;
+        assert_eq!(p.agent_notify, crate::notify::AgentNotify::Off);
+        p.agent_notify = crate::notify::AgentNotify::Banner;
         assert_eq!(p.exports_folder, None, "Documents/ZigZag until another is chosen");
         assert_eq!(p.exports_folder(), default_exports_folder());
         let chosen = std::env::temp_dir().join("zigzag-chosen-exports");
@@ -3481,10 +3625,16 @@ mod tests {
         p.auto_update = false;
         assert!(p.show_jumps, "jump stitches drawn unless they're turned off");
         p.show_jumps = false;
+        assert!(!p.show_sewing_area, "the sewing area only when it's asked for");
+        p.show_sewing_area = true;
         assert!(p.snap_to_grid, "snap to grid on unless it's turned off");
         p.snap_to_grid = false;
         assert!(p.smart_guides, "smart guides on unless they're turned off");
         p.smart_guides = false;
+        assert!(p.pen_smart_guides, "pen smart guides on unless they're turned off");
+        p.pen_smart_guides = false;
+        assert!(p.pen_grid, "pen grid snapping on unless it's turned off");
+        p.pen_grid = false;
         assert!(p.edit_connections && p.edit_direction, "editable unless they're turned off");
         p.edit_connections = false;
         p.edit_direction = false;
@@ -3511,7 +3661,7 @@ mod tests {
         // as it comes.
         std::fs::write(
             &file,
-            r#"{"appearance":"plaid","gpu":"yes","realistic_thread":"yes","preview_thread_mm":42,"agent_port":80,"interface_size":400,"layout":"tiny","renderer":"vulkan","exports_folder":"relative/dir"}"#,
+            r#"{"appearance":"plaid","gpu":"yes","realistic_thread":"yes","preview_thread_mm":42,"agent_port":80,"agent_notify":"loud","interface_size":400,"layout":"tiny","renderer":"vulkan","exports_folder":"relative/dir"}"#,
         )
         .unwrap();
         let odd = Prefs::load_from(Some(file.clone()));
@@ -3532,9 +3682,11 @@ mod tests {
         assert_eq!(odd.ui_size, 100, "a size that isn't offered");
         assert!(odd.gpu);
         assert!(odd.realistic_thread);
+        assert!(odd.pen_smart_guides && odd.pen_grid, "pen snapping on unless turned off");
         assert_eq!(odd.preview_thread_mm, PREVIEW_THREAD_DEFAULT_MM);
         assert_eq!(odd.renderer, RendererChoice::Automatic, "a renderer that isn't offered");
         assert_eq!(odd.agent_port, crate::mcp::DEFAULT_PORT);
+        assert_eq!(odd.agent_notify, crate::notify::AgentNotify::Off, "a notify mode that isn't offered");
         let _ = std::fs::remove_file(&file);
     }
 
@@ -3762,5 +3914,28 @@ mod tests {
             (150.0, 220.0),
             "tab with a reference image is not blank and must keep its hoop"
         );
+    }
+
+    #[test]
+    fn agent_notify_setting_switches_modes_in_settings_panel() {
+        use crate::notify::AgentNotify;
+        use egui_kittest::kittest::Queryable;
+        let mut s = Studio::with_file(None, None);
+        s.open_settings(Section::Agent);
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1360.0, 860.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(6);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Off);
+        assert!(h.query_by_label("Notify").is_some());
+        h.get_by_role_and_label(egui::accesskit::Role::Tab, "Banner").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Banner);
+        h.get_by_role_and_label(egui::accesskit::Role::Tab, "App Icon").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Icon);
+        h.get_by_role_and_label(egui::accesskit::Role::Tab, "Off").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Off);
     }
 }

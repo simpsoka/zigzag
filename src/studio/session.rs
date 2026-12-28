@@ -1195,9 +1195,8 @@ impl Studio {
         kept
     }
 
-    /// A Windows update closes the editor without a Save dialog. Refuse
-    /// to do that unless the recovery writer can commit all modified tabs.
-    #[cfg(any(windows, test))]
+    /// An update closes the editor without a Save dialog. Refuse to do that
+    /// unless the recovery writer can commit all modified tabs.
     pub(crate) fn save_for_update(&mut self) -> bool {
         self.keep_unsaved()
     }
@@ -1635,7 +1634,7 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 fn unhex(s: &str) -> Option<[u8; 16]> {
-    if s.len() != 32 {
+    if s.len() != 32 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
     let mut out = [0u8; 16];
@@ -2043,6 +2042,15 @@ mod tests {
         assert_eq!(b.ed.doc.shapes.len(), 2);
         assert!(b.ws.status.contains("kept in"), "{}", b.ws.status);
         assert!(dir.join("recovery-unreadable.svg").exists());
+    }
+
+    #[test]
+    fn sent_job_ids_must_be_hex() {
+        let uuid = [0xab; 16];
+        assert_eq!(unhex(&hex(&uuid)), Some(uuid));
+        // Still 32 bytes, but the first byte pair cuts through the é.
+        assert_eq!(unhex(&format!("0é{}", "0".repeat(29))), None);
+        assert_eq!(unhex(&format!("+a{}", "0".repeat(30))), None);
     }
 
     /// The design on the machine comes back after a restart, and is
@@ -2667,6 +2675,40 @@ mod tests {
         assert!(b.restore_session());
         assert!(b.ed.modified);
         assert_eq!(b.ed.doc.shapes.len(), 1);
+    }
+
+    /// The new version is in place, and the unsaved changes can't be written
+    /// down (a full disk, say): ZigZag stays open and says so, and quits once
+    /// they can be.
+    #[test]
+    #[cfg(not(windows))]
+    fn an_update_never_quits_over_changes_it_couldnt_keep() {
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+        let dir = std::env::temp_dir().join(format!("zigzag-update-unkept-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        // (A folder where the recovery file goes: it can't be written.)
+        let blocker = dir.join("recovery.svg");
+        std::fs::create_dir_all(&blocker).unwrap();
+        let mut s = Studio::with_file(None, None);
+        s.session.dir = Some(dir.clone());
+        let svg = "<svg xmlns='http://www.w3.org/2000/svg'><rect width='20' height='20'/></svg>";
+        s.set_document(zigzag::document::Document::from_svg(svg, "drawing", None).unwrap());
+        s.ed.modified = true;
+        let mut h = Harness::builder()
+            .with_size(eframe::egui::Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.state_mut().updater.show(crate::update::Status::Relaunch([99, 0, 0]));
+        h.run_steps(4);
+        assert_eq!(h.state().updater.status(), crate::update::Status::Unkept([99, 0, 0]));
+        assert_eq!(h.state().tabs.quit, crate::tabs::Quit::No);
+        assert!(h.query_by_label("ZigZag couldn't keep your unsaved changes. Save your documents and try again.").is_some());
+        std::fs::remove_dir(&blocker).unwrap();
+        h.get_by_label("Quit ZigZag").click();
+        h.run_steps(4);
+        assert_eq!(h.state().tabs.quit, crate::tabs::Quit::Go);
+        assert!(blocker.is_file(), "the changes are written down");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

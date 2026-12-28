@@ -139,6 +139,9 @@ pub struct Workspace {
     /// tool lends an object's connection to Direct Selection for as long
     /// as a point of it is dragged.
     pub borrowed: Option<Tool>,
+    /// The Brush or Pencil to go back to when what its hold just made is
+    /// clicked away from in Direct Selection, and that shape's uid.
+    pub brush_return: Option<(Tool, usize)>,
     /// Where the connection last shown began and ended, and whose it is
     /// (its uid): where it's shown between while a plan a step behind the
     /// document hasn't its route yet (see `Studio::route_of`).
@@ -184,6 +187,10 @@ pub struct Workspace {
     /// pointer.
     pub bracket: Option<super::tools::path_text::BracketDrag>,
     pub bracket_hot: Option<super::tools::path_text::Bracket>,
+    /// An appliqué's distance from its design being dragged, and the
+    /// pieces it was last asked of.
+    pub around: Option<super::tools::around::Held>,
+    pub around_found: super::tools::around::Found,
     /// Smart guides: what points snap to, and the snap to show.
     pub snap: super::snap::SnapState,
     /// How points are caught (see [`Workspace::set_guides`]).
@@ -224,6 +231,7 @@ impl Default for Workspace {
             route_hover: None,
             route_taken: None,
             borrowed: None,
+            brush_return: None,
             route_last: Default::default(),
             route_ends: None,
             hovered: None,
@@ -243,6 +251,8 @@ impl Default for Workspace {
             system_cursor: None,
             bracket: None,
             bracket_hot: None,
+            around: None,
+            around_found: Default::default(),
             snap: Default::default(),
             guides: Cell::new(Default::default()),
         }
@@ -258,6 +268,19 @@ impl Workspace {
 
     pub fn guides(&self) -> super::snap::Guides {
         self.guides.get()
+    }
+
+    /// Whether Direct Selection shows the resize box for the shape the
+    /// Brush or Pencil hold just made (while it alone stays selected).
+    pub fn direct_shape_box(&self, ed: &Editor) -> bool {
+        if self.tool != Tool::Direct || self.stitch_edit_index(ed).is_some() {
+            return false;
+        }
+        let Some((_, uid)) = self.brush_return else {
+            return false;
+        };
+        let sel = ed.sel_indices();
+        sel.len() == 1 && ed.doc.shapes.get(sel[0]).is_some_and(|s| s.uid == uid)
     }
 
     /// What the window knows that the tools go by: told before they're
@@ -297,6 +320,7 @@ impl Workspace {
         self.route_last.set(None);
         self.route_ends = None;
         self.borrowed = None;
+        self.brush_return = None;
         self.hovered = None;
         self.angle_drag = None;
         self.drag = None;
@@ -406,6 +430,15 @@ impl Workspace {
         // (The points the Lasso selected are Direct Selection's to move,
         // and the other way round.)
         let keep_points = matches!((self.tool, t), (Tool::Lasso, Tool::Direct) | (Tool::Direct, Tool::Lasso));
+        // A Brush or Pencil hold hands its shape to Direct Selection: keep
+        // the way back to it until the shape is clicked away from. Any
+        // other change of tool lets it go.
+        let keeps_brush_return = self.brush_return.is_some()
+            && t == Tool::Direct
+            && matches!(self.tool, Tool::Brush | Tool::Pencil);
+        if !keeps_brush_return {
+            self.brush_return = None;
+        }
         self.tool = t;
         // (A line picked is let go of with the tools that show it picked.)
         if !matches!(t, Tool::Angle | Tool::Direct) {
@@ -455,6 +488,7 @@ impl Workspace {
             || self.marquee.is_some()
             || self.angle_drag.is_some()
             || self.bracket.is_some()
+            || self.around.is_some()
             || self.shapes.drag.is_some()
             || self.brush.active()
             || !self.gesture.trail.is_empty()
@@ -484,7 +518,7 @@ impl Workspace {
             self.repaint = true;
             return true;
         }
-        if self.bracket.is_some() {
+        if self.bracket.is_some() || self.around.is_some() {
             self.call_off_bracket(ed);
             return true;
         }
@@ -696,6 +730,7 @@ impl Workspace {
         // Knife, Smooth) goes with the step: let go afterwards, it would
         // edit the document stepped to, and clear the steps to redo.
         self.brush.call_off();
+        self.brush_return = None;
         self.shapes.call_off();
         self.gesture = Default::default();
         self.view_tools.build.cancel();
