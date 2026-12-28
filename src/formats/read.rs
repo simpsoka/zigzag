@@ -1093,6 +1093,40 @@ pub fn import_svg(f: &StitchFile, ext: &str, group: Option<&str>) -> String {
     to_svg_in_group(f, group, preserve_changes)
 }
 
+/// The artboard round a file's stitches.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Frame {
+    /// The middle, which the stitches are written from (0.1 mm).
+    pub center: P,
+    /// The top left corner from there, and the size (mm).
+    corner: P,
+    size: (f64, f64),
+}
+
+impl Frame {
+    pub(crate) fn of(blocks: &[StitchBlock]) -> Frame {
+        let mut b = crate::geom::Bounds::empty();
+        for p in blocks.iter().flat_map(|b| b.runs.iter().flatten()) {
+            b.add(*p);
+        }
+        // Stitches sit on whole 0.1 mm units: so does the center, or every
+        // coordinate would be written (rounded) half a unit off.
+        let c = b.center();
+        let c = P::new(c.x.round(), c.y.round());
+        Frame {
+            center: c,
+            corner: P::new((b.min.x - c.x) / 10.0, (b.min.y - c.y) / 10.0),
+            size: ((b.width() / 10.0).max(1.0), (b.height() / 10.0).max(1.0)),
+        }
+    }
+
+    /// As an SVG's attributes.
+    pub(crate) fn attributes(&self) -> String {
+        let (P { x, y }, (w, h)) = (self.corner, self.size);
+        format!(r#"width="{w:.2}mm" height="{h:.2}mm" viewBox="{x:.2} {y:.2} {w:.2} {h:.2}""#)
+    }
+}
+
 fn to_svg_in_group(f: &StitchFile, group: Option<&str>, preserve_changes: bool) -> String {
     // Preserve the order when the same display color stands for
     // different VP3 threads. An exact repeat can still be grouped.
@@ -1103,15 +1137,8 @@ fn to_svg_in_group(f: &StitchFile, group: Option<&str>, preserve_changes: bool) 
         let Some(t) = &b.vp3 else { return false };
         threads.insert(b.color, t).is_some_and(|previous| previous != t)
     });
-    let mut b = crate::geom::Bounds::empty();
-    for p in f.blocks.iter().flat_map(|b| b.runs.iter().flatten()) {
-        b.add(*p);
-    }
-    // Stitches sit on whole 0.1 mm units: so does the center, or every
-    // coordinate would be written (rounded) half a unit off.
-    let c = b.center();
-    let c = P::new(c.x.round(), c.y.round());
-    let (w, h) = ((b.width() / 10.0).max(1.0), (b.height() / 10.0).max(1.0));
+    let frame = Frame::of(&f.blocks);
+    let c = frame.center;
     // A newly opened design can use listed order. A placed design must
     // respect the host's settings, so pin only the returns to a thread.
     let mut seen = std::collections::HashSet::new();
@@ -1121,9 +1148,8 @@ fn to_svg_in_group(f: &StitchFile, group: Option<&str>, preserve_changes: bool) 
     let mut s = String::new();
     let _ = writeln!(
         s,
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w:.2}mm" height="{h:.2}mm" viewBox="{:.2} {:.2} {w:.2} {h:.2}"{settings}>"#,
-        (b.min.x - c.x) / 10.0,
-        (b.min.y - c.y) / 10.0
+        r#"<svg xmlns="http://www.w3.org/2000/svg" {}{settings}>"#,
+        frame.attributes()
     );
     if let Some(id) = group {
         let _ = writeln!(s, r#"  <g id="{}">"#, attr_escape(id));

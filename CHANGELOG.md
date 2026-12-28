@@ -46,6 +46,16 @@
   changed. Pieces made before stay as they were.
 - Agents: `add_shape_around` and `unlink_shape`, and `around_distance_mm`
   and `around_gap_mm` in `set_object`.
+- **Embrilliance .be files open as objects.** Lettering comes in as text you
+  can retype, in the same BX font; drawn runs, bean stitches included, and
+  satin columns come in as runs and satins with their own settings. Each is
+  checked against the stitches the file saves, and where they differ the
+  saved stitches are kept. Each design's parts are grouped under the design's
+  name, as Embrilliance lists them, expanded designs too; in a drawn design,
+  satin columns next to each other sew as one satin. Where the font isn't
+  installed the letters stay stitches, and ZigZag says which font to add.
+  Embrilliance's own fonts, fills, satin borders and text on a circle stay
+  stitches.
 
 ## 0.1.28 — 2026-12-24
 
@@ -232,11 +242,6 @@ Maarten Thomassen, Pedro Henrique, Steven Horner and wesleydanieell.
 
 ### Contour Fill
 
-- **Embrilliance .be files open as objects.** Lettering comes in as text you
-  can retype, in the same BX font, and drawn runs and satin columns as runs
-  and satins with their own settings. Where the font isn't installed the
-  letters stay stitches, and ZigZag says which font to add. Fills, satin
-  borders, text on a circle and anything expanded stay stitches too.
 - **Contour Fill** has clearer choices. **Follow** the **Shape** or a
   **Circle**, each as **Rings** or a **Spiral**, so a spiral can follow the
   outline and rings can be round. **Coverage** is gone: one **Spacing** goes

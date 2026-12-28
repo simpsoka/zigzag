@@ -3,18 +3,21 @@
 //! runs and satins. What can't be made an object of comes in as its stitches,
 //! as the whole file does where nothing can.
 //!
-//! Embrilliance takes the stitches hidden under later objects out of the
-//! stitches it saves. The objects made here are whole again, and the
-//! document's own overlap removal is what trims them.
+//! Every object made is sewn and compared with the stitches the file has for
+//! it, which are kept where the two differ (see [`Off`]). That is also what
+//! becomes of an object with stitches hidden under later ones: Embrilliance
+//! takes them out of what it saves, and ZigZag would sew them again, as its
+//! own overlap removal cuts only fills.
 
 use super::lettering::{Align, TextSpec};
 use super::{Document, GROUP_NAME_ATTR, MIN_STITCH_MM, Placement, SETTINGS_ATTR, placed_group_id, xml_escape};
 use crate::formats::bx::{self, BxFont, Glyph, SPACE, UNIT_MM};
-use crate::formats::read::be::{self, Design, Object, Sewing};
-use crate::formats::read::{StitchBlock, path_d};
+use crate::formats::read::be::{self, Design, JUMP, NEXT_THREAD, Object, Props, Sewing};
+use crate::formats::read::{Frame, StitchBlock, path_d};
 use crate::geom::P;
 use crate::params::{Kind, Params, fmt_num, underlay};
 use anyhow::Result;
+use std::collections::HashMap;
 use std::fmt::Write;
 use std::sync::Arc;
 
@@ -51,11 +54,13 @@ pub(super) fn place(doc: &mut Document, bytes: &[u8], name: &str, at: Placement)
 // What's made of a file.
 
 /// Something to sew, in the file's order.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 enum Item {
     Text(Lettering),
     Shape(Shape),
     Stitches(Vec<StitchBlock>),
+    /// The stitches of an object with a name of its own.
+    Named(String, Vec<StitchBlock>),
 }
 
 /// Lettering, and where its origin goes (mm, y down).
@@ -81,20 +86,39 @@ struct Made {
     items: Vec<(Option<String>, Vec<Item>)>,
     notes: Vec<String>,
     incomplete: bool,
+    /// The artboard, where it isn't the usual one.
+    frame: Option<Frame>,
 }
 
 impl Made {
     /// `None` where the file is only stitches.
     fn of(bytes: &[u8]) -> Result<Option<Made>> {
-        let file = be::document(bytes)?;
-        let made = Made::from_designs(&file.designs);
-        // (Lettering left as stitches is grouped and named, which the
-        // plain stitches can't be.)
+        Ok(Made::from_file(&be::document(bytes)?))
+    }
+
+    fn from_file(file: &be::Contents) -> Option<Made> {
+        let mut made = Made::from_designs(&file.designs);
+        // (Lettering left as stitches is grouped and named, as a design of
+        // several parts is, which the plain stitches can't be.)
         let more = made
             .items
             .iter()
             .any(|(group, items)| group.is_some() || items.iter().any(|i| !matches!(i, Item::Stitches(_))));
-        Ok(more.then(|| Made { incomplete: be::stitch_file(&file).incomplete, ..made }))
+        if !more {
+            // (Its stitches are read again, with what there is to say of them.)
+            return None;
+        }
+        let read = be::stitch_file(file);
+        // (Where groups are all it has over its plain stitches, those are
+        // laid out and rounded as they'd be without.)
+        let only = |i: &Item| matches!(i, Item::Stitches(_) | Item::Named(..));
+        let lettered = |d: &Design| !d.objects.is_empty() && d.props.text("sTyp").eq_ignore_ascii_case("mgm");
+        if made.items.iter().flat_map(|(_, i)| i).all(only) && !file.designs.iter().any(lettered) {
+            made.frame = Some(Frame::of(&read.blocks));
+        }
+        made.incomplete = read.incomplete;
+        made.notes.splice(0..0, read.notes);
+        Some(made)
     }
 
     /// By what each design says it is, never by what else it holds: one
@@ -102,23 +126,37 @@ impl Made {
     /// needn't be what's sewn any more.
     fn from_designs(designs: &[Design]) -> Made {
         let mut made = Made::default();
+        // Why drawn shapes are stitches, and how many for each reason.
+        let mut kept = Vec::new();
         for d in designs {
-            match d.props.text("sTyp").as_str() {
+            match d.props.text("sTyp").to_ascii_lowercase().as_str() {
                 _ if d.objects.is_empty() => {}
-                "MGM" => made.lettering(d),
-                "Digitizer" => made.drawn(d),
-                _ => made.stitches(None, &d.objects),
+                "mgm" => made.lettering(d),
+                "digitizer" => made.drawn(d, &mut kept),
+                _ => made.expanded(d),
             }
+        }
+        for (why, n) in kept {
+            made.note(match n {
+                1 => format!("A drawn shape is stitches: {why}."),
+                n => format!("{n} drawn shapes are stitches: {why}."),
+            });
         }
         made
     }
 
     fn stitches(&mut self, group: Option<String>, objects: &[Object]) {
-        let mut sewing = Sewing::default();
-        objects.iter().for_each(|o| sewing.add(o));
-        let blocks = sewing.finish();
-        if !blocks.is_empty() {
-            self.items.push((group, vec![Item::Stitches(blocks)]));
+        if let Some(item) = stitches_of(objects) {
+            self.items.push((group, vec![item]));
+        }
+    }
+
+    /// A design that's only stitches: its objects in a group with its name,
+    /// or all as one where there's nothing to group.
+    fn expanded(&mut self, d: &Design) {
+        match name_of(&d.props).map(|name| (name, parts_of(&d.objects))) {
+            Some((name, parts)) if parts.len() > 1 => self.items.push((Some(name), parts)),
+            _ => self.stitches(None, &d.objects),
         }
     }
 
@@ -132,49 +170,348 @@ impl Made {
         let text = d.props.lines("text").split_whitespace().collect::<Vec<_>>().join(" ");
         let named = bx::plain_name(&d.props.text("font"));
         let font = installed(&named);
+        let native = font.is_none() && native(d);
         let made = match &font {
-            Some(font) => lettering(d, font),
+            _ if sewn(&d.objects).is_empty() => Err("the file has no stitches for it".into()),
+            Some(font) => lettering(d, font).and_then(|texts| {
+                let items: Vec<Item> = texts.into_iter().map(Item::Text).collect();
+                Off::of(&items, &d.objects)?.check(LETTERS_OFF)?;
+                Ok(items)
+            }),
+            None if native => Err(format!(
+                "“{named}” is a native Embrilliance font, made of shapes as its built-in ones are, and can't be added to ZigZag. Only BX fonts made of stitches can"
+            )),
             None => Err(format!("the font “{named}” isn't installed. Add it and open the file again to edit the text")),
         };
         match made {
             Ok(texts) => {
                 let group = (texts.len() > 1).then(|| text.clone());
-                self.items.push((group, texts.into_iter().map(Item::Text).collect()));
+                self.items.push((group, texts));
             }
             Err(why) => {
                 self.note(format!("“{text}” is stitches, not text: {why}."));
-                let state = if font.is_none() { ", not installed" } else { "" };
+                let state = if font.is_none() && !native { ", not installed" } else { "" };
                 self.stitches(Some(format!("“{text}” in {named}{state}")), &d.objects);
             }
         }
     }
 
-    fn drawn(&mut self, d: &Design) {
+    /// A drawn design's parts, in a group with the design's name, as
+    /// Embrilliance lists them. One part needs no group, and a design that's
+    /// only stitches is left as it would be in a file of nothing else.
+    fn drawn(&mut self, d: &Design, kept: &mut Vec<(String, usize)>) {
+        let mut keep = |why: String| match kept.iter_mut().find(|k| k.0 == why) {
+            Some(k) => k.1 += 1,
+            None => kept.push((why, 1)),
+        };
+        // Columns that branch are sewn as one, and the first of them has all
+        // their stitches.
+        let mut branch = false;
+        let mut empty = 0;
+        let mut items = Vec::new();
         for o in &d.objects {
-            let kind = o.props.text("GenType");
-            // Only these two have been seen in a file and checked against
-            // their stitches. Fills, satin borders, Embrilliance's own
-            // appliqué and the rest stay the stitches they were saved as.
-            let shape = match kind.to_ascii_lowercase().as_str() {
-                "run" => run(o),
-                "column" => column(o),
-                _ => Err(format!("ZigZag can't read “{}” shapes yet", kind)),
+            if o.stitches().all(|b| b.points.is_empty()) {
+                // (Nothing of it was sewn, so nothing is made of it. The
+                // rest of a branch goes without saying.)
+                empty += usize::from(!branch);
+                continue;
+            }
+            branch = o.blocks.iter().any(|b| b.kind == "brch");
+            let shape = if branch {
+                Err("columns that branch are sewn as one".into())
+            } else {
+                drawn_shape(o)
             };
             match shape {
-                Ok(s) => self.items.push((None, vec![Item::Shape(s)])),
+                Ok(s) => items.push(Item::Shape(s)),
                 Err(why) => {
-                    self.note(format!("A drawn shape is stitches: {why}."));
-                    self.stitches(None, std::slice::from_ref(o));
+                    keep(why);
+                    items.extend(stitches_of(std::slice::from_ref(o)));
                 }
             }
         }
+        let grouped = items.len() > 1 && items.iter().any(|i| matches!(i, Item::Shape(_)));
+        match name_of(&d.props).filter(|_| grouped) {
+            Some(name) => self.items.push((Some(name), items)),
+            None => self.items.extend(items.into_iter().map(|i| (None, vec![i]))),
+        }
+        if empty > 0 {
+            self.note(match empty {
+                1 => "A drawn shape with no stitches in the file was left out.".into(),
+                n => format!("{n} drawn shapes with no stitches in the file were left out."),
+            });
+        }
+    }
+}
+
+/// The stitches of `objects`, if they have any.
+fn stitches_of(objects: &[Object]) -> Option<Item> {
+    let mut sewing = Sewing::default();
+    objects.iter().for_each(|o| sewing.add(o));
+    let blocks = sewing.finish();
+    (!blocks.is_empty()).then_some(Item::Stitches(blocks))
+}
+
+/// The name a design or an object has, if it has one.
+fn name_of(props: &Props) -> Option<String> {
+    let name = props.text("desname").trim().to_string();
+    (!name.is_empty()).then_some(name)
+}
+
+/// The stitches of each of `objects`, which sew just what they do as one:
+/// objects the thread goes on through without a break are one part.
+fn parts_of(objects: &[Object]) -> Vec<Item> {
+    let mut parts: Vec<(Option<String>, Sewing)> = Vec::new();
+    for o in objects.iter().filter(|o| o.stitches().any(|b| !b.points.is_empty())) {
+        match parts.last_mut().filter(|(_, sewing)| sewing.goes_on(o)) {
+            Some((name, sewing)) => {
+                *name = name.take().filter(|n| name_of(&o.props).as_ref() == Some(n));
+                sewing.add(o);
+            }
+            None => {
+                let mut sewing = Sewing::default();
+                sewing.add(o);
+                parts.push((name_of(&o.props), sewing));
+            }
+        }
+    }
+    // (The colors that stand for threads the file doesn't give are told apart
+    // over the whole design, not in each part.)
+    let mut whole = Sewing::default();
+    objects.iter().for_each(|o| whole.add(o));
+    let whole = whole.finish();
+    let mut colors = whole.iter().flat_map(|b| b.runs.iter().map(|_| b.color));
+    let mut items = Vec::new();
+    for (name, sewing) in parts {
+        let mut blocks = sewing.finish();
+        for b in &mut blocks {
+            let color = b.runs.iter().filter_map(|_| colors.next()).last();
+            b.color = color.filter(|_| !b.given).unwrap_or(b.color);
+        }
+        match name {
+            _ if blocks.is_empty() => {}
+            Some(name) => items.push(Item::Named(name, blocks)),
+            None => items.push(Item::Stitches(blocks)),
+        }
+    }
+    items
+}
+
+/// Whether a design's font is one of Embrilliance's own kind, whose letters
+/// are shapes: those that come with it, or made in StitchArtist. (A BX font
+/// of stitches has `expFont` instead, with letters that are `Expanded`.)
+fn native(d: &Design) -> bool {
+    let on = |p| d.props.int(p).is_some_and(|v| v != 0);
+    on("SAFont") && !on("expFont")
+}
+
+/// A drawn shape as an object, if that sews what the file has for it.
+fn drawn_shape(o: &Object) -> Reason<Shape> {
+    let kind = o.props.text("GenType");
+    // Only these two have been seen in a file and checked against
+    // their stitches. Fills, satin borders, Embrilliance's own
+    // appliqué and the rest stay the stitches they were saved as.
+    let shape = match kind.to_ascii_lowercase().as_str() {
+        "run" => run(o),
+        "column" => column(o),
+        _ => Err(format!("ZigZag can't read “{}” shapes yet", kind.to_lowercase())),
+    }?;
+    if o.threads.len() > 1 && o.stitches().flat_map(|b| &b.flags).any(|f| f & NEXT_THREAD != 0) {
+        return Err("ZigZag can't make an object in several threads".into());
+    }
+    let limit = if shape.params.kind == Some(Kind::Run) { RUN_OFF } else { SATIN_OFF };
+    let item = [Item::Shape(shape)];
+    Off::of(&item, std::slice::from_ref(o))?.check(limit)?;
+    let [Item::Shape(shape)] = item else { unreachable!() };
+    Ok(shape)
+}
+
+// ---------------------------------------------------------------------
+// What's made, against what the file has sewn.
+
+/// How far apart the two can be (mm), more than they were in any file where
+/// the object is the same.
+const LETTERS_OFF: f64 = 1.0;
+const RUN_OFF: f64 = 1.0;
+const SATIN_OFF: f64 = 1.0;
+
+/// How far what's made of an object is from the stitches saved for it, at
+/// most (mm, and no more than [`Lines::REACH`]).
+#[derive(Clone, Copy, Debug, Default)]
+struct Off {
+    /// From a stitch in the file to what's made: more is sewn than that.
+    more: f64,
+    /// From what's made to anything in the file: the file has less, where
+    /// stitches hidden under something else were taken out.
+    less: f64,
+    /// From a stitch across a satin to one in the file lying the same way.
+    turned: f64,
+    /// How much is made, as a share of what's in the file: sewn over and
+    /// over again, or not enough.
+    share: f64,
+}
+
+/// The stitches of `objects`, as lines without a jump in them.
+fn sewn(objects: &[Object]) -> Vec<Vec<P>> {
+    let mut out: Vec<Vec<P>> = Vec::new();
+    for b in objects.iter().flat_map(Object::stitches) {
+        for (k, (&p, flags)) in b.points.iter().zip(&b.flags).enumerate() {
+            if k == 0 || flags & JUMP != 0 {
+                out.push(Vec::new());
+            }
+            out.last_mut().expect("begun above").push(p);
+        }
+    }
+    out
+}
+
+fn length(lines: &[Vec<P>]) -> f64 {
+    lines.iter().flat_map(|l| l.windows(2)).map(|w| w[0].dist(w[1])).sum()
+}
+
+impl Off {
+    /// Sew `items` alone and compare them with the stitches of `objects`.
+    fn of(items: &[Item], objects: &[Object]) -> Reason<Off> {
+        // Without underlay: it lies inside the stitches over it, and those
+        // are what have to be where they were.
+        let bare = items
+            .iter()
+            .map(|i| match i {
+                Item::Shape(s) => {
+                    let params = Params { satin_underlay: Some(0), ..s.params.clone() };
+                    Item::Shape(Shape { params, ..s.clone() })
+                }
+                i => i.clone(),
+            })
+            .collect();
+        let made = Made { items: vec![(None, bare)], ..Default::default() };
+        let mut d = Document::from_svg(&made.svg(None), "", None).map_err(|_| "ZigZag can't draw it")?;
+        d.settings.min_stitch_mm = *MIN_STITCH_MM.start();
+        let ours: Vec<Vec<P>> = d
+            .plan()
+            .blocks
+            .iter()
+            .flat_map(|b| &b.runs)
+            .map(|r| r.pts.iter().map(|p| *p + d.offset).collect())
+            .collect();
+        let theirs = sewn(objects);
+        let (own, file) = (Lines::of(&ours), Lines::of(&theirs));
+        if own.lines.is_empty() || file.lines.is_empty() {
+            return Err("ZigZag sews nothing for it".into());
+        }
+        let most = |v: &mut dyn Iterator<Item = f64>| v.fold(0.0, f64::max) / 10.0;
+        let satin = items.iter().any(|i| matches!(i, Item::Shape(s) if s.params.kind == Some(Kind::Satin)));
+        Ok(Off {
+            more: most(&mut theirs.iter().flatten().map(|p| own.off(*p))),
+            less: most(&mut own.lines.iter().flat_map(|&(a, b)| steps(a, b)).map(|p| file.off(p))),
+            turned: match satin {
+                true => most(&mut own.lines.iter().filter(|l| l.0.dist(l.1) > ACROSS).map(|l| file.off_line(*l))),
+                false => 0.0,
+            },
+            share: length(&ours) / length(&theirs).max(1.0),
+        })
+    }
+
+    fn check(self, limit: f64) -> Reason<()> {
+        let unlike = || Err("made again, the stitches don't match the file's".into());
+        if self.more > limit {
+            return unlike();
+        }
+        if self.less > limit {
+            return Err("some of the stitches aren't in the file, as where they're hidden under another object".into());
+        }
+        if self.turned > limit || !SHARE.contains(&self.share) {
+            return unlike();
+        }
+        Ok(())
+    }
+}
+
+/// A stitch longer than this (0.1 mm) goes across a satin.
+const ACROSS: f64 = 15.0;
+/// How much can be made, for one sewn in the file. A pass too many of a run
+/// is half as much again or more, and one pass of a bean stitch is a third.
+/// (Less is usual: the file has underlay, and the way round to a run's end.)
+const SHARE: std::ops::RangeInclusive<f64> = 0.4..=1.3;
+
+/// Points along a line, 1 mm apart or less.
+fn steps(a: P, b: P) -> impl Iterator<Item = P> {
+    let n = (a.dist(b) / 10.0).ceil().max(1.0);
+    (0..=n as usize).map(move |k| a.lerp(b, k as f64 / n))
+}
+
+/// How far `p` is from the line from `a` to `b`.
+fn off_segment((a, b): (P, P), p: P) -> f64 {
+    let d = b - a;
+    let long = d.dot(d);
+    let t = if long > 0.0 { ((p - a).dot(d) / long).clamp(0.0, 1.0) } else { 0.0 };
+    a.lerp(b, t).dist(p)
+}
+
+/// Sewn lines, to look up what's near a point.
+struct Lines {
+    /// Those that go straight on over a needle point are one.
+    lines: Vec<(P, P)>,
+    /// The lines through each square, [`Lines::CELL`] wide.
+    cells: HashMap<(i32, i32), Vec<usize>>,
+}
+
+impl Lines {
+    const CELL: f64 = 30.0;
+    /// As far as is looked (0.1 mm): anything further is this far.
+    const REACH: f64 = 25.0;
+
+    fn cell(p: P) -> (i32, i32) {
+        ((p.x / Self::CELL).floor() as i32, (p.y / Self::CELL).floor() as i32)
+    }
+
+    fn of(sewn: &[Vec<P>]) -> Lines {
+        let mut lines: Vec<(P, P)> = Vec::new();
+        for run in sewn {
+            let mut fresh = true;
+            for w in run.windows(2).filter(|w| w[0].dist(w[1]) > 0.5) {
+                match lines.last_mut().filter(|_| !fresh) {
+                    Some(l) if (l.1 - l.0).norm().dot((w[1] - w[0]).norm()) > 0.995 => l.1 = w[1],
+                    _ => lines.push((w[0], w[1])),
+                }
+                fresh = false;
+            }
+        }
+        let mut cells: HashMap<_, Vec<usize>> = HashMap::new();
+        for (k, &(a, b)) in lines.iter().enumerate() {
+            for p in steps(a, b) {
+                let of = cells.entry(Self::cell(p)).or_default();
+                if of.last() != Some(&k) {
+                    of.push(k);
+                }
+            }
+        }
+        Lines { lines, cells }
+    }
+
+    fn near(&self, p: P) -> impl Iterator<Item = (P, P)> {
+        let (x, y) = Self::cell(p);
+        (-1..=1)
+            .flat_map(move |i| (-1..=1).map(move |j| (x.saturating_add(i), y.saturating_add(j))))
+            .filter_map(|c| self.cells.get(&c))
+            .flatten()
+            .map(|&k| self.lines[k])
+    }
+
+    fn off(&self, p: P) -> f64 {
+        self.near(p).map(|l| off_segment(l, p)).fold(Self::REACH, f64::min)
+    }
+
+    /// How far a line is from lying along one of these: from its further end.
+    fn off_line(&self, (a, b): (P, P)) -> f64 {
+        self.near(a).map(|l| off_segment(l, a).max(off_segment(l, b))).fold(Self::REACH, f64::min)
     }
 }
 
 /// An object's thread, as a block with nothing in it.
 fn thread_of(o: &Object) -> StitchBlock {
-    let (color, thread) = o.thread.clone().unwrap_or_default();
-    StitchBlock { color, thread, given: o.thread.is_some(), ..Default::default() }
+    let (color, thread) = o.threads.first().cloned().unwrap_or_default();
+    StitchBlock { color, thread, given: !o.threads.is_empty(), ..Default::default() }
 }
 
 // ---------------------------------------------------------------------
@@ -183,17 +520,13 @@ fn thread_of(o: &Object) -> StitchBlock {
 /// The flags of an `outline`'s points.
 const HANDLE: u32 = 64;
 const SAMPLE: u32 = 256;
-/// A knot sewing lands on. Alone, it's an end of a column's start cap.
-const FIXED: u32 = 32;
 
 type Cubic = [P; 4];
 
-/// An `outline`: knots (with their flags) and the cubics between them. The
-/// points are in-handle, knot, out-handle, samples of the curve, in-handle…:
+/// An `outline`: the cubics between its knots. The points are in-handle, knot, out-handle, samples of the curve, in-handle…:
 /// the first and last handles belong to nothing, and the samples say nothing
 /// the cubics don't.
-fn outline(points: &[P], flags: &[u32]) -> Reason<(Vec<u32>, Vec<Cubic>)> {
-    let mut knots = Vec::new();
+fn outline(points: &[P], flags: &[u32]) -> Reason<Vec<Cubic>> {
     let mut cubics = Vec::new();
     let mut from: Option<P> = None;
     let mut handles: Vec<P> = Vec::new();
@@ -207,22 +540,21 @@ fn outline(points: &[P], flags: &[u32]) -> Reason<(Vec<u32>, Vec<Cubic>)> {
         }
         if let Some(a) = from {
             let [h, k] = handles[..] else {
-                return Err("its outline isn't one ZigZag knows".into());
+                return Err("the outline isn't one ZigZag knows".into());
             };
             cubics.push([a, h, k, p]);
         }
-        knots.push(flag);
         from = Some(p);
         handles.clear();
     }
     if cubics.is_empty() {
-        return Err("it has no outline".into());
+        return Err("there's no outline".into());
     }
-    Ok((knots, cubics))
+    Ok(cubics)
 }
 
-fn outline_of(o: &Object) -> Reason<(Vec<u32>, Vec<Cubic>)> {
-    let b = o.block("outline").ok_or("it hasn't one outline")?;
+fn outline_of(o: &Object) -> Reason<Vec<Cubic>> {
+    let b = o.block("outline").ok_or("ZigZag can't read this kind of outline")?;
     outline(&b.points, &b.flags)
 }
 
@@ -282,7 +614,7 @@ fn path_of(cubics: &[Cubic]) -> String {
 /// can only be told as its stitches.
 fn only(o: &Object, props: &[&str], usual: i32) -> Reason<()> {
     match props.iter().find(|p| o.props.int(p).is_some_and(|v| v != usual)) {
-        Some(p) => Err(format!("ZigZag can't read its “{p}” setting")),
+        Some(p) => Err(format!("ZigZag can't read the “{p}” setting")),
         None => Ok(()),
     }
 }
@@ -302,12 +634,35 @@ fn shape(o: &Object, d: String, params: Params) -> Shape {
 const CLOSES: f64 = 3.0;
 
 fn run(o: &Object) -> Reason<Shape> {
+    // (By the program's own list. 0, 2 and 5 have been checked against their
+    // stitches, and 9: dashes with gaps between, each sewn five times.)
+    let unlike = |what: &str| Err(format!("ZigZag has no run like Embrilliance's {what}"));
     let repeats = match o.props.int("RunType") {
         None | Some(0) => None,
         Some(1) => Some(2),
+        // Each step over, back and over again before the next.
+        Some(2) if o.props.int("5Pass").is_some_and(|v| v != 0) => Some(5),
+        Some(2) => Some(3),
+        Some(3) => return unlike("Chain"),
+        Some(5) => return unlike("BackStitch"),
+        Some(7) => return unlike("Stem"),
+        Some(9) => return unlike("Sashiko"),
         Some(t) => return Err(format!("ZigZag can't read runs of type {t}")),
     };
-    let (_, cubics) = outline_of(o)?;
+    let mut cubics = outline_of(o)?;
+    let ss = o.block("ss").map(|b| b.points.as_slice());
+    // ZigZag sews passes of a closed line from where the line begins, and
+    // gets there from anywhere else straight across: it's made to begin where
+    // the file does.
+    let turned = repeats.is_some() && cubics[0][0].dist(cubics[cubics.len() - 1][3]) <= CLOSES;
+    if turned && let Some(&[a, _]) = ss {
+        let ring = Ring::of(&cubics);
+        if ring.total() > 0.0 {
+            let from = nearest(&ring.line, &ring.along, a).0;
+            let round = ring.part(from.rem_euclid(ring.total()), ring.total());
+            cubics = if round.is_empty() { cubics } else { round };
+        }
+    }
     let mut line = flat(&cubics);
     let mut d = path_of(&cubics);
     if line[0].dist(line[line.len() - 1]) <= CLOSES {
@@ -321,13 +676,21 @@ fn run(o: &Object) -> Reason<Shape> {
     let share = |p: P| (total > 0.0).then(|| (nearest(&line, &along, p).0 / total).min(0.9999));
     let closed = line.len() > cubics.len() * STEPS + 1;
     let ends = [line[0], line[line.len() - 1]];
-    let (start, end) = match o.block("ss").map(|b| b.points.as_slice()) {
+    let (start, end) = match ss {
+        _ if turned => (None, None),
         // Embrilliance goes on round a closed line, over what it's sewn, to
         // an end elsewhere on it. ZigZag would cross the middle to get
         // there: it ends where it began instead.
         Some(&[a, b]) if closed => (share(a), if a.dist(b) <= CLOSES { share(b) } else { share(a) }),
-        // (Nor can it start or end part way along an open one.)
-        Some(&[a, b]) if [a, b].iter().all(|p| ends.iter().any(|e| e.dist(*p) <= CLOSES)) => (share(a), share(b)),
+        // (Nor can it start or end part way along an open one, or at an end
+        // its passes don't come to: an odd number go to the other one. The
+        // file gets round that by going along the line once more.)
+        Some(&[a, b])
+            if [a, b].iter().all(|p| ends.iter().any(|e| e.dist(*p) <= CLOSES))
+                && (a.dist(b) <= CLOSES) == repeats.is_some_and(|n| n % 2 == 0) =>
+        {
+            (share(a), share(b))
+        }
         _ => (None, None),
     };
     let params = Params { kind: Some(Kind::Run), len: mm(o, "StitchLength"), repeats, start, end, ..Default::default() };
@@ -339,14 +702,13 @@ const FOOT: f64 = 2.0;
 /// A rung is run on this far (0.1 mm) past the rails, to be sure to cross them.
 const PAST: f64 = 3.0;
 
-/// A satin column as two rails and its rungs: its outline is side A, the end
-/// cap, side B backwards, then the start cap.
+/// A satin column as two rails and its rungs.
 fn column(o: &Object) -> Reason<Shape> {
-    only(o, &["Fill", "FL", "FR", "FRL", "FRR"], 0)?;
-    only(o, &["SplitSegments"], 1)?;
-    let (knots, cubics) = outline_of(o)?;
-    let incl = o.block("incl").ok_or("it has no stitch lines")?;
-    let (a, b, rungs) = sides(&knots, &cubics, &incl.points)?;
+    only(o, &["Fill", "FL", "FR", "FRL", "FRR", "FLP", "FRP", "FLPO", "FRPO"], 0)?;
+    only(o, &["SplitSegments", "Seg"], 1)?;
+    let cubics = outline_of(o)?;
+    let incl = o.block("incl").ok_or("there are no stitch lines")?;
+    let (a, b, rungs) = sides(&cubics, &incl.points)?;
     let mut d = format!("{} {}", path_of(&a), path_of(&b));
     for (p, q) in rungs {
         let on = (q - p).norm() * PAST;
@@ -355,7 +717,8 @@ fn column(o: &Object) -> Reason<Shape> {
     }
     let on = |prop| o.props.int(prop).is_some_and(|v| v != 0);
     let mut passes = 0;
-    // (`ER` is an older name for `FE`.)
+    // (`ER` is another name for `FE`, `UI` for `EdgeWalkInset` and `UD` for
+    // `UnderSatinDens`.)
     for (set, pass) in [
         (on("TC"), underlay::CENTER),
         (on("FE") || on("ER"), underlay::CONTOUR),
@@ -373,8 +736,8 @@ fn column(o: &Object) -> Reason<Shape> {
         short_stitches: Some(on("SS")),
         pull: Some(mm(o, "Comp").unwrap_or(0.0)),
         satin_underlay: Some(passes),
-        underlay_inset: mm(o, "EdgeWalkInset"),
-        underlay_spacing: mm(o, "UnderSatinDens"),
+        underlay_inset: mm(o, "UI").or_else(|| mm(o, "EdgeWalkInset")),
+        underlay_spacing: mm(o, "UD").or_else(|| mm(o, "UnderSatinDens")),
         ..Default::default()
     };
     Ok(shape(o, d, params))
@@ -382,49 +745,193 @@ fn column(o: &Object) -> Reason<Shape> {
 
 type Sides = (Vec<Cubic>, Vec<Cubic>, Vec<(P, P)>);
 
-/// A column's sides, running the same way, and its rungs.
-fn sides(knots: &[u32], cubics: &[Cubic], incl: &[P]) -> Reason<Sides> {
-    let unknown = || String::from("its outline isn't a column ZigZag knows");
-    // The start cap is the last cubic, between knots that are only fixed.
-    let n = cubics.len();
-    let caps: Vec<usize> = (0..knots.len()).filter(|&k| knots[k] == FIXED).collect();
-    if n < 4 || caps != [0, n - 1, n] {
-        return Err(unknown());
+/// A closed outline, to measure round and take pieces of.
+struct Ring<'a> {
+    cubics: &'a [Cubic],
+    line: Vec<P>,
+    along: Vec<f64>,
+}
+
+impl Ring<'_> {
+    fn of(cubics: &[Cubic]) -> Ring<'_> {
+        let line = flat(cubics);
+        let along = distances(&line);
+        Ring { cubics, line, along }
     }
-    let body = &cubics[..n - 1];
-    let line = flat(body);
-    let along = distances(&line);
+
+    fn total(&self) -> f64 {
+        self.along[self.along.len() - 1]
+    }
+
+    /// How far on it is from one place to another, going round.
+    fn on(&self, from: f64, to: f64) -> f64 {
+        (to - from).rem_euclid(self.total())
+    }
+
+    /// Where cubic `k` begins and ends.
+    fn span(&self, k: usize) -> (f64, f64) {
+        (self.along[k * STEPS], self.along[(k + 1) * STEPS])
+    }
+
+    fn at(&self, s: f64) -> P {
+        let s = s.rem_euclid(self.total());
+        let k = self.along.partition_point(|&v| v <= s).clamp(1, self.line.len() - 1);
+        let long = self.along[k] - self.along[k - 1];
+        let t = if long > 0.0 { (s - self.along[k - 1]) / long } else { 0.0 };
+        self.line[k - 1].lerp(self.line[k], t)
+    }
+
+    /// The outline from one place on to another, `long` further round.
+    fn part(&self, from: f64, long: f64) -> Vec<Cubic> {
+        let n = self.cubics.len();
+        let to = from + long;
+        let mut out = Vec::new();
+        for k in 0..2 * n {
+            let round = if k < n { 0.0 } else { self.total() };
+            let (a, b) = self.span(k % n);
+            let (a, b) = (a + round, b + round);
+            let (lo, hi) = (a.max(from), b.min(to));
+            if hi - lo > 1e-6 {
+                let cubic = self.cubics[k % n];
+                out.push(between(cubic, self.share(k % n, lo - a), self.share(k % n, hi - a)));
+            }
+        }
+        out
+    }
+
+    /// How far through cubic `k` (0 to 1, as its own curve counts) the place
+    /// `s` along it is.
+    fn share(&self, k: usize, s: f64) -> f64 {
+        let along = &self.along[k * STEPS..=(k + 1) * STEPS];
+        let s = along[0] + s;
+        let j = along.partition_point(|&v| v < s - 1e-9);
+        if j == 0 {
+            return 0.0;
+        }
+        if j > STEPS {
+            return 1.0;
+        }
+        let t = (s - along[j - 1]) / (along[j] - along[j - 1]);
+        let t = (j as f64 - 1.0 + t.min(1.0)) / STEPS as f64;
+        if t > 1.0 - 1e-9 { 1.0 } else { t }
+    }
+}
+
+/// The piece of a cubic from `t` to `u` of it.
+fn between(c: Cubic, t: f64, u: f64) -> Cubic {
+    let cut = |[a, b, c, d]: Cubic, t: f64| {
+        let (ab, bc, cd) = (a.lerp(b, t), b.lerp(c, t), c.lerp(d, t));
+        let (abc, bcd) = (ab.lerp(bc, t), bc.lerp(cd, t));
+        let m = abc.lerp(bcd, t);
+        ([a, ab, abc, m], [m, bcd, cd, d])
+    };
+    let c = if u < 1.0 { cut(c, u).0 } else { c };
+    if t > 0.0 && u > 0.0 { cut(c, t / u).1 } else { c }
+}
+
+/// A column's sides, running the same way, and its rungs, each from the first
+/// side to the second.
+///
+/// The outline goes down one side, across the end, back up the other and
+/// across the start, from anywhere on it. Its flags don't say where the sides
+/// end, and the rungs are in any order and either way round. So it's worked
+/// out from where the rungs' ends are on it: like a ladder's, they come in
+/// the same order up one side as up the other, and only at the two ends are
+/// both ends of one rung next to each other.
+fn sides(cubics: &[Cubic], incl: &[P]) -> Reason<Sides> {
+    let unknown = || String::from("the outline isn't a column ZigZag knows");
+    let ring = Ring::of(cubics);
+    let total = ring.total();
     let (pairs, []) = incl.as_chunks::<2>() else {
         return Err(unknown());
     };
-    let mut feet = Vec::new();
-    for [p, q] in pairs {
-        let ((a, off_a), (b, off_b)) = (nearest(&line, &along, *p), nearest(&line, &along, *q));
-        if off_a > FOOT || off_b > FOOT {
-            return Err(unknown());
-        }
-        feet.push((a, b));
+    if pairs.is_empty() {
+        return Err("there are no stitch lines".into());
     }
-    // (Each further along both sides than the one before.)
-    if feet.windows(2).any(|w| w[1].0 < w[0].0 || w[1].1 > w[0].1) {
+    if ring.line[0].dist(ring.line[ring.line.len() - 1]) > CLOSES || total <= 0.0 {
         return Err(unknown());
     }
-    let (Some(&(a, b)), Some([p, q])) = (feet.last(), pairs.last()) else {
-        return Err("it has no stitch lines".into());
+    // Every rung's ends, in the order they come round the outline.
+    let mut feet = Vec::new();
+    for (k, pair) in pairs.iter().enumerate() {
+        for &p in pair {
+            let (s, off) = nearest(&ring.line, &ring.along, p);
+            if off > FOOT {
+                return Err(unknown());
+            }
+            feet.push((s, k, p));
+        }
+    }
+    feet.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let count = feet.len();
+    let foot = |k: usize| feet[k % count];
+    let ends: Vec<usize> = (0..count).filter(|&k| foot(k).1 == foot(k + 1).1).collect();
+    let &[one, other] = &ends[..] else {
+        return Err(unknown());
     };
-    // The end cap isn't marked: it's the cubic between the last rung's feet
-    // that runs most nearly along that rung.
-    let across = (*q - *p).norm();
-    let cap = (0..body.len())
-        .filter(|&k| along[k * STEPS] >= a - 1.0 && along[(k + 1) * STEPS] <= b + 1.0)
-        .map(|k| (k, (body[k][3] - body[k][0]).norm().dot(across)))
-        .max_by(|x, y| x.1.total_cmp(&y.1))
-        .map(|(k, _)| k)
-        .filter(|&k| k > 0 && k + 1 < body.len())
-        .ok_or_else(unknown)?;
-    let back = body[cap + 1..].iter().rev().map(|&[a, b, c, d]| [d, c, b, a]).collect();
-    Ok((body[..cap].to_vec(), back, pairs.iter().map(|&[p, q]| (p, q)).collect()))
+    // It starts at the end the outline starts in, if that's in either.
+    let start = if other == count - 1 { other } else { one };
+    let n = pairs.len();
+    let rungs: Vec<_> = (0..n).map(|k| (foot(start + 1 + k), foot(start + count - k))).collect();
+    if rungs.iter().any(|(a, b)| a.1 != b.1) {
+        return Err(unknown());
+    }
+
+    // Where each side ends, short of the rung nearest: the way on round the
+    // outline from the rung's one end, then back from its other.
+    let (first, last) = (rungs[0], rungs[n - 1]);
+    let (b_ends, a_ends) = cap(&ring, first.1.0, first.0.0);
+    let (a_stops, b_stops) = cap(&ring, last.0.0, last.1.0);
+    let a = ring.part(
+        (first.0.0 - a_ends).rem_euclid(total),
+        a_ends + ring.on(first.0.0, last.0.0) + a_stops,
+    );
+    let b = ring.part(
+        (last.1.0 - b_stops).rem_euclid(total),
+        b_stops + ring.on(last.1.0, first.1.0) + b_ends,
+    );
+    if a.is_empty() || b.is_empty() {
+        return Err(unknown());
+    }
+    let b = b.iter().rev().map(|&[a, b, c, d]| [d, c, b, a]).collect();
+    Ok((a, b, rungs.iter().map(|(a, b)| (a.2, b.2)).collect()))
 }
+
+/// The end of a column past its last rung, which goes round the outline from
+/// `from` to `to`: how much further on the side at `from` goes, and how much
+/// further back the one at `to`. Between them is the edge straight across the
+/// end, where it has one. A round or a pointed end has none, and the sides
+/// meet at its tip.
+fn cap(ring: &Ring, from: f64, to: f64) -> (f64, f64) {
+    let long = ring.on(from, to);
+    let (p, q) = (ring.at(from), ring.at(to));
+    let across = (q - p).norm();
+    let flat = (0..ring.cubics.len())
+        .filter_map(|k| {
+            let (a, b) = ring.span(k);
+            // (A rung can be on the end's own corners, give or take.)
+            let at = ring.on(from, a + 1.0) - 1.0;
+            let [c, .., d] = ring.cubics[k];
+            let chord = c.dist(d);
+            let level = (d - c).norm().dot(across);
+            let straight = b - a >= 1.0 && chord >= 0.98 * (b - a);
+            (at + b - a <= long + 1.0 && straight && level >= 0.7 && chord >= 0.4 * p.dist(q))
+                .then_some((level, at.max(0.0), (at + b - a).min(long)))
+        })
+        .max_by(|x, y| x.0.total_cmp(&y.0));
+    if let Some((_, a, b)) = flat {
+        return (a, long - b);
+    }
+    let out = |s: f64| (ring.at(from + s) - p).dot(across.perp()).abs();
+    let tip = (0..=TIP)
+        .map(|k| long * k as f64 / TIP as f64)
+        .max_by(|x, y| out(*x).total_cmp(&out(*y)))
+        .unwrap_or(long / 2.0);
+    (tip, long - tip)
+}
+
+/// How many places along a round end are tried for its tip.
+const TIP: usize = 200;
 
 // ---------------------------------------------------------------------
 // Lettering.
@@ -793,8 +1300,12 @@ impl Made {
     fn svg(&self, group: Option<&str>) -> String {
         // It's sewn as listed, as Embrilliance has it, and what's under
         // later objects is cut away.
+        let (center, frame) = match &self.frame {
+            Some(f) => (f.center, f.attributes()),
+            None => (P::default(), r#"width="100mm" height="100mm" viewBox="0 0 100 100""#.into()),
+        };
         let mut s = format!(
-            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100mm\" height=\"100mm\" viewBox=\"0 0 100 100\" {SETTINGS_ATTR}=\"overlaps=1 group=0\">\n"
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" {frame} {SETTINGS_ATTR}=\"overlaps=1 group=0\">\n"
         );
         let open = |s: &mut String, id: &str, name: &str| {
             let _ = writeln!(s, "<g id=\"{}\" {GROUP_NAME_ATTR}=\"{}\">", xml_escape(id), xml_escape(name));
@@ -802,11 +1313,11 @@ impl Made {
         if let Some(name) = group {
             open(&mut s, &placed_group_id(name), if name.is_empty() { "Embrilliance" } else { name });
         }
-        let mut w = Writer { placed: group.is_some(), ..Default::default() };
+        let mut w = Writer { placed: group.is_some(), center, ..Default::default() };
         for (name, items) in &self.items {
             if let Some(name) = name {
                 w.groups += 1;
-                open(&mut s, &format!("lettering_{}", w.groups), name);
+                open(&mut s, &format!("group_{}", w.groups), name);
             }
             items.iter().for_each(|i| w.item(&mut s, i));
             if name.is_some() {
@@ -824,6 +1335,7 @@ impl Made {
 #[derive(Default)]
 struct Writer {
     placed: bool,
+    center: P,
     groups: usize,
     texts: usize,
     blocks: usize,
@@ -859,19 +1371,25 @@ impl Writer {
                 let id = format!("{}_{}{}", id_words(&t.name, or), t.params.tokens().join("_"), self.keep(t.thread.color));
                 self.path(s, &id, &t.d, &t.thread);
             }
-            Item::Stitches(blocks) => {
-                for b in blocks {
-                    self.blocks += 1;
-                    let n = self.blocks;
-                    let keep = self.keep(b.color);
-                    let _ = writeln!(s, "<g id=\"color_{n}\">");
-                    for (k, run) in b.runs.iter().enumerate() {
-                        let id = format!("stitches_{n}_{}_manual{}", k + 1, if k == 0 { keep } else { "" });
-                        self.path(s, &id, &path_d(run, P::default()), b);
-                    }
-                    s.push_str("</g>\n");
-                }
+            Item::Stitches(blocks) => self.stitches(s, "", blocks),
+            Item::Named(name, blocks) => {
+                self.stitches(s, &format!(" {GROUP_NAME_ATTR}=\"{}\"", xml_escape(name)), blocks);
             }
+        }
+    }
+
+    /// Each color's runs, in a group with `attrs`.
+    fn stitches(&mut self, s: &mut String, attrs: &str, blocks: &[StitchBlock]) {
+        for b in blocks {
+            self.blocks += 1;
+            let n = self.blocks;
+            let keep = self.keep(b.color);
+            let _ = writeln!(s, "<g id=\"color_{n}\"{attrs}>");
+            for (k, run) in b.runs.iter().enumerate() {
+                let id = format!("stitches_{n}_{}_manual{}", k + 1, if k == 0 { keep } else { "" });
+                self.path(s, &id, &path_d(run, self.center), b);
+            }
+            s.push_str("</g>\n");
         }
     }
 
@@ -901,7 +1419,7 @@ mod tests {
     }
 
     fn object(blocks: Vec<Block>, ints: &[(&str, i32)], floats: &[(&str, f32)], texts: &[(&str, &str)]) -> Object {
-        let mut o = Object { blocks, thread: Some(([10, 20, 30], None)), ..Default::default() };
+        let mut o = Object { blocks, threads: vec![([10, 20, 30], None)], ..Default::default() };
         ints.iter().for_each(|(k, v)| o.props.set(k, &v.to_le_bytes()));
         floats.iter().for_each(|(k, v)| o.props.set(k, &v.to_le_bytes()));
         texts.iter().for_each(|(k, v)| o.props.set(k, v.as_bytes()));
@@ -948,8 +1466,7 @@ mod tests {
             &[(0., 0.), (0., 0.), (10., 0.), (15., 1.), (20., 5.), (30., 5.), (30., 5.)],
             &[HANDLE, 48, HANDLE, SAMPLE, HANDLE, 144, HANDLE],
         );
-        let (knots, cubics) = outline(&b.points, &b.flags).unwrap();
-        assert_eq!(knots, [48, 144]);
+        let cubics = outline(&b.points, &b.flags).unwrap();
         let p = P::new;
         assert_eq!(cubics, [[p(0., 0.), p(10., 0.), p(20., 5.), p(30., 5.)]]);
         assert_eq!(path_of(&cubics), "M0,0 C1,0 2,0.5 3,0.5");
@@ -975,15 +1492,62 @@ mod tests {
         }
     }
 
+    /// A 20 mm square, 0.1 mm short of closing, sewn from half way round
+    /// with each step gone over as `RunType` says.
     fn drawn_run(ints: &[(&str, i32)]) -> Object {
-        // A 20 mm square, 0.1 mm short of closing, sewn from half way round.
         let square = [(0., 0., 0), (200., 0., 0), (200., 200., 32), (0., 200., 0), (0., 1., 0)];
+        let corners = [(200., 200.), (0., 200.), (0., 0.), (200., 0.), (200., 200.)];
+        let int = |name| ints.iter().find(|i| i.0 == name).map_or(0, |i| i.1);
+        let mut around = vec![corners[0]];
+        for w in corners.windows(2) {
+            let to = |k: f64| (w[0].0 + (w[1].0 - w[0].0) * k / 8., w[0].1 + (w[1].1 - w[0].1) * k / 8.);
+            for k in 1..=8 {
+                let (back, on) = (to(k as f64 - 1.), to(k as f64));
+                around.push(on);
+                let more = if int("RunType") != 2 { 0 } else if int("5Pass") != 0 { 2 } else { 1 };
+                (0..more).for_each(|_| around.extend([back, on]));
+            }
+        }
+        if int("RunType") == 1 {
+            around.extend_from_within(1..);
+        }
         let blocks = vec![
             straight(&square),
             block("ss", &[(200., 200.), (200., 200.)], &[]),
-            block("stitches", &[(200., 200.), (0., 200.), (0., 0.)], &[]),
+            block("stitches", &around, &[]),
         ];
         object(blocks, ints, &[("StitchLength", 30.0)], &[("GenType", "Run"), ("Tag", "PLACEMENT")])
+    }
+
+    #[test]
+    fn a_bean_run_is_three_passes_or_five() {
+        let bean = |five| drawn_run(&[("RunType", 2), ("5Pass", five)]);
+        let (made, d) = document(&[design("Digitizer", vec![bean(0), bean(1)], &[], &[])]);
+        assert!(made.notes.is_empty(), "{:?}", made.notes);
+        let passes: Vec<_> = d.shapes.iter().map(|s| (s.params.kind, s.params.repeats)).collect();
+        assert_eq!(passes, [(Some(Kind::Run), Some(3)), (Some(Kind::Run), Some(5))]);
+        // An open one goes over the line and back the once in the file, to end
+        // where it began, and just the once here.
+        let mut open = bean(0);
+        open.blocks[0] = straight(&[(0., 0., 0), (90., 0., 0)]);
+        open.blocks[1].points = vec![P::new(0., 0.); 2];
+        let there = [0., 30., 60., 90., 60., 90., 60., 30., 60., 30., 0., 30., 0.];
+        open.blocks[2] = block("stitches", &there.map(|x| (x, 0.)), &[]);
+        let (made, d) = document(&[design("Digitizer", vec![open], &[], &[])]);
+        assert!(made.notes.is_empty(), "{:?}", made.notes);
+        assert_eq!((d.shapes[0].params.repeats, d.shapes[0].params.start), (Some(3), None));
+        // Three passes where the file has one, or one for its three, aren't
+        // what's sewn; nor are the runs ZigZag has nothing like.
+        let mut many = bean(0);
+        many.blocks[2] = drawn_run(&[]).blocks.remove(2);
+        let mut few = drawn_run(&[]);
+        few.blocks[2] = bean(0).blocks.remove(2);
+        let all = vec![many, few, drawn_run(&[("RunType", 5)]), drawn_run(&[("RunType", 9)])];
+        let (made, d) = document(&[design("Digitizer", all, &[], &[])]);
+        assert!(d.shapes.iter().all(|s| s.params.kind == Some(Kind::Manual)));
+        let [two, back, sashiko] = &made.notes[..] else { panic!("{:?}", made.notes) };
+        assert!(two.starts_with("2 drawn shapes") && two.contains("don't match"), "{two}");
+        assert!(back.contains("BackStitch") && sashiko.contains("Sashiko"), "{back} {sashiko}");
     }
 
     #[test]
@@ -1012,7 +1576,7 @@ mod tests {
         let (made, d) = document(&[design("Digitizer", all, &[], &[])]);
         let kinds: Vec<_> = d.shapes.iter().map(|s| s.params.kind.unwrap()).collect();
         assert_eq!(kinds, [Kind::Manual, Kind::Manual, Kind::Manual, Kind::Run]);
-        assert_eq!(made.notes.len(), 3);
+        assert_eq!(made.notes.len(), 3, "{:?}", made.notes);
         // What was expanded is only stitches, whatever text is left in it.
         let d = design("Expanded", vec![drawn_run(&[])], &[("text", "Hi"), ("font", "Any")], &[]);
         let made = Made::from_designs(&[d]);
@@ -1022,6 +1586,165 @@ mod tests {
         assert!(Made::from_designs(&[none]).items.is_empty());
     }
 
+    #[test]
+    fn a_drawn_designs_parts_are_in_a_group_with_its_name() {
+        // A run, a fill that stays stitches, and a column, in that order.
+        let mut fill = drawn_run(&[]);
+        fill.props.set("GenType", b"Fill");
+        let parts = || vec![drawn_run(&[]), fill.clone(), drawn_column(&[], &[("Density", 5.0)])];
+        let kinds = |d: &Document| d.shapes.iter().map(|s| s.params.kind.unwrap()).collect::<Vec<_>>();
+        let names = |d: &Document, i: usize| {
+            d.shapes[i].groups.iter().filter_map(|g| d.group_name(g)).map(String::from).collect::<Vec<_>>()
+        };
+        let named = |name| design("Digitizer", parts(), &[("desname", name)], &[]);
+        let two = [named(" Appliqué & Blocks "), named("Airplane")];
+        let (made, d) = document(&two);
+        assert_eq!(made.items.len(), 2);
+        assert_eq!(kinds(&d), [Kind::Run, Kind::Manual, Kind::Satin, Kind::Run, Kind::Manual, Kind::Satin]);
+        for i in 0..6 {
+            assert_eq!(names(&d, i), [if i < 3 { "Appliqué & Blocks" } else { "Airplane" }], "{i}");
+        }
+        // Placed in another design, they're inside the file's own group, and
+        // a second copy has groups of its own.
+        let mut d = Document::empty();
+        for _ in 0..2 {
+            let added = d.add_svg(&made.svg(Some("Quilt")), Placement::default()).unwrap();
+            assert_eq!(added.len(), 6);
+            for (k, &i) in added.iter().enumerate() {
+                let own = if k < 3 { "Appliqué & Blocks" } else { "Airplane" };
+                let mut all = names(&d, i);
+                all.sort();
+                let mut want = [own, "Quilt"];
+                want.sort();
+                assert_eq!(all, want, "{:?}", d.shapes[i].groups);
+            }
+        }
+        assert_eq!(d.group_names.values().filter(|n| *n == "Airplane").count(), 2, "{:?}", d.group_names);
+
+        // Without a name they're loose, in the same order.
+        let (_, d) = document(&[named(" ")]);
+        assert_eq!(kinds(&d), [Kind::Run, Kind::Manual, Kind::Satin]);
+        assert!((0..3).all(|i| names(&d, i).is_empty()));
+    }
+
+    #[test]
+    fn a_drawn_design_of_one_part_or_only_stitches_isnt_grouped() {
+        let name = [("desname", "Airplane")];
+        let made = Made::from_designs(&[design("Digitizer", vec![drawn_run(&[])], &name, &[])]);
+        assert!(matches!(&made.items[..], [(None, i)] if matches!(i[..], [Item::Shape(_)])), "{made:?}");
+        let mut fill = drawn_run(&[]);
+        fill.props.set("GenType", b"Fill");
+        let made = Made::from_designs(&[design("Digitizer", vec![fill.clone(), fill], &name, &[])]);
+        assert_eq!(made.items.len(), 2);
+        assert!(made.items.iter().all(|(g, i)| g.is_none() && matches!(i[..], [Item::Stitches(_)])), "{made:?}");
+    }
+
+    /// An object that's only stitches (0.1 mm), in a thread of `color`.
+    fn loose(name: &str, color: [u8; 3], points: &[(f64, f64)]) -> Object {
+        let mut o = object(vec![block("stitches", points, &[])], &[], &[], &[("desname", name)]);
+        o.threads = vec![(color, None)];
+        o
+    }
+
+    /// What's sewn: each run in order, with its color.
+    fn runs(d: &Document) -> Vec<([u8; 3], Vec<P>)> {
+        let plan = d.plan();
+        let runs = plan.blocks.iter().flat_map(|b| b.runs.iter().map(|r| (b.color, r.pts.clone())));
+        runs.collect()
+    }
+
+    fn group_names(d: &Document, i: usize) -> Vec<&str> {
+        d.shapes[i].groups.iter().filter_map(|g| d.group_name(g)).collect()
+    }
+
+    const RED: [u8; 3] = [200, 0, 0];
+    const BLUE: [u8; 3] = [0, 0, 200];
+
+    #[test]
+    fn an_expanded_designs_objects_are_in_a_group_with_its_name() {
+        // Two of one color, apart, then one that begins where they end.
+        let objects = || vec![
+            loose("Applique Position", RED, &[(0., 0.), (50., 0.), (50., 50.)]),
+            loose("", RED, &[(200., 0.), (250., 0.), (250., 50.)]),
+            loose("", BLUE, &[(250., 50.), (300., 50.), (300., 90.)]),
+        ];
+        let named = |name| design("Expanded", objects(), &[("desname", name)], &[]);
+        let (made, d) = document(&[named(" tiger 4x4 "), named("Giraffe 4x4")]);
+        let [(Some(tiger), parts), (Some(giraffe), _)] = &made.items[..] else { panic!("{made:?}") };
+        assert_eq!((tiger.as_str(), giraffe.as_str(), parts.len()), ("tiger 4x4", "Giraffe 4x4", 3));
+        assert_eq!(d.shapes.len(), 6);
+        for i in 0..6 {
+            let mut names = group_names(&d, i);
+            names.sort();
+            let own = if i < 3 { "tiger 4x4" } else { "Giraffe 4x4" };
+            let mut want = if i % 3 == 0 { vec!["Applique Position", own] } else { vec![own] };
+            want.sort();
+            assert_eq!(names, want, "{i}");
+        }
+        // Without a name it's all one, as it was, and sews the same.
+        let (made, loose) = document(&[named(" "), named("")]);
+        assert!(made.items.iter().all(|(g, i)| g.is_none() && matches!(i[..], [Item::Stitches(_)])), "{made:?}");
+        assert_eq!(runs(&d), runs(&loose));
+    }
+
+    #[test]
+    fn a_group_doesnt_change_how_plain_stitches_are_rounded() {
+        // On quarters of 0.1 mm, as the file has them, round a middle that's
+        // on neither side of zero.
+        let objects = vec![
+            loose("", RED, &[(-20.5, -10.25), (30.25, 0.5), (80.75, 10.5)]),
+            loose("", BLUE, &[(-0.5, 20.5), (0.5, 60.75), (99.5, 71.25)]),
+        ];
+        let file = be::Contents::of(vec![design("Expanded", objects, &[("desname", "Wreath")], &[])]);
+        let made = Made::from_file(&file).unwrap();
+        let grouped = Document::from_svg(&made.svg(None), "t", None).unwrap();
+        assert!((0..2).all(|i| group_names(&grouped, i) == ["Wreath"]));
+        let plain = crate::formats::read::import_svg(&be::stitch_file(&file), "be", None);
+        assert_eq!(runs(&grouped), runs(&Document::from_svg(&plain, "t", None).unwrap()));
+    }
+
+    #[test]
+    fn an_expanded_design_of_one_object_isnt_grouped() {
+        let name = [("desname", "tiger 4x4")];
+        let one = loose("Applique Position", RED, &[(0., 0.), (50., 0.)]);
+        let bare = loose("", BLUE, &[]);
+        for objects in [vec![one.clone()], vec![one, bare.clone()]] {
+            let made = Made::from_designs(&[design("Expanded", objects, &name, &[])]);
+            assert!(matches!(&made.items[..], [(None, i)] if matches!(i[..], [Item::Stitches(_)])), "{made:?}");
+        }
+        assert!(Made::from_designs(&[design("Expanded", vec![bare], &name, &[])]).items.is_empty());
+    }
+
+    #[test]
+    fn expanded_objects_sewn_without_a_break_stay_one_part() {
+        // The second goes on from the first in its thread, the third doesn't.
+        let mut objects = vec![
+            loose("", RED, &[(0., 0.), (50., 0.)]),
+            loose("", RED, &[(50., 0.), (50., 50.)]),
+            loose("", RED, &[(90., 0.), (90., 50.)]),
+        ];
+        let named = |o: &[Object], name| design("Expanded", o.to_vec(), &[("desname", name)], &[]);
+        let (made, d) = document(&[named(&objects, "tiger")]);
+        assert_eq!(made.items[0].1.len(), 2, "{made:?}");
+        assert_eq!(runs(&d), runs(&document(&[named(&objects, "")]).1));
+        // Threads the file doesn't give are still told apart, and from red.
+        objects[0].threads.clear();
+        objects[2].threads.clear();
+        let (_, d) = document(&[named(&objects, "tiger")]);
+        let colors: Vec<_> = d.shapes.iter().map(|s| s.color).collect();
+        assert!(colors.len() == 3 && colors[0] != colors[2] && colors[1] == RED, "{colors:?}");
+        assert_eq!(runs(&d), runs(&document(&[named(&objects, "")]).1));
+    }
+
+    /// Straight across from one side to the other and back, `step` on.
+    fn across(from: f64, to: f64, step: f64, sides: impl Fn(f64) -> (f64, f64)) -> Vec<(f64, f64)> {
+        let n = ((to - from) / step).round() as usize;
+        (0..=n)
+            .map(|k| from + (to - from) * k as f64 / n as f64)
+            .flat_map(|x| [(x, sides(x).0), (x, sides(x).1)])
+            .collect()
+    }
+
     /// A column 60 mm long and 4 mm wide, with rungs a quarter and three
     /// quarters along it.
     fn drawn_column(ints: &[(&str, i32)], floats: &[(&str, f32)]) -> Object {
@@ -1029,7 +1752,7 @@ mod tests {
         let blocks = vec![
             straight(&round),
             block("incl", &[(150., 0.), (150., 40.), (450., 0.), (450., 40.)], &[]),
-            block("stitches", &[(0., 0.), (0., 40.), (5., 0.)], &[]),
+            block("stitches", &across(0., 600., 5., |_| (0., 40.)), &[]),
         ];
         object(blocks, ints, floats, &[("GenType", "column"), ("Tag", "SATIN")])
     }
@@ -1037,21 +1760,114 @@ mod tests {
     #[test]
     fn a_column_is_two_rails_the_same_way_and_a_line_for_each_rung() {
         let o = drawn_column(&[], &[]);
-        let (knots, cubics) = super::outline_of(&o).unwrap();
+        let cubics = super::outline_of(&o).unwrap();
         let incl = &o.block("incl").unwrap().points;
-        let (a, b, rungs) = sides(&knots, &cubics, incl).unwrap();
+        let (a, b, rungs) = sides(&cubics, incl).unwrap();
         let p = P::new;
         assert_eq!((a.len(), a[0][0], a[1][3]), (2, p(0., 0.), p(600., 0.)));
         assert_eq!((b.len(), b[0][0], b[1][3]), (2, p(0., 40.), p(600., 40.)));
         assert_eq!(rungs, [(p(150., 0.), p(150., 40.)), (p(450., 0.), p(450., 40.))]);
-        // No rungs, half of one, one off the outline, or out of order; and a
-        // start cap that isn't where one is.
+        // The same with its rungs in another order, one the other way round.
+        let mixed = [incl[3], incl[2], incl[0], incl[1]];
+        assert_eq!(sides(&cubics, &mixed).unwrap(), (a, b, rungs));
+        // No rungs, half of one, one off the outline, or two that cross; and
+        // an outline that's open.
         let off = [p(150., 9.), p(150., 40.)];
-        let back = [incl[2], incl[3], incl[0], incl[1]];
-        for bad in [&[][..], &incl[..3], &off, &back] {
-            assert!(sides(&knots, &cubics, bad).is_err());
+        let crossed = [incl[0], incl[3], incl[2], incl[1]];
+        for bad in [&[][..], &incl[..3], &off, &crossed] {
+            assert!(sides(&cubics, bad).is_err());
         }
-        assert!(sides(&[0; 7], &cubics, incl).is_err());
+        assert!(sides(&cubics[..5], incl).is_err());
+    }
+
+    #[test]
+    fn a_columns_ends_are_found_from_wherever_its_outline_starts() {
+        // The column of `drawn_column`, from half way down a side, no flags.
+        let round = [(300., 40., 48), (0., 40., 48), (0., 0., 48), (300., 0., 48), (600., 0., 48), (600., 40., 48), (300., 40., 48)];
+        let mut o = drawn_column(&[], &[]);
+        o.blocks[0] = straight(&round);
+        let (a, b, _) = sides(&super::outline_of(&o).unwrap(), &o.blocks[1].points).unwrap();
+        let ends = |c: &[Cubic]| (c[0][0].x, c[c.len() - 1][3].x, c[0][0].y);
+        let mut both = [ends(&a), ends(&b)];
+        both.sort_by(|x, y| x.2.total_cmp(&y.2));
+        assert!(both == [(0., 600., 0.), (0., 600., 40.)] || both == [(600., 0., 0.), (600., 0., 40.)], "{both:?}");
+        let (made, d) = document(&[design("Digitizer", vec![o], &[], &[])]);
+        assert_eq!(d.shapes[0].params.kind, Some(Kind::Satin), "{:?}", made.notes);
+    }
+
+    #[test]
+    fn a_columns_sides_meet_at_the_tip_of_a_pointed_end() {
+        // Straight across at one end, a point at the other; a rung short of it.
+        let round = [(0., 0., 48), (400., 0., 16), (600., 20., 48), (400., 40., 16), (0., 40., 48), (0., 0., 48)];
+        let slope = |x: f64| if x <= 400. { (0., 40.) } else { ((x - 400.) / 10., 40. - (x - 400.) / 10.) };
+        let mut o = drawn_column(&[], &[("Density", 5.0)]);
+        o.blocks[0] = straight(&round);
+        o.blocks[1] = block("incl", &[(50., 0.), (50., 40.), (500., 10.), (500., 30.)], &[]);
+        o.blocks[2] = block("stitches", &across(0., 600., 5., slope), &[]);
+        let (a, b, _) = sides(&super::outline_of(&o).unwrap(), &o.blocks[1].points).unwrap();
+        for side in [&a, &b] {
+            assert!(side[0][0].x.abs() < 1e-6, "{side:?}");
+            assert!(side[side.len() - 1][3].dist(P::new(600., 20.)) < 2.0, "{side:?}");
+        }
+        let (made, d) = document(&[design("Digitizer", vec![o], &[], &[])]);
+        assert_eq!(d.shapes[0].params.kind, Some(Kind::Satin), "{:?}", made.notes);
+    }
+
+    #[test]
+    fn what_isnt_sewn_as_the_file_has_it_stays_its_stitches() {
+        let kinds = |o: Object| {
+            let (made, d) = document(&[design("Digitizer", vec![o], &[], &[])]);
+            (made.notes, d.shapes.iter().map(|s| s.params.kind.unwrap()).collect::<Vec<_>>())
+        };
+        let whole = drawn_column(&[], &[("Density", 5.0)]);
+        assert_eq!(kinds(whole.clone()), (vec![], vec![Kind::Satin]));
+        // The middle was taken out, as under another object: 5 mm of it.
+        let mut hidden = whole.clone();
+        let keep = |p: &P| !(280.0..330.0).contains(&p.x);
+        let b = &mut hidden.blocks[2];
+        b.points.retain(keep);
+        let gap = b.points.iter().position(|p| p.x > 300.).unwrap();
+        b.flags = (0..b.points.len()).map(|k| if k == gap { JUMP } else { 0 }).collect();
+        let (notes, made) = kinds(hidden);
+        assert!(made.iter().all(|k| *k == Kind::Manual) && notes[0].contains("hidden"), "{notes:?}");
+        // As under one across the middle of its stitches, end to end.
+        let mut half = whole.clone();
+        half.blocks[2].points.iter_mut().for_each(|p| p.y = p.y.min(25.));
+        assert!(kinds(half).0[0].contains("hidden"));
+        // Its stitches lean, though they cover the same.
+        let mut lean = whole.clone();
+        lean.blocks[2].points.iter_mut().for_each(|p| p.x += if p.y > 20. { 0.4 * p.x.min(600. - p.x).min(100.) } else { 0. });
+        let (notes, made) = kinds(lean);
+        assert!(made == [Kind::Manual] && notes[0].contains("don't match"), "{notes:?}");
+        // There's more than the column in them: another beside it.
+        let mut more = whole.clone();
+        more.blocks[2].points.extend([P::new(600., 40.), P::new(600., 100.)]);
+        more.blocks[2].flags.extend([0, 0]);
+        assert_eq!(kinds(more).1, [Kind::Manual]);
+        // Nothing was sewn: nothing is made, where it would have been a satin.
+        let mut none = whole.clone();
+        none.blocks[2] = block("stitches", &[], &[]);
+        let made = Made::from_designs(&[design("Digitizer", vec![none.clone()], &[], &[])]);
+        assert!(made.items.is_empty() && made.notes[0].contains("no stitches"), "{:?}", made.notes);
+        none.blocks.remove(2);
+        assert!(Made::from_designs(&[design("Digitizer", vec![none.clone()], &[], &[])]).items.is_empty());
+        // Columns that branch: the first has the stitches of them all.
+        let mut first = whole;
+        first.blocks.push(block("brch", &[(0., 0.), (0., 0.)], &[]));
+        let made = Made::from_designs(&[design("Digitizer", vec![first, none], &[], &[])]);
+        assert!(matches!(&made.items[..], [(None, i)] if matches!(i[..], [Item::Stitches(_)])));
+        assert!(made.notes.len() == 1 && made.notes[0].contains("branch"), "{:?}", made.notes);
+    }
+
+    #[test]
+    fn an_object_in_two_threads_is_its_stitches_in_both() {
+        let mut o = drawn_run(&[]);
+        o.threads.push(([200, 0, 0], None));
+        o.blocks[2].flags[10] = NEXT_THREAD;
+        let (made, d) = document(&[design("Digitizer", vec![o], &[], &[])]);
+        assert!(made.notes[0].contains("several threads"), "{:?}", made.notes);
+        let colors: Vec<_> = d.shapes.iter().map(|s| (s.params.kind.unwrap(), s.color)).collect();
+        assert_eq!(colors, [(Kind::Manual, [10, 20, 30]), (Kind::Manual, [200, 0, 0])]);
     }
 
     #[test]
@@ -1062,7 +1878,8 @@ mod tests {
         );
         let plain = drawn_column(&[("SS", 0), ("ER", 1)], &[("Density", 4.0), ("EdgeWalkInset", 0.0)]);
         let patterned = drawn_column(&[("Fill", 1)], &[]);
-        let (made, d) = document(&[design("Digitizer", vec![set, plain, patterned], &[], &[])]);
+        let newer = drawn_column(&[("er", 1), ("Seg", 1)], &[("density", 5.0), ("UI", 7.0), ("UD", 14.0)]);
+        let (made, d) = document(&[design("Digitizer", vec![set, plain, patterned, newer], &[], &[])]);
         assert_eq!(made.notes.len(), 1, "{:?}", made.notes);
         let p = &d.shapes[0].params;
         assert_eq!((p.kind, p.rails, p.even), (Some(Kind::Satin), Some((1, 2)), Some(false)));
@@ -1073,6 +1890,9 @@ mod tests {
         assert_eq!((p.spacing, p.pull, p.short_stitches), (Some(0.4), Some(0.0), Some(false)));
         assert_eq!((p.satin_underlay, p.underlay_inset), (Some(underlay::CONTOUR), None));
         assert_eq!(d.shapes[2].params.kind, Some(Kind::Manual));
+        let p = &d.shapes[3].params;
+        assert_eq!((p.kind, p.underlay_inset), (Some(Kind::Satin), Some(0.7)));
+        assert_eq!(p.underlay_spacing, Some(1.4));
         // Both rungs are on its rails.
         let crate::svg::Geometry::Stroke { lines, .. } = &d.shapes[0].geometry else { panic!() };
         let r = crate::stitch::satin::rails_from_subpaths(lines, Some((0, 1))).unwrap();
@@ -1186,7 +2006,7 @@ mod tests {
         font(name);
         let mut letters: Vec<_> =
             (0..4).map(|k| letter('H', (k as f64 * 70., 0.), (1., 1.), 0)).collect();
-        letters[2].thread = Some(([200, 0, 0], None));
+        letters[2].threads = vec![([200, 0, 0], None)];
         let from = lettered(name, "HH HH", letters, 1);
         let (_, d) = document(std::slice::from_ref(&from));
         let texts: Vec<_> = (0..d.shapes.len()).map(|i| (d.lettering(i).unwrap().text, d.shapes[i].color)).collect();
@@ -1241,6 +2061,11 @@ mod tests {
         let mut circle = lettered(name, "Ho", good(), 1);
         circle.props.set("style", b"Circle");
         cases.push(("circle", circle));
+        // Part of a letter hidden, or all of them.
+        let mut hidden = good();
+        hidden[1].blocks[0].points.truncate(3);
+        hidden[1].blocks[0].flags.truncate(3);
+        cases.push(("hidden", lettered(name, "Ho", hidden, 1)));
         for (why, from) in cases {
             let (made, d) = document(&[from]);
             assert!(made.notes.len() == 1 && made.notes[0].contains(why), "{why}: {:?}", made.notes);
@@ -1248,6 +2073,26 @@ mod tests {
             let group = d.group_name(&d.shapes[0].groups[0]).unwrap();
             assert!(group.contains(" in ZZ"), "{group}");
         }
+    }
+
+    #[test]
+    fn a_font_of_embrilliances_own_isnt_said_to_be_missing() {
+        let letters = || vec![letter('H', (0., 0.), (1., 1.), 0)];
+        let from = |ints: &[(&str, i32)]| design("MGM", letters(), &[("text", "H"), ("font", "ZZ No Such Font")], ints);
+        let (made, d) = document(&[from(&[("SAFont", 1)])]);
+        assert!(made.notes[0].contains("can't be added") && !made.notes[0].contains("installed"), "{:?}", made.notes);
+        assert_eq!(d.group_name(&d.shapes[0].groups[0]), Some("“H” in ZZ No Such Font"));
+        for bx in [&[("expFont", 1)][..], &[("SAFont", 1), ("expFont", 1)], &[]] {
+            let (made, _) = document(&[from(bx)]);
+            assert!(made.notes[0].contains("isn't installed. Add it"), "{:?}", made.notes);
+        }
+        // Letters with nothing sewn aren't made into text.
+        let name = "ZZTestBeUnsewn";
+        font(name);
+        let mut bare = letters();
+        bare[0].blocks[0] = block("stitches", &[], &[]);
+        let made = Made::from_designs(&[lettered(name, "H", bare, 1)]);
+        assert!(made.items.is_empty() && made.notes[0].contains("no stitches"), "{:?}", made.notes);
     }
 
     #[test]
@@ -1284,12 +2129,12 @@ mod tests {
         for path in files {
             let file = be::document(&std::fs::read(&path).unwrap()).unwrap();
             for (n, from) in file.designs.iter().enumerate() {
-                let (made, mut d) = document(std::slice::from_ref(from));
+                let (made, d) = document(std::slice::from_ref(from));
                 let mut count = BTreeMap::new();
                 for item in made.items.iter().flat_map(|(_, i)| i) {
                     let kind = match item {
                         Item::Text(_) => "text",
-                        Item::Stitches(_) => "stitches",
+                        Item::Stitches(_) | Item::Named(..) => "stitches",
                         Item::Shape(s) => s.params.kind.unwrap().name(),
                     };
                     *count.entry(kind).or_insert(0) += 1;
@@ -1305,33 +2150,30 @@ mod tests {
                         s.kern.iter().map(|k| k.1.abs()).fold(0.0, f64::max), off(&d, from) / 10.0
                     );
                 }
-                if from.props.text("sTyp") != "Digitizer" {
-                    continue;
+                // Everything it could be made into, kept or not.
+                for (k, o) in from.objects.iter().enumerate() {
+                    let made = match o.props.text("GenType").to_ascii_lowercase().as_str() {
+                        _ if from.props.text("sTyp") != "Digitizer" || sewn(std::slice::from_ref(o)).concat().is_empty() => continue,
+                        "run" => run(o),
+                        "column" => column(o),
+                        _ => continue,
+                    };
+                    let kind = o.props.text("GenType");
+                    let branch = o.blocks.iter().any(|b| b.kind == "brch");
+                    match made {
+                        Err(why) => println!("  {k} {kind}: {why}"),
+                        Ok(s) => {
+                            let off = Off::of(&[Item::Shape(s)], std::slice::from_ref(o)).unwrap();
+                            let Off { more, less, turned, share } = off;
+                            let kept = if branch { "stitches: it branches" } else if drawn_shape(o).is_ok() { "made" } else { "stitches" };
+                            println!("  {k} {kind}: {kept}; more {more:.2}, less {less:.2}, turned {turned:.2} mm, share {share:.2}");
+                        }
+                    }
                 }
-                d.settings.remove_overlaps = false;
-                d.settings.min_stitch_mm = *MIN_STITCH_MM.start();
-                for (i, o) in from.objects.iter().enumerate() {
-                    let mut one = d.clone();
-                    one.shapes = vec![d.shapes[i].clone()];
-                    let runs: Vec<Vec<P>> =
-                        one.plan().blocks.iter().flat_map(|b| &b.runs).map(|r| r.pts.iter().map(|p| *p + d.offset).collect()).collect();
-                    let theirs = &o.block("stitches").unwrap().points;
-                    let ours: Vec<P> = runs.concat();
-                    println!("  {}: {} stitches, {} in the file; first {:.2}, last {:.2} mm from its", d.shapes[i].params.kind.unwrap().name(),
-                        ours.len(), theirs.len(), ours[0].dist(theirs[0]) / 10.0, ours[ours.len() - 1].dist(theirs[theirs.len() - 1]) / 10.0);
-                    // Each stitch across (long ones), beside the nearest.
-                    let strokes = |pts: &[P]| -> Vec<(P, P)> {
-                        pts.windows(2).map(|w| (w[0], w[1])).filter(|(a, b)| a.dist(*b) > 15.0).collect()
-                    };
-                    let far = |a: &[(P, P)], b: &[(P, P)]| {
-                        let mut all: Vec<f64> = a.iter().map(|&(p, q)| {
-                            b.iter().map(|&(r, s)| p.dist(r).max(q.dist(s)).min(p.dist(s).max(q.dist(r)))).fold(f64::INFINITY, f64::min) / 10.0
-                        }).collect();
-                        all.sort_by(f64::total_cmp);
-                        (all[all.len() / 2], all[all.len() * 95 / 100], all[all.len() - 1])
-                    };
-                    let (a, b) = (strokes(theirs), strokes(&ours));
-                    println!("    strokes: {} in the file, {} made; theirs to ours (median, 95%, most) {:.2?}; ours to theirs {:.2?}", a.len(), b.len(), far(&a, &b), far(&b, &a));
+                if count.contains_key("text") {
+                    let items: Vec<Item> = made.items.into_iter().flat_map(|i| i.1).collect();
+                    let Off { more, less, share, .. } = Off::of(&items, &from.objects).unwrap();
+                    println!("  text: more {more:.2}, less {less:.2} mm, share {share:.2}");
                 }
             }
         }

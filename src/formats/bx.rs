@@ -1019,6 +1019,7 @@ pub(crate) fn test_font(name: &str) -> BxFont {
     ];
     let glyph = |wide: i32, runs: Vec<Vec<(i32, i32)>>| Glyph {
         runs,
+        left_out: Vec::new(),
         left: -40.0,
         right: wide as f64 + 40.0,
         baseline: 0.0,
@@ -1328,6 +1329,7 @@ mod tests {
     fn made_up(name: &str) -> String {
         let glyph = |runs: Vec<Vec<(i32, i32)>>, right: f64| Glyph {
             runs,
+            left_out: Vec::new(),
             left: 0.0,
             right,
             baseline: 0.0,

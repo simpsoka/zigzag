@@ -19,7 +19,9 @@ const MAGIC: &[u8] = b"BRITONLEAPBE";
 const VERSION: u16 = 15;
 const TABLE: &[u8] = b"IDMDTL";
 /// The flag of a record the needle gets to by a jump.
-const JUMP: u32 = 2;
+pub(crate) const JUMP: u32 = 2;
+/// The flag of the first record sewn in the object's next thread.
+pub(crate) const NEXT_THREAD: u32 = 1;
 /// Coordinates are in 0.025 mm; ours are in 0.1 mm.
 const UNIT: f64 = 0.25;
 
@@ -127,8 +129,8 @@ impl<'a> Reader<'a> {
         Ok(out)
     }
 
-    /// Properties, by the names their numbers stand for. (One with a number
-    /// that has no name is passed over.)
+    /// Properties, by the names their numbers stand for, in lower case (see
+    /// [`Props`]). (One with a number that has no name is passed over.)
     fn props<'n>(&mut self, names: &'n HashMap<u16, String>) -> Result<HashMap<&'n str, &'a [u8]>> {
         let mut out = HashMap::new();
         for _ in 0..self.u32()? {
@@ -181,7 +183,7 @@ fn unpack(data: &[u8], start: usize) -> Result<(Vec<u8>, HashMap<u16, String>)> 
     let mut names = HashMap::new();
     for (name, id) in Reader::new(&plain[table..]).table()? {
         let id = id.try_into().context("the .be file has a damaged table of names")?;
-        names.insert(u16::from_le_bytes(id), name);
+        names.insert(u16::from_le_bytes(id), name.to_ascii_lowercase());
     }
     let mut r = Reader::new(&plain[..table]);
     r.props(&names)?;
@@ -197,40 +199,44 @@ fn unpack(data: &[u8], start: usize) -> Result<(Vec<u8>, HashMap<u16, String>)> 
     Ok((out, names))
 }
 
-/// Properties, by name.
+/// Properties, by name. Names are kept in lower case and looked up whatever
+/// their case is, as the program does: files have both `GenType` and `gentype`.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Props(HashMap<String, Vec<u8>>);
 
 impl Props {
     fn of(from: HashMap<&str, &[u8]>) -> Props {
-        Props(from.into_iter().map(|(k, v)| (k.to_string(), v.to_vec())).collect())
+        Props(from.into_iter().map(|(k, v)| (k.to_ascii_lowercase(), v.to_vec())).collect())
+    }
+    fn get(&self, key: &str) -> Option<&[u8]> {
+        self.0.get(&key.to_ascii_lowercase()).map(Vec::as_slice)
     }
     /// Text (empty where there's none).
     pub(crate) fn text(&self, key: &str) -> String {
-        self.0.get(key).map(|v| text(v)).unwrap_or_default()
+        self.get(key).map(text).unwrap_or_default()
     }
     /// Text of several lines, a line feed between them.
     pub(crate) fn lines(&self, key: &str) -> String {
-        let raw = self.0.get(key).map_or(&[][..], |v| v.split(|&b| b == 0).next().unwrap_or_default());
+        let raw = self.get(key).map_or(&[][..], |v| v.split(|&b| b == 0).next().unwrap_or_default());
         // (Reading it as text takes the rest of each line's end off.)
         raw.split(|&b| b == b'\n').map(text).collect::<Vec<_>>().join("\n")
     }
     #[cfg(test)]
     pub(crate) fn set(&mut self, key: &str, value: &[u8]) {
-        self.0.insert(key.into(), value.to_vec());
+        self.0.insert(key.to_ascii_lowercase(), value.to_vec());
     }
     pub(crate) fn int(&self, key: &str) -> Option<i32> {
-        Some(i32::from_le_bytes(self.0.get(key)?.as_slice().try_into().ok()?))
+        Some(i32::from_le_bytes(self.get(key)?.try_into().ok()?))
     }
     pub(crate) fn float(&self, key: &str) -> Option<f64> {
-        let v = f32::from_le_bytes(self.0.get(key)?.as_slice().try_into().ok()?);
+        let v = f32::from_le_bytes(self.get(key)?.try_into().ok()?);
         v.is_finite().then_some(f64::from(v))
     }
 }
 
 /// The blocks whose points are kept. (The others, `kernOutline` say, are
 /// passed over: nothing's made of them.)
-const KEPT: [&str; 7] = ["stitches", "original", "outline", "incl", "ss", "xfrm", "ltrbase"];
+const KEPT: [&str; 8] = ["stitches", "original", "outline", "incl", "ss", "xfrm", "ltrbase", "brch"];
 
 /// A list of points, of the kind its `sTyp` says.
 #[derive(Clone, Debug)]
@@ -242,13 +248,15 @@ pub(crate) struct Block {
     pub flags: Vec<u32>,
 }
 
-type Thread = ([u8; 3], Option<FileThread>);
+pub(crate) type Thread = ([u8; 3], Option<FileThread>);
 
 /// An object: a letter, a drawn shape or only stitches.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Object {
     pub blocks: Vec<Block>,
-    pub thread: Option<Thread>,
+    /// In the order they're sewn: each after the first begins at a stitch
+    /// flagged [`NEXT_THREAD`]. (An appliqué has several.)
+    pub threads: Vec<Thread>,
     pub props: Props,
 }
 
@@ -257,6 +265,10 @@ impl Object {
     pub(crate) fn block(&self, kind: &str) -> Option<&Block> {
         let mut of = self.blocks.iter().filter(|b| b.kind == kind);
         of.next().filter(|_| of.next().is_none())
+    }
+    /// The blocks of its final stitches.
+    pub(crate) fn stitches(&self) -> impl Iterator<Item = &Block> {
+        self.blocks.iter().filter(|b| b.kind == "stitches")
     }
 }
 
@@ -275,6 +287,13 @@ pub(crate) struct Contents {
     colors: Option<usize>,
 }
 
+#[cfg(test)]
+impl Contents {
+    pub(crate) fn of(designs: Vec<Design>) -> Contents {
+        Contents { designs, ..Default::default() }
+    }
+}
+
 /// A block, if it's of a kind that's kept.
 fn block(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Option<Block>> {
     let n = r.len()?;
@@ -283,7 +302,7 @@ fn block(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Option<Block>> 
     let (x, y) = (r.array(n, 2)?, r.array(n, 2)?);
     r.array(n, 2)?; // z: 0 in every block seen.
     let props = r.props(names)?;
-    let kind = props.get("sTyp").map(|v| text(v)).unwrap_or_default();
+    let kind = props.get("styp").map(|v| text(v)).unwrap_or_default();
     if !KEPT.contains(&kind.as_str()) {
         return Ok(None);
     }
@@ -318,8 +337,8 @@ fn thread(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Thread> {
     let name = text(r.take(n)?);
     let props = r.props(names)?;
     let prop = |k| props.get(k).map(|v| text(v)).unwrap_or_default();
-    let name = if name.trim().is_empty() { prop("Name") } else { name };
-    let thread = FileThread::new(&prop("Maker"), "", &prop("otherID"), &name);
+    let name = if name.trim().is_empty() { prop("name") } else { name };
+    let thread = FileThread::new(&prop("maker"), "", &prop("otherid"), &name);
     Ok(([rgb[0], rgb[1], rgb[2]], thread))
 }
 
@@ -343,15 +362,14 @@ fn object(r: &mut Reader, names: &HashMap<u16, String>) -> Result<Object> {
     for _ in 0..r.u32()? {
         blocks.extend(block(r, names)?);
     }
-    let mut first = None;
+    let mut threads = Vec::new();
     for _ in 0..r.u32()? {
-        let t = thread(r, names)?;
-        first.get_or_insert(t);
+        threads.push(thread(r, names)?);
     }
     for _ in 0..r.u32()? {
         skip_image(r)?;
     }
-    Ok(Object { blocks, thread: first, props: Props::of(r.props(names)?) })
+    Ok(Object { blocks, threads, props: Props::of(r.props(names)?) })
 }
 
 /// The color blocks, built up in sewing order.
@@ -381,32 +399,57 @@ impl Sewing {
         }
     }
 
-    /// Sew an object's final stitches.
-    pub(crate) fn add(&mut self, o: &Object) {
-        let stitches = || o.blocks.iter().filter(|b| b.kind == "stitches");
-        if stitches().all(|b| b.points.is_empty()) {
-            return;
-        }
-        // The thread changes where the color does: neighbors of one color
-        // are sewn as one, as the header's count of colors has it.
-        let color = o.thread.as_ref().map(|t| t.0);
-        let same = self
-            .blocks
+    /// Whether this thread is the one being sewn, as far as its color says.
+    fn same(&self, thread: Option<&Thread>) -> bool {
+        let color = thread.map(|t| t.0);
+        self.blocks
             .last()
-            .is_some_and(|b| b.given == color.is_some() && color.is_none_or(|c| c == b.color));
-        if !same {
+            .is_some_and(|b| b.given == color.is_some() && color.is_none_or(|c| c == b.color))
+    }
+
+    /// Whether an object would be sewn on from the last one without a break:
+    /// in the same thread, from where the needle is.
+    pub(crate) fn goes_on(&self, o: &Object) -> bool {
+        let first = o.stitches().find_map(|b| b.points.first().zip(b.flags.first()));
+        first.is_some_and(|(p, flags)| flags & JUMP == 0 && self.run.last() == Some(p)) && self.same(o.threads.first())
+    }
+
+    /// Go on in this thread. It changes where the color does: neighbors of
+    /// one color are sewn as one, as the header's count of colors has it.
+    fn change(&mut self, thread: Option<&Thread>) {
+        if !self.same(thread) {
+            let color = thread.map(|t| t.0);
             self.end_run();
             self.blocks.push(StitchBlock {
                 color: color.unwrap_or_default(),
                 given: color.is_some(),
-                thread: o.thread.as_ref().and_then(|t| t.1.clone()),
+                thread: thread.and_then(|t| t.1.clone()),
                 ..Default::default()
             });
         }
-        for b in stitches() {
+    }
+
+    /// Sew an object's final stitches, in each of its threads in turn.
+    pub(crate) fn add(&mut self, o: &Object) {
+        if o.stitches().all(|b| b.points.is_empty()) {
+            return;
+        }
+        let mut threads = o.threads.iter();
+        self.change(threads.next());
+        let mut sewn = false;
+        for b in o.stitches() {
             self.records += b.points.len();
             for (i, (&p, flags)) in b.points.iter().zip(&b.flags).enumerate() {
                 let jump = flags & JUMP != 0;
+                // (Nothing's sewn in the first thread before its first stitch.
+                // Past the last thread, sewing goes on in it.)
+                if flags & NEXT_THREAD != 0
+                    && sewn
+                    && let Some(next) = threads.next()
+                {
+                    self.change(Some(next));
+                }
+                sewn = true;
                 // An object that starts away from where the last one ended is
                 // traveled to, flagged or not (as in Embrilliance's export).
                 if jump || (i == 0 && self.run.last().is_some_and(|q| *q != p)) {
@@ -444,7 +487,7 @@ pub(crate) fn document(data: &[u8]) -> Result<Contents> {
         let mut design = Design::default();
         for _ in 0..r.u32()? {
             let o = object(&mut r, &names)?;
-            points += o.blocks.iter().filter(|b| b.kind == "stitches").map(|b| b.points.len()).sum::<usize>();
+            points += o.stitches().map(|b| b.points.len()).sum::<usize>();
             if points > MAX_POINTS {
                 bail!("the .be file has too many stitches");
             }
@@ -491,6 +534,8 @@ mod tests {
     use std::io::Write;
 
     const NAMES: [&str; 6] = ["sTyp", "Name", "Maker", "otherID", "GenType", "StitchLength"];
+
+    const NAMES_LOWER: [&str; 6] = ["styp", "name", "maker", "otherid", "gentype", "stitchlength"];
 
     fn u32s(v: &[u32]) -> Vec<u8> {
         v.iter().flat_map(|n| n.to_le_bytes()).collect()
@@ -592,11 +637,15 @@ mod tests {
 
     /// A whole file round `packed`, which says it's `size` bytes unpacked.
     fn seal(head: Vec<u8>, size: u32, packed: &[u8]) -> Vec<u8> {
+        seal_named(head, size, packed, NAMES)
+    }
+
+    fn seal_named(head: Vec<u8>, size: u32, packed: &[u8], names: [&str; 6]) -> Vec<u8> {
         let mut plain = props(&[(99, b"\x01")]);
         plain.extend(u32s(&[size]));
         plain.extend(packed);
         let meta = (head.len() + plain.len()) as u32;
-        let ids = (1u16..).zip(NAMES).map(|(i, n)| (n, i.to_le_bytes().to_vec()));
+        let ids = (1u16..).zip(names).map(|(i, n)| (n, i.to_le_bytes().to_vec()));
         plain.extend(table(&ids.collect::<Vec<_>>()));
         let mut out = head;
         out.extend(Keystream::new(meta).apply(&plain));
@@ -713,6 +762,48 @@ mod tests {
         assert_eq!(added.len(), 5);
     }
 
+    #[test]
+    fn be_objects_change_thread_where_a_stitch_says() {
+        // An appliqué: placement and tack-down in red, the cover in blue,
+        // and a flag past its last thread. The second object is blue too.
+        let two = [thread(true, [200, 0, 1], "Red"), thread(false, [0, 0, 200], "Blue")];
+        let sewn = [(0, 0, 1), (40, 0, 0), (40, 40, 0), (40, 40, 1), (80, 40, 0), (80, 80, 1), (80, 120, 0)];
+        let objects = [
+            object(&[stitches(b"stitches\0", &sewn)], &two, &[]),
+            object(&[stitches(b"stitches\0", &[(80, 120, 0), (0, 0, 0)])], &two[1..], &[]),
+        ];
+        let f = read(&file(9, 2, &designs(&[&objects]))).unwrap();
+        assert_eq!(f.notes, [""; 0]);
+        let p = |x: f64, y: f64| P::new(x, -y);
+        let [red, blue] = &f.blocks[..] else { panic!("{:?}", f.blocks) };
+        assert_eq!((red.color, blue.color), ([200, 0, 1], [0, 0, 200]));
+        assert_eq!(blue.thread, FileThread::new("Maker", "", "17", "Blue"));
+        assert_eq!(red.runs, [[p(0., 0.), p(10., 0.), p(10., 10.)]]);
+        assert_eq!(blue.runs, [[p(10., 10.), p(20., 10.), p(20., 20.), p(20., 30.), p(20., 30.), p(0., 0.)]]);
+    }
+
+    #[test]
+    fn be_property_names_are_read_in_any_case() {
+        let mut p = Props::default();
+        p.set("gentype", b"Run\0");
+        p.set("RunType", &2i32.to_le_bytes());
+        p.set("STITCHLENGTH", &25f32.to_le_bytes());
+        assert_eq!(p.text("GenType"), "Run");
+        assert_eq!((p.int("runtype"), p.float("StitchLength")), (Some(2), Some(25.0)));
+        // As the file has them too: these are `NAMES` in another case.
+        let whole = |names: [&str; 6]| {
+            let designs = drawn();
+            seal_named(head("015", 3, 1), designs.len() as u32, &pack(&designs), names)
+        };
+        for names in [NAMES, NAMES_LOWER] {
+            let c = document(&whole(names)).unwrap();
+            let o = &c.designs[0].objects[0];
+            assert_eq!((c.designs[0].props.text("sTyp"), o.props.text("GenType")), ("Digitizer".into(), "Run".into()));
+            assert_eq!(o.stitches().count(), 1);
+            assert_eq!(o.threads[0].1, FileThread::new("Maker", "", "17", "Ink"));
+        }
+    }
+
     /// A drawn run with its outline: a straight line of 20 mm.
     fn drawn() -> Vec<u8> {
         let outline = [(0, 0, 64), (0, 0, 0), (200, 0, 64), (400, 0, 256), (600, 0, 64), (800, 0, 0), (800, 0, 64)];
@@ -790,6 +881,20 @@ mod tests {
         assert_eq!(f.notes.len(), 2);
         assert!(!f.blocks[0].given && f.blocks[0].thread.is_none());
         assert!(!read(&file(1, 1, &designs(&[&one]))).unwrap().incomplete);
+
+        // Whoever opens or places it is told, objects or only stitches.
+        for (what, designs) in [("stitches", designs(&[&one])), ("objects", drawn())] {
+            let data = file(1, 4, &designs);
+            let path = std::env::temp_dir().join(format!("zigzag-be-{what}-{}.be", std::process::id()));
+            std::fs::write(&path, &data).unwrap();
+            let opened = Document::open(&path);
+            std::fs::remove_file(&path).unwrap();
+            let mut placed = Document::empty();
+            placed.place_stitch_file(&data, "be", "x", Default::default()).unwrap();
+            for d in [opened.unwrap(), placed] {
+                assert!(d.notes.iter().any(|n| n.contains("says 4 colors, but 1 were found")), "{what}: {:?}", d.notes);
+            }
+        }
     }
 
     #[test]

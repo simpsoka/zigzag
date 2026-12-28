@@ -687,6 +687,9 @@ impl Document {
             d.settings.min_stitch_mm = *MIN_STITCH_MM.start();
             d.hoop_to_fit = true;
             d.incomplete = file.incomplete;
+            if ext == "be" {
+                d.notes = file.notes;
+            }
             return Ok(d);
         }
         if crate::trace::is_image(&ext) {
@@ -1503,7 +1506,11 @@ impl Document {
             return Ok(added);
         }
         let file = crate::formats::read::read_stitch_file(bytes, ext)?;
-        self.place_stitches(&file, ext, name, place)
+        let added = self.place_stitches(&file, ext, name, place)?;
+        if ext.eq_ignore_ascii_case("be") {
+            self.notes = file.notes;
+        }
+        Ok(added)
     }
 
     fn place_stitches(
