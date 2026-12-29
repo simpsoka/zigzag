@@ -1120,6 +1120,7 @@ impl Studio {
             Ok(doc) => {
                 let n = doc.shapes.len();
                 let incomplete = doc.incomplete;
+                let notes = doc.notes.join(" ");
                 if !self.open_document_at(doc, existing) {
                     self.ws.status = tr!(
                         "{file} is already open, with unsaved changes (kept).",
@@ -1129,6 +1130,9 @@ impl Studio {
                 }
                 self.recent.note(path);
                 self.ws.status = trn!("Opened {file} ({n} object).", "Opened {file} ({n} objects).", n = n, file = path.display());
+                if !notes.is_empty() {
+                    self.ws.status = notes;
+                }
                 if incomplete {
                     self.ws.status = incomplete_file(path);
                 }
@@ -2180,6 +2184,9 @@ impl Studio {
                     n = added.len(),
                     file = path.display()
                 );
+                if !self.ed.doc.notes.is_empty() {
+                    self.ws.status = self.ed.doc.notes.join(" ");
+                }
                 if self.ed.doc.incomplete {
                     self.ws.status = incomplete_file(path);
                 }
@@ -4393,6 +4400,9 @@ pub(crate) enum Setting {
     Pull,
     Repeats,
     ShortStitches,
+    Pads,
+    PadStep,
+    PadAngle,
     Split,
     SplitRandom,
     EdgeA,
@@ -4452,13 +4462,16 @@ pub(crate) enum Setting {
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 62] = [
+    pub(crate) const ALL: [Setting; 65] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
         Setting::Pull,
         Setting::Repeats,
         Setting::ShortStitches,
+        Setting::Pads,
+        Setting::PadStep,
+        Setting::PadAngle,
         Setting::Split,
         Setting::SplitRandom,
         Setting::EdgeA,
@@ -4575,6 +4588,10 @@ impl Setting {
             Setting::Pull => p.pull.unwrap_or(pull) != q.pull.unwrap_or(pull),
             Setting::Repeats => p.run_repeats() != q.run_repeats(),
             Setting::ShortStitches => p.short_stitches_on() != q.short_stitches_on(),
+            Setting::Pads => p.satin_pads() != q.satin_pads(),
+            // (Without layers there's no step to be different.)
+            Setting::PadStep => p.satin_pads() > 0 && q.satin_pads() > 0 && p.pad_step_pct() != q.pad_step_pct(),
+            Setting::PadAngle => p.satin_pads() > 0 && q.satin_pads() > 0 && p.pad_angle_deg() != q.pad_angle_deg(),
             Setting::Split => p.satin_split() != q.satin_split(),
             Setting::EdgeA => p.satin_edges()[0] != q.satin_edges()[0],
             Setting::EdgeB => p.satin_edges()[1] != q.satin_edges()[1],
@@ -4883,7 +4900,7 @@ pub(crate) fn share_changes_with(
     share!(
         angle: Angle, len: Len, pull: Pull, underlay_inset: UnderlayInset,
         underlay_spacing: UnderlaySpacing, underlay_len: UnderlayLen, underlay_angle: UnderlayAngle,
-        repeats: Repeats,
+        repeats: Repeats, pads: Pads, pad_step: PadStep, pad_angle: PadAngle,
         short_stitches: ShortStitches, split: Split, split_random: SplitRandom, lean: Lean, even: Even, rows: Rows, rings: Rings,
         edge_a: EdgeA, edge_b: EdgeB, ripple_lines: RippleRows, ripple_reverse: RippleReverse,
         sequence: Sequence, back: Back,
@@ -7463,6 +7480,7 @@ pub(crate) mod tests {
         let line = Some(vec![vec![(0.0, 0.0), (2.0, 2.0)]]);
         let motif = Params { motif: line.clone(), ..of(Kind::Fill) };
         let (fill, satin) = (of(Kind::Fill), of(Kind::Satin));
+        let raised = Params { pads: Some(2), ..satin.clone() };
         let border = Params { border: Some(true), ..satin.clone() };
         let flat = Params { satin_brush: Some(zigzag::stitch::satin::SatinBrush::Flat), ..border.clone() };
         // (Its spacing, prongs and pitch said: they'd differ with it else.)
@@ -7505,6 +7523,9 @@ pub(crate) mod tests {
             (S::Split, &satin, Params { split: Some(0.0), ..satin.clone() }),
             (S::SplitRandom, &satin, Params { split_random: Some(25.0), ..satin.clone() }),
             (S::Lean, &satin, Params { lean: Some(9.0), ..satin.clone() }),
+            (S::Pads, &satin, Params { pads: Some(2), ..satin.clone() }),
+            (S::PadStep, &raised, Params { pad_step: Some(75.0), ..raised.clone() }),
+            (S::PadAngle, &raised, Params { pad_angle: Some(30.0), ..raised.clone() }),
             (S::Even, &satin, Params { even: Some(!satin.satin_even()), ..satin.clone() }),
             (
                 S::ShortStitches,
@@ -7567,7 +7588,7 @@ pub(crate) mod tests {
         for (p, q) in [
             (&fill, Params { spacing: Some(f.fill_spacing), angle: Some(0.0), ..fill.clone() }),
             (&fill, Params { pull: Some(f.fill_pull), len: Some(f.fill_len), ..fill.clone() }),
-            (&satin, Params { short_stitches: Some(satin.short_stitches_on()), ..satin.clone() }),
+            (&satin, Params { short_stitches: Some(satin.short_stitches_on()), pads: Some(0), ..satin.clone() }),
             (&off, Params { underlay: None, fill_underlay: Some(0), ..off.clone() }),
             (&of(Kind::Run), Params { repeats: Some(1), len: Some(f.run_len), ..of(Kind::Run) }),
         ] {

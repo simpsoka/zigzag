@@ -560,6 +560,10 @@ msgid "Break into Columns"
 msgstr "কলামে ভাগ করুন"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "3D স্তর"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "চারপাশে অ্যাপ্লিক যোগ করুন"
 
@@ -1439,7 +1443,7 @@ msgstr "ক্রস-স্টিচ"
 msgid "Manual"
 msgstr "ম্যানুয়াল"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "বন্ধ"
 
@@ -3037,7 +3041,7 @@ msgstr "রানিং স্টিচের লাইন আঁকা হয�
 msgid "Brush style"
 msgstr "ব্রাশের ধরন"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "অ্যাঙ্গেল"
 
@@ -8109,6 +8113,10 @@ msgid "Remove Overlaps"
 msgstr "ওভারল্যাপ বাদ দিন"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "স্তর বাদ দিন"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "সুতা কাটুন"
 
@@ -9334,6 +9342,58 @@ msgstr "ZigZag-এ এজেন্ট প্যানেল দেখুন"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "{agent}-এর সময় শেষ হয়ে গেছে"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "3D স্তর"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "সাটিন সমতলভাবে সেলাই হয়"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "একে উঁচু করতে নিচে একটি ছোট সাটিন সেলাই হয়"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "একে আরও উঁচু করতে নিচে দুটি ছোট সাটিন সেলাই হয়"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "নিচে তিনটি ছোট সাটিন সেলাই হয়: অনেক সুতা লাগে, চওড়া সাটিনের জন্য"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "পাশ থেকে সাটিন ও তার নিচের স্তর, আসলের চেয়ে মোটা করে আঁকা"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "ধাপ"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "উপরের স্তরের তুলনায় প্রতিটি স্তর কত বড়"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "{all}টির মধ্যে {n}টি স্তর ধরে: পরেরটি {width}-এর চেয়ে সরু হতো"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "সাটিনের সেলাইয়ের তুলনায় স্তরগুলো কতটা হেলে থাকে, পালা করে এক দিকে ও অন্য দিকে"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "স্তরের রেখা দেখান"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "সাটিন নির্বাচিত থাকলে ক্যানভাসে তার নিচের স্তরগুলোর রেখা দেখায়"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "স্তর: এর আকারের {sizes}"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

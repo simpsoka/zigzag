@@ -75,6 +75,7 @@ fn the_stitch_menu_names_its_choice_beside_the_icon_unless_mixed() {
         let doc = zigzag::document::Document::from_svg(svg, "lines", None).unwrap();
         let mut h = compact_harness(PanelId::Stitch, doc);
         h.state_mut().prefs.compact = compact;
+        h.state_mut().dock.heights[PanelId::Stitch.index()] = Some(800.);
         h.state_mut().prefs.set_fold("more-stitch", true);
         h.state_mut().set_selection(&[0, 1]);
         h.run_steps(10);

@@ -560,6 +560,10 @@ msgid "Break into Columns"
 msgstr "拆分为列"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "3D 层"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "在周围添加贴布绣"
 
@@ -1439,7 +1443,7 @@ msgstr "十字绣"
 msgid "Manual"
 msgstr "手动"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "关"
 
@@ -3019,7 +3023,7 @@ msgstr "已画出一条平针线。"
 msgid "Brush style"
 msgstr "画笔样式"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "角度"
 
@@ -8015,6 +8019,10 @@ msgid "Remove Overlaps"
 msgstr "去除重叠"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "移除一层"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "剪线"
 
@@ -9224,6 +9232,58 @@ msgstr "请查看 ZigZag 中的智能体面板"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "{agent} 时间已到"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "3D 层"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "缎纹平绣"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "在下面绣一层较小的缎纹，使其隆起"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "在下面绣两层较小的缎纹，使其更加隆起"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "在下面绣三层较小的缎纹：用线很多，适合较宽的缎纹"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "缎纹及其垫层的侧视图，画得比实际更厚"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "级差"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "每一层相对于上面一层的大小"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "{all} 层中可容纳 {n} 层：下一层的宽度会小于 {width}"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "各层相对于缎纹针迹倾斜的角度，依次向一侧和另一侧倾斜"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "显示各层轮廓"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "选中缎纹时，在画布上显示其下各层的轮廓"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "各层：其大小的 {sizes}"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

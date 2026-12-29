@@ -11,7 +11,7 @@
 //! the whole is one undo step.
 
 use super::agent::{Core, tool_batch};
-use crate::checks::{Fix, Issue, Level, fix_for};
+use crate::checks::{Fix, Issue, Level, fix_of};
 use crate::editor::Editor;
 use crate::editor::workspace::Workspace;
 use crate::geom::P;
@@ -114,7 +114,7 @@ impl Workspace {
         let wanted = |i: &&Issue| only.is_none_or(|o| o.shape == i.shape && o.message == i.message);
         for issue in ed.issues.iter().filter(wanted) {
             // (The fix chosen for it, or else the one that needs no choosing.)
-            let Some(fix) = choice.or_else(|| fix_for(issue)) else {
+            let Some(fix) = choice.or_else(|| fix_of(issue, &doc.shapes)) else {
                 continue;
             };
             let shape = issue.shape.and_then(|i| doc.shapes.get(i).map(|s| (i, s)));
@@ -252,6 +252,13 @@ impl Workspace {
                     Some((
                         format!("{}: short stitches on its tight curves, to spread the needle holes", name(i)),
                         json!({ "tool": "set_object", "arguments": { "object": i, "short_stitches": true } }),
+                    ))
+                }
+                (Fix::RemoveLayer, Some((i, s))) if s.raised() => {
+                    let left = s.params.satin_pads() - 1;
+                    Some((
+                        format!("{}: one layer fewer under its satin ({left} left)", name(i)),
+                        json!({ "tool": "set_object", "arguments": { "object": i, "padding_layers": left } }),
                     ))
                 }
                 (Fix::TrimBefore, Some((i, _))) => Some((

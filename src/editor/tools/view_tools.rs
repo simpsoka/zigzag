@@ -66,6 +66,9 @@ pub struct ViewTools {
     /// View › Density Map and View › Sewing Order.
     pub density: bool,
     pub order_labels: bool,
+    /// The padding layers of a selected 3D satin are outlined (Show layer
+    /// outlines in the Stitch panel).
+    pub pad_outlines: bool,
     /// The next click on the canvas places this marker on the selected
     /// object (the Stitch panel's Start and End buttons).
     pub marker_pick: Option<Marker>,
@@ -131,6 +134,7 @@ impl Default for ViewTools {
             lock_guides: false,
             density: false,
             order_labels: false,
+            pad_outlines: true,
             marker_pick: None,
             marker_drag: None,
             points: false,

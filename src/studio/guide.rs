@@ -183,6 +183,9 @@ const SETTINGS: &[(&str, &str)] = &[
     ("ripple_reverse", "For a ripple between lines, use the right arrow for [[Forward]] or the left arrow for [[Reverse]] under [[Direction]] in **Stitch**."),
     ("split_randomness", "For satin, click … ([[Options]]) in the **Stitch** panel and adjust the [[Vary split]] percentage beside the [[Auto split]] length."),
     ("lean", "For satin, click … ([[Options]]) in the **Stitch** panel to reach [[Lean]]."),
+    ("padding_layers", "**Stitch › 3D Layers**, with the satin selected, turns them on (and off). Then the **Stitch** panel has a [[3D layers]] row: [[Off]], 1, 2 or 3 smaller satins sewn under it to raise it, with a picture of them from the side below."),
+    ("padding_step_percent", "**Stitch** panel, [[Step]] under [[3D layers]], once there are some (satin)."),
+    ("padding_angle", "**Stitch** panel, [[Angle]] under [[3D layers]], once there are some (satin)."),
     ("even", "For satin, click … ([[Options]]) in the **Stitch** panel. The [[Stitches]] row has the [[Even]] box."),
     ("rails", "Nothing to set by hand: a column drawn with the **Satin Column** tool, or made by **Stitch › Break into Columns**, has its two rails marked already."),
     ("border", "**Stitch** panel, [[Shape]] row: [[Column]] or [[Border]] (satin on a filled shape)."),
@@ -676,8 +679,12 @@ mod tests {
     /// the label has at least to be one the panels' code shows.
     #[test]
     fn every_panel_row_named_is_a_label_in_the_panels() {
-        let panels =
-            concat!(include_str!("dock.rs"), include_str!("patterns.rs"), include_str!("widgets.rs"));
+        let panels = concat!(
+            include_str!("dock.rs"),
+            include_str!("pads.rs"),
+            include_str!("patterns.rs"),
+            include_str!("widgets.rs")
+        );
         let mut seen = 0;
         for text in written() {
             for label in marked(text, "[[", "]]") {

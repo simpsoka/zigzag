@@ -560,6 +560,10 @@ msgid "Break into Columns"
 msgstr "Splits in kolommen"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "3D-lagen"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "Applicatie eromheen toevoegen"
 
@@ -1439,7 +1443,7 @@ msgstr "Kruissteek"
 msgid "Manual"
 msgstr "Handmatig"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Uit"
 
@@ -3037,7 +3041,7 @@ msgstr "Lijn in rechte steek getekend."
 msgid "Brush style"
 msgstr "Penseelstijl"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Hoek"
 
@@ -8109,6 +8113,10 @@ msgid "Remove Overlaps"
 msgstr "Overlap verwijderen"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "Laag verwijderen"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "Draad knippen"
 
@@ -9334,6 +9342,58 @@ msgstr "Bekijk het Agentpaneel in ZigZag"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "De tijd van {agent} is om"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "3D-lagen"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "De satijnsteek wordt plat geborduurd"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "Er wordt een kleinere satijnsteek onder geborduurd, zodat hij bol staat"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "Er worden twee kleinere satijnsteken onder geborduurd, zodat hij boller staat"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "Er worden drie kleinere satijnsteken onder geborduurd: veel garen, voor een brede satijnsteek"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "De satijnsteek en de vulling eronder van opzij, dikker getekend dan ze zijn"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "Stap"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "Hoe groot elke laag is vergeleken met de laag erboven"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "{n} van {all} lagen passen: de volgende zou smaller dan {width} zijn"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "Hoe schuin de lagen liggen ten opzichte van de steken van de satijnsteek, om en om naar de ene en de andere kant"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "Omtrek van lagen tonen"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "Toont de omtrek van de lagen onder de satijnsteek op het canvas zolang die geselecteerd is"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "Lagen: {sizes} van de grootte"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

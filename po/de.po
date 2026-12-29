@@ -558,6 +558,10 @@ msgid "Break into Columns"
 msgstr "In Säulen zerlegen"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "3D-Lagen"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "Applikation herum hinzufügen"
 
@@ -1437,7 +1441,7 @@ msgstr "Kreuzstich"
 msgid "Manual"
 msgstr "Manuell"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Aus"
 
@@ -3035,7 +3039,7 @@ msgstr "Geradstichlinie gezeichnet."
 msgid "Brush style"
 msgstr "Pinselstil"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Winkel"
 
@@ -8107,6 +8111,10 @@ msgid "Remove Overlaps"
 msgstr "Überlappung entfernen"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "Lage entfernen"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "Faden schneiden"
 
@@ -9332,6 +9340,58 @@ msgstr "Prüfe das Agent-Bedienfeld in ZigZag"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "{agent}: Zeit abgelaufen"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "3D-Lagen"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "Der Satinstich wird flach gestickt"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "Ein kleinerer Satinstich wird darunter gestickt, um ihn anzuheben"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "Zwei kleinere Satinstiche werden darunter gestickt, um ihn stärker anzuheben"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "Drei kleinere Satinstiche werden darunter gestickt: viel Garn, für einen breiten Satinstich"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "Der Satinstich und seine Polsterung von der Seite, dicker gezeichnet, als sie sind"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "Stufe"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "Wie groß jede Lage im Vergleich zur Lage darüber ist"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "{n} von {all} Lagen passen: Die nächste wäre unter {width} breit"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "Wie weit die Lagen gegenüber den Stichen des Satinstichs geneigt sind, abwechselnd zur einen und zur anderen Seite"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "Umrisse der Lagen zeigen"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "Zeigt die Umrisse der Lagen unter dem Satinstich auf der Arbeitsfläche, solange er ausgewählt ist"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "Lagen: {sizes} seiner Größe"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

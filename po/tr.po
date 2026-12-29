@@ -560,6 +560,10 @@ msgid "Break into Columns"
 msgstr "Sütunlara Böl"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "3D Katmanlar"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "Etrafına Aplike Ekle"
 
@@ -1439,7 +1443,7 @@ msgstr "Kanaviçe"
 msgid "Manual"
 msgstr "Elle"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Kapalı"
 
@@ -3037,7 +3041,7 @@ msgstr "Düz dikiş çizgisi çizildi."
 msgid "Brush style"
 msgstr "Fırça stili"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Açı"
 
@@ -8109,6 +8113,10 @@ msgid "Remove Overlaps"
 msgstr "Örtüşmeleri kaldır"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "Katmanı kaldır"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "İpliği kes"
 
@@ -9334,6 +9342,58 @@ msgstr "ZigZag içindeki Ajan Paneli'ni kontrol edin"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "{agent} için süre doldu"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "3D katmanlar"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "Saten düz dikilir"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "Kabartmak için altına daha küçük bir saten dikilir"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "Daha çok kabartmak için altına iki küçük saten dikilir"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "Altına üç küçük saten dikilir: çok iplik ister, geniş bir saten içindir"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "Saten ve altındaki dolgunun yandan görünüşü, olduğundan kalın çizilmiştir"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "Adım"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "Her katmanın üstündekine göre büyüklüğü"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "{all} katmandan {n} tanesi sığıyor: sonraki {width} değerinden dar olurdu"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "Katmanların saten dikişlerine göre ne kadar eğik olduğu, sırayla bir yana ve öbür yana"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "Katman ana hatlarını göster"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "Saten seçiliyken altındaki katmanların ana hatlarını tuvalde gösterir"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "Katmanlar: boyutunun {sizes} kadarı"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

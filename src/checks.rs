@@ -71,6 +71,8 @@ pub enum Fix {
     ShortStitches,
     /// Leave out what later objects cover (the document's setting).
     RemoveOverlaps,
+    /// One layer fewer under a 3D satin.
+    RemoveLayer,
     /// Cut the thread before the object rather than carry it there.
     TrimBefore,
     /// Put the design in the middle of the hoop.
@@ -107,7 +109,7 @@ pub enum Fix {
 pub fn fixes_for(issue: &Issue, shapes: &[Shape], lim: &crate::limits::Limits) -> Vec<Fix> {
     let m = issue.message.as_str();
     let on_object = issue.shape.is_some();
-    let mut out: Vec<Fix> = fix_for(issue).into_iter().collect();
+    let mut out: Vec<Fix> = fix_of(issue, shapes).into_iter().collect();
     // How much bigger takes what was measured (the message's first number,
     // mm) to its limit, and a little over.
     let grow = |measured: Option<f64>| -> Option<Fix> {
@@ -164,6 +166,13 @@ pub fn fixes_for(issue: &Issue, shapes: &[Shape], lim: &crate::limits::Limits) -
         }
     }
     out
+}
+
+/// [`fix_for`] `issue`, for the object it's about: thread piled up in a 3D
+/// satin is its own layers', which Remove Overlaps leaves as they are.
+pub fn fix_of(issue: &Issue, shapes: &[Shape]) -> Option<Fix> {
+    let raised = issue.shape.and_then(|i| shapes.get(i)).is_some_and(|s| s.raised());
+    fix_for(issue).map(|f| if f == Fix::RemoveOverlaps && raised { Fix::RemoveLayer } else { f })
 }
 
 /// The fix for `issue`, if it has one that needs no judgement.

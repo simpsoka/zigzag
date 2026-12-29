@@ -66,7 +66,7 @@ impl Studio {
         let v = &self.ws.view_tools;
         serde_json::json!({
             "grid": v.grid, "snap_to_grid": self.prefs.snap_to_grid, "needle_points": v.points, "density_map": v.density,
-            "sewing_order": v.order_labels, "smart_guides": self.prefs.smart_guides,
+            "sewing_order": v.order_labels, "layer_outlines": v.pad_outlines, "smart_guides": self.prefs.smart_guides,
             "pen_smart_guides": self.prefs.pen_smart_guides,
             "pen_grid": self.prefs.pen_grid,
             "jump_stitches": self.prefs.show_jumps, "sewing_area": self.prefs.show_sewing_area, "edit_direction": self.prefs.edit_direction,
@@ -90,6 +90,7 @@ impl Studio {
             ("needle_points", &mut v.points),
             ("density_map", &mut v.density),
             ("sewing_order", &mut v.order_labels),
+            ("layer_outlines", &mut v.pad_outlines),
             ("smart_guides", &mut self.prefs.smart_guides),
             ("pen_smart_guides", &mut self.prefs.pen_smart_guides),
             ("pen_grid", &mut self.prefs.pen_grid),

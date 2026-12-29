@@ -111,6 +111,11 @@ pub struct Shape {
 }
 
 impl Shape {
+    /// Whether it's a 3D satin: one with smaller satins sewn under it.
+    pub fn raised(&self) -> bool {
+        self.params.kind == Some(crate::params::Kind::Satin) && self.params.satin_pads() > 0
+    }
+
     /// Every thread it's sewn in, once each (see [`crate::params::Params::threads`]).
     pub fn threads(&self) -> Vec<[u8; 3]> {
         self.params.threads(self.color)

@@ -560,6 +560,10 @@ msgid "Break into Columns"
 msgstr "Tách thành cột"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "Lớp 3D"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "Thêm đắp vải xung quanh"
 
@@ -1439,7 +1443,7 @@ msgstr "Chữ thập"
 msgid "Manual"
 msgstr "Thủ công"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Tắt"
 
@@ -3019,7 +3023,7 @@ msgstr "Đã vẽ một nét mũi chạy."
 msgid "Brush style"
 msgstr "Kiểu cọ"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Góc"
 
@@ -8015,6 +8019,10 @@ msgid "Remove Overlaps"
 msgstr "Bỏ phần chồng"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "Bỏ một lớp"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "Cắt chỉ"
 
@@ -9224,6 +9232,58 @@ msgstr "Kiểm tra Bảng Trợ lý trong ZigZag"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "{agent} đã hết giờ"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "Lớp 3D"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "Satin được thêu phẳng"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "Một satin nhỏ hơn được thêu bên dưới để làm nổi lên"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "Hai satin nhỏ hơn được thêu bên dưới để nổi hơn nữa"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "Ba satin nhỏ hơn được thêu bên dưới: tốn nhiều chỉ, dành cho satin rộng"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "Satin và phần đệm nhìn từ bên cạnh, vẽ dày hơn thực tế"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "Bậc"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "Kích thước mỗi lớp so với lớp ngay trên nó"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "Vừa {n} trong {all} lớp: lớp tiếp theo sẽ hẹp hơn {width}"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "Các lớp nghiêng bao nhiêu so với mũi satin, lần lượt sang bên này rồi bên kia"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "Hiện viền các lớp"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "Hiện viền các lớp bên dưới satin trên khung vẽ khi satin đang được chọn"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "Các lớp: {sizes} kích thước của nó"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

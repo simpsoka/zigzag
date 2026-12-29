@@ -956,6 +956,7 @@ impl Workspace {
         let mut rails = Vec::new();
         let mut rungs = Vec::new();
         let mut widths = Vec::new();
+        let (mut pads, mut pads_fit) = (Vec::new(), 0);
         for r in crate::design::satin_rails(s)
             .iter()
             .filter_map(|r| r.as_ref().ok())
@@ -967,6 +968,25 @@ impl Workspace {
                     .into_iter()
                     .map(|(a, b)| a.dist(b)),
             );
+            if s.params.satin_pads() > 0 {
+                // (Three of them, however many it has: whether more fit.)
+                let step = s.params.pad_step_pct() / 100.0;
+                let mut layers = crate::stitch::satin::paddings(r, crate::params::MAX_PADS, step);
+                pads_fit = pads_fit.max(layers.len() as u8);
+                layers.truncate(s.params.satin_pads().into());
+                for layer in layers {
+                    let (mut a, mut b) = (layer.a, layer.b);
+                    if layer.closed {
+                        a.extend(a.first().copied());
+                        b.extend(b.first().copied());
+                        pads.extend([a, b]);
+                    } else {
+                        a.extend(b.into_iter().rev());
+                        a.extend(a.first().copied());
+                        pads.push(a);
+                    }
+                }
+            }
         }
         let mean_width = if widths.is_empty() {
             0.0
@@ -977,6 +997,8 @@ impl Workspace {
             rails,
             rungs,
             mean_width,
+            pads,
+            pads_fit,
         });
         *ed.satin_memo.borrow_mut() = Some((key, info.clone()));
         info
@@ -1031,7 +1053,7 @@ impl Workspace {
         rect: Rect,
         clip: Rect,
     ) {
-        use crate::editor::canvas::{draw_outline, draw_rails};
+        use crate::editor::canvas::{draw_outline, draw_pads, draw_rails};
         let accent = self.look.accent;
         for (i,s) in ed.doc.shapes.iter().enumerate() {
             if s.satin_guides.is_some() && !s.params.hidden()
@@ -1128,6 +1150,15 @@ impl Workspace {
                         }
                     }
                     _ => {}
+                }
+                if s.params.kind == Some(Kind::Satin)
+                    && s.params.satin_pads() > 0
+                    && self.view_tools.pad_outlines
+                    && self.window().typing_uid != Some(s.uid)
+                    && self.view_tools.stitch_edit.is_none()
+                    && let Some(info) = self.satin_info_shown(ed, i)
+                {
+                    draw_pads(overlay, rect, &self.view, &info);
                 }
             }
         }

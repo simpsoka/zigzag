@@ -76,6 +76,7 @@ mod mcp_chip;
 mod native_menu;
 mod notify;
 mod open_documents;
+mod pads;
 mod palettes;
 mod path_edit;
 mod path_text;

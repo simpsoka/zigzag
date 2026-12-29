@@ -85,6 +85,7 @@ pub(crate) fn fix_label(fix: Fix) -> String {
         Fix::MinStitch => tr("Join Tiny Stitches").into(),
         Fix::ShortStitches => tr("Short Stitches").into(),
         Fix::RemoveOverlaps => tr("Remove Overlaps").into(),
+        Fix::RemoveLayer => tr("Remove Layer").into(),
         Fix::TrimBefore => tr("Cut Thread").into(),
         Fix::Center => tr("Center").into(),
         Fix::Turn => tr("Turn").into(),
@@ -199,7 +200,10 @@ fn was_tried(tried: &[Tried], tab: u32, issue: &Issue, fix: Fix, shapes: &[zigza
 /// the next one down.
 pub(crate) fn automatic_fix(issue: &Issue, fixes: &[(Fix, String)]) -> Option<Fix> {
     let fix = fix_for(issue)?;
-    (fixes.first()?.0 == fix).then_some(fix)
+    let first = fixes.first()?.0;
+    // (Which of the two it is depends on the object: see `checks::fix_of`.)
+    let layers = fix == Fix::RemoveOverlaps && first == Fix::RemoveLayer;
+    (first == fix || layers).then_some(first)
 }
 
 /// Auto-Fix All under way: see [`Studio::auto_fix_issues`].

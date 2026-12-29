@@ -107,6 +107,11 @@ pub struct SatinInfo {
     pub rails: Vec<(Vec<P>, Vec<P>)>,
     pub rungs: Vec<(P, P)>,
     pub mean_width: f64,
+    /// The outlines of the padding layers under it, closed (3D satin).
+    pub pads: Vec<Vec<P>>,
+    /// How many padding layers there's room for in its widest column, up to
+    /// the most there can be (0 when it has none).
+    pub pads_fit: u8,
 }
 
 impl SatinInfo {
@@ -121,6 +126,8 @@ impl SatinInfo {
                 .collect(),
             rungs: self.rungs.iter().map(|(a, b)| (at(a), at(b))).collect(),
             mean_width: self.mean_width * (m[0] * m[3] - m[1] * m[2]).abs().sqrt(),
+            pads: self.pads.iter().map(|o| o.iter().map(at).collect()).collect(),
+            pads_fit: self.pads_fit,
         }
     }
 }

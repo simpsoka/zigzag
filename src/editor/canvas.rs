@@ -178,6 +178,17 @@ pub fn draw_outline(
     }
 }
 
+/// The padding layers under a selected 3D satin, dashed: they're covered by
+/// its own stitches.
+pub fn draw_pads(overlay: &mut Overlay, rect: Rect, view: &View, info: &crate::editor::SatinInfo) {
+    for outline in &info.pads {
+        let pts: Vec<Pos2> = outline.iter().map(|&p| view.to_screen(rect, p)).collect();
+        // (Dark under light, to be seen on any thread.)
+        overlay.add(epaint::Shape::line(pts.clone(), Stroke::new(2.5, Color32::from_black_alpha(90))));
+        overlay.extend(epaint::Shape::dashed_line(&pts, Stroke::new(1.5, Color32::from_rgb(108, 182, 255)), 6.0, 5.0));
+    }
+}
+
 /// For a selected satin: its two rails and a few stitch directions, so you can
 /// see how the column was laid out (especially for automatic satins).
 pub fn draw_rails(overlay: &mut Overlay, rect: Rect, view: &View, info: &crate::editor::SatinInfo) {

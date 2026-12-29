@@ -3091,53 +3091,96 @@ fn satin_pieces_strip(
     };
     for r in sewn_list {
         match r {
-            Ok((rails, laps)) => {
+            Ok((own, laps)) => {
                 // (Part of a column, sewn for show, ends where it's cut.)
                 let (rails_cow, laps): (std::borrow::Cow<'_, Rails>, satin::Laps) = if whole {
-                    (std::borrow::Cow::Borrowed(rails), *laps)
+                    (std::borrow::Cow::Borrowed(own), *laps)
                 } else {
                     (
-                        std::borrow::Cow::Owned(satin::strip(rails, t0, t1)),
+                        std::borrow::Cow::Owned(satin::strip(own, t0, t1)),
                         satin::NO_LAPS,
                     )
                 };
                 let rails: &Rails = &rails_cow;
-                let w = mean_width(rails);
-                // A column too wide for a stitch straight across is sewn
-                // in rows that turn with it (see `SatinParams::rows`): as
-                // closely as a fill's, unless its spacing is set, and of
-                // stitches as long as a fill's.
-                // (A filled shape's, whose column is worked out and
-                // would otherwise be a flat fill. A line's or drawn
-                // rails' is the width it was given: its long stitches
-                // are split, or not, as it's set.)
-                let rows = (satin::is_wide(rails)
-                    && matches!(shape.geometry, Geometry::Fill { .. }))
-                .then(|| mm(p.fill_len(f)));
-                let spacing = match (rows, p.spacing_set()) {
-                    (Some(_), None) => 2.0 * p.fill_spacing(f),
-                    _ => p.satin_spacing_for(f, w / 10.0),
+                let sewn_as = |rails: &Rails| {
+                    let w = mean_width(rails);
+                    // A column too wide for a stitch straight across is sewn
+                    // in rows that turn with it (see `SatinParams::rows`): as
+                    // closely as a fill's, unless its spacing is set, and of
+                    // stitches as long as a fill's.
+                    // (A filled shape's, whose column is worked out and
+                    // would otherwise be a flat fill. A line's or drawn
+                    // rails' is the width it was given: its long stitches
+                    // are split, or not, as it's set.)
+                    let rows = (satin::is_wide(rails)
+                        && matches!(shape.geometry, Geometry::Fill { .. }))
+                    .then(|| mm(p.fill_len(f)));
+                    let spacing = match (rows, p.spacing_set()) {
+                        (Some(_), None) => 2.0 * p.fill_spacing(f),
+                        _ => p.satin_spacing_for(f, w / 10.0),
+                    };
+                    SatinParams {
+                        spacing: mm(spacing),
+                        pull: mm(p.satin_pull(f)),
+                        underlay: p.satin_underlay_for(f, w / 10.0),
+                        underlay_inset: mm(p.underlay_inset_mm()),
+                        underlay_spacing: mm(p.underlay_spacing_mm(crate::params::defaults::ZIGZAG_SPACING_MM)),
+                        run_len: mm(p.underlay_len_mm(defaults::SATIN_UNDERLAY_LEN_MM)),
+                        short_stitches: p.short_stitches_on(),
+                        split: p.satin_split().map(mm),
+                        split_random: p.satin_split_random(),
+                        edges: p.satin_edges(),
+                        style: p.satin_style(),
+                        lean: p.satin_lean().to_radians(),
+                        even: p.satin_even(),
+                        rows,
+                    }
                 };
-                let sp = SatinParams {
-                    spacing: mm(spacing),
-                    pull: mm(p.satin_pull(f)),
-                    underlay: p.satin_underlay_for(f, w / 10.0),
-                    underlay_inset: mm(p.underlay_inset_mm()),
-                    underlay_spacing: mm(p.underlay_spacing_mm(crate::params::defaults::ZIGZAG_SPACING_MM)),
-                    run_len: mm(p.underlay_len_mm(defaults::SATIN_UNDERLAY_LEN_MM)),
-                    short_stitches: p.short_stitches_on(),
-                    split: p.satin_split().map(mm),
-                    split_random: p.satin_split_random(),
-                    edges: p.satin_edges(),
-                    style: p.satin_style(),
-                    lean: p.satin_lean().to_radians(),
-                    even: p.satin_even(),
-                    rows,
+                let sp = sewn_as(rails);
+                // 3D satin: smaller satins under it, plain and with even
+                // edges however it's sewn itself. (Under a multicolor one,
+                // all of them with its first thread.)
+                let padded_as = |rails: &Rails| {
+                    let sp = sewn_as(rails);
+                    let style = match sp.style {
+                        satin::SatinStyle::SStitch => satin::SatinStyle::Plain,
+                        style => style,
+                    };
+                    SatinParams { style, edges: [0.; 2], ..sp }
                 };
-                let (fwd, sewn, under) = satin::column_marked(rails, &sp, &laps);
+                let pads = if t0 <= 0.0 {
+                    let layers = satin::paddings(own, p.satin_pads(), p.pad_step_pct() / 100.0);
+                    let mut layers = satin::crossed(own, layers, p.pad_angle_deg(), padded_as);
+                    // (Further apart than the satin's own stitches, more so
+                    // the more there are, or they pile up in its middle.)
+                    let open = satin::pad_opening(layers.len());
+                    let lowest = layers.len().saturating_sub(1);
+                    for (k, (_, layer)) in layers.iter_mut().enumerate() {
+                        layer.spacing *= open;
+                        // (The lowest is underlay enough for those on it.)
+                        if k < lowest && p.satin_underlay.is_none() {
+                            layer.underlay = 0;
+                        }
+                    }
+                    layers
+                } else {
+                    Vec::new()
+                };
+                let sew = |rails: &Rails, laps: &satin::Laps| {
+                    let (plain, lapped, under) = satin::column_marked(rails, &sp, laps);
+                    let Some(&next) = plain.first().filter(|_| !pads.is_empty()) else {
+                        return (plain, lapped, under);
+                    };
+                    let below = satin::sew_paddings(&pads, next);
+                    let over = |top: Polyline| satin::joined(below.clone(), top, &sp);
+                    let (n, plain) = (plain.len(), over(plain));
+                    let under = plain.len() - n + under;
+                    (plain, lapped.map(over), under)
+                };
+                let (fwd, sewn, under) = sew(rails, &laps);
                 let (alt, alt_sewn, alt_under) = if !rails.closed {
                     let rev = satin::reversed(rails);
-                    let (a, a_sewn, a_under) = satin::column_marked(&rev, &sp, &[laps[1], laps[0]]);
+                    let (a, a_sewn, a_under) = sew(&rev, &[laps[1], laps[0]]);
                     (Some(a), a_sewn, a_under)
                 } else {
                     (None, None, 0)

@@ -1,8 +1,9 @@
-//! Reading machine files (PES, PEC, DST, EXP, JEF, VP3, ZHS, and Coloreel's CSE:
+//! Reading machine files (PES, PEC, DST, EXP, JEF, VP3, ZHS, Embrilliance's BE, and Coloreel's CSE:
 //! see [`super::cse`]) into stitch blocks, and turning them into an editable
 //! SVG of manual-stitch paths.
 //! Decoding follows pyembroidery (MIT License, Copyright (c) 2018 Tatarize).
 
+pub(crate) mod be;
 mod inf;
 mod zhs;
 
@@ -26,7 +27,7 @@ pub struct StitchBlock {
     /// Whether the file or its companion gave this color.
     pub given: bool,
     /// The thread as the file names it, where it does (PES from version 5,
-    /// VP3, ZHS, EXP with an INF).
+    /// VP3, ZHS, BE, EXP with an INF).
     pub thread: Option<FileThread>,
     pub vp3: Option<Vp3Thread>,
     /// The appliqué step the file says this is (PES, PEC).
@@ -183,7 +184,7 @@ impl OriginalThread {
 }
 
 impl StitchBlock {
-    fn thread_attributes(&self) -> String {
+    pub(crate) fn thread_attributes(&self) -> String {
         use base64::Engine;
         let mut attrs = format!(r#" {THREAD_ATTR}="{}""#, attr_escape(&self.original().format()));
         if let Some(t) = &self.vp3 {
@@ -1062,12 +1063,13 @@ fn read_any(data: &[u8], ext: &str) -> Result<StitchFile> {
         "jef" => read_jef(data),
         "vp3" => read_vp3(data),
         "zhs" => zhs::read(data),
+        "be" => be::read(data),
         #[cfg(feature = "cse")]
         "cse" => super::cse::read_cse(data),
         #[cfg(not(feature = "cse"))]
-        "cse" => bail!("this build doesn't read .cse files (PES, PEC, DST, EXP, JEF, VP3 and ZHS are supported)"),
+        "cse" => bail!("this build doesn't read .cse files (PES, PEC, DST, EXP, JEF, VP3, ZHS and BE are supported)"),
         other => {
-            bail!("can't read .{other} files (PES, PEC, DST, EXP, JEF, VP3, ZHS and CSE are supported)")
+            bail!("can't read .{other} files (PES, PEC, DST, EXP, JEF, VP3, ZHS, BE and CSE are supported)")
         }
     }
 }
@@ -1091,6 +1093,40 @@ pub fn import_svg(f: &StitchFile, ext: &str, group: Option<&str>) -> String {
     to_svg_in_group(f, group, preserve_changes)
 }
 
+/// The artboard round a file's stitches.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Frame {
+    /// The middle, which the stitches are written from (0.1 mm).
+    pub center: P,
+    /// The top left corner from there, and the size (mm).
+    corner: P,
+    size: (f64, f64),
+}
+
+impl Frame {
+    pub(crate) fn of(blocks: &[StitchBlock]) -> Frame {
+        let mut b = crate::geom::Bounds::empty();
+        for p in blocks.iter().flat_map(|b| b.runs.iter().flatten()) {
+            b.add(*p);
+        }
+        // Stitches sit on whole 0.1 mm units: so does the center, or every
+        // coordinate would be written (rounded) half a unit off.
+        let c = b.center();
+        let c = P::new(c.x.round(), c.y.round());
+        Frame {
+            center: c,
+            corner: P::new((b.min.x - c.x) / 10.0, (b.min.y - c.y) / 10.0),
+            size: ((b.width() / 10.0).max(1.0), (b.height() / 10.0).max(1.0)),
+        }
+    }
+
+    /// As an SVG's attributes.
+    pub(crate) fn attributes(&self) -> String {
+        let (P { x, y }, (w, h)) = (self.corner, self.size);
+        format!(r#"width="{w:.2}mm" height="{h:.2}mm" viewBox="{x:.2} {y:.2} {w:.2} {h:.2}""#)
+    }
+}
+
 fn to_svg_in_group(f: &StitchFile, group: Option<&str>, preserve_changes: bool) -> String {
     // Preserve the order when the same display color stands for
     // different VP3 threads. An exact repeat can still be grouped.
@@ -1101,15 +1137,8 @@ fn to_svg_in_group(f: &StitchFile, group: Option<&str>, preserve_changes: bool) 
         let Some(t) = &b.vp3 else { return false };
         threads.insert(b.color, t).is_some_and(|previous| previous != t)
     });
-    let mut b = crate::geom::Bounds::empty();
-    for p in f.blocks.iter().flat_map(|b| b.runs.iter().flatten()) {
-        b.add(*p);
-    }
-    // Stitches sit on whole 0.1 mm units: so does the center, or every
-    // coordinate would be written (rounded) half a unit off.
-    let c = b.center();
-    let c = P::new(c.x.round(), c.y.round());
-    let (w, h) = ((b.width() / 10.0).max(1.0), (b.height() / 10.0).max(1.0));
+    let frame = Frame::of(&f.blocks);
+    let c = frame.center;
     // A newly opened design can use listed order. A placed design must
     // respect the host's settings, so pin only the returns to a thread.
     let mut seen = std::collections::HashSet::new();
@@ -1119,9 +1148,8 @@ fn to_svg_in_group(f: &StitchFile, group: Option<&str>, preserve_changes: bool) 
     let mut s = String::new();
     let _ = writeln!(
         s,
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w:.2}mm" height="{h:.2}mm" viewBox="{:.2} {:.2} {w:.2} {h:.2}"{settings}>"#,
-        (b.min.x - c.x) / 10.0,
-        (b.min.y - c.y) / 10.0
+        r#"<svg xmlns="http://www.w3.org/2000/svg" {}{settings}>"#,
+        frame.attributes()
     );
     if let Some(id) = group {
         let _ = writeln!(s, r#"  <g id="{}">"#, attr_escape(id));
@@ -1191,7 +1219,7 @@ fn to_svg_in_group(f: &StitchFile, group: Option<&str>, preserve_changes: bool) 
 }
 
 /// A run's needle points as a path, in mm from `c` (in 0.1 mm units).
-fn path_d(run: &[P], c: P) -> String {
+pub(crate) fn path_d(run: &[P], c: P) -> String {
     let mut d = String::new();
     for (k, p) in run.iter().enumerate() {
         let q = *p - c;

@@ -23,6 +23,7 @@ mod columns;
 mod cut;
 mod edit;
 mod effects;
+mod embrilliance;
 mod glyphs;
 mod groups;
 pub mod lettering;
@@ -570,6 +571,10 @@ pub struct Document {
     /// ([`crate::formats::read::StitchFile::incomplete`]), so stitches may
     /// be missing: whoever opened it says so.
     pub incomplete: bool,
+    /// What there is to say of the machine file last opened or placed here,
+    /// in plain words: the fonts that would make a .be file's lettering
+    /// editable, say.
+    pub notes: Vec<String>,
     /// What `path` held when this was just opened from it or saved to it,
     /// for whoever did that to take note of ([`Option::take`]).
     pub file: Option<FileContents>,
@@ -657,6 +662,7 @@ impl Document {
     }
 
     /// Open an SVG, a machine file (PES/PEC/DST/EXP/JEF/VP3/ZHS/CSE) as manual stitches,
+    /// an Embrilliance .be as the objects in it (see [`embrilliance`]),
     /// or a raster logo (PNG/JPEG/…) traced into shapes. Machine files and
     /// images get no save path, so they're never overwritten with SVG.
     pub fn open(path: &Path) -> Result<Document> {
@@ -672,6 +678,11 @@ impl Document {
         if crate::formats::READABLE_FORMATS.contains(&ext.as_str()) {
             let bytes =
                 std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+            if ext == "be"
+                && let Some(d) = embrilliance::open(&bytes, &name)?
+            {
+                return Ok(d);
+            }
             let file = crate::formats::read::read_stitch_file_at(&bytes, path)?;
             file.check_vp3_import(&ext)?;
             let svg = crate::formats::read::import_svg(&file, &ext, None);
@@ -681,6 +692,9 @@ impl Document {
             d.settings.min_stitch_mm = *MIN_STITCH_MM.start();
             d.hoop_to_fit = true;
             d.incomplete = file.incomplete;
+            if ext == "be" {
+                d.notes = file.notes;
+            }
             return Ok(d);
         }
         if crate::trace::is_image(&ext) {
@@ -752,6 +766,7 @@ impl Document {
             bg_made: None,
             hoop_to_fit: false,
             incomplete: false,
+            notes: Vec::new(),
             file: None,
         };
         // (Read first without drawing linked shapes again: a Background is
@@ -1474,6 +1489,7 @@ impl Document {
     /// the indices of the new shapes.
     pub fn place_file(&mut self, path: &Path, place: Placement) -> Result<Vec<usize>> {
         self.incomplete = false;
+        self.notes.clear();
         let ext = path
             .extension()
             .and_then(|e| e.to_str())
@@ -1485,6 +1501,9 @@ impl Document {
                 .file_stem()
                 .map(|s| s.to_string_lossy().into_owned())
                 .unwrap_or_default();
+            if ext == "be" {
+                return self.place_stitch_file(&bytes, &ext, &name, place);
+            }
             let file = crate::formats::read::read_stitch_file_at(&bytes, path)?;
             return self.place_stitches(&file, &ext, &name, place);
         }
@@ -1507,7 +1526,9 @@ impl Document {
     /// Place a machine file's stitches (`ext` names its format): manual
     /// stitches at the size they were digitized (scaled, they'd be longer or
     /// shorter than they were made to be), in one group named `name` (the
-    /// file's name), so the design comes in as one thing.
+    /// file's name), so the design comes in as one thing. (An Embrilliance
+    /// .be comes in as its objects, where they can be made: see
+    /// [`embrilliance`].)
     pub fn place_stitch_file(
         &mut self,
         bytes: &[u8],
@@ -1515,8 +1536,18 @@ impl Document {
         name: &str,
         place: Placement,
     ) -> Result<Vec<usize>> {
+        self.notes.clear();
+        if ext.eq_ignore_ascii_case("be")
+            && let Some(added) = embrilliance::place(self, bytes, name, place)?
+        {
+            return Ok(added);
+        }
         let file = crate::formats::read::read_stitch_file(bytes, ext)?;
-        self.place_stitches(&file, ext, name, place)
+        let added = self.place_stitches(&file, ext, name, place)?;
+        if ext.eq_ignore_ascii_case("be") {
+            self.notes = file.notes;
+        }
+        Ok(added)
     }
 
     fn place_stitches(

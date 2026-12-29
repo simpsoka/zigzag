@@ -881,6 +881,9 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "background_margin_mm": { "type": "number", "description": "For the Background (add_background): how far in from the hoop's edge it stops, mm (0 to 50)." },
         "around_gap_mm": { "type": ["number", "null"], "description": "For a shape made by add_shape_around (or use_as_shape_around, or the Background) that follows its objects: they're cut out of it with this much room round them, mm (0 to 20: 0 cuts right along them; a gap within 0.1 mm of its distance takes the distance out with it). null: it's filled under them too (not for use_as_shape_around's, which would then go around nothing)." },
         "applique_distance_mm": { "type": ["number", "null"], "description": "How far an appliqué made by add_applique_around reaches past the design it's under, mm (0.5 to 30; null: 3, the usual). It's drawn again from the design's outline as it was then, so it can go in as well as out. Only for one whose own outline hasn't been changed since (get_design shows the setting then)." },
+        "padding_layers": { "type": ["integer", "null"], "minimum": 0, "maximum": 3, "description": "3D (raised) satin: how many smaller satins are sewn under this one, smallest first, so it bulges: a teddy bear's eye, pupil, nose or mouth. They follow the object when it's moved or reshaped and need no objects of their own. 2 suits a satin 4 to 7 mm wide; 3 can pile up too much thread (measure_stitching or the design's issues say so). A layer that would be under 1 mm wide is left out. 0 or null: none." },
+        "padding_step_percent": { "type": ["number", "null"], "minimum": 50, "maximum": 85, "description": "How big each of a satin's padding_layers is against the one above it, percent (null: 66). 66 with 2 layers: 66% and 44% of the satin's width. Closer to 85 is fuller and steeper at the edges, with more thread piled up." },
+        "padding_angle": { "type": ["number", "null"], "minimum": 0, "maximum": 60, "description": "How far a satin's padding_layers slant from its own stitches, to one side and the other in turn, degrees (null: 45, where they cross each other square). 0: they lie the same way as the satin. Its own stitches keep their angle." },
         "satin_corner": { "type": ["string", "null"], "enum": ["auto", "hand", "mitre", "cap", null], "description": "How a satin stroke or border turns the sharp corners of its line (45 to 150 degrees of turn), as Pulse names them. Auto (the default; null puts it back): one column all the way round, its stitches fanning round the inside. Hand (Hand Sewn Corner): the column into the corner runs on square to the far side of the next, which starts square against it. Mitre (Mitered Corner): both columns end on the line from the inside of the corner to its outside point, their stitches square and meeting along it. Cap (Capped Corner): both end square where they meet inside, and a cap of its own covers the corner, its point cut off. A tapered brush always turns as Auto does." },
         "satin_brush_angle": { "type": ["number", "null"], "description": "The angle a flat or an oval satin_brush's edge is held at, degrees, like a calligraphy pen: 0 lying flat, 90 upright, anticlockwise as it's seen (45 leans like a slash). Lines across the edge sew at width_mm, lines along it thin. null: the brush's own (flat 45, oval 0). Choosing another satin_brush puts it back to that brush's own. Turning the object turns it too." },
         "satin_position_pct": { "type": ["number", "null"], "description": "Where a satin stroke or border sits on its line, 0 to 100: 0 all outside the edge, 50 centered on it (the default; null puts it back), 100 all inside. On a closed shape or a border, 100 is always inside. On an open line, 100 is left of the way it runs from its start to its end (a line drawn left to right goes up), and 100 − x puts it on the other side. An appliqué's cover takes it too, held to 25 to 75 (less on a cover under 3 mm wide) so it always covers the fabric's raw edge and the tack-down, which stay on the edge; get_design gives the position it's sewn at. A satin between two rails, and the columns of a filled shape, aren't moved by it." },
@@ -1293,6 +1296,11 @@ impl Workspace {
                 settings.insert("satin_edge_a_pct".into(), json!(p.edge_a.unwrap_or(0.)));
                 settings.insert("satin_edge_b_pct".into(), json!(p.edge_b.unwrap_or(0.)));
                 settings.insert("lean".into(), json!(p.satin_lean()));
+                settings.insert("padding_layers".into(), json!(p.satin_pads()));
+                if p.satin_pads() > 0 {
+                    settings.insert("padding_step_percent".into(), json!(p.pad_step_pct()));
+                    settings.insert("padding_angle".into(), json!(p.pad_angle_deg()));
+                }
                 settings.insert("even".into(), json!(p.satin_even()));
                 if let Some(style) = p.style {
                     settings.insert("satin_style".into(), json!(style.name()));
@@ -4025,6 +4033,19 @@ impl Workspace {
             p.lean = v
                 .map(|x| x.clamp(-crate::params::MAX_LEAN, crate::params::MAX_LEAN))
                 .filter(|x| *x != 0.0);
+        }
+        if let Some(v) = num("padding_layers")? {
+            p.pads = v
+                .map(|x| x.round().clamp(0.0, f64::from(crate::params::MAX_PADS)) as u8)
+                .filter(|n| *n > 0);
+        }
+        if let Some(v) = num("padding_step_percent")? {
+            let steps = crate::params::PAD_STEP;
+            p.pad_step = v.map(|x| x.clamp(*steps.start(), *steps.end()));
+        }
+        if let Some(v) = num("padding_angle")? {
+            let angles = crate::params::PAD_ANGLE;
+            p.pad_angle = v.map(|x| x.clamp(*angles.start(), *angles.end()));
         }
         let distance = match around_mm(args, "around_distance_mm", false)? {
             Some(mm) => Some(mm),

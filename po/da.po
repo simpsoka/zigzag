@@ -558,6 +558,10 @@ msgid "Break into Columns"
 msgstr "Opdel i søjler"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "3D-lag"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "Tilføj applikation omkring"
 
@@ -1437,7 +1441,7 @@ msgstr "Korssting"
 msgid "Manual"
 msgstr "Manuel"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Fra"
 
@@ -3035,7 +3039,7 @@ msgstr "Tegnede en løbestingsstreg."
 msgid "Brush style"
 msgstr "Penselstil"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Vinkel"
 
@@ -8107,6 +8111,10 @@ msgid "Remove Overlaps"
 msgstr "Fjern overlap"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "Fjern lag"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "Klip tråden"
 
@@ -9332,6 +9340,58 @@ msgstr "Se agentpanelet i ZigZag"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "{agent} løb tør for tid"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "3D-lag"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "Satinen sys flad"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "En mindre satin sys under den for at hæve den"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "To mindre satiner sys under den for at hæve den mere"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "Tre mindre satiner sys under den: meget tråd, til en bred satin"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "Satinen og dens polstring fra siden, tegnet tykkere end de er"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "Trin"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "Hvor stort hvert lag er i forhold til laget over"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "{n} af {all} lag er der plads til: det næste ville være under {width} bredt"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "Hvor meget lagene hælder i forhold til satinens sting, skiftevis til den ene og den anden side"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "Vis lagenes omrids"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "Viser omridset af lagene under satinen på lærredet, mens den er valgt"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "Lag: {sizes} af dens størrelse"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

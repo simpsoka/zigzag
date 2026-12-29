@@ -560,6 +560,10 @@ msgid "Break into Columns"
 msgstr "Dividi in colonne"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "Strati 3D"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "Aggiungi toppa attorno"
 
@@ -1439,7 +1443,7 @@ msgstr "Punto croce"
 msgid "Manual"
 msgstr "Manuale"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "No"
 
@@ -3037,7 +3041,7 @@ msgstr "Disegnata una linea a filza."
 msgid "Brush style"
 msgstr "Stile del pennello"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Angolo"
 
@@ -8109,6 +8113,10 @@ msgid "Remove Overlaps"
 msgstr "Rimuovi sovrapposizioni"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "Rimuovi strato"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "Taglia il filo"
 
@@ -9334,6 +9342,58 @@ msgstr "Controlla il Pannello Agente in ZigZag"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "Tempo scaduto per {agent}"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "Strati 3D"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "Il punto piatto è ricamato piano"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "Un punto piatto più piccolo è ricamato sotto, per rialzarlo"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "Due punti piatti più piccoli sono ricamati sotto, per rialzarlo di più"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "Tre punti piatti più piccoli sono ricamati sotto: molto filo, per un punto piatto largo"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "Il punto piatto e la sua imbottitura di lato, disegnati più spessi di quanto sono"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "Riduzione"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "Quanto è grande ogni strato rispetto a quello sopra"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "Ci stanno {n} strati su {all}: il successivo sarebbe largo meno di {width}"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "Di quanto gli strati sono inclinati rispetto ai punti del punto piatto, alternativamente da un lato e dall'altro"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "Mostra i contorni degli strati"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "Mostra sull'area di lavoro i contorni degli strati sotto il punto piatto mentre è selezionato"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "Strati: {sizes} della sua dimensione"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

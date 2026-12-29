@@ -560,6 +560,10 @@ msgid "Break into Columns"
 msgstr "Dividir en columnas"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "Capas 3D"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "Añadir aplique alrededor"
 
@@ -1439,7 +1443,7 @@ msgstr "Punto de cruz"
 msgid "Manual"
 msgstr "Manual"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Desactivado"
 
@@ -3037,7 +3041,7 @@ msgstr "Línea de puntada recta dibujada."
 msgid "Brush style"
 msgstr "Estilo de pincel"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Ángulo"
 
@@ -8109,6 +8113,10 @@ msgid "Remove Overlaps"
 msgstr "Quitar solapes"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "Quitar capa"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "Cortar hilo"
 
@@ -9334,6 +9342,58 @@ msgstr "Revisa el Panel del agente en ZigZag"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "A {agent} se le acabó el tiempo"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "Capas 3D"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "El satén se borda plano"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "Se borda un satén más pequeño debajo para elevarlo"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "Se bordan dos satenes más pequeños debajo para elevarlo más"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "Se bordan tres satenes más pequeños debajo: mucho hilo, para un satén ancho"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "El satén y su relleno vistos de lado, dibujados más gruesos de lo que son"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "Paso"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "Tamaño de cada capa respecto a la de encima"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "Caben {n} de {all} capas: la siguiente tendría menos de {width} de ancho"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "Cuánto se inclinan las capas respecto a las puntadas del satén, alternando hacia un lado y hacia el otro"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "Mostrar contornos de las capas"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "Muestra en el lienzo los contornos de las capas bajo el satén mientras está seleccionado"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "Capas: {sizes} de su tamaño"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

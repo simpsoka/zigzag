@@ -560,6 +560,10 @@ msgid "Break into Columns"
 msgstr "コラムに分割"
 
 #: src/studio/commands.rs
+msgid "3D Layers"
+msgstr "3D の層"
+
+#: src/studio/commands.rs
 msgid "Add Appliqué Around"
 msgstr "周りにアップリケを追加"
 
@@ -1439,7 +1443,7 @@ msgstr "クロスステッチ"
 msgid "Manual"
 msgstr "手動"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/pads.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "オフ"
 
@@ -3019,7 +3023,7 @@ msgstr "ランニングステッチの線を描きました。"
 msgid "Brush style"
 msgstr "ブラシの種類"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "角度"
 
@@ -8015,6 +8019,10 @@ msgid "Remove Overlaps"
 msgstr "重なりを取り除く"
 
 #: src/studio/issue_spot.rs
+msgid "Remove Layer"
+msgstr "層を削除"
+
+#: src/studio/issue_spot.rs
 msgid "Cut Thread"
 msgstr "糸を切る"
 
@@ -9224,6 +9232,58 @@ msgstr "ZigZag のエージェントパネルを確認してください"
 #: src/studio/notify.rs
 msgid "{agent} ran out of time"
 msgstr "{agent} が時間切れになりました"
+
+#: src/studio/pads.rs
+msgid "3D layers"
+msgstr "3D の層"
+
+#: src/studio/pads.rs
+msgid "The satin is sewn flat"
+msgstr "サテンを平らに縫います"
+
+#: src/studio/pads.rs
+msgid "A smaller satin is sewn under it, to raise it"
+msgstr "下に小さいサテンを 1 つ縫って盛り上げます"
+
+#: src/studio/pads.rs
+msgid "Two smaller satins are sewn under it, to raise it more"
+msgstr "下に小さいサテンを 2 つ縫って、さらに盛り上げます"
+
+#: src/studio/pads.rs
+msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin"
+msgstr "下に小さいサテンを 3 つ縫います。糸が多くなるので、幅の広いサテン向きです"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "サテンと下の層を横から見た図。実際より厚く描いています"
+
+#: src/studio/pads.rs
+msgid "Step"
+msgstr "縮小率"
+
+#: src/studio/pads.rs
+msgid "How big each layer is, against the one above it"
+msgstr "すぐ上の層に対する各層の大きさ"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "{all} 層のうち {n} 層が入ります。次の層は幅が {width} 未満になります"
+
+#: src/studio/pads.rs
+msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
+msgstr "サテンのステッチに対して各層をどれだけ傾けるか（左右交互）"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "層の輪郭を表示"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "サテンの選択中、下の層の輪郭をキャンバスに表示します"
+
+#: src/studio/pads.rs
+msgid "Layers: {sizes} of its size"
+msgstr "層: 元の大きさの {sizes}"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
