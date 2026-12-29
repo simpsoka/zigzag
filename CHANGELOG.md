@@ -140,6 +140,8 @@
   inches so **View › Actual Size** (`100%`) matches real dimensions, and
   Linux now reads your monitor's size automatically on both Wayland and
   X11.
+- The Agent panel's empty prompt says it takes images: **Describe it or
+  drop an image…**
 
 ## 0.1.28 — 2026-12-24
 

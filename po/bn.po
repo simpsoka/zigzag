@@ -4482,8 +4482,8 @@ msgid "Remove image"
 msgstr "ছবি সরান"
 
 #: src/studio/agent.rs
-msgid "Describe a design…"
-msgstr "ডিজাইনের বর্ণনা দিন…"
+msgid "Describe it or drop an image…"
+msgstr "বর্ণনা দিন বা ছবি ছাড়ুন…"
 
 #: src/studio/agent.rs
 msgid "Prompt"

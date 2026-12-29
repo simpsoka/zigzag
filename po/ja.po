@@ -4425,8 +4425,8 @@ msgid "Remove image"
 msgstr "画像を削除"
 
 #: src/studio/agent.rs
-msgid "Describe a design…"
-msgstr "デザインを説明…"
+msgid "Describe it or drop an image…"
+msgstr "説明を入力か画像をドロップ…"
 
 #: src/studio/agent.rs
 msgid "Prompt"

@@ -4624,7 +4624,7 @@ impl Studio {
                     // jumped when typed in. A multi-line field wraps its
                     // hint, so it's laid out here.)
                     let hint = egui::WidgetText::from(
-                        egui::RichText::new(tr("Describe a design…"))
+                        egui::RichText::new(tr("Describe it or drop an image…"))
                             .font(egui::FontId::proportional(crate::review::FIELD_PT))
                             .color(crate::review::hint_color(p)),
                     )

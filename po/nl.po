@@ -4482,8 +4482,8 @@ msgid "Remove image"
 msgstr "Verwijder afbeelding"
 
 #: src/studio/agent.rs
-msgid "Describe a design…"
-msgstr "Beschrijf een ontwerp…"
+msgid "Describe it or drop an image…"
+msgstr "Beschrijf of sleep een afbeelding…"
 
 #: src/studio/agent.rs
 msgid "Prompt"

@@ -4425,8 +4425,8 @@ msgid "Remove image"
 msgstr "Bỏ ảnh"
 
 #: src/studio/agent.rs
-msgid "Describe a design…"
-msgstr "Mô tả mẫu cần làm…"
+msgid "Describe it or drop an image…"
+msgstr "Mô tả mẫu hoặc thả ảnh vào…"
 
 #: src/studio/agent.rs
 msgid "Prompt"
