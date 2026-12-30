@@ -753,7 +753,7 @@ msgstr "Points d’aiguille"
 
 #: src/studio/commands.rs
 msgid "Jump Stitches"
-msgstr "Points sautés"
+msgstr "Points de saut"
 
 #: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
@@ -6408,7 +6408,7 @@ msgstr "Points d’aiguille"
 
 #: src/studio/chrome.rs
 msgid "Jump stitches"
-msgstr "Points sautés"
+msgstr "Points de saut"
 
 #: src/studio/chrome.rs src/studio/sew.rs
 msgid "Sewing area"
@@ -7686,7 +7686,7 @@ msgstr "Ajuster la limite"
 
 #: src/studio/dock.rs
 msgid "{name}: {value}. Change where the checks draw the line, in Settings › Checks"
-msgstr "{name}: {value}. Changer où les vérifications fixent la limite, dans Réglages › Vérifications"
+msgstr "{name} : {value}. Changer où les vérifications fixent la limite, dans Réglages › Vérifications"
 
 #: src/studio/dock.rs
 msgid "About Issue"
@@ -12545,7 +12545,7 @@ msgstr "Résolvez le problème sur la machine."
 
 #: src/studio/sew.rs
 msgid "Take the hoop off and trim the jump threads."
-msgstr "Retirez le cadre et coupez les fils de points sautés."
+msgstr "Retirez le cadre et coupez les fils des points de saut."
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -14231,7 +14231,7 @@ msgstr[1] "Convertir {n} fils"
 
 #: src/studio/thread_match.rs
 msgid "The threads to get out, as text: to buy or check against your spools"
-msgstr "Les fils à sortir, en texte : pour les acheter ou les comparer à tes bobines"
+msgstr "Les fils à sortir, en texte : pour les acheter ou les comparer à vos bobines"
 
 #: src/studio/thread_match.rs
 msgid "Converted {n} thread to {chart}."

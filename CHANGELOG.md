@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- In French, jump stitches are "points de saut". "Points sautés" means
+  skipped stitches, a sewing fault.
+
 ## 0.1.29 — 2026-12-29
 
 Thank you to everyone who contributed to this release: Maarten Thomassen,
