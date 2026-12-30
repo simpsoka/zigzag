@@ -291,7 +291,7 @@ msgstr "アウトラインを削除"
 msgid "Outline Stroke"
 msgstr "パスのアウトライン"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgid "Narrow to Satin Width"
 msgstr "サテン幅に狭める"
 
@@ -503,7 +503,7 @@ msgstr "アウトラインを作成"
 msgid "Convert to Text"
 msgstr "テキストに変換"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
 msgid "Stitch"
 msgstr "ステッチ"
 
@@ -515,7 +515,7 @@ msgstr "ステッチの種類"
 msgid "Fill"
 msgstr "タタミ"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "サテン"
 
@@ -2503,7 +2503,7 @@ msgstr "中央 5"
 msgid "Middle 6"
 msgstr "中央 6"
 
-#: src/studio/dock.rs src/studio/template_ui.rs src/studio/widgets.rs
+#: src/studio/dock/underlay.rs src/studio/template_ui.rs src/studio/widgets.rs
 msgid "Contour"
 msgstr "輪郭"
 
@@ -3262,7 +3262,7 @@ msgctxt "tool"
 msgid "Pen"
 msgstr "ペン"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgctxt "tool"
 msgid "Brush"
 msgstr "ブラシ"
@@ -4064,11 +4064,11 @@ msgstr "ランニングステッチの線を描きました。"
 msgid "Brush style"
 msgstr "ブラシの種類"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "角度"
 
-#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
+#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
 msgid "Width"
 msgstr "幅"
 
@@ -4744,7 +4744,7 @@ msgstr "直線を描きました（{what}）。"
 msgid "Couldn't add the shape: {error}"
 msgstr "シェイプを追加できませんでした：{error}"
 
-#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/layout.rs
+#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Corners"
 msgstr "角"
 
@@ -6618,7 +6618,7 @@ msgctxt "one color"
 msgid "Solid"
 msgstr "単色"
 
-#: src/studio/color_stops.rs src/studio/dock.rs src/studio/layout.rs
+#: src/studio/color_stops.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Position"
 msgstr "位置"
 
@@ -6852,7 +6852,7 @@ msgstr "入力値"
 msgid "Smooth"
 msgstr "スムーズ"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Corner"
 msgstr "コーナー"
 
@@ -6933,7 +6933,7 @@ msgstr "水平方向に反転"
 msgid "Reflect Y"
 msgstr "垂直方向に反転"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Random"
 msgstr "ランダム"
 
@@ -7002,6 +7002,251 @@ msgstr "{effect} を置き換えます。"
 msgid "{effect} on {n} path."
 msgid_plural "{effect} on {n} paths."
 msgstr[0] "{effect}：{n} 個のパス。"
+
+#: src/studio/dock/satin.rs
+msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
+msgstr "幅が広い部分を {width} に狭め、1 針で渡れるようにします"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "形状"
+
+#: src/studio/dock/satin.rs
+msgid "Column"
+msgstr "コラム"
+
+#: src/studio/dock/satin.rs
+msgid "Border"
+msgstr "縁取り"
+
+#: src/studio/dock/satin.rs
+msgctxt "satin"
+msgid "Columns"
+msgstr "コラム"
+
+#: src/studio/dock/satin.rs
+msgid "Strokes"
+msgstr "ストローク"
+
+#: src/studio/dock/satin.rs
+msgid "Overlapping"
+msgstr "重ね"
+
+#: src/studio/dock/satin.rs
+msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
+msgstr "このテキストは重ねたストロークに設定されていますが、この設定は提供を終了しました：コラムより継ぎ目や盛り上がったサテンが多くなるためです。「ストローク」で元に戻せます。"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "自動"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Mitred"
+msgstr "留め継ぎ"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Cut"
+msgstr "カット"
+
+#: src/studio/dock/satin.rs
+msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
+msgstr "留め継ぎ：文字の各ストロークがそれぞれのコラムになり、角で 2 本が出会う場所では、両方がその間の線で終わります。カット：ストロークが分かれる場所でシェイプをコラムに切り分け、角は直角にして、一方のストロークを続け、もう一方をそれに突き当てて終えます。自動：通常は留め継ぎですが、角が鋭すぎて留め継ぎをきれいに縫えない場合（V の先端など）や、接合部がはっきり判別できない場合はカットにします。デフォルトはカットです。"
+
+#: src/studio/dock/satin.rs
+msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
+msgstr "サテンを縁のどこに置くか。0 で完全に外側、50 で中央、100 で完全に内側。開いた線では、100 は描いた向きの左側"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Options"
+msgstr "オプション"
+
+#: src/studio/dock/satin.rs
+msgid "S-stitch"
+msgstr "S ステッチ"
+
+#: src/studio/dock/satin.rs
+msgid "Zig-zag"
+msgstr "ジグザグ"
+
+#: src/studio/dock/satin.rs
+msgid "Hand sewn"
+msgstr "手縫い風"
+
+#: src/studio/dock/satin.rs
+msgid "Capped"
+msgstr "キャップ"
+
+#: src/studio/dock/satin.rs
+msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
+msgstr "サテンが鋭い角をどう曲がるか。自動：ステッチが角のまわりに扇状に広がる。手縫い風：一方の列が角を越えて続き、次の列がそれに接して始まる。留め継ぎ：列どうしが斜めの線で合わさる。キャップ：角をキャップで覆う。"
+
+#: src/studio/dock/satin.rs
+msgid "Curves"
+msgstr "カーブ"
+
+#: src/studio/dock/satin.rs
+msgid "Short stitches"
+msgstr "ショートステッチ"
+
+#: src/studio/dock/satin.rs
+msgid "Shortens every other stitch on the inside of tight curves"
+msgstr "きついカーブの内側で 1 針おきに短くします"
+
+#: src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
+msgid "Stitches"
+msgstr "ステッチ"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Even"
+msgstr "均等"
+
+#: src/studio/dock/satin.rs
+msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
+msgstr "コラムに沿った各送りを往きと復りの針目で分け合い、両方を同じ傾きにします。オフ：1 針はまっすぐ横切り、次の針で送り全体を進みます。"
+
+#: src/studio/dock/satin.rs
+msgid "Lean"
+msgstr "傾き"
+
+#: src/studio/dock/satin.rs
+msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
+msgstr "コラムを横切る針目を直角からどれだけ傾けるか。数度傾けるとニットの編み目の間に沈まなくなり、さらに傾けると葉脈のような斜めの模様になります。"
+
+#: src/studio/dock/satin.rs
+msgid "Auto split"
+msgstr "自動分割"
+
+#: src/studio/dock/satin.rs
+msgid "Split stitches longer than this so wide columns don't snag"
+msgstr "これより長い針目を分割し、太いコラムが引っかからないようにします"
+
+#: src/studio/dock/satin.rs
+msgid "Split length"
+msgstr "分割の長さ"
+
+#: src/studio/dock/satin.rs
+msgid "Vary split"
+msgstr "分割のばらつき"
+
+#: src/studio/dock/satin.rs
+msgid "Vary where long stitches are split"
+msgstr "長い針目を分割する位置を変える"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Edge"
+msgstr "外周"
+
+#: src/studio/dock/satin.rs
+msgid "Straight"
+msgstr "均一"
+
+#: src/studio/dock/satin.rs
+msgid "Random variation as a percentage of satin width, up to 2 mm."
+msgstr "サテン幅に対する割合でランダムに変化させます。最大 2 mm。"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge A"
+msgstr "端 A の変化"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge B"
+msgstr "端 B の変化"
+
+#: src/studio/dock/underlay.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
+msgid "None"
+msgstr "なし"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/stitch_edit.rs
+msgid "Underlay"
+msgstr "下縫い"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Center"
+msgstr "中央"
+
+#: src/studio/dock/underlay.rs
+msgid "A run down the middle: anchors narrow columns"
+msgstr "中央に沿ったランニング：細いコラムを固定します"
+
+#: src/studio/dock/underlay.rs
+msgid "Runs just inside both edges: crisp edges on wide columns"
+msgstr "両端のすぐ内側を走るランニング：太いコラムの縁をくっきりさせます"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs
+msgid "Zigzag"
+msgstr "ジグザグ"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse zigzag: lifts and supports wide columns"
+msgstr "粗いジグザグ：太いコラムを持ち上げて支えます"
+
+#: src/studio/dock/underlay.rs
+msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
+msgstr "この生地では {width} 未満はなし、{limit} まではセンターウォーク、それより上は輪郭＋ジグザグ"
+
+#: src/studio/dock/underlay.rs
+msgid "Edge walk"
+msgstr "エッジウォーク"
+
+#: src/studio/dock/underlay.rs
+msgid "A run just inside the edge: keeps the edges from curling"
+msgstr "縁のすぐ内側を縫う線：縁の反りを防ぎます"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Rows"
+msgstr "列"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse rows across the fill's: hold the cloth flat under it"
+msgstr "塗りの列と交差する粗い列：下の生地を平らに保ちます"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: an edge walk and rows"
+msgstr "この生地に必要なもの：エッジウォークと列"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: rows"
+msgstr "この生地に必要なもの：列"
+
+#: src/studio/dock/underlay.rs
+msgid "Inset"
+msgstr "内寄せ"
+
+#: src/studio/dock/underlay.rs
+msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
+msgstr "下縫いが縁からどれだけ内側を通るか。0 で縁の上"
+
+#: src/studio/dock/underlay.rs
+msgid "Zigzag gap"
+msgstr "ジグザグ間隔"
+
+#: src/studio/dock/underlay.rs
+msgid "Row gap"
+msgstr "行間隔"
+
+#: src/studio/dock/underlay.rs
+msgid "Smaller gaps make the underlay denser without changing the top stitches"
+msgstr "間隔を狭くすると、上縫いを変えずに下縫いの密度が上がります"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "長さ"
+
+#: src/studio/dock/underlay.rs
+msgid "Stitch length of the underlay passes"
+msgstr "下縫いパスのステッチ長"
+
+#: src/studio/dock/underlay.rs
+msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
+msgstr "上縫いに対する下縫い列の角度（90°で直交）"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/settings.rs src/studio/trace_ui/models.rs
+msgid "Automatic"
+msgstr "自動"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
@@ -7689,10 +7934,6 @@ msgstr "間隔"
 msgid "Row spacing: smaller is denser"
 msgstr "列の間隔：小さいほど密になります"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "長さ"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "1 列の中で最も長い針目"
@@ -7817,10 +8058,6 @@ msgstr "片側ごとの追加幅。サテンは描いたより細く縮みます
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Layout"
 msgstr "レイアウト"
-
-#: src/studio/dock.rs src/studio/shape_library.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "形状"
 
 #: src/studio/dock.rs
 msgid "Echo"
@@ -7955,10 +8192,6 @@ msgid "Spiral"
 msgstr "スパイラル"
 
 #: src/studio/dock.rs
-msgid "Zigzag"
-msgstr "ジグザグ"
-
-#: src/studio/dock.rs
 msgid "The yarn goes round and round, following the outline"
 msgstr "糸が輪郭に沿ってぐるぐる回ります"
 
@@ -7971,10 +8204,6 @@ msgid "Start"
 msgstr "スタート"
 
 #: src/studio/dock.rs
-msgid "Edge"
-msgstr "外周"
-
-#: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
 msgstr "輪郭から始まり内側へ巻いていきます"
 
@@ -7985,10 +8214,6 @@ msgstr "中心から始まり外側へ巻いていきます"
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "最初の列が始まる角(角度で回した列に対して)"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "自動"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8077,10 +8302,6 @@ msgstr "サテンカバーの幅"
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
 msgstr "カバーを裁ち端のどこに置くか。50 未満で外側寄り、50 超で内側寄り。裁ち端と仮止めは常に覆われます"
-
-#: src/studio/dock.rs src/studio/stitch_edit.rs
-msgid "Underlay"
-msgstr "下縫い"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8243,10 +8464,6 @@ msgstr "終点を解除"
 msgid "Connection"
 msgstr "接続"
 
-#: src/studio/dock.rs src/studio/settings.rs src/studio/trace_ui/models.rs
-msgid "Automatic"
-msgstr "自動"
-
 #: src/studio/dock.rs
 msgid "Let the planner choose the connection to the next object"
 msgstr "次のオブジェクトへの接続方法を自動で選択"
@@ -8367,57 +8584,6 @@ msgstr "レイヤーオプション"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "この糸の最後のオブジェクト：糸はここで終わります"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
-msgid "None"
-msgstr "なし"
-
-#: src/studio/dock.rs
-msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "幅が広い部分を {width} に狭め、1 針で渡れるようにします"
-
-#: src/studio/dock.rs
-msgid "Column"
-msgstr "コラム"
-
-#: src/studio/dock.rs
-msgid "Border"
-msgstr "縁取り"
-
-#: src/studio/dock.rs
-msgctxt "satin"
-msgid "Columns"
-msgstr "コラム"
-
-#: src/studio/dock.rs
-msgid "Strokes"
-msgstr "ストローク"
-
-#: src/studio/dock.rs
-msgid "Overlapping"
-msgstr "重ね"
-
-#: src/studio/dock.rs
-msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "このテキストは重ねたストロークに設定されていますが、この設定は提供を終了しました：コラムより継ぎ目や盛り上がったサテンが多くなるためです。「ストローク」で元に戻せます。"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Mitred"
-msgstr "留め継ぎ"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Cut"
-msgstr "カット"
-
-#: src/studio/dock.rs
-msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "留め継ぎ：文字の各ストロークがそれぞれのコラムになり、角で 2 本が出会う場所では、両方がその間の線で終わります。カット：ストロークが分かれる場所でシェイプをコラムに切り分け、角は直角にして、一方のストロークを続け、もう一方をそれに突き当てて終えます。自動：通常は留め継ぎですが、角が鋭すぎて留め継ぎをきれいに縫えない場合（V の先端など）や、接合部がはっきり判別できない場合はカットにします。デフォルトはカットです。"
-
-#: src/studio/dock.rs
-msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "サテンを縁のどこに置くか。0 で完全に外側、50 で中央、100 で完全に内側。開いた線では、100 は描いた向きの左側"
-
 #: src/studio/dock.rs
 msgid "Forward"
 msgstr "順方向"
@@ -8425,172 +8591,6 @@ msgstr "順方向"
 #: src/studio/dock.rs
 msgid "Reverse"
 msgstr "逆方向"
-
-#: src/studio/dock.rs
-msgid "Options"
-msgstr "オプション"
-
-#: src/studio/dock.rs
-msgid "S-stitch"
-msgstr "S ステッチ"
-
-#: src/studio/dock.rs
-msgid "Zig-zag"
-msgstr "ジグザグ"
-
-#: src/studio/dock.rs
-msgid "Hand sewn"
-msgstr "手縫い風"
-
-#: src/studio/dock.rs
-msgid "Capped"
-msgstr "キャップ"
-
-#: src/studio/dock.rs
-msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "サテンが鋭い角をどう曲がるか。自動：ステッチが角のまわりに扇状に広がる。手縫い風：一方の列が角を越えて続き、次の列がそれに接して始まる。留め継ぎ：列どうしが斜めの線で合わさる。キャップ：角をキャップで覆う。"
-
-#: src/studio/dock.rs
-msgid "Curves"
-msgstr "カーブ"
-
-#: src/studio/dock.rs
-msgid "Short stitches"
-msgstr "ショートステッチ"
-
-#: src/studio/dock.rs
-msgid "Shortens every other stitch on the inside of tight curves"
-msgstr "きついカーブの内側で 1 針おきに短くします"
-
-#: src/studio/dock.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
-msgid "Stitches"
-msgstr "ステッチ"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "均等"
-
-#: src/studio/dock.rs
-msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
-msgstr "コラムに沿った各送りを往きと復りの針目で分け合い、両方を同じ傾きにします。オフ：1 針はまっすぐ横切り、次の針で送り全体を進みます。"
-
-#: src/studio/dock.rs
-msgid "Lean"
-msgstr "傾き"
-
-#: src/studio/dock.rs
-msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "コラムを横切る針目を直角からどれだけ傾けるか。数度傾けるとニットの編み目の間に沈まなくなり、さらに傾けると葉脈のような斜めの模様になります。"
-
-#: src/studio/dock.rs
-msgid "Auto split"
-msgstr "自動分割"
-
-#: src/studio/dock.rs
-msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "これより長い針目を分割し、太いコラムが引っかからないようにします"
-
-#: src/studio/dock.rs
-msgid "Split length"
-msgstr "分割の長さ"
-
-#: src/studio/dock.rs
-msgid "Vary split"
-msgstr "分割のばらつき"
-
-#: src/studio/dock.rs
-msgid "Vary where long stitches are split"
-msgstr "長い針目を分割する位置を変える"
-
-#: src/studio/dock.rs
-msgid "Straight"
-msgstr "均一"
-
-#: src/studio/dock.rs
-msgid "Random variation as a percentage of satin width, up to 2 mm."
-msgstr "サテン幅に対する割合でランダムに変化させます。最大 2 mm。"
-
-#: src/studio/dock.rs
-msgid "Vary edge A"
-msgstr "端 A の変化"
-
-#: src/studio/dock.rs
-msgid "Vary edge B"
-msgstr "端 B の変化"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Center"
-msgstr "中央"
-
-#: src/studio/dock.rs
-msgid "A run down the middle: anchors narrow columns"
-msgstr "中央に沿ったランニング：細いコラムを固定します"
-
-#: src/studio/dock.rs
-msgid "Runs just inside both edges: crisp edges on wide columns"
-msgstr "両端のすぐ内側を走るランニング：太いコラムの縁をくっきりさせます"
-
-#: src/studio/dock.rs
-msgid "Sparse zigzag: lifts and supports wide columns"
-msgstr "粗いジグザグ：太いコラムを持ち上げて支えます"
-
-#: src/studio/dock.rs
-msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
-msgstr "この生地では {width} 未満はなし、{limit} まではセンターウォーク、それより上は輪郭＋ジグザグ"
-
-#: src/studio/dock.rs
-msgid "Edge walk"
-msgstr "エッジウォーク"
-
-#: src/studio/dock.rs
-msgid "A run just inside the edge: keeps the edges from curling"
-msgstr "縁のすぐ内側を縫う線：縁の反りを防ぎます"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Rows"
-msgstr "列"
-
-#: src/studio/dock.rs
-msgid "Sparse rows across the fill's: hold the cloth flat under it"
-msgstr "塗りの列と交差する粗い列：下の生地を平らに保ちます"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: an edge walk and rows"
-msgstr "この生地に必要なもの：エッジウォークと列"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: rows"
-msgstr "この生地に必要なもの：列"
-
-#: src/studio/dock.rs
-msgid "Inset"
-msgstr "内寄せ"
-
-#: src/studio/dock.rs
-msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
-msgstr "下縫いが縁からどれだけ内側を通るか。0 で縁の上"
-
-#: src/studio/dock.rs
-msgid "Zigzag gap"
-msgstr "ジグザグ間隔"
-
-#: src/studio/dock.rs
-msgid "Row gap"
-msgstr "行間隔"
-
-#: src/studio/dock.rs
-msgid "Smaller gaps make the underlay denser without changing the top stitches"
-msgstr "間隔を狭くすると、上縫いを変えずに下縫いの密度が上がります"
-
-#: src/studio/dock.rs
-msgid "Stitch length of the underlay passes"
-msgstr "下縫いパスのステッチ長"
-
-#: src/studio/dock.rs
-msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
-msgstr "上縫いに対する下縫い列の角度（90°で直交）"
 
 #: src/studio/dock.rs
 msgid "How many times each cross is sewn, for a bolder one"

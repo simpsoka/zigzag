@@ -291,7 +291,7 @@ msgstr "移除轮廓"
 msgid "Outline Stroke"
 msgstr "轮廓化描边"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgid "Narrow to Satin Width"
 msgstr "收窄到缎纹宽度"
 
@@ -503,7 +503,7 @@ msgstr "创建轮廓"
 msgid "Convert to Text"
 msgstr "转换为文字"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
 msgid "Stitch"
 msgstr "针迹"
 
@@ -515,7 +515,7 @@ msgstr "针迹类型"
 msgid "Fill"
 msgstr "填充"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "缎纹"
 
@@ -2503,7 +2503,7 @@ msgstr "中间 5"
 msgid "Middle 6"
 msgstr "中间 6"
 
-#: src/studio/dock.rs src/studio/template_ui.rs src/studio/widgets.rs
+#: src/studio/dock/underlay.rs src/studio/template_ui.rs src/studio/widgets.rs
 msgid "Contour"
 msgstr "轮廓"
 
@@ -3262,7 +3262,7 @@ msgctxt "tool"
 msgid "Pen"
 msgstr "钢笔"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgctxt "tool"
 msgid "Brush"
 msgstr "画笔"
@@ -4064,11 +4064,11 @@ msgstr "已画出一条平针线。"
 msgid "Brush style"
 msgstr "画笔样式"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "角度"
 
-#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
+#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
 msgid "Width"
 msgstr "宽度"
 
@@ -4744,7 +4744,7 @@ msgstr "已绘制直线（{what}）。"
 msgid "Couldn't add the shape: {error}"
 msgstr "无法添加形状：{error}"
 
-#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/layout.rs
+#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Corners"
 msgstr "拐角"
 
@@ -6618,7 +6618,7 @@ msgctxt "one color"
 msgid "Solid"
 msgstr "纯色"
 
-#: src/studio/color_stops.rs src/studio/dock.rs src/studio/layout.rs
+#: src/studio/color_stops.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Position"
 msgstr "位置"
 
@@ -6852,7 +6852,7 @@ msgstr "绝对"
 msgid "Smooth"
 msgstr "平滑"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Corner"
 msgstr "尖角"
 
@@ -6933,7 +6933,7 @@ msgstr "对称 X"
 msgid "Reflect Y"
 msgstr "对称 Y"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Random"
 msgstr "随机"
 
@@ -7002,6 +7002,251 @@ msgstr "将取代“{effect}”。"
 msgid "{effect} on {n} path."
 msgid_plural "{effect} on {n} paths."
 msgstr[0] "{effect}：{n} 条路径。"
+
+#: src/studio/dock/satin.rs
+msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
+msgstr "在较宽处收窄到 {width}，使一针即可横跨"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "形状"
+
+#: src/studio/dock/satin.rs
+msgid "Column"
+msgstr "列"
+
+#: src/studio/dock/satin.rs
+msgid "Border"
+msgstr "边框"
+
+#: src/studio/dock/satin.rs
+msgctxt "satin"
+msgid "Columns"
+msgstr "列"
+
+#: src/studio/dock/satin.rs
+msgid "Strokes"
+msgstr "笔画"
+
+#: src/studio/dock/satin.rs
+msgid "Overlapping"
+msgstr "重叠"
+
+#: src/studio/dock/satin.rs
+msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
+msgstr "此文字设为重叠笔画，该选项已不再提供：它比列产生更多接缝和堆叠的缎纹。选择“笔画”可将其恢复。"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "自动"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Mitred"
+msgstr "斜接"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Cut"
+msgstr "切开"
+
+#: src/studio/dock/satin.rs
+msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
+msgstr "斜接：字母的每一笔都是单独的一列，两笔在拐角相遇时都止于它们之间的分界线。切开：在笔画分开处把形状切成列，拐角为方角，一笔继续延伸，另一笔抵着它结束。自动：采用斜接，但若拐角太尖而无法干净地斜接（如 V 的尖端），或无法清楚识别连接处，则切开。默认为“切开”。"
+
+#: src/studio/dock/satin.rs
+msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
+msgstr "缎面相对边缘的位置：0 完全在外侧，50 居中，100 完全在内侧。开放线条上，100 在绘制方向的左侧"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Options"
+msgstr "选项"
+
+#: src/studio/dock/satin.rs
+msgid "S-stitch"
+msgstr "S 形针"
+
+#: src/studio/dock/satin.rs
+msgid "Zig-zag"
+msgstr "之字形"
+
+#: src/studio/dock/satin.rs
+msgid "Hand sewn"
+msgstr "手缝式"
+
+#: src/studio/dock/satin.rs
+msgid "Capped"
+msgstr "加盖"
+
+#: src/studio/dock/satin.rs
+msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
+msgstr "缎纹如何转过尖角。自动：针迹在角周围呈扇形展开。手缝式：一列越过拐角继续，下一列贴着它开始。斜接：各列在对角线上相接。加盖：用一块盖片覆盖拐角。"
+
+#: src/studio/dock/satin.rs
+msgid "Curves"
+msgstr "曲线"
+
+#: src/studio/dock/satin.rs
+msgid "Short stitches"
+msgstr "短针"
+
+#: src/studio/dock/satin.rs
+msgid "Shortens every other stitch on the inside of tight curves"
+msgstr "在急弯内侧每隔一针缩短一针"
+
+#: src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
+msgid "Stitches"
+msgstr "针迹"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Even"
+msgstr "均匀"
+
+#: src/studio/dock/satin.rs
+msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
+msgstr "沿列的每一步由去针和回针平分，使两者倾斜相同。关闭时：一针直接横过，下一针走完整一步。"
+
+#: src/studio/dock/satin.rs
+msgid "Lean"
+msgstr "倾斜"
+
+#: src/studio/dock/satin.rs
+msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
+msgstr "针迹相对于列横向方向的倾斜程度。倾斜几度可防止针迹陷入针织面料的线圈之间；更大则显出斜纹，像叶脉一样。"
+
+#: src/studio/dock/satin.rs
+msgid "Auto split"
+msgstr "自动分割"
+
+#: src/studio/dock/satin.rs
+msgid "Split stitches longer than this so wide columns don't snag"
+msgstr "将比此值长的针迹分割，以免宽列勾线"
+
+#: src/studio/dock/satin.rs
+msgid "Split length"
+msgstr "分割长度"
+
+#: src/studio/dock/satin.rs
+msgid "Vary split"
+msgstr "分割变化"
+
+#: src/studio/dock/satin.rs
+msgid "Vary where long stitches are split"
+msgstr "随机变化长针迹的分割位置"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Edge"
+msgstr "边缘"
+
+#: src/studio/dock/satin.rs
+msgid "Straight"
+msgstr "平直"
+
+#: src/studio/dock/satin.rs
+msgid "Random variation as a percentage of satin width, up to 2 mm."
+msgstr "按缎面绣宽度的百分比随机变化，最多 2 毫米。"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge A"
+msgstr "边缘 A 变化"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge B"
+msgstr "边缘 B 变化"
+
+#: src/studio/dock/underlay.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
+msgid "None"
+msgstr "无"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/stitch_edit.rs
+msgid "Underlay"
+msgstr "打底"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Center"
+msgstr "中心"
+
+#: src/studio/dock/underlay.rs
+msgid "A run down the middle: anchors narrow columns"
+msgstr "沿中间走一道平针：固定窄列"
+
+#: src/studio/dock/underlay.rs
+msgid "Runs just inside both edges: crisp edges on wide columns"
+msgstr "紧贴两侧边缘内走线：让宽列边缘清晰"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs
+msgid "Zigzag"
+msgstr "之字形"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse zigzag: lifts and supports wide columns"
+msgstr "稀疏之字形：托起并支撑宽列"
+
+#: src/studio/dock/underlay.rs
+msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
+msgstr "在此面料上，{width}以下无打底，{limit}以下中心走线，以上用轮廓 + 之字形"
+
+#: src/studio/dock/underlay.rs
+msgid "Edge walk"
+msgstr "边缘走线"
+
+#: src/studio/dock/underlay.rs
+msgid "A run just inside the edge: keeps the edges from curling"
+msgstr "紧贴边缘内侧的走线：防止边缘卷起"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Rows"
+msgstr "行"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse rows across the fill's: hold the cloth flat under it"
+msgstr "与填充行交叉的稀疏行：使下方面料保持平整"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: an edge walk and rows"
+msgstr "此面料需要：边缘走线和行"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: rows"
+msgstr "此面料需要：行"
+
+#: src/studio/dock/underlay.rs
+msgid "Inset"
+msgstr "内缩"
+
+#: src/studio/dock/underlay.rs
+msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
+msgstr "打底线距边缘向内多远；0 表示在边缘上"
+
+#: src/studio/dock/underlay.rs
+msgid "Zigzag gap"
+msgstr "锯齿间距"
+
+#: src/studio/dock/underlay.rs
+msgid "Row gap"
+msgstr "行间距"
+
+#: src/studio/dock/underlay.rs
+msgid "Smaller gaps make the underlay denser without changing the top stitches"
+msgstr "减小间距可增加底针密度，不会改变表层针迹"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "长度"
+
+#: src/studio/dock/underlay.rs
+msgid "Stitch length of the underlay passes"
+msgstr "底针走线的针步长度"
+
+#: src/studio/dock/underlay.rs
+msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
+msgstr "底针行相对于表层填充的角度；90° 为垂直交叉"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/settings.rs src/studio/trace_ui/models.rs
+msgid "Automatic"
+msgstr "自动"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
@@ -7689,10 +7934,6 @@ msgstr "间距"
 msgid "Row spacing: smaller is denser"
 msgstr "行距：越小越密"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "长度"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "一行中最长的针迹"
@@ -7817,10 +8058,6 @@ msgstr "每侧额外的宽度；缎纹绣出来会比绘制的窄"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Layout"
 msgstr "布局"
-
-#: src/studio/dock.rs src/studio/shape_library.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "形状"
 
 #: src/studio/dock.rs
 msgid "Echo"
@@ -7955,10 +8192,6 @@ msgid "Spiral"
 msgstr "螺旋"
 
 #: src/studio/dock.rs
-msgid "Zigzag"
-msgstr "之字形"
-
-#: src/studio/dock.rs
 msgid "The yarn goes round and round, following the outline"
 msgstr "纱线沿轮廓一圈圈绕行"
 
@@ -7971,10 +8204,6 @@ msgid "Start"
 msgstr "开始"
 
 #: src/studio/dock.rs
-msgid "Edge"
-msgstr "边缘"
-
-#: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
 msgstr "从轮廓开始向内盘绕"
 
@@ -7985,10 +8214,6 @@ msgstr "从中心开始向外盘绕"
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "第一行开始的角(按角度旋转后的行)"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "自动"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8077,10 +8302,6 @@ msgstr "缎纹覆盖宽度"
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
 msgstr "覆盖相对裁切边缘的位置：小于 50 偏外侧，大于 50 偏内侧。始终盖住毛边和固定线"
-
-#: src/studio/dock.rs src/studio/stitch_edit.rs
-msgid "Underlay"
-msgstr "打底"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8243,10 +8464,6 @@ msgstr "清除终点"
 msgid "Connection"
 msgstr "连接"
 
-#: src/studio/dock.rs src/studio/settings.rs src/studio/trace_ui/models.rs
-msgid "Automatic"
-msgstr "自动"
-
 #: src/studio/dock.rs
 msgid "Let the planner choose the connection to the next object"
 msgstr "让规划器选择与下一个对象的连接方式"
@@ -8367,57 +8584,6 @@ msgstr "图层选项"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "此线的最后一个对象：线本来就在此处结束"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
-msgid "None"
-msgstr "无"
-
-#: src/studio/dock.rs
-msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "在较宽处收窄到 {width}，使一针即可横跨"
-
-#: src/studio/dock.rs
-msgid "Column"
-msgstr "列"
-
-#: src/studio/dock.rs
-msgid "Border"
-msgstr "边框"
-
-#: src/studio/dock.rs
-msgctxt "satin"
-msgid "Columns"
-msgstr "列"
-
-#: src/studio/dock.rs
-msgid "Strokes"
-msgstr "笔画"
-
-#: src/studio/dock.rs
-msgid "Overlapping"
-msgstr "重叠"
-
-#: src/studio/dock.rs
-msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "此文字设为重叠笔画，该选项已不再提供：它比列产生更多接缝和堆叠的缎纹。选择“笔画”可将其恢复。"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Mitred"
-msgstr "斜接"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Cut"
-msgstr "切开"
-
-#: src/studio/dock.rs
-msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "斜接：字母的每一笔都是单独的一列，两笔在拐角相遇时都止于它们之间的分界线。切开：在笔画分开处把形状切成列，拐角为方角，一笔继续延伸，另一笔抵着它结束。自动：采用斜接，但若拐角太尖而无法干净地斜接（如 V 的尖端），或无法清楚识别连接处，则切开。默认为“切开”。"
-
-#: src/studio/dock.rs
-msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "缎面相对边缘的位置：0 完全在外侧，50 居中，100 完全在内侧。开放线条上，100 在绘制方向的左侧"
-
 #: src/studio/dock.rs
 msgid "Forward"
 msgstr "正向"
@@ -8425,172 +8591,6 @@ msgstr "正向"
 #: src/studio/dock.rs
 msgid "Reverse"
 msgstr "反向"
-
-#: src/studio/dock.rs
-msgid "Options"
-msgstr "选项"
-
-#: src/studio/dock.rs
-msgid "S-stitch"
-msgstr "S 形针"
-
-#: src/studio/dock.rs
-msgid "Zig-zag"
-msgstr "之字形"
-
-#: src/studio/dock.rs
-msgid "Hand sewn"
-msgstr "手缝式"
-
-#: src/studio/dock.rs
-msgid "Capped"
-msgstr "加盖"
-
-#: src/studio/dock.rs
-msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "缎纹如何转过尖角。自动：针迹在角周围呈扇形展开。手缝式：一列越过拐角继续，下一列贴着它开始。斜接：各列在对角线上相接。加盖：用一块盖片覆盖拐角。"
-
-#: src/studio/dock.rs
-msgid "Curves"
-msgstr "曲线"
-
-#: src/studio/dock.rs
-msgid "Short stitches"
-msgstr "短针"
-
-#: src/studio/dock.rs
-msgid "Shortens every other stitch on the inside of tight curves"
-msgstr "在急弯内侧每隔一针缩短一针"
-
-#: src/studio/dock.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
-msgid "Stitches"
-msgstr "针迹"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "均匀"
-
-#: src/studio/dock.rs
-msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
-msgstr "沿列的每一步由去针和回针平分，使两者倾斜相同。关闭时：一针直接横过，下一针走完整一步。"
-
-#: src/studio/dock.rs
-msgid "Lean"
-msgstr "倾斜"
-
-#: src/studio/dock.rs
-msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "针迹相对于列横向方向的倾斜程度。倾斜几度可防止针迹陷入针织面料的线圈之间；更大则显出斜纹，像叶脉一样。"
-
-#: src/studio/dock.rs
-msgid "Auto split"
-msgstr "自动分割"
-
-#: src/studio/dock.rs
-msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "将比此值长的针迹分割，以免宽列勾线"
-
-#: src/studio/dock.rs
-msgid "Split length"
-msgstr "分割长度"
-
-#: src/studio/dock.rs
-msgid "Vary split"
-msgstr "分割变化"
-
-#: src/studio/dock.rs
-msgid "Vary where long stitches are split"
-msgstr "随机变化长针迹的分割位置"
-
-#: src/studio/dock.rs
-msgid "Straight"
-msgstr "平直"
-
-#: src/studio/dock.rs
-msgid "Random variation as a percentage of satin width, up to 2 mm."
-msgstr "按缎面绣宽度的百分比随机变化，最多 2 毫米。"
-
-#: src/studio/dock.rs
-msgid "Vary edge A"
-msgstr "边缘 A 变化"
-
-#: src/studio/dock.rs
-msgid "Vary edge B"
-msgstr "边缘 B 变化"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Center"
-msgstr "中心"
-
-#: src/studio/dock.rs
-msgid "A run down the middle: anchors narrow columns"
-msgstr "沿中间走一道平针：固定窄列"
-
-#: src/studio/dock.rs
-msgid "Runs just inside both edges: crisp edges on wide columns"
-msgstr "紧贴两侧边缘内走线：让宽列边缘清晰"
-
-#: src/studio/dock.rs
-msgid "Sparse zigzag: lifts and supports wide columns"
-msgstr "稀疏之字形：托起并支撑宽列"
-
-#: src/studio/dock.rs
-msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
-msgstr "在此面料上，{width}以下无打底，{limit}以下中心走线，以上用轮廓 + 之字形"
-
-#: src/studio/dock.rs
-msgid "Edge walk"
-msgstr "边缘走线"
-
-#: src/studio/dock.rs
-msgid "A run just inside the edge: keeps the edges from curling"
-msgstr "紧贴边缘内侧的走线：防止边缘卷起"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Rows"
-msgstr "行"
-
-#: src/studio/dock.rs
-msgid "Sparse rows across the fill's: hold the cloth flat under it"
-msgstr "与填充行交叉的稀疏行：使下方面料保持平整"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: an edge walk and rows"
-msgstr "此面料需要：边缘走线和行"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: rows"
-msgstr "此面料需要：行"
-
-#: src/studio/dock.rs
-msgid "Inset"
-msgstr "内缩"
-
-#: src/studio/dock.rs
-msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
-msgstr "打底线距边缘向内多远；0 表示在边缘上"
-
-#: src/studio/dock.rs
-msgid "Zigzag gap"
-msgstr "锯齿间距"
-
-#: src/studio/dock.rs
-msgid "Row gap"
-msgstr "行间距"
-
-#: src/studio/dock.rs
-msgid "Smaller gaps make the underlay denser without changing the top stitches"
-msgstr "减小间距可增加底针密度，不会改变表层针迹"
-
-#: src/studio/dock.rs
-msgid "Stitch length of the underlay passes"
-msgstr "底针走线的针步长度"
-
-#: src/studio/dock.rs
-msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
-msgstr "底针行相对于表层填充的角度；90° 为垂直交叉"
 
 #: src/studio/dock.rs
 msgid "How many times each cross is sewn, for a bolder one"

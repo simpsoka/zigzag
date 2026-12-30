@@ -289,7 +289,7 @@ msgstr "Fjern kontur"
 msgid "Outline Stroke"
 msgstr "Gør streg til form"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgid "Narrow to Satin Width"
 msgstr "Gør smal til satinbredde"
 
@@ -501,7 +501,7 @@ msgstr "Lav konturer"
 msgid "Convert to Text"
 msgstr "Konverter til tekst"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
 msgid "Stitch"
 msgstr "Sting"
 
@@ -513,7 +513,7 @@ msgstr "Stingtype"
 msgid "Fill"
 msgstr "Fyld"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satin"
 
@@ -2501,7 +2501,7 @@ msgstr "Midte 5"
 msgid "Middle 6"
 msgstr "Midte 6"
 
-#: src/studio/dock.rs src/studio/template_ui.rs src/studio/widgets.rs
+#: src/studio/dock/underlay.rs src/studio/template_ui.rs src/studio/widgets.rs
 msgid "Contour"
 msgstr "Kontur"
 
@@ -3271,7 +3271,7 @@ msgctxt "tool"
 msgid "Pen"
 msgstr "Pen"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgctxt "tool"
 msgid "Brush"
 msgstr "Pensel"
@@ -4080,11 +4080,11 @@ msgstr "Tegnede en løbestingsstreg."
 msgid "Brush style"
 msgstr "Penselstil"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Vinkel"
 
-#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
+#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
 msgid "Width"
 msgstr "Bredde"
 
@@ -4788,7 +4788,7 @@ msgstr "Tegnede en linje ({what})."
 msgid "Couldn't add the shape: {error}"
 msgstr "Kunne ikke tilføje formen: {error}"
 
-#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/layout.rs
+#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Corners"
 msgstr "Hjørner"
 
@@ -6691,7 +6691,7 @@ msgctxt "one color"
 msgid "Solid"
 msgstr "Ensfarvet"
 
-#: src/studio/color_stops.rs src/studio/dock.rs src/studio/layout.rs
+#: src/studio/color_stops.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Position"
 msgstr "Placering"
 
@@ -6927,7 +6927,7 @@ msgstr "Absolut"
 msgid "Smooth"
 msgstr "Blød"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Corner"
 msgstr "Hjørne"
 
@@ -7008,7 +7008,7 @@ msgstr "Spejl X"
 msgid "Reflect Y"
 msgstr "Spejl Y"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Random"
 msgstr "Tilfældig"
 
@@ -7079,6 +7079,251 @@ msgid "{effect} on {n} path."
 msgid_plural "{effect} on {n} paths."
 msgstr[0] "{effect} på {n} sti."
 msgstr[1] "{effect} på {n} stier."
+
+#: src/studio/dock/satin.rs
+msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
+msgstr "Træk den ind til {width}, hvor den er bredere, så ét sting går tværs over"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "Form"
+
+#: src/studio/dock/satin.rs
+msgid "Column"
+msgstr "Søjle"
+
+#: src/studio/dock/satin.rs
+msgid "Border"
+msgstr "Kant"
+
+#: src/studio/dock/satin.rs
+msgctxt "satin"
+msgid "Columns"
+msgstr "Søjler"
+
+#: src/studio/dock/satin.rs
+msgid "Strokes"
+msgstr "Strøg"
+
+#: src/studio/dock/satin.rs
+msgid "Overlapping"
+msgstr "Overlappende"
+
+#: src/studio/dock/satin.rs
+msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
+msgstr "Teksten er sat til overlappende strøg, som ikke længere tilbydes: de giver flere sømme og mere ophobet satin end søjler. Strøg sætter det tilbage."
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "Auto"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Mitred"
+msgstr "I gering"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Cut"
+msgstr "Skåret"
+
+#: src/studio/dock/satin.rs
+msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
+msgstr "I gering: hvert strøg i et bogstav er sin egen søjle, og hvor to mødes i et hjørne, slutter begge på linjen mellem dem. Skåret: formen skæres i søjler, hvor strøgene skilles, med rette hjørner, hvor ét strøg løber videre, og det andet støder imod. Auto: i gering, medmindre et hjørne er for spidst til at blive syet pænt (spidsen på et V), eller en samling ikke kan aflæses klart; så skæres den. Skåret er standard."
+
+#: src/studio/dock/satin.rs
+msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
+msgstr "Hvor satinen ligger på kanten: 0 helt udenfor, 50 centreret, 100 helt indenfor. På en åben linje er 100 til venstre for tegneretningen"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Options"
+msgstr "Indstillinger"
+
+#: src/studio/dock/satin.rs
+msgid "S-stitch"
+msgstr "S-sting"
+
+#: src/studio/dock/satin.rs
+msgid "Zig-zag"
+msgstr "Zigzag"
+
+#: src/studio/dock/satin.rs
+msgid "Hand sewn"
+msgstr "Håndsyet"
+
+#: src/studio/dock/satin.rs
+msgid "Capped"
+msgstr "Med hætte"
+
+#: src/studio/dock/satin.rs
+msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
+msgstr "Hvordan satinen går om et skarpt hjørne. Auto: stingene spredes i vifte om det. Håndsyet: én søjle løber forbi, og den næste starter op ad den. I gering: søjlerne mødes på en diagonal. Med hætte: en hætte dækker hjørnet."
+
+#: src/studio/dock/satin.rs
+msgid "Curves"
+msgstr "Kurver"
+
+#: src/studio/dock/satin.rs
+msgid "Short stitches"
+msgstr "Korte sting"
+
+#: src/studio/dock/satin.rs
+msgid "Shortens every other stitch on the inside of tight curves"
+msgstr "Forkorter hvert andet sting på indersiden af skarpe kurver"
+
+#: src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
+msgid "Stitches"
+msgstr "Sting"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Even"
+msgstr "Jævn"
+
+#: src/studio/dock/satin.rs
+msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
+msgstr "Hvert skridt langs søjlen deles mellem stinget over og stinget tilbage, så begge skråner ens. Fra: ét sting går lige over, og det næste tager hele skridtet."
+
+#: src/studio/dock/satin.rs
+msgid "Lean"
+msgstr "Hældning"
+
+#: src/studio/dock/satin.rs
+msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
+msgstr "Hvor meget stingene hælder i forhold til vinkelret på søjlen. Få grader forhindrer, at de synker ned mellem striktøjets rækker; flere giver en synlig skråning som nerverne i et blad."
+
+#: src/studio/dock/satin.rs
+msgid "Auto split"
+msgstr "Automatisk deling"
+
+#: src/studio/dock/satin.rs
+msgid "Split stitches longer than this so wide columns don't snag"
+msgstr "Del sting, der er længere end dette, så brede søjler ikke hænger fast"
+
+#: src/studio/dock/satin.rs
+msgid "Split length"
+msgstr "Delelængde"
+
+#: src/studio/dock/satin.rs
+msgid "Vary split"
+msgstr "Varier delingen"
+
+#: src/studio/dock/satin.rs
+msgid "Vary where long stitches are split"
+msgstr "Varier, hvor lange sting deles"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Edge"
+msgstr "Kant"
+
+#: src/studio/dock/satin.rs
+msgid "Straight"
+msgstr "Lige"
+
+#: src/studio/dock/satin.rs
+msgid "Random variation as a percentage of satin width, up to 2 mm."
+msgstr "Tilfældig variation i procent af satinbredden, op til 2 mm."
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge A"
+msgstr "Varier kant A"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge B"
+msgstr "Varier kant B"
+
+#: src/studio/dock/underlay.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
+msgid "None"
+msgstr "Ingen"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/stitch_edit.rs
+msgid "Underlay"
+msgstr "Underlag"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Center"
+msgstr "Midte"
+
+#: src/studio/dock/underlay.rs
+msgid "A run down the middle: anchors narrow columns"
+msgstr "Et løbesting ned gennem midten: forankrer smalle søjler"
+
+#: src/studio/dock/underlay.rs
+msgid "Runs just inside both edges: crisp edges on wide columns"
+msgstr "Løber lige inden for begge kanter: skarpe kanter på brede søjler"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs
+msgid "Zigzag"
+msgstr "Zigzag"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse zigzag: lifts and supports wide columns"
+msgstr "Åben zigzag: løfter og støtter brede søjler"
+
+#: src/studio/dock/underlay.rs
+msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
+msgstr "Intet under {width} på dette stof, midtersøm op til {limit}, kontur + zigzag derover"
+
+#: src/studio/dock/underlay.rs
+msgid "Edge walk"
+msgstr "Kantsøm"
+
+#: src/studio/dock/underlay.rs
+msgid "A run just inside the edge: keeps the edges from curling"
+msgstr "Et løbesting lige inden for kanten: forhindrer kanterne i at krølle"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Rows"
+msgstr "Rækker"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse rows across the fill's: hold the cloth flat under it"
+msgstr "Åbne rækker på tværs af fyldets: holder stoffet fladt under det"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: an edge walk and rows"
+msgstr "Det, stoffet kræver: kantsøm og rækker"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: rows"
+msgstr "Det, stoffet kræver: rækker"
+
+#: src/studio/dock/underlay.rs
+msgid "Inset"
+msgstr "Indrykning"
+
+#: src/studio/dock/underlay.rs
+msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
+msgstr "Hvor langt inden for kanten underlaget løber; 0 lægger det på kanten"
+
+#: src/studio/dock/underlay.rs
+msgid "Zigzag gap"
+msgstr "Zigzagafstand"
+
+#: src/studio/dock/underlay.rs
+msgid "Row gap"
+msgstr "Rækkeafstand"
+
+#: src/studio/dock/underlay.rs
+msgid "Smaller gaps make the underlay denser without changing the top stitches"
+msgstr "Mindre afstand giver tættere underlag uden at ændre de øverste sting"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "Længde"
+
+#: src/studio/dock/underlay.rs
+msgid "Stitch length of the underlay passes"
+msgstr "Stinglængde i underlagets gennemløb"
+
+#: src/studio/dock/underlay.rs
+msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
+msgstr "Underlagsrækkernes vinkel i forhold til det øverste fyld; 90° løber på tværs"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/settings.rs src/studio/trace_ui/models.rs
+msgid "Automatic"
+msgstr "Automatisk"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
@@ -7776,10 +8021,6 @@ msgstr "Afstand"
 msgid "Row spacing: smaller is denser"
 msgstr "Rækkeafstand: mindre er tættere"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Længde"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Længste sting i en række"
@@ -7905,10 +8146,6 @@ msgstr "Ekstra bredde pr. side; satin trækker sig smallere end tegnet"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Layout"
 msgstr "Layout"
-
-#: src/studio/dock.rs src/studio/shape_library.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "Form"
 
 #: src/studio/dock.rs
 msgid "Echo"
@@ -8043,10 +8280,6 @@ msgid "Spiral"
 msgstr "Spiral"
 
 #: src/studio/dock.rs
-msgid "Zigzag"
-msgstr "Zigzag"
-
-#: src/studio/dock.rs
 msgid "The yarn goes round and round, following the outline"
 msgstr "Garnet går rundt og rundt og følger konturen"
 
@@ -8059,10 +8292,6 @@ msgid "Start"
 msgstr "Start"
 
 #: src/studio/dock.rs
-msgid "Edge"
-msgstr "Kant"
-
-#: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
 msgstr "Starter ved konturen og snor sig indad"
 
@@ -8073,10 +8302,6 @@ msgstr "Starter i midten og snor sig udad"
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "Det hjørne, første række starter i, efter rækkerne er drejet med vinklen"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "Auto"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8165,10 +8390,6 @@ msgstr "Satinkantens bredde"
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
 msgstr "Hvor dækstingene ligger på den klippede kant: under 50 mere udenfor, over 50 mere indenfor. De dækker altid den rå kant og fæstningen"
-
-#: src/studio/dock.rs src/studio/stitch_edit.rs
-msgid "Underlay"
-msgstr "Underlag"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8331,10 +8552,6 @@ msgstr "Ryd slutpunktet"
 msgid "Connection"
 msgstr "Forbindelse"
 
-#: src/studio/dock.rs src/studio/settings.rs src/studio/trace_ui/models.rs
-msgid "Automatic"
-msgstr "Automatisk"
-
 #: src/studio/dock.rs
 msgid "Let the planner choose the connection to the next object"
 msgstr "Lad planlæggeren vælge forbindelsen til næste objekt"
@@ -8458,57 +8675,6 @@ msgstr "Lagindstillinger"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "Det sidste objekt i denne tråd: tråden slutter her alligevel"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
-msgid "None"
-msgstr "Ingen"
-
-#: src/studio/dock.rs
-msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "Træk den ind til {width}, hvor den er bredere, så ét sting går tværs over"
-
-#: src/studio/dock.rs
-msgid "Column"
-msgstr "Søjle"
-
-#: src/studio/dock.rs
-msgid "Border"
-msgstr "Kant"
-
-#: src/studio/dock.rs
-msgctxt "satin"
-msgid "Columns"
-msgstr "Søjler"
-
-#: src/studio/dock.rs
-msgid "Strokes"
-msgstr "Strøg"
-
-#: src/studio/dock.rs
-msgid "Overlapping"
-msgstr "Overlappende"
-
-#: src/studio/dock.rs
-msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "Teksten er sat til overlappende strøg, som ikke længere tilbydes: de giver flere sømme og mere ophobet satin end søjler. Strøg sætter det tilbage."
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Mitred"
-msgstr "I gering"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Cut"
-msgstr "Skåret"
-
-#: src/studio/dock.rs
-msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "I gering: hvert strøg i et bogstav er sin egen søjle, og hvor to mødes i et hjørne, slutter begge på linjen mellem dem. Skåret: formen skæres i søjler, hvor strøgene skilles, med rette hjørner, hvor ét strøg løber videre, og det andet støder imod. Auto: i gering, medmindre et hjørne er for spidst til at blive syet pænt (spidsen på et V), eller en samling ikke kan aflæses klart; så skæres den. Skåret er standard."
-
-#: src/studio/dock.rs
-msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "Hvor satinen ligger på kanten: 0 helt udenfor, 50 centreret, 100 helt indenfor. På en åben linje er 100 til venstre for tegneretningen"
-
 #: src/studio/dock.rs
 msgid "Forward"
 msgstr "Fremad"
@@ -8516,172 +8682,6 @@ msgstr "Fremad"
 #: src/studio/dock.rs
 msgid "Reverse"
 msgstr "Baglæns"
-
-#: src/studio/dock.rs
-msgid "Options"
-msgstr "Indstillinger"
-
-#: src/studio/dock.rs
-msgid "S-stitch"
-msgstr "S-sting"
-
-#: src/studio/dock.rs
-msgid "Zig-zag"
-msgstr "Zigzag"
-
-#: src/studio/dock.rs
-msgid "Hand sewn"
-msgstr "Håndsyet"
-
-#: src/studio/dock.rs
-msgid "Capped"
-msgstr "Med hætte"
-
-#: src/studio/dock.rs
-msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "Hvordan satinen går om et skarpt hjørne. Auto: stingene spredes i vifte om det. Håndsyet: én søjle løber forbi, og den næste starter op ad den. I gering: søjlerne mødes på en diagonal. Med hætte: en hætte dækker hjørnet."
-
-#: src/studio/dock.rs
-msgid "Curves"
-msgstr "Kurver"
-
-#: src/studio/dock.rs
-msgid "Short stitches"
-msgstr "Korte sting"
-
-#: src/studio/dock.rs
-msgid "Shortens every other stitch on the inside of tight curves"
-msgstr "Forkorter hvert andet sting på indersiden af skarpe kurver"
-
-#: src/studio/dock.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
-msgid "Stitches"
-msgstr "Sting"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "Jævn"
-
-#: src/studio/dock.rs
-msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
-msgstr "Hvert skridt langs søjlen deles mellem stinget over og stinget tilbage, så begge skråner ens. Fra: ét sting går lige over, og det næste tager hele skridtet."
-
-#: src/studio/dock.rs
-msgid "Lean"
-msgstr "Hældning"
-
-#: src/studio/dock.rs
-msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "Hvor meget stingene hælder i forhold til vinkelret på søjlen. Få grader forhindrer, at de synker ned mellem striktøjets rækker; flere giver en synlig skråning som nerverne i et blad."
-
-#: src/studio/dock.rs
-msgid "Auto split"
-msgstr "Automatisk deling"
-
-#: src/studio/dock.rs
-msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "Del sting, der er længere end dette, så brede søjler ikke hænger fast"
-
-#: src/studio/dock.rs
-msgid "Split length"
-msgstr "Delelængde"
-
-#: src/studio/dock.rs
-msgid "Vary split"
-msgstr "Varier delingen"
-
-#: src/studio/dock.rs
-msgid "Vary where long stitches are split"
-msgstr "Varier, hvor lange sting deles"
-
-#: src/studio/dock.rs
-msgid "Straight"
-msgstr "Lige"
-
-#: src/studio/dock.rs
-msgid "Random variation as a percentage of satin width, up to 2 mm."
-msgstr "Tilfældig variation i procent af satinbredden, op til 2 mm."
-
-#: src/studio/dock.rs
-msgid "Vary edge A"
-msgstr "Varier kant A"
-
-#: src/studio/dock.rs
-msgid "Vary edge B"
-msgstr "Varier kant B"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Center"
-msgstr "Midte"
-
-#: src/studio/dock.rs
-msgid "A run down the middle: anchors narrow columns"
-msgstr "Et løbesting ned gennem midten: forankrer smalle søjler"
-
-#: src/studio/dock.rs
-msgid "Runs just inside both edges: crisp edges on wide columns"
-msgstr "Løber lige inden for begge kanter: skarpe kanter på brede søjler"
-
-#: src/studio/dock.rs
-msgid "Sparse zigzag: lifts and supports wide columns"
-msgstr "Åben zigzag: løfter og støtter brede søjler"
-
-#: src/studio/dock.rs
-msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
-msgstr "Intet under {width} på dette stof, midtersøm op til {limit}, kontur + zigzag derover"
-
-#: src/studio/dock.rs
-msgid "Edge walk"
-msgstr "Kantsøm"
-
-#: src/studio/dock.rs
-msgid "A run just inside the edge: keeps the edges from curling"
-msgstr "Et løbesting lige inden for kanten: forhindrer kanterne i at krølle"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Rows"
-msgstr "Rækker"
-
-#: src/studio/dock.rs
-msgid "Sparse rows across the fill's: hold the cloth flat under it"
-msgstr "Åbne rækker på tværs af fyldets: holder stoffet fladt under det"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: an edge walk and rows"
-msgstr "Det, stoffet kræver: kantsøm og rækker"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: rows"
-msgstr "Det, stoffet kræver: rækker"
-
-#: src/studio/dock.rs
-msgid "Inset"
-msgstr "Indrykning"
-
-#: src/studio/dock.rs
-msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
-msgstr "Hvor langt inden for kanten underlaget løber; 0 lægger det på kanten"
-
-#: src/studio/dock.rs
-msgid "Zigzag gap"
-msgstr "Zigzagafstand"
-
-#: src/studio/dock.rs
-msgid "Row gap"
-msgstr "Rækkeafstand"
-
-#: src/studio/dock.rs
-msgid "Smaller gaps make the underlay denser without changing the top stitches"
-msgstr "Mindre afstand giver tættere underlag uden at ændre de øverste sting"
-
-#: src/studio/dock.rs
-msgid "Stitch length of the underlay passes"
-msgstr "Stinglængde i underlagets gennemløb"
-
-#: src/studio/dock.rs
-msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
-msgstr "Underlagsrækkernes vinkel i forhold til det øverste fyld; 90° løber på tværs"
 
 #: src/studio/dock.rs
 msgid "How many times each cross is sewn, for a bolder one"

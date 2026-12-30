@@ -291,7 +291,7 @@ msgstr "आउटलाइन हटाएँ"
 msgid "Outline Stroke"
 msgstr "स्ट्रोक को आउटलाइन बनाएँ"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgid "Narrow to Satin Width"
 msgstr "साटन की चौड़ाई तक पतला करें"
 
@@ -503,7 +503,7 @@ msgstr "आउटलाइन में बदलें"
 msgid "Convert to Text"
 msgstr "टेक्स्ट में बदलें"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
 msgid "Stitch"
 msgstr "स्टिच"
 
@@ -515,7 +515,7 @@ msgstr "स्टिच टाइप"
 msgid "Fill"
 msgstr "फ़िल"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "साटन"
 
@@ -2503,7 +2503,7 @@ msgstr "बीच 5"
 msgid "Middle 6"
 msgstr "बीच 6"
 
-#: src/studio/dock.rs src/studio/template_ui.rs src/studio/widgets.rs
+#: src/studio/dock/underlay.rs src/studio/template_ui.rs src/studio/widgets.rs
 msgid "Contour"
 msgstr "कंटूर"
 
@@ -3273,7 +3273,7 @@ msgctxt "tool"
 msgid "Pen"
 msgstr "पेन"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgctxt "tool"
 msgid "Brush"
 msgstr "ब्रश"
@@ -4082,11 +4082,11 @@ msgstr "रनिंग स्टिच की लाइन बनाई गई�
 msgid "Brush style"
 msgstr "ब्रश शैली"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "एंगल"
 
-#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
+#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
 msgid "Width"
 msgstr "चौड़ाई"
 
@@ -4790,7 +4790,7 @@ msgstr "लाइन बनाई गई ({what})।"
 msgid "Couldn't add the shape: {error}"
 msgstr "शेप नहीं जुड़ सकी: {error}"
 
-#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/layout.rs
+#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Corners"
 msgstr "कोने"
 
@@ -6693,7 +6693,7 @@ msgctxt "one color"
 msgid "Solid"
 msgstr "एक रंग"
 
-#: src/studio/color_stops.rs src/studio/dock.rs src/studio/layout.rs
+#: src/studio/color_stops.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Position"
 msgstr "पोज़िशन"
 
@@ -6929,7 +6929,7 @@ msgstr "एब्सोल्यूट"
 msgid "Smooth"
 msgstr "स्मूद"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Corner"
 msgstr "कोना"
 
@@ -7010,7 +7010,7 @@ msgstr "X में पलटें"
 msgid "Reflect Y"
 msgstr "Y में पलटें"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Random"
 msgstr "रैंडम"
 
@@ -7081,6 +7081,251 @@ msgid "{effect} on {n} path."
 msgid_plural "{effect} on {n} paths."
 msgstr[0] "{n} पाथ पर {effect}।"
 msgstr[1] "{n} पाथ पर {effect}।"
+
+#: src/studio/dock/satin.rs
+msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
+msgstr "जहाँ यह ज़्यादा चौड़ा है वहाँ इसे {width} तक पतला करें, ताकि एक स्टिच आर-पार जाए"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "शेप"
+
+#: src/studio/dock/satin.rs
+msgid "Column"
+msgstr "कॉलम"
+
+#: src/studio/dock/satin.rs
+msgid "Border"
+msgstr "बॉर्डर"
+
+#: src/studio/dock/satin.rs
+msgctxt "satin"
+msgid "Columns"
+msgstr "कॉलम"
+
+#: src/studio/dock/satin.rs
+msgid "Strokes"
+msgstr "स्ट्रोक"
+
+#: src/studio/dock/satin.rs
+msgid "Overlapping"
+msgstr "ओवरलैप"
+
+#: src/studio/dock/satin.rs
+msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
+msgstr "यह टेक्स्ट ओवरलैप होते स्ट्रोक पर सेट है, जो अब नहीं मिलते: इनमें कॉलम से ज़्यादा जोड़ और साटन की मोटी परतें बनती हैं। इसे वापस लाने के लिए “स्ट्रोक” चुनें।"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "ऑटो"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Mitred"
+msgstr "माइटर"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Cut"
+msgstr "कट"
+
+#: src/studio/dock/satin.rs
+msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
+msgstr "माइटर: अक्षर का हर स्ट्रोक अपना कॉलम है, और कोने पर मिलने वाले दोनों स्ट्रोक बीच की लाइन पर खत्म होते हैं। कट: जहाँ स्ट्रोक अलग होते हैं वहाँ शेप कॉलम में कटती है, कोने चौकोर रहते हैं, एक स्ट्रोक आगे चलता है और दूसरा उससे सटकर खत्म होता है। ऑटो: माइटर, पर कोना माइटर में साफ़ सिलने के लिए बहुत नुकीला हो (V की नोक) या जोड़ साफ़ न पढ़ा जाए तो कट। डिफ़ॉल्ट कट है।"
+
+#: src/studio/dock/satin.rs
+msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
+msgstr "किनारे पर साटन कहाँ बैठे: 0 पूरा बाहर, 50 बीच में, 100 पूरा अंदर। खुली लाइन पर 100 यानी ड्रॉ की गई दिशा के बाईं ओर"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Options"
+msgstr "विकल्प"
+
+#: src/studio/dock/satin.rs
+msgid "S-stitch"
+msgstr "S-स्टिच"
+
+#: src/studio/dock/satin.rs
+msgid "Zig-zag"
+msgstr "ज़िग-ज़ैग"
+
+#: src/studio/dock/satin.rs
+msgid "Hand sewn"
+msgstr "हाथ से सिला"
+
+#: src/studio/dock/satin.rs
+msgid "Capped"
+msgstr "टोपीदार"
+
+#: src/studio/dock/satin.rs
+msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
+msgstr "साटन किसी तीखे कोने पर कैसे मुड़ता है। ऑटो: टाँके कोने के चारों ओर पंखे की तरह फैलते हैं। हाथ से सिला: एक कॉलम कोने से आगे जाता है और अगला उससे सटकर शुरू होता है। माइटर: कॉलम एक तिरछी रेखा पर मिलते हैं। टोपीदार: एक टोपी कोने को ढकती है।"
+
+#: src/studio/dock/satin.rs
+msgid "Curves"
+msgstr "कर्व"
+
+#: src/studio/dock/satin.rs
+msgid "Short stitches"
+msgstr "छोटे स्टिच"
+
+#: src/studio/dock/satin.rs
+msgid "Shortens every other stitch on the inside of tight curves"
+msgstr "तंग मोड़ के अंदर की तरफ़ हर दूसरा स्टिच छोटा करता है"
+
+#: src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
+msgid "Stitches"
+msgstr "स्टिच"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Even"
+msgstr "बराबर"
+
+#: src/studio/dock/satin.rs
+msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
+msgstr "कॉलम का हर स्टेप जाने और लौटने वाले स्टिच में बँटता है, इसलिए दोनों बराबर तिरछे रहते हैं। बंद होने पर: एक स्टिच सीधा आर-पार जाता है और अगला पूरा स्टेप लेता है।"
+
+#: src/studio/dock/satin.rs
+msgid "Lean"
+msgstr "झुकाव"
+
+#: src/studio/dock/satin.rs
+msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
+msgstr "स्टिच कॉलम के सीधे आर-पार से कितने झुकें। कुछ डिग्री झुकाव से वे निट की लाइनों के बीच नहीं धँसते; ज़्यादा पर तिरछापन दिखता है, जैसे पत्ती की नसें।"
+
+#: src/studio/dock/satin.rs
+msgid "Auto split"
+msgstr "ऑटो स्प्लिट"
+
+#: src/studio/dock/satin.rs
+msgid "Split stitches longer than this so wide columns don't snag"
+msgstr "इससे लंबे स्टिच स्प्लिट करें, ताकि चौड़े कॉलम अटकें नहीं"
+
+#: src/studio/dock/satin.rs
+msgid "Split length"
+msgstr "स्प्लिट लंबाई"
+
+#: src/studio/dock/satin.rs
+msgid "Vary split"
+msgstr "स्प्लिट बदलें"
+
+#: src/studio/dock/satin.rs
+msgid "Vary where long stitches are split"
+msgstr "लंबे स्टिच कहाँ स्प्लिट हों, यह बदलें"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Edge"
+msgstr "किनारा"
+
+#: src/studio/dock/satin.rs
+msgid "Straight"
+msgstr "सीधा"
+
+#: src/studio/dock/satin.rs
+msgid "Random variation as a percentage of satin width, up to 2 mm."
+msgstr "सैटिन की चौड़ाई के प्रतिशत में अनियमित बदलाव, अधिकतम 2 मिमी।"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge A"
+msgstr "किनारा A बदलें"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge B"
+msgstr "किनारा B बदलें"
+
+#: src/studio/dock/underlay.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
+msgid "None"
+msgstr "कोई नहीं"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/stitch_edit.rs
+msgid "Underlay"
+msgstr "अंडरले"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Center"
+msgstr "सेंटर"
+
+#: src/studio/dock/underlay.rs
+msgid "A run down the middle: anchors narrow columns"
+msgstr "बीचोंबीच एक रनिंग: पतले कॉलम को जमाती है"
+
+#: src/studio/dock/underlay.rs
+msgid "Runs just inside both edges: crisp edges on wide columns"
+msgstr "दोनों किनारों के ठीक अंदर रनिंग: चौड़े कॉलम के किनारे साफ़ आते हैं"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs
+msgid "Zigzag"
+msgstr "ज़िगज़ैग"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse zigzag: lifts and supports wide columns"
+msgstr "दूर-दूर ज़िगज़ैग: चौड़े कॉलम को उठाकर सहारा देता है"
+
+#: src/studio/dock/underlay.rs
+msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
+msgstr "इस कपड़े पर {width} से कम में कोई नहीं, {limit} तक सेंटर वॉक, उससे ऊपर कंटूर + ज़िगज़ैग"
+
+#: src/studio/dock/underlay.rs
+msgid "Edge walk"
+msgstr "एज वॉक"
+
+#: src/studio/dock/underlay.rs
+msgid "A run just inside the edge: keeps the edges from curling"
+msgstr "किनारे के ठीक अंदर रनिंग: किनारों को मुड़ने से रोकती है"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Rows"
+msgstr "लाइनें"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse rows across the fill's: hold the cloth flat under it"
+msgstr "फ़िल की लाइनों के आड़े दूर-दूर लाइनें: नीचे कपड़े को सपाट रखती हैं"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: an edge walk and rows"
+msgstr "इस कपड़े की ज़रूरत: एज वॉक और लाइनें"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: rows"
+msgstr "इस कपड़े की ज़रूरत: लाइनें"
+
+#: src/studio/dock/underlay.rs
+msgid "Inset"
+msgstr "इनसेट"
+
+#: src/studio/dock/underlay.rs
+msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
+msgstr "अंडरले किनारे से कितना अंदर चले; 0 पर वह ठीक किनारे पर रहता है"
+
+#: src/studio/dock/underlay.rs
+msgid "Zigzag gap"
+msgstr "ज़िगज़ैग अंतर"
+
+#: src/studio/dock/underlay.rs
+msgid "Row gap"
+msgstr "पंक्ति अंतर"
+
+#: src/studio/dock/underlay.rs
+msgid "Smaller gaps make the underlay denser without changing the top stitches"
+msgstr "अंतर कम करने से ऊपर के टाँके बदले बिना नीचे के टाँके घने हो जाते हैं"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "लंबाई"
+
+#: src/studio/dock/underlay.rs
+msgid "Stitch length of the underlay passes"
+msgstr "नीचे के टाँकों के पास की टाँका लंबाई"
+
+#: src/studio/dock/underlay.rs
+msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
+msgstr "ऊपरी भराव के सापेक्ष नीचे के टाँकों की पंक्तियों का कोण; 90° इसके आर-पार चलता है"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/settings.rs src/studio/trace_ui/models.rs
+msgid "Automatic"
+msgstr "ऑटोमैटिक"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
@@ -7778,10 +8023,6 @@ msgstr "स्पेसिंग"
 msgid "Row spacing: smaller is denser"
 msgstr "लाइनों की स्पेसिंग: जितनी कम, उतना घना"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "लंबाई"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "एक लाइन में सबसे लंबा स्टिच"
@@ -7907,10 +8148,6 @@ msgstr "हर तरफ़ अतिरिक्त चौड़ाई; सा�
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Layout"
 msgstr "लेआउट"
-
-#: src/studio/dock.rs src/studio/shape_library.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "शेप"
 
 #: src/studio/dock.rs
 msgid "Echo"
@@ -8045,10 +8282,6 @@ msgid "Spiral"
 msgstr "स्पाइरल"
 
 #: src/studio/dock.rs
-msgid "Zigzag"
-msgstr "ज़िगज़ैग"
-
-#: src/studio/dock.rs
 msgid "The yarn goes round and round, following the outline"
 msgstr "धागा आउटलाइन के साथ गोल-गोल चलता है"
 
@@ -8061,10 +8294,6 @@ msgid "Start"
 msgstr "शुरू करें"
 
 #: src/studio/dock.rs
-msgid "Edge"
-msgstr "किनारा"
-
-#: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
 msgstr "आउटलाइन से शुरू होकर अंदर की ओर घूमता है"
 
@@ -8075,10 +8304,6 @@ msgstr "बीच से शुरू होकर बाहर की ओर �
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "वह कोना जहाँ पहली पंक्ति शुरू होती है, कोण के अनुसार पंक्तियाँ घुमाने के बाद"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "ऑटो"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8167,10 +8392,6 @@ msgstr "साटन कवर की चौड़ाई"
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
 msgstr "कटे किनारे पर कवर कहाँ बैठे: 50 से कम पर ज़्यादा बाहर, 50 से ऊपर ज़्यादा अंदर। कच्चा किनारा और टैक-डाउन हमेशा ढके रहते हैं"
-
-#: src/studio/dock.rs src/studio/stitch_edit.rs
-msgid "Underlay"
-msgstr "अंडरले"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8333,10 +8554,6 @@ msgstr "अंतिम बिंदु हटाएँ"
 msgid "Connection"
 msgstr "कनेक्शन"
 
-#: src/studio/dock.rs src/studio/settings.rs src/studio/trace_ui/models.rs
-msgid "Automatic"
-msgstr "ऑटोमैटिक"
-
 #: src/studio/dock.rs
 msgid "Let the planner choose the connection to the next object"
 msgstr "अगली वस्तु से जुड़ने का तरीका प्लानर को चुनने दें"
@@ -8460,57 +8677,6 @@ msgstr "लेयर के विकल्प"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "इस धागे का आखिरी ऑब्जेक्ट: धागा वैसे भी यहीं खत्म होता है"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
-msgid "None"
-msgstr "कोई नहीं"
-
-#: src/studio/dock.rs
-msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "जहाँ यह ज़्यादा चौड़ा है वहाँ इसे {width} तक पतला करें, ताकि एक स्टिच आर-पार जाए"
-
-#: src/studio/dock.rs
-msgid "Column"
-msgstr "कॉलम"
-
-#: src/studio/dock.rs
-msgid "Border"
-msgstr "बॉर्डर"
-
-#: src/studio/dock.rs
-msgctxt "satin"
-msgid "Columns"
-msgstr "कॉलम"
-
-#: src/studio/dock.rs
-msgid "Strokes"
-msgstr "स्ट्रोक"
-
-#: src/studio/dock.rs
-msgid "Overlapping"
-msgstr "ओवरलैप"
-
-#: src/studio/dock.rs
-msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "यह टेक्स्ट ओवरलैप होते स्ट्रोक पर सेट है, जो अब नहीं मिलते: इनमें कॉलम से ज़्यादा जोड़ और साटन की मोटी परतें बनती हैं। इसे वापस लाने के लिए “स्ट्रोक” चुनें।"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Mitred"
-msgstr "माइटर"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Cut"
-msgstr "कट"
-
-#: src/studio/dock.rs
-msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "माइटर: अक्षर का हर स्ट्रोक अपना कॉलम है, और कोने पर मिलने वाले दोनों स्ट्रोक बीच की लाइन पर खत्म होते हैं। कट: जहाँ स्ट्रोक अलग होते हैं वहाँ शेप कॉलम में कटती है, कोने चौकोर रहते हैं, एक स्ट्रोक आगे चलता है और दूसरा उससे सटकर खत्म होता है। ऑटो: माइटर, पर कोना माइटर में साफ़ सिलने के लिए बहुत नुकीला हो (V की नोक) या जोड़ साफ़ न पढ़ा जाए तो कट। डिफ़ॉल्ट कट है।"
-
-#: src/studio/dock.rs
-msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "किनारे पर साटन कहाँ बैठे: 0 पूरा बाहर, 50 बीच में, 100 पूरा अंदर। खुली लाइन पर 100 यानी ड्रॉ की गई दिशा के बाईं ओर"
-
 #: src/studio/dock.rs
 msgid "Forward"
 msgstr "आगे"
@@ -8518,172 +8684,6 @@ msgstr "आगे"
 #: src/studio/dock.rs
 msgid "Reverse"
 msgstr "उल्टा"
-
-#: src/studio/dock.rs
-msgid "Options"
-msgstr "विकल्प"
-
-#: src/studio/dock.rs
-msgid "S-stitch"
-msgstr "S-स्टिच"
-
-#: src/studio/dock.rs
-msgid "Zig-zag"
-msgstr "ज़िग-ज़ैग"
-
-#: src/studio/dock.rs
-msgid "Hand sewn"
-msgstr "हाथ से सिला"
-
-#: src/studio/dock.rs
-msgid "Capped"
-msgstr "टोपीदार"
-
-#: src/studio/dock.rs
-msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "साटन किसी तीखे कोने पर कैसे मुड़ता है। ऑटो: टाँके कोने के चारों ओर पंखे की तरह फैलते हैं। हाथ से सिला: एक कॉलम कोने से आगे जाता है और अगला उससे सटकर शुरू होता है। माइटर: कॉलम एक तिरछी रेखा पर मिलते हैं। टोपीदार: एक टोपी कोने को ढकती है।"
-
-#: src/studio/dock.rs
-msgid "Curves"
-msgstr "कर्व"
-
-#: src/studio/dock.rs
-msgid "Short stitches"
-msgstr "छोटे स्टिच"
-
-#: src/studio/dock.rs
-msgid "Shortens every other stitch on the inside of tight curves"
-msgstr "तंग मोड़ के अंदर की तरफ़ हर दूसरा स्टिच छोटा करता है"
-
-#: src/studio/dock.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
-msgid "Stitches"
-msgstr "स्टिच"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "बराबर"
-
-#: src/studio/dock.rs
-msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
-msgstr "कॉलम का हर स्टेप जाने और लौटने वाले स्टिच में बँटता है, इसलिए दोनों बराबर तिरछे रहते हैं। बंद होने पर: एक स्टिच सीधा आर-पार जाता है और अगला पूरा स्टेप लेता है।"
-
-#: src/studio/dock.rs
-msgid "Lean"
-msgstr "झुकाव"
-
-#: src/studio/dock.rs
-msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "स्टिच कॉलम के सीधे आर-पार से कितने झुकें। कुछ डिग्री झुकाव से वे निट की लाइनों के बीच नहीं धँसते; ज़्यादा पर तिरछापन दिखता है, जैसे पत्ती की नसें।"
-
-#: src/studio/dock.rs
-msgid "Auto split"
-msgstr "ऑटो स्प्लिट"
-
-#: src/studio/dock.rs
-msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "इससे लंबे स्टिच स्प्लिट करें, ताकि चौड़े कॉलम अटकें नहीं"
-
-#: src/studio/dock.rs
-msgid "Split length"
-msgstr "स्प्लिट लंबाई"
-
-#: src/studio/dock.rs
-msgid "Vary split"
-msgstr "स्प्लिट बदलें"
-
-#: src/studio/dock.rs
-msgid "Vary where long stitches are split"
-msgstr "लंबे स्टिच कहाँ स्प्लिट हों, यह बदलें"
-
-#: src/studio/dock.rs
-msgid "Straight"
-msgstr "सीधा"
-
-#: src/studio/dock.rs
-msgid "Random variation as a percentage of satin width, up to 2 mm."
-msgstr "सैटिन की चौड़ाई के प्रतिशत में अनियमित बदलाव, अधिकतम 2 मिमी।"
-
-#: src/studio/dock.rs
-msgid "Vary edge A"
-msgstr "किनारा A बदलें"
-
-#: src/studio/dock.rs
-msgid "Vary edge B"
-msgstr "किनारा B बदलें"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Center"
-msgstr "सेंटर"
-
-#: src/studio/dock.rs
-msgid "A run down the middle: anchors narrow columns"
-msgstr "बीचोंबीच एक रनिंग: पतले कॉलम को जमाती है"
-
-#: src/studio/dock.rs
-msgid "Runs just inside both edges: crisp edges on wide columns"
-msgstr "दोनों किनारों के ठीक अंदर रनिंग: चौड़े कॉलम के किनारे साफ़ आते हैं"
-
-#: src/studio/dock.rs
-msgid "Sparse zigzag: lifts and supports wide columns"
-msgstr "दूर-दूर ज़िगज़ैग: चौड़े कॉलम को उठाकर सहारा देता है"
-
-#: src/studio/dock.rs
-msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
-msgstr "इस कपड़े पर {width} से कम में कोई नहीं, {limit} तक सेंटर वॉक, उससे ऊपर कंटूर + ज़िगज़ैग"
-
-#: src/studio/dock.rs
-msgid "Edge walk"
-msgstr "एज वॉक"
-
-#: src/studio/dock.rs
-msgid "A run just inside the edge: keeps the edges from curling"
-msgstr "किनारे के ठीक अंदर रनिंग: किनारों को मुड़ने से रोकती है"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Rows"
-msgstr "लाइनें"
-
-#: src/studio/dock.rs
-msgid "Sparse rows across the fill's: hold the cloth flat under it"
-msgstr "फ़िल की लाइनों के आड़े दूर-दूर लाइनें: नीचे कपड़े को सपाट रखती हैं"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: an edge walk and rows"
-msgstr "इस कपड़े की ज़रूरत: एज वॉक और लाइनें"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: rows"
-msgstr "इस कपड़े की ज़रूरत: लाइनें"
-
-#: src/studio/dock.rs
-msgid "Inset"
-msgstr "इनसेट"
-
-#: src/studio/dock.rs
-msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
-msgstr "अंडरले किनारे से कितना अंदर चले; 0 पर वह ठीक किनारे पर रहता है"
-
-#: src/studio/dock.rs
-msgid "Zigzag gap"
-msgstr "ज़िगज़ैग अंतर"
-
-#: src/studio/dock.rs
-msgid "Row gap"
-msgstr "पंक्ति अंतर"
-
-#: src/studio/dock.rs
-msgid "Smaller gaps make the underlay denser without changing the top stitches"
-msgstr "अंतर कम करने से ऊपर के टाँके बदले बिना नीचे के टाँके घने हो जाते हैं"
-
-#: src/studio/dock.rs
-msgid "Stitch length of the underlay passes"
-msgstr "नीचे के टाँकों के पास की टाँका लंबाई"
-
-#: src/studio/dock.rs
-msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
-msgstr "ऊपरी भराव के सापेक्ष नीचे के टाँकों की पंक्तियों का कोण; 90° इसके आर-पार चलता है"
 
 #: src/studio/dock.rs
 msgid "How many times each cross is sewn, for a bolder one"

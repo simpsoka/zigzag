@@ -297,7 +297,7 @@ msgstr "Видалити обведення"
 msgid "Outline Stroke"
 msgstr "Обведення в контур"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgid "Narrow to Satin Width"
 msgstr "Звузити до ширини сатину"
 
@@ -509,7 +509,7 @@ msgstr "Перетворити на контури"
 msgid "Convert to Text"
 msgstr "Перетворити на текст"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
 msgid "Stitch"
 msgstr "Стібки"
 
@@ -521,7 +521,7 @@ msgstr "Тип стібків"
 msgid "Fill"
 msgstr "Заповнення"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Сатин"
 
@@ -2509,7 +2509,7 @@ msgstr "Середина 5"
 msgid "Middle 6"
 msgstr "Середина 6"
 
-#: src/studio/dock.rs src/studio/template_ui.rs src/studio/widgets.rs
+#: src/studio/dock/underlay.rs src/studio/template_ui.rs src/studio/widgets.rs
 msgid "Contour"
 msgstr "Контур"
 
@@ -3290,7 +3290,7 @@ msgctxt "tool"
 msgid "Pen"
 msgstr "Перо"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgctxt "tool"
 msgid "Brush"
 msgstr "Пензель"
@@ -4132,11 +4132,11 @@ msgstr "Намальовано лінію строчки."
 msgid "Brush style"
 msgstr "Стиль пензля"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Кут"
 
-#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
+#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
 msgid "Width"
 msgstr "Ширина"
 
@@ -4938,7 +4938,7 @@ msgstr "Створено лінію ({what})."
 msgid "Couldn't add the shape: {error}"
 msgstr "Не вдалося додати фігуру: {error}"
 
-#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/layout.rs
+#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Corners"
 msgstr "Кути"
 
@@ -6981,7 +6981,7 @@ msgctxt "one color"
 msgid "Solid"
 msgstr "Суцільний"
 
-#: src/studio/color_stops.rs src/studio/dock.rs src/studio/layout.rs
+#: src/studio/color_stops.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Position"
 msgstr "Позиція"
 
@@ -7223,7 +7223,7 @@ msgstr "Абсолютне"
 msgid "Smooth"
 msgstr "Плавна"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Corner"
 msgstr "Кутова"
 
@@ -7304,7 +7304,7 @@ msgstr "Віддзеркалити по осі X"
 msgid "Reflect Y"
 msgstr "Віддзеркалити по осі Y"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Random"
 msgstr "Випадково"
 
@@ -7381,6 +7381,251 @@ msgid_plural "{effect} on {n} paths."
 msgstr[0] "{effect} (контурів: {n})."
 msgstr[1] "{effect} (контурів: {n})."
 msgstr[2] "{effect} (контурів: {n})."
+
+#: src/studio/dock/satin.rs
+msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
+msgstr "Звузити до {width} у ширших місцях, щоб один стібок проходив через усю ширину"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "Фігура"
+
+#: src/studio/dock/satin.rs
+msgid "Column"
+msgstr "Колонка"
+
+#: src/studio/dock/satin.rs
+msgid "Border"
+msgstr "Облямівка"
+
+#: src/studio/dock/satin.rs
+msgctxt "satin"
+msgid "Columns"
+msgstr "Колонки"
+
+#: src/studio/dock/satin.rs
+msgid "Strokes"
+msgstr "Штрихи"
+
+#: src/studio/dock/satin.rs
+msgid "Overlapping"
+msgstr "З перекриттям"
+
+#: src/studio/dock/satin.rs
+msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
+msgstr "Для цього тексту використано застарілий режим штрихів із перекриттям: порівняно з колонками він утворює більше стиків і нашарувань сатину. Виберіть «Штрихи», щоб повернути цей режим."
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "Авто"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Mitred"
+msgstr "Діагональний стик"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Cut"
+msgstr "Прямий стик"
+
+#: src/studio/dock/satin.rs
+msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
+msgstr "Діагональний стик: кожен штрих літери утворює окрему колонку, а в місці з’єднання дві колонки закінчуються на спільній діагональній лінії. Стик впритул: фігура розділяється на колонки в місцях розгалуження штрихів із прямими кутами; одна колонка продовжується, а інша примикає до неї. Авто: використовується діагональний стик, крім випадків, коли кут надто гострий для якісної вишивки (наприклад, вершина V) або неможливо чітко визначити лінію стику. У таких випадках застосовується стик впритул. За замовчуванням використовується стик впритул."
+
+#: src/studio/dock/satin.rs
+msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
+msgstr "Розташування сатину відносно краю: 0 – повністю зовні, 50 – по центру, 100 – повністю всередині. Для незамкненої лінії 100 означає розташування ліворуч від напрямку її побудови"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Options"
+msgstr "Параметри"
+
+#: src/studio/dock/satin.rs
+msgid "S-stitch"
+msgstr "S-подібний стібок"
+
+#: src/studio/dock/satin.rs
+msgid "Zig-zag"
+msgstr "Зигзаг"
+
+#: src/studio/dock/satin.rs
+msgid "Hand sewn"
+msgstr "Вручну"
+
+#: src/studio/dock/satin.rs
+msgid "Capped"
+msgstr "З накладкою"
+
+#: src/studio/dock/satin.rs
+msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
+msgstr "Як сатин огинає гострий кут. Авто: стібки розходяться віялом навколо нього. Вручну: одна колона йде далі, наступна починається впритул до неї. Діагональний стик: колони сходяться по діагоналі. З накладкою: кут закриває накладка."
+
+#: src/studio/dock/satin.rs
+msgid "Curves"
+msgstr "Криві"
+
+#: src/studio/dock/satin.rs
+msgid "Short stitches"
+msgstr "Короткі стібки"
+
+#: src/studio/dock/satin.rs
+msgid "Shortens every other stitch on the inside of tight curves"
+msgstr "Скорочує кожен другий стібок на внутрішньому боці крутих вигинів"
+
+#: src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
+msgid "Stitches"
+msgstr "Стібки"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Even"
+msgstr "Рівномірно"
+
+#: src/studio/dock/satin.rs
+msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
+msgstr "Кожен крок уздовж колонки рівномірно розподіляється між прямим і зворотним стібками, забезпечуючи однаковий кут нахилу. Якщо вимкнено, один стібок проходить перпендикулярно до колонки, а наступний зміщується на повний крок."
+
+#: src/studio/dock/satin.rs
+msgid "Lean"
+msgstr "Нахил"
+
+#: src/studio/dock/satin.rs
+msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
+msgstr "Нахил стібків відносно перпендикуляра до колонки. Кілька градусів запобігають зануренню стібків між рядами трикотажу; більший нахил помітний, як жилки листка."
+
+#: src/studio/dock/satin.rs
+msgid "Auto split"
+msgstr "Автоматичний поділ"
+
+#: src/studio/dock/satin.rs
+msgid "Split stitches longer than this so wide columns don't snag"
+msgstr "Розділяти стібки, довжина яких перевищує задане значення, щоб запобігти зачіпанню ниток у широких колонках"
+
+#: src/studio/dock/satin.rs
+msgid "Split length"
+msgstr "Довжина поділу"
+
+#: src/studio/dock/satin.rs
+msgid "Vary split"
+msgstr "Зміна поділу"
+
+#: src/studio/dock/satin.rs
+msgid "Vary where long stitches are split"
+msgstr "Змінювати місця розділення довгих стібків"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Edge"
+msgstr "Край"
+
+#: src/studio/dock/satin.rs
+msgid "Straight"
+msgstr "Рівний"
+
+#: src/studio/dock/satin.rs
+msgid "Random variation as a percentage of satin width, up to 2 mm."
+msgstr "Випадкова зміна у відсотках ширини гладді, до 2 мм."
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge A"
+msgstr "Змінювати край A"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge B"
+msgstr "Змінювати край B"
+
+#: src/studio/dock/underlay.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
+msgid "None"
+msgstr "Немає"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/stitch_edit.rs
+msgid "Underlay"
+msgstr "Настил"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Center"
+msgstr "По центру"
+
+#: src/studio/dock/underlay.rs
+msgid "A run down the middle: anchors narrow columns"
+msgstr "Строчка вздовж центральної лінії, що стабілізує вузькі колонки"
+
+#: src/studio/dock/underlay.rs
+msgid "Runs just inside both edges: crisp edges on wide columns"
+msgstr "Строчки вздовж внутрішніх країв контуру, що забезпечують чіткі краї широких колонок"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs
+msgid "Zigzag"
+msgstr "Зигзаг"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse zigzag: lifts and supports wide columns"
+msgstr "Розріджений зигзаг: піднімає й підтримує широкі колонки"
+
+#: src/studio/dock/underlay.rs
+msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
+msgstr "На цій тканині: без настилу до {width}, строчка по центру до {limit}, контур + зигзаг понад це"
+
+#: src/studio/dock/underlay.rs
+msgid "Edge walk"
+msgstr "Настил по контуру"
+
+#: src/studio/dock/underlay.rs
+msgid "A run just inside the edge: keeps the edges from curling"
+msgstr "Строчка вздовж внутрішнього краю контуру, що запобігає загинанню країв"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Rows"
+msgstr "Ряди"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse rows across the fill's: hold the cloth flat under it"
+msgstr "Розріджені ряди настилу поперек основного заповнення, що запобігають деформації тканини"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: an edge walk and rows"
+msgstr "Для цієї тканини потрібні настил по контуру і ряди"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: rows"
+msgstr "Рекомендований настил для цієї тканини: ряди"
+
+#: src/studio/dock/underlay.rs
+msgid "Inset"
+msgstr "Внутр. відступ"
+
+#: src/studio/dock/underlay.rs
+msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
+msgstr "Відстань від краю до настилу всередині фігури; 0 розміщує настил безпосередньо на краю"
+
+#: src/studio/dock/underlay.rs
+msgid "Zigzag gap"
+msgstr "Крок зигзагу"
+
+#: src/studio/dock/underlay.rs
+msgid "Row gap"
+msgstr "Крок рядів"
+
+#: src/studio/dock/underlay.rs
+msgid "Smaller gaps make the underlay denser without changing the top stitches"
+msgstr "Менший крок робить настил щільнішим, не змінюючи верхніх стібків"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "Довжина"
+
+#: src/studio/dock/underlay.rs
+msgid "Stitch length of the underlay passes"
+msgstr "Довжина стібка проходів настилу"
+
+#: src/studio/dock/underlay.rs
+msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
+msgstr "Кут рядів настилу відносно верхньої заливки; 90° проходить упоперек"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/settings.rs src/studio/trace_ui/models.rs
+msgid "Automatic"
+msgstr "Автоматично"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
@@ -8111,10 +8356,6 @@ msgstr "Крок"
 msgid "Row spacing: smaller is denser"
 msgstr "Крок між рядами: що менший крок, то вища щільність"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Довжина"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Найдовший стібок у ряду"
@@ -8242,10 +8483,6 @@ msgstr "Додаткова ширина з кожного боку; сатин �
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Layout"
 msgstr "Компонування"
-
-#: src/studio/dock.rs src/studio/shape_library.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "Фігура"
 
 #: src/studio/dock.rs
 msgid "Echo"
@@ -8380,10 +8617,6 @@ msgid "Spiral"
 msgstr "Спіраль"
 
 #: src/studio/dock.rs
-msgid "Zigzag"
-msgstr "Зигзаг"
-
-#: src/studio/dock.rs
 msgid "The yarn goes round and round, following the outline"
 msgstr "Пряжа йде по колу, слідуючи контуру"
 
@@ -8396,10 +8629,6 @@ msgid "Start"
 msgstr "Почати"
 
 #: src/studio/dock.rs
-msgid "Edge"
-msgstr "Край"
-
-#: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
 msgstr "Починає від контуру і закручується всередину"
 
@@ -8410,10 +8639,6 @@ msgstr "Починає з середини і закручується назо�
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "Кут, з якого починається перший ряд, після повороту рядів на кут"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "Авто"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8502,10 +8727,6 @@ msgstr "Ширина сатинового покриття"
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
 msgstr "Розташування верхнього шару відносно зрізаного краю: менше 50 – більше назовні, понад 50 – більше всередину. Верхній шар завжди перекриває необроблений край і закріплення"
-
-#: src/studio/dock.rs src/studio/stitch_edit.rs
-msgid "Underlay"
-msgstr "Настил"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8668,10 +8889,6 @@ msgstr "Очистити кінцеву точку"
 msgid "Connection"
 msgstr "З’єднання"
 
-#: src/studio/dock.rs src/studio/settings.rs src/studio/trace_ui/models.rs
-msgid "Automatic"
-msgstr "Автоматично"
-
 #: src/studio/dock.rs
 msgid "Let the planner choose the connection to the next object"
 msgstr "Дозволити планувальнику вибрати з’єднання з наступним об’єктом"
@@ -8801,57 +9018,6 @@ msgstr "Параметри шару"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "Останній об’єкт цієї нитки: нитка в будь-якому разі закінчується тут"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
-msgid "None"
-msgstr "Немає"
-
-#: src/studio/dock.rs
-msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "Звузити до {width} у ширших місцях, щоб один стібок проходив через усю ширину"
-
-#: src/studio/dock.rs
-msgid "Column"
-msgstr "Колонка"
-
-#: src/studio/dock.rs
-msgid "Border"
-msgstr "Облямівка"
-
-#: src/studio/dock.rs
-msgctxt "satin"
-msgid "Columns"
-msgstr "Колонки"
-
-#: src/studio/dock.rs
-msgid "Strokes"
-msgstr "Штрихи"
-
-#: src/studio/dock.rs
-msgid "Overlapping"
-msgstr "З перекриттям"
-
-#: src/studio/dock.rs
-msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "Для цього тексту використано застарілий режим штрихів із перекриттям: порівняно з колонками він утворює більше стиків і нашарувань сатину. Виберіть «Штрихи», щоб повернути цей режим."
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Mitred"
-msgstr "Діагональний стик"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Cut"
-msgstr "Прямий стик"
-
-#: src/studio/dock.rs
-msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "Діагональний стик: кожен штрих літери утворює окрему колонку, а в місці з’єднання дві колонки закінчуються на спільній діагональній лінії. Стик впритул: фігура розділяється на колонки в місцях розгалуження штрихів із прямими кутами; одна колонка продовжується, а інша примикає до неї. Авто: використовується діагональний стик, крім випадків, коли кут надто гострий для якісної вишивки (наприклад, вершина V) або неможливо чітко визначити лінію стику. У таких випадках застосовується стик впритул. За замовчуванням використовується стик впритул."
-
-#: src/studio/dock.rs
-msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "Розташування сатину відносно краю: 0 – повністю зовні, 50 – по центру, 100 – повністю всередині. Для незамкненої лінії 100 означає розташування ліворуч від напрямку її побудови"
-
 #: src/studio/dock.rs
 msgid "Forward"
 msgstr "Уперед"
@@ -8859,172 +9025,6 @@ msgstr "Уперед"
 #: src/studio/dock.rs
 msgid "Reverse"
 msgstr "Назад"
-
-#: src/studio/dock.rs
-msgid "Options"
-msgstr "Параметри"
-
-#: src/studio/dock.rs
-msgid "S-stitch"
-msgstr "S-подібний стібок"
-
-#: src/studio/dock.rs
-msgid "Zig-zag"
-msgstr "Зигзаг"
-
-#: src/studio/dock.rs
-msgid "Hand sewn"
-msgstr "Вручну"
-
-#: src/studio/dock.rs
-msgid "Capped"
-msgstr "З накладкою"
-
-#: src/studio/dock.rs
-msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "Як сатин огинає гострий кут. Авто: стібки розходяться віялом навколо нього. Вручну: одна колона йде далі, наступна починається впритул до неї. Діагональний стик: колони сходяться по діагоналі. З накладкою: кут закриває накладка."
-
-#: src/studio/dock.rs
-msgid "Curves"
-msgstr "Криві"
-
-#: src/studio/dock.rs
-msgid "Short stitches"
-msgstr "Короткі стібки"
-
-#: src/studio/dock.rs
-msgid "Shortens every other stitch on the inside of tight curves"
-msgstr "Скорочує кожен другий стібок на внутрішньому боці крутих вигинів"
-
-#: src/studio/dock.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
-msgid "Stitches"
-msgstr "Стібки"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "Рівномірно"
-
-#: src/studio/dock.rs
-msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
-msgstr "Кожен крок уздовж колонки рівномірно розподіляється між прямим і зворотним стібками, забезпечуючи однаковий кут нахилу. Якщо вимкнено, один стібок проходить перпендикулярно до колонки, а наступний зміщується на повний крок."
-
-#: src/studio/dock.rs
-msgid "Lean"
-msgstr "Нахил"
-
-#: src/studio/dock.rs
-msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "Нахил стібків відносно перпендикуляра до колонки. Кілька градусів запобігають зануренню стібків між рядами трикотажу; більший нахил помітний, як жилки листка."
-
-#: src/studio/dock.rs
-msgid "Auto split"
-msgstr "Автоматичний поділ"
-
-#: src/studio/dock.rs
-msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "Розділяти стібки, довжина яких перевищує задане значення, щоб запобігти зачіпанню ниток у широких колонках"
-
-#: src/studio/dock.rs
-msgid "Split length"
-msgstr "Довжина поділу"
-
-#: src/studio/dock.rs
-msgid "Vary split"
-msgstr "Зміна поділу"
-
-#: src/studio/dock.rs
-msgid "Vary where long stitches are split"
-msgstr "Змінювати місця розділення довгих стібків"
-
-#: src/studio/dock.rs
-msgid "Straight"
-msgstr "Рівний"
-
-#: src/studio/dock.rs
-msgid "Random variation as a percentage of satin width, up to 2 mm."
-msgstr "Випадкова зміна у відсотках ширини гладді, до 2 мм."
-
-#: src/studio/dock.rs
-msgid "Vary edge A"
-msgstr "Змінювати край A"
-
-#: src/studio/dock.rs
-msgid "Vary edge B"
-msgstr "Змінювати край B"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Center"
-msgstr "По центру"
-
-#: src/studio/dock.rs
-msgid "A run down the middle: anchors narrow columns"
-msgstr "Строчка вздовж центральної лінії, що стабілізує вузькі колонки"
-
-#: src/studio/dock.rs
-msgid "Runs just inside both edges: crisp edges on wide columns"
-msgstr "Строчки вздовж внутрішніх країв контуру, що забезпечують чіткі краї широких колонок"
-
-#: src/studio/dock.rs
-msgid "Sparse zigzag: lifts and supports wide columns"
-msgstr "Розріджений зигзаг: піднімає й підтримує широкі колонки"
-
-#: src/studio/dock.rs
-msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
-msgstr "На цій тканині: без настилу до {width}, строчка по центру до {limit}, контур + зигзаг понад це"
-
-#: src/studio/dock.rs
-msgid "Edge walk"
-msgstr "Настил по контуру"
-
-#: src/studio/dock.rs
-msgid "A run just inside the edge: keeps the edges from curling"
-msgstr "Строчка вздовж внутрішнього краю контуру, що запобігає загинанню країв"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Rows"
-msgstr "Ряди"
-
-#: src/studio/dock.rs
-msgid "Sparse rows across the fill's: hold the cloth flat under it"
-msgstr "Розріджені ряди настилу поперек основного заповнення, що запобігають деформації тканини"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: an edge walk and rows"
-msgstr "Для цієї тканини потрібні настил по контуру і ряди"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: rows"
-msgstr "Рекомендований настил для цієї тканини: ряди"
-
-#: src/studio/dock.rs
-msgid "Inset"
-msgstr "Внутр. відступ"
-
-#: src/studio/dock.rs
-msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
-msgstr "Відстань від краю до настилу всередині фігури; 0 розміщує настил безпосередньо на краю"
-
-#: src/studio/dock.rs
-msgid "Zigzag gap"
-msgstr "Крок зигзагу"
-
-#: src/studio/dock.rs
-msgid "Row gap"
-msgstr "Крок рядів"
-
-#: src/studio/dock.rs
-msgid "Smaller gaps make the underlay denser without changing the top stitches"
-msgstr "Менший крок робить настил щільнішим, не змінюючи верхніх стібків"
-
-#: src/studio/dock.rs
-msgid "Stitch length of the underlay passes"
-msgstr "Довжина стібка проходів настилу"
-
-#: src/studio/dock.rs
-msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
-msgstr "Кут рядів настилу відносно верхньої заливки; 90° проходить упоперек"
 
 #: src/studio/dock.rs
 msgid "How many times each cross is sewn, for a bolder one"

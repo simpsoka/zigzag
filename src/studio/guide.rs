@@ -702,6 +702,8 @@ mod tests {
     fn every_panel_row_named_is_a_label_in_the_panels() {
         let panels = concat!(
             include_str!("dock.rs"),
+            include_str!("dock/satin.rs"),
+            include_str!("dock/underlay.rs"),
             include_str!("linked_row.rs"),
             include_str!("pads.rs"),
             include_str!("patterns.rs"),

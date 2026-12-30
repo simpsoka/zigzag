@@ -291,7 +291,7 @@ msgstr "Bỏ viền"
 msgid "Outline Stroke"
 msgstr "Chuyển nét thành hình"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgid "Narrow to Satin Width"
 msgstr "Thu hẹp về cỡ satin"
 
@@ -503,7 +503,7 @@ msgstr "Chuyển chữ thành hình"
 msgid "Convert to Text"
 msgstr "Chuyển thành chữ"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
 msgid "Stitch"
 msgstr "Mũi"
 
@@ -515,7 +515,7 @@ msgstr "Kiểu mũi"
 msgid "Fill"
 msgstr "Tatami"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satin"
 
@@ -2503,7 +2503,7 @@ msgstr "Giữa 5"
 msgid "Middle 6"
 msgstr "Giữa 6"
 
-#: src/studio/dock.rs src/studio/template_ui.rs src/studio/widgets.rs
+#: src/studio/dock/underlay.rs src/studio/template_ui.rs src/studio/widgets.rs
 msgid "Contour"
 msgstr "Theo viền"
 
@@ -3262,7 +3262,7 @@ msgctxt "tool"
 msgid "Pen"
 msgstr "Bút"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgctxt "tool"
 msgid "Brush"
 msgstr "Cọ"
@@ -4064,11 +4064,11 @@ msgstr "Đã vẽ một nét mũi chạy."
 msgid "Brush style"
 msgstr "Kiểu cọ"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Góc"
 
-#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
+#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
 msgid "Width"
 msgstr "Rộng"
 
@@ -4744,7 +4744,7 @@ msgstr "Đã vẽ đường thẳng ({what})."
 msgid "Couldn't add the shape: {error}"
 msgstr "Không thêm được hình: {error}"
 
-#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/layout.rs
+#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Corners"
 msgstr "Góc"
 
@@ -6618,7 +6618,7 @@ msgctxt "one color"
 msgid "Solid"
 msgstr "Một màu"
 
-#: src/studio/color_stops.rs src/studio/dock.rs src/studio/layout.rs
+#: src/studio/color_stops.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Position"
 msgstr "Vị trí"
 
@@ -6852,7 +6852,7 @@ msgstr "Tuyệt đối"
 msgid "Smooth"
 msgstr "Trơn"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Corner"
 msgstr "Góc"
 
@@ -6933,7 +6933,7 @@ msgstr "Đối xứng X"
 msgid "Reflect Y"
 msgstr "Đối xứng Y"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Random"
 msgstr "Ngẫu nhiên"
 
@@ -7002,6 +7002,251 @@ msgstr "Thay cho {effect}."
 msgid "{effect} on {n} path."
 msgid_plural "{effect} on {n} paths."
 msgstr[0] "{effect} trên {n} đường nét."
+
+#: src/studio/dock/satin.rs
+msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
+msgstr "Thu vào còn {width} ở chỗ rộng hơn, để một mũi đi hết bề ngang"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "Hình"
+
+#: src/studio/dock/satin.rs
+msgid "Column"
+msgstr "Cột"
+
+#: src/studio/dock/satin.rs
+msgid "Border"
+msgstr "Viền"
+
+#: src/studio/dock/satin.rs
+msgctxt "satin"
+msgid "Columns"
+msgstr "Cột"
+
+#: src/studio/dock/satin.rs
+msgid "Strokes"
+msgstr "Nét"
+
+#: src/studio/dock/satin.rs
+msgid "Overlapping"
+msgstr "Chồng nhau"
+
+#: src/studio/dock/satin.rs
+msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
+msgstr "Chữ này đặt kiểu nét chồng nhau, kiểu không còn được hỗ trợ: nó để lại nhiều đường nối và satin cộm hơn kiểu cột. Chọn Nét để đưa trở lại."
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "Tự động"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Mitred"
+msgstr "Vát"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Cut"
+msgstr "Cắt"
+
+#: src/studio/dock/satin.rs
+msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
+msgstr "Vát: mỗi nét chữ là một cột riêng, hai nét gặp nhau ở góc thì cùng dừng ở đường phân giữa. Cắt: hình được cắt thành các cột ở chỗ các nét tách ra, góc vuông vức, một nét chạy suốt và nét kia dừng sát vào nó. Tự động: vát, trừ khi góc quá nhọn để vát cho đẹp (như đỉnh chữ V) hoặc chỗ nối không rõ ràng thì cắt. Mặc định là Cắt."
+
+#: src/studio/dock/satin.rs
+msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
+msgstr "Satin nằm ở đâu so với mép: 0 là hẳn bên ngoài, 50 là giữa, 100 là hẳn bên trong. Với đường hở, 100 là bên trái theo chiều vẽ"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Options"
+msgstr "Tùy chọn"
+
+#: src/studio/dock/satin.rs
+msgid "S-stitch"
+msgstr "Mũi S"
+
+#: src/studio/dock/satin.rs
+msgid "Zig-zag"
+msgstr "Zích zắc"
+
+#: src/studio/dock/satin.rs
+msgid "Hand sewn"
+msgstr "Kiểu tay"
+
+#: src/studio/dock/satin.rs
+msgid "Capped"
+msgstr "Có nắp"
+
+#: src/studio/dock/satin.rs
+msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
+msgstr "Cách satin đi qua một góc nhọn. Tự động: các mũi xòe quanh góc. Kiểu tay: một cột chạy quá góc và cột sau bắt đầu sát nó. Vát: các cột gặp nhau trên đường chéo. Có nắp: một nắp phủ lên góc."
+
+#: src/studio/dock/satin.rs
+msgid "Curves"
+msgstr "Đường cong"
+
+#: src/studio/dock/satin.rs
+msgid "Short stitches"
+msgstr "Mũi ngắn"
+
+#: src/studio/dock/satin.rs
+msgid "Shortens every other stitch on the inside of tight curves"
+msgstr "Rút ngắn xen kẽ các mũi ở phía trong chỗ cong gắt"
+
+#: src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
+msgid "Stitches"
+msgstr "Mũi"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Even"
+msgstr "Đều"
+
+#: src/studio/dock/satin.rs
+msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
+msgstr "Mỗi bước dọc cột được chia cho mũi đi và mũi về, nên cả hai nghiêng như nhau. Tắt: một mũi đi thẳng ngang, mũi sau đi hết cả bước."
+
+#: src/studio/dock/satin.rs
+msgid "Lean"
+msgstr "Nghiêng"
+
+#: src/studio/dock/satin.rs
+msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
+msgstr "Mũi nghiêng bao nhiêu so với hướng vuông góc với cột. Vài độ giúp mũi không chìm giữa các hàng sợi của vải thun; nhiều hơn thì thấy rõ độ xiên, như gân lá."
+
+#: src/studio/dock/satin.rs
+msgid "Auto split"
+msgstr "Tự chia mũi"
+
+#: src/studio/dock/satin.rs
+msgid "Split stitches longer than this so wide columns don't snag"
+msgstr "Chia các mũi dài hơn mức này để cột rộng không bị vướng"
+
+#: src/studio/dock/satin.rs
+msgid "Split length"
+msgstr "Độ dài chia"
+
+#: src/studio/dock/satin.rs
+msgid "Vary split"
+msgstr "Biến đổi điểm chia"
+
+#: src/studio/dock/satin.rs
+msgid "Vary where long stitches are split"
+msgstr "Thay đổi vị trí chia các mũi dài"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Edge"
+msgstr "Mép"
+
+#: src/studio/dock/satin.rs
+msgid "Straight"
+msgstr "Thẳng"
+
+#: src/studio/dock/satin.rs
+msgid "Random variation as a percentage of satin width, up to 2 mm."
+msgstr "Thay đổi ngẫu nhiên theo phần trăm chiều rộng satin, tối đa 2 mm."
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge A"
+msgstr "Biến đổi mép A"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge B"
+msgstr "Biến đổi mép B"
+
+#: src/studio/dock/underlay.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
+msgid "None"
+msgstr "Không"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/stitch_edit.rs
+msgid "Underlay"
+msgstr "Mũi lót"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Center"
+msgstr "Giữa"
+
+#: src/studio/dock/underlay.rs
+msgid "A run down the middle: anchors narrow columns"
+msgstr "Một đường chạy dọc giữa: giữ chắc các cột hẹp"
+
+#: src/studio/dock/underlay.rs
+msgid "Runs just inside both edges: crisp edges on wide columns"
+msgstr "Đường chạy ngay trong hai mép: mép sắc nét cho cột rộng"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs
+msgid "Zigzag"
+msgstr "Zích zắc"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse zigzag: lifts and supports wide columns"
+msgstr "Zích zắc thưa: nâng và đỡ các cột rộng"
+
+#: src/studio/dock/underlay.rs
+msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
+msgstr "Không có khi dưới {width} trên vải này, chạy giữa đến {limit}, trên nữa là chạy mép + zích zắc"
+
+#: src/studio/dock/underlay.rs
+msgid "Edge walk"
+msgstr "Chạy mép"
+
+#: src/studio/dock/underlay.rs
+msgid "A run just inside the edge: keeps the edges from curling"
+msgstr "Một đường chạy ngay trong mép: giữ mép không bị cong"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Rows"
+msgstr "Hàng"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse rows across the fill's: hold the cloth flat under it"
+msgstr "Các hàng thưa vắt ngang hàng phủ: giữ vải phẳng bên dưới"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: an edge walk and rows"
+msgstr "Vải này cần: chạy mép và hàng"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: rows"
+msgstr "Vải này cần: hàng"
+
+#: src/studio/dock/underlay.rs
+msgid "Inset"
+msgstr "Thụt vào"
+
+#: src/studio/dock/underlay.rs
+msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
+msgstr "Mũi lót nằm cách mép bao xa vào trong; 0 là ngay trên mép"
+
+#: src/studio/dock/underlay.rs
+msgid "Zigzag gap"
+msgstr "Bước zích zắc"
+
+#: src/studio/dock/underlay.rs
+msgid "Row gap"
+msgstr "Cách hàng"
+
+#: src/studio/dock/underlay.rs
+msgid "Smaller gaps make the underlay denser without changing the top stitches"
+msgstr "Giảm khoảng cách để lớp lót dày hơn mà không đổi mũi thêu trên cùng"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "Dài"
+
+#: src/studio/dock/underlay.rs
+msgid "Stitch length of the underlay passes"
+msgstr "Độ dài mũi thêu của các lượt lớp lót"
+
+#: src/studio/dock/underlay.rs
+msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
+msgstr "Góc của các hàng lớp lót so với phần tô trên cùng; 90° chạy vuông góc"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/settings.rs src/studio/trace_ui/models.rs
+msgid "Automatic"
+msgstr "Tự động"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
@@ -7689,10 +7934,6 @@ msgstr "Khoảng cách"
 msgid "Row spacing: smaller is denser"
 msgstr "Khoảng cách hàng: càng nhỏ càng dày"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Dài"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Mũi dài nhất trong một hàng"
@@ -7817,10 +8058,6 @@ msgstr "Phần rộng thêm mỗi bên; satin thêu ra hẹp hơn hình vẽ"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Layout"
 msgstr "Cách xếp"
-
-#: src/studio/dock.rs src/studio/shape_library.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "Hình"
 
 #: src/studio/dock.rs
 msgid "Echo"
@@ -7955,10 +8192,6 @@ msgid "Spiral"
 msgstr "Xoắn ốc"
 
 #: src/studio/dock.rs
-msgid "Zigzag"
-msgstr "Zích zắc"
-
-#: src/studio/dock.rs
 msgid "The yarn goes round and round, following the outline"
 msgstr "Sợi đi vòng quanh theo viền"
 
@@ -7971,10 +8204,6 @@ msgid "Start"
 msgstr "Bắt đầu"
 
 #: src/studio/dock.rs
-msgid "Edge"
-msgstr "Mép"
-
-#: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
 msgstr "Bắt đầu từ viền và cuộn vào trong"
 
@@ -7985,10 +8214,6 @@ msgstr "Bắt đầu từ giữa và cuộn ra ngoài"
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "Góc mà hàng đầu tiên bắt đầu, sau khi xoay các hàng theo góc"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "Tự động"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8077,10 +8302,6 @@ msgstr "Bề rộng viền phủ satin"
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
 msgstr "Viền phủ nằm ở đâu so với mép cắt: dưới 50 lệch ra ngoài, trên 50 lệch vào trong. Lúc nào cũng che mép vải và đường chặn vải"
-
-#: src/studio/dock.rs src/studio/stitch_edit.rs
-msgid "Underlay"
-msgstr "Mũi lót"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8243,10 +8464,6 @@ msgstr "Xóa điểm cuối"
 msgid "Connection"
 msgstr "Kết nối"
 
-#: src/studio/dock.rs src/studio/settings.rs src/studio/trace_ui/models.rs
-msgid "Automatic"
-msgstr "Tự động"
-
 #: src/studio/dock.rs
 msgid "Let the planner choose the connection to the next object"
 msgstr "Để trình lập kế hoạch chọn cách nối với đối tượng tiếp theo"
@@ -8367,57 +8584,6 @@ msgstr "Tùy chọn lớp"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "Đối tượng cuối dùng chỉ này: dù sao chỉ cũng kết thúc ở đây"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
-msgid "None"
-msgstr "Không"
-
-#: src/studio/dock.rs
-msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "Thu vào còn {width} ở chỗ rộng hơn, để một mũi đi hết bề ngang"
-
-#: src/studio/dock.rs
-msgid "Column"
-msgstr "Cột"
-
-#: src/studio/dock.rs
-msgid "Border"
-msgstr "Viền"
-
-#: src/studio/dock.rs
-msgctxt "satin"
-msgid "Columns"
-msgstr "Cột"
-
-#: src/studio/dock.rs
-msgid "Strokes"
-msgstr "Nét"
-
-#: src/studio/dock.rs
-msgid "Overlapping"
-msgstr "Chồng nhau"
-
-#: src/studio/dock.rs
-msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "Chữ này đặt kiểu nét chồng nhau, kiểu không còn được hỗ trợ: nó để lại nhiều đường nối và satin cộm hơn kiểu cột. Chọn Nét để đưa trở lại."
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Mitred"
-msgstr "Vát"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Cut"
-msgstr "Cắt"
-
-#: src/studio/dock.rs
-msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "Vát: mỗi nét chữ là một cột riêng, hai nét gặp nhau ở góc thì cùng dừng ở đường phân giữa. Cắt: hình được cắt thành các cột ở chỗ các nét tách ra, góc vuông vức, một nét chạy suốt và nét kia dừng sát vào nó. Tự động: vát, trừ khi góc quá nhọn để vát cho đẹp (như đỉnh chữ V) hoặc chỗ nối không rõ ràng thì cắt. Mặc định là Cắt."
-
-#: src/studio/dock.rs
-msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "Satin nằm ở đâu so với mép: 0 là hẳn bên ngoài, 50 là giữa, 100 là hẳn bên trong. Với đường hở, 100 là bên trái theo chiều vẽ"
-
 #: src/studio/dock.rs
 msgid "Forward"
 msgstr "Xuôi"
@@ -8425,172 +8591,6 @@ msgstr "Xuôi"
 #: src/studio/dock.rs
 msgid "Reverse"
 msgstr "Ngược"
-
-#: src/studio/dock.rs
-msgid "Options"
-msgstr "Tùy chọn"
-
-#: src/studio/dock.rs
-msgid "S-stitch"
-msgstr "Mũi S"
-
-#: src/studio/dock.rs
-msgid "Zig-zag"
-msgstr "Zích zắc"
-
-#: src/studio/dock.rs
-msgid "Hand sewn"
-msgstr "Kiểu tay"
-
-#: src/studio/dock.rs
-msgid "Capped"
-msgstr "Có nắp"
-
-#: src/studio/dock.rs
-msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "Cách satin đi qua một góc nhọn. Tự động: các mũi xòe quanh góc. Kiểu tay: một cột chạy quá góc và cột sau bắt đầu sát nó. Vát: các cột gặp nhau trên đường chéo. Có nắp: một nắp phủ lên góc."
-
-#: src/studio/dock.rs
-msgid "Curves"
-msgstr "Đường cong"
-
-#: src/studio/dock.rs
-msgid "Short stitches"
-msgstr "Mũi ngắn"
-
-#: src/studio/dock.rs
-msgid "Shortens every other stitch on the inside of tight curves"
-msgstr "Rút ngắn xen kẽ các mũi ở phía trong chỗ cong gắt"
-
-#: src/studio/dock.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
-msgid "Stitches"
-msgstr "Mũi"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "Đều"
-
-#: src/studio/dock.rs
-msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
-msgstr "Mỗi bước dọc cột được chia cho mũi đi và mũi về, nên cả hai nghiêng như nhau. Tắt: một mũi đi thẳng ngang, mũi sau đi hết cả bước."
-
-#: src/studio/dock.rs
-msgid "Lean"
-msgstr "Nghiêng"
-
-#: src/studio/dock.rs
-msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "Mũi nghiêng bao nhiêu so với hướng vuông góc với cột. Vài độ giúp mũi không chìm giữa các hàng sợi của vải thun; nhiều hơn thì thấy rõ độ xiên, như gân lá."
-
-#: src/studio/dock.rs
-msgid "Auto split"
-msgstr "Tự chia mũi"
-
-#: src/studio/dock.rs
-msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "Chia các mũi dài hơn mức này để cột rộng không bị vướng"
-
-#: src/studio/dock.rs
-msgid "Split length"
-msgstr "Độ dài chia"
-
-#: src/studio/dock.rs
-msgid "Vary split"
-msgstr "Biến đổi điểm chia"
-
-#: src/studio/dock.rs
-msgid "Vary where long stitches are split"
-msgstr "Thay đổi vị trí chia các mũi dài"
-
-#: src/studio/dock.rs
-msgid "Straight"
-msgstr "Thẳng"
-
-#: src/studio/dock.rs
-msgid "Random variation as a percentage of satin width, up to 2 mm."
-msgstr "Thay đổi ngẫu nhiên theo phần trăm chiều rộng satin, tối đa 2 mm."
-
-#: src/studio/dock.rs
-msgid "Vary edge A"
-msgstr "Biến đổi mép A"
-
-#: src/studio/dock.rs
-msgid "Vary edge B"
-msgstr "Biến đổi mép B"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Center"
-msgstr "Giữa"
-
-#: src/studio/dock.rs
-msgid "A run down the middle: anchors narrow columns"
-msgstr "Một đường chạy dọc giữa: giữ chắc các cột hẹp"
-
-#: src/studio/dock.rs
-msgid "Runs just inside both edges: crisp edges on wide columns"
-msgstr "Đường chạy ngay trong hai mép: mép sắc nét cho cột rộng"
-
-#: src/studio/dock.rs
-msgid "Sparse zigzag: lifts and supports wide columns"
-msgstr "Zích zắc thưa: nâng và đỡ các cột rộng"
-
-#: src/studio/dock.rs
-msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
-msgstr "Không có khi dưới {width} trên vải này, chạy giữa đến {limit}, trên nữa là chạy mép + zích zắc"
-
-#: src/studio/dock.rs
-msgid "Edge walk"
-msgstr "Chạy mép"
-
-#: src/studio/dock.rs
-msgid "A run just inside the edge: keeps the edges from curling"
-msgstr "Một đường chạy ngay trong mép: giữ mép không bị cong"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Rows"
-msgstr "Hàng"
-
-#: src/studio/dock.rs
-msgid "Sparse rows across the fill's: hold the cloth flat under it"
-msgstr "Các hàng thưa vắt ngang hàng phủ: giữ vải phẳng bên dưới"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: an edge walk and rows"
-msgstr "Vải này cần: chạy mép và hàng"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: rows"
-msgstr "Vải này cần: hàng"
-
-#: src/studio/dock.rs
-msgid "Inset"
-msgstr "Thụt vào"
-
-#: src/studio/dock.rs
-msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
-msgstr "Mũi lót nằm cách mép bao xa vào trong; 0 là ngay trên mép"
-
-#: src/studio/dock.rs
-msgid "Zigzag gap"
-msgstr "Bước zích zắc"
-
-#: src/studio/dock.rs
-msgid "Row gap"
-msgstr "Cách hàng"
-
-#: src/studio/dock.rs
-msgid "Smaller gaps make the underlay denser without changing the top stitches"
-msgstr "Giảm khoảng cách để lớp lót dày hơn mà không đổi mũi thêu trên cùng"
-
-#: src/studio/dock.rs
-msgid "Stitch length of the underlay passes"
-msgstr "Độ dài mũi thêu của các lượt lớp lót"
-
-#: src/studio/dock.rs
-msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
-msgstr "Góc của các hàng lớp lót so với phần tô trên cùng; 90° chạy vuông góc"
 
 #: src/studio/dock.rs
 msgid "How many times each cross is sewn, for a bolder one"

@@ -291,7 +291,7 @@ msgstr "Anahattı Kaldır"
 msgid "Outline Stroke"
 msgstr "Konturu Anahatla"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgid "Narrow to Satin Width"
 msgstr "Saten Genişliğine Daralt"
 
@@ -503,7 +503,7 @@ msgstr "Anahat Oluştur"
 msgid "Convert to Text"
 msgstr "Metne Dönüştür"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
 msgid "Stitch"
 msgstr "Dikiş"
 
@@ -515,7 +515,7 @@ msgstr "Dikiş Türü"
 msgid "Fill"
 msgstr "Dolgu"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Saten"
 
@@ -2503,7 +2503,7 @@ msgstr "Orta 5"
 msgid "Middle 6"
 msgstr "Orta 6"
 
-#: src/studio/dock.rs src/studio/template_ui.rs src/studio/widgets.rs
+#: src/studio/dock/underlay.rs src/studio/template_ui.rs src/studio/widgets.rs
 msgid "Contour"
 msgstr "Kontur"
 
@@ -3273,7 +3273,7 @@ msgctxt "tool"
 msgid "Pen"
 msgstr "Kalem"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgctxt "tool"
 msgid "Brush"
 msgstr "Fırça"
@@ -4082,11 +4082,11 @@ msgstr "Düz dikiş çizgisi çizildi."
 msgid "Brush style"
 msgstr "Fırça stili"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Açı"
 
-#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
+#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
 msgid "Width"
 msgstr "Genişlik"
 
@@ -4790,7 +4790,7 @@ msgstr "Çizgi çizildi ({what})."
 msgid "Couldn't add the shape: {error}"
 msgstr "Şekil eklenemedi: {error}"
 
-#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/layout.rs
+#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Corners"
 msgstr "Köşeler"
 
@@ -6693,7 +6693,7 @@ msgctxt "one color"
 msgid "Solid"
 msgstr "Düz"
 
-#: src/studio/color_stops.rs src/studio/dock.rs src/studio/layout.rs
+#: src/studio/color_stops.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Position"
 msgstr "Konum"
 
@@ -6929,7 +6929,7 @@ msgstr "Mutlak"
 msgid "Smooth"
 msgstr "Düzgün"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Corner"
 msgstr "Köşe"
 
@@ -7010,7 +7010,7 @@ msgstr "X Yansıt"
 msgid "Reflect Y"
 msgstr "Y Yansıt"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Random"
 msgstr "Rastgele"
 
@@ -7081,6 +7081,251 @@ msgid "{effect} on {n} path."
 msgid_plural "{effect} on {n} paths."
 msgstr[0] "{effect}: {n} yol."
 msgstr[1] "{effect}: {n} yol."
+
+#: src/studio/dock/satin.rs
+msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
+msgstr "Daha geniş olduğu yerlerde {width}’ye daraltır; böylece tek dikiş boydan boya geçer"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "Şekil"
+
+#: src/studio/dock/satin.rs
+msgid "Column"
+msgstr "Sütun"
+
+#: src/studio/dock/satin.rs
+msgid "Border"
+msgstr "Kenar"
+
+#: src/studio/dock/satin.rs
+msgctxt "satin"
+msgid "Columns"
+msgstr "Sütunlar"
+
+#: src/studio/dock/satin.rs
+msgid "Strokes"
+msgstr "Darbeler"
+
+#: src/studio/dock/satin.rs
+msgid "Overlapping"
+msgstr "Örtüşen"
+
+#: src/studio/dock/satin.rs
+msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
+msgstr "Bu metin artık sunulmayan örtüşen darbelere ayarlı: sütunlara göre daha fazla ek yeri ve üst üste binen saten bırakır. Darbeler eski hâline getirir."
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "Otomatik"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Mitred"
+msgstr "Gönyeli"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Cut"
+msgstr "Kesik"
+
+#: src/studio/dock/satin.rs
+msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
+msgstr "Gönyeli: harfin her darbesi ayrı bir sütundur ve bir köşede buluşan iki darbe aralarındaki çizgide biter. Kesik: şekil, darbelerinin ayrıldığı yerlerde sütunlara kesilir; köşeler düzdür, bir darbe devam eder, diğeri ona dayanarak biter. Otomatik: köşe gönyenin temiz dikilemeyeceği kadar keskinse (V’nin ucu) ya da birleşim net okunamıyorsa kesik, değilse gönyeli. Varsayılan Kesik’tir."
+
+#: src/studio/dock/satin.rs
+msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
+msgstr "Satenin kenara göre nerede durduğu: 0 tamamen dışarıda, 50 ortada, 100 tamamen içeride. Açık bir çizgide 100, çiziliş yönünün solundadır"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Options"
+msgstr "Seçenekler"
+
+#: src/studio/dock/satin.rs
+msgid "S-stitch"
+msgstr "S dikişi"
+
+#: src/studio/dock/satin.rs
+msgid "Zig-zag"
+msgstr "Zikzak"
+
+#: src/studio/dock/satin.rs
+msgid "Hand sewn"
+msgstr "El dikişi"
+
+#: src/studio/dock/satin.rs
+msgid "Capped"
+msgstr "Kapaklı"
+
+#: src/studio/dock/satin.rs
+msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
+msgstr "Saten keskin bir köşeyi nasıl döner. Otomatik: ilmekler köşenin etrafında yelpaze gibi açılır. El dikişi: bir sütun köşeyi geçer, sonraki ona dayanarak başlar. Gönyeli: sütunlar bir köşegende buluşur. Kapaklı: köşeyi bir kapak örter."
+
+#: src/studio/dock/satin.rs
+msgid "Curves"
+msgstr "Eğriler"
+
+#: src/studio/dock/satin.rs
+msgid "Short stitches"
+msgstr "Kısa dikişler"
+
+#: src/studio/dock/satin.rs
+msgid "Shortens every other stitch on the inside of tight curves"
+msgstr "Dar eğrilerin iç tarafında her iki dikişten birini kısaltır"
+
+#: src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
+msgid "Stitches"
+msgstr "Dikişler"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Even"
+msgstr "Eşit"
+
+#: src/studio/dock/satin.rs
+msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
+msgstr "Sütun boyunca her adım gidiş ve dönüş dikişi arasında paylaşılır, böylece ikisi de aynı eğimde olur. Kapalı: bir dikiş dümdüz geçer, sonraki tüm adımı alır."
+
+#: src/studio/dock/satin.rs
+msgid "Lean"
+msgstr "Eğim"
+
+#: src/studio/dock/satin.rs
+msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
+msgstr "Dikişlerin sütuna diklikten ne kadar eğildiği. Birkaç derece, örme kumaşın sıraları arasına gömülmelerini önler; daha fazlası yaprak damarları gibi bir eğim gösterir."
+
+#: src/studio/dock/satin.rs
+msgid "Auto split"
+msgstr "Otomatik bölme"
+
+#: src/studio/dock/satin.rs
+msgid "Split stitches longer than this so wide columns don't snag"
+msgstr "Geniş sütunlar takılmasın diye bundan uzun dikişleri böl"
+
+#: src/studio/dock/satin.rs
+msgid "Split length"
+msgstr "Bölme uzunluğu"
+
+#: src/studio/dock/satin.rs
+msgid "Vary split"
+msgstr "Bölümü değiştir"
+
+#: src/studio/dock/satin.rs
+msgid "Vary where long stitches are split"
+msgstr "Uzun dikişlerin bölündüğü yerleri değiştir"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Edge"
+msgstr "Kenar"
+
+#: src/studio/dock/satin.rs
+msgid "Straight"
+msgstr "Düz"
+
+#: src/studio/dock/satin.rs
+msgid "Random variation as a percentage of satin width, up to 2 mm."
+msgstr "Saten genişliğinin yüzdesi olarak en fazla 2 mm rastgele değişim."
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge A"
+msgstr "A kenarını değiştir"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge B"
+msgstr "B kenarını değiştir"
+
+#: src/studio/dock/underlay.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
+msgid "None"
+msgstr "Yok"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/stitch_edit.rs
+msgid "Underlay"
+msgstr "Alt dikiş"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Center"
+msgstr "Orta"
+
+#: src/studio/dock/underlay.rs
+msgid "A run down the middle: anchors narrow columns"
+msgstr "Ortadan geçen düz dikiş: dar sütunları sabitler"
+
+#: src/studio/dock/underlay.rs
+msgid "Runs just inside both edges: crisp edges on wide columns"
+msgstr "İki kenarın hemen içinden geçen dikişler: geniş sütunlarda keskin kenarlar"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs
+msgid "Zigzag"
+msgstr "Zikzak"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse zigzag: lifts and supports wide columns"
+msgstr "Seyrek zikzak: geniş sütunları kaldırır ve destekler"
+
+#: src/studio/dock/underlay.rs
+msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
+msgstr "Bu kumaşta {width} altında yok, {limit}’ye kadar orta yürütme, üstünde kontur + zikzak"
+
+#: src/studio/dock/underlay.rs
+msgid "Edge walk"
+msgstr "Kenar yürütme"
+
+#: src/studio/dock/underlay.rs
+msgid "A run just inside the edge: keeps the edges from curling"
+msgstr "Kenarın hemen içinden geçen dikiş: kenarların kıvrılmasını önler"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Rows"
+msgstr "Sıralar"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse rows across the fill's: hold the cloth flat under it"
+msgstr "Dolgu sıralarını kesen seyrek sıralar: alttaki kumaşı düz tutar"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: an edge walk and rows"
+msgstr "Bu kumaşın gerektirdiği: kenar yürütme ve sıralar"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: rows"
+msgstr "Bu kumaşın gerektirdiği: sıralar"
+
+#: src/studio/dock/underlay.rs
+msgid "Inset"
+msgstr "İç pay"
+
+#: src/studio/dock/underlay.rs
+msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
+msgstr "Alt dikişin kenardan ne kadar içeriden geçtiği; 0 kenarın üstüne koyar"
+
+#: src/studio/dock/underlay.rs
+msgid "Zigzag gap"
+msgstr "Zikzak aralığı"
+
+#: src/studio/dock/underlay.rs
+msgid "Row gap"
+msgstr "Sıra aralığı"
+
+#: src/studio/dock/underlay.rs
+msgid "Smaller gaps make the underlay denser without changing the top stitches"
+msgstr "Daha dar aralıklar üst dikişleri değiştirmeden altlığı sıklaştırır"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "Uzunluk"
+
+#: src/studio/dock/underlay.rs
+msgid "Stitch length of the underlay passes"
+msgstr "Altlık geçişlerinin dikiş uzunluğu"
+
+#: src/studio/dock/underlay.rs
+msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
+msgstr "Üst dolguya göre altlık sıralarının açısı; 90° dik olarak geçer"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/settings.rs src/studio/trace_ui/models.rs
+msgid "Automatic"
+msgstr "Otomatik"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
@@ -7778,10 +8023,6 @@ msgstr "Aralık"
 msgid "Row spacing: smaller is denser"
 msgstr "Sıra aralığı: küçüldükçe daha yoğun"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Uzunluk"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Bir sıradaki en uzun dikiş"
@@ -7907,10 +8148,6 @@ msgstr "Her yana ek genişlik; satenler çizildiğinden daha dar çekilir"
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Layout"
 msgstr "Yerleşim"
-
-#: src/studio/dock.rs src/studio/shape_library.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "Şekil"
 
 #: src/studio/dock.rs
 msgid "Echo"
@@ -8045,10 +8282,6 @@ msgid "Spiral"
 msgstr "Spiral"
 
 #: src/studio/dock.rs
-msgid "Zigzag"
-msgstr "Zikzak"
-
-#: src/studio/dock.rs
 msgid "The yarn goes round and round, following the outline"
 msgstr "İplik dış hattı izleyerek döne döne gider"
 
@@ -8061,10 +8294,6 @@ msgid "Start"
 msgstr "Başlat"
 
 #: src/studio/dock.rs
-msgid "Edge"
-msgstr "Kenar"
-
-#: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
 msgstr "Dış hattan başlar ve içe doğru sarılır"
 
@@ -8075,10 +8304,6 @@ msgstr "Ortadan başlar ve dışa doğru sarılır"
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "İlk sıranın başladığı köşe (sıralar açıyla döndürülmüş hâliyle)"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "Otomatik"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8167,10 +8392,6 @@ msgstr "Saten kaplama genişliği"
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
 msgstr "Kaplamanın kesik kenara göre yeri: 50'nin altı daha dışarıda, üstü daha içeride. Ham kenarı ve teyeli her zaman örter"
-
-#: src/studio/dock.rs src/studio/stitch_edit.rs
-msgid "Underlay"
-msgstr "Alt dikiş"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8333,10 +8554,6 @@ msgstr "Bitiş noktasını temizle"
 msgid "Connection"
 msgstr "Bağlantı"
 
-#: src/studio/dock.rs src/studio/settings.rs src/studio/trace_ui/models.rs
-msgid "Automatic"
-msgstr "Otomatik"
-
 #: src/studio/dock.rs
 msgid "Let the planner choose the connection to the next object"
 msgstr "Sonraki nesneye bağlantıyı planlayıcı seçsin"
@@ -8460,57 +8677,6 @@ msgstr "Katman Seçenekleri"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "Bu iplikteki son nesne: iplik zaten burada bitiyor"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
-msgid "None"
-msgstr "Yok"
-
-#: src/studio/dock.rs
-msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "Daha geniş olduğu yerlerde {width}’ye daraltır; böylece tek dikiş boydan boya geçer"
-
-#: src/studio/dock.rs
-msgid "Column"
-msgstr "Sütun"
-
-#: src/studio/dock.rs
-msgid "Border"
-msgstr "Kenar"
-
-#: src/studio/dock.rs
-msgctxt "satin"
-msgid "Columns"
-msgstr "Sütunlar"
-
-#: src/studio/dock.rs
-msgid "Strokes"
-msgstr "Darbeler"
-
-#: src/studio/dock.rs
-msgid "Overlapping"
-msgstr "Örtüşen"
-
-#: src/studio/dock.rs
-msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "Bu metin artık sunulmayan örtüşen darbelere ayarlı: sütunlara göre daha fazla ek yeri ve üst üste binen saten bırakır. Darbeler eski hâline getirir."
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Mitred"
-msgstr "Gönyeli"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Cut"
-msgstr "Kesik"
-
-#: src/studio/dock.rs
-msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "Gönyeli: harfin her darbesi ayrı bir sütundur ve bir köşede buluşan iki darbe aralarındaki çizgide biter. Kesik: şekil, darbelerinin ayrıldığı yerlerde sütunlara kesilir; köşeler düzdür, bir darbe devam eder, diğeri ona dayanarak biter. Otomatik: köşe gönyenin temiz dikilemeyeceği kadar keskinse (V’nin ucu) ya da birleşim net okunamıyorsa kesik, değilse gönyeli. Varsayılan Kesik’tir."
-
-#: src/studio/dock.rs
-msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "Satenin kenara göre nerede durduğu: 0 tamamen dışarıda, 50 ortada, 100 tamamen içeride. Açık bir çizgide 100, çiziliş yönünün solundadır"
-
 #: src/studio/dock.rs
 msgid "Forward"
 msgstr "İleri"
@@ -8518,172 +8684,6 @@ msgstr "İleri"
 #: src/studio/dock.rs
 msgid "Reverse"
 msgstr "Geri"
-
-#: src/studio/dock.rs
-msgid "Options"
-msgstr "Seçenekler"
-
-#: src/studio/dock.rs
-msgid "S-stitch"
-msgstr "S dikişi"
-
-#: src/studio/dock.rs
-msgid "Zig-zag"
-msgstr "Zikzak"
-
-#: src/studio/dock.rs
-msgid "Hand sewn"
-msgstr "El dikişi"
-
-#: src/studio/dock.rs
-msgid "Capped"
-msgstr "Kapaklı"
-
-#: src/studio/dock.rs
-msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "Saten keskin bir köşeyi nasıl döner. Otomatik: ilmekler köşenin etrafında yelpaze gibi açılır. El dikişi: bir sütun köşeyi geçer, sonraki ona dayanarak başlar. Gönyeli: sütunlar bir köşegende buluşur. Kapaklı: köşeyi bir kapak örter."
-
-#: src/studio/dock.rs
-msgid "Curves"
-msgstr "Eğriler"
-
-#: src/studio/dock.rs
-msgid "Short stitches"
-msgstr "Kısa dikişler"
-
-#: src/studio/dock.rs
-msgid "Shortens every other stitch on the inside of tight curves"
-msgstr "Dar eğrilerin iç tarafında her iki dikişten birini kısaltır"
-
-#: src/studio/dock.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
-msgid "Stitches"
-msgstr "Dikişler"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "Eşit"
-
-#: src/studio/dock.rs
-msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
-msgstr "Sütun boyunca her adım gidiş ve dönüş dikişi arasında paylaşılır, böylece ikisi de aynı eğimde olur. Kapalı: bir dikiş dümdüz geçer, sonraki tüm adımı alır."
-
-#: src/studio/dock.rs
-msgid "Lean"
-msgstr "Eğim"
-
-#: src/studio/dock.rs
-msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "Dikişlerin sütuna diklikten ne kadar eğildiği. Birkaç derece, örme kumaşın sıraları arasına gömülmelerini önler; daha fazlası yaprak damarları gibi bir eğim gösterir."
-
-#: src/studio/dock.rs
-msgid "Auto split"
-msgstr "Otomatik bölme"
-
-#: src/studio/dock.rs
-msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "Geniş sütunlar takılmasın diye bundan uzun dikişleri böl"
-
-#: src/studio/dock.rs
-msgid "Split length"
-msgstr "Bölme uzunluğu"
-
-#: src/studio/dock.rs
-msgid "Vary split"
-msgstr "Bölümü değiştir"
-
-#: src/studio/dock.rs
-msgid "Vary where long stitches are split"
-msgstr "Uzun dikişlerin bölündüğü yerleri değiştir"
-
-#: src/studio/dock.rs
-msgid "Straight"
-msgstr "Düz"
-
-#: src/studio/dock.rs
-msgid "Random variation as a percentage of satin width, up to 2 mm."
-msgstr "Saten genişliğinin yüzdesi olarak en fazla 2 mm rastgele değişim."
-
-#: src/studio/dock.rs
-msgid "Vary edge A"
-msgstr "A kenarını değiştir"
-
-#: src/studio/dock.rs
-msgid "Vary edge B"
-msgstr "B kenarını değiştir"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Center"
-msgstr "Orta"
-
-#: src/studio/dock.rs
-msgid "A run down the middle: anchors narrow columns"
-msgstr "Ortadan geçen düz dikiş: dar sütunları sabitler"
-
-#: src/studio/dock.rs
-msgid "Runs just inside both edges: crisp edges on wide columns"
-msgstr "İki kenarın hemen içinden geçen dikişler: geniş sütunlarda keskin kenarlar"
-
-#: src/studio/dock.rs
-msgid "Sparse zigzag: lifts and supports wide columns"
-msgstr "Seyrek zikzak: geniş sütunları kaldırır ve destekler"
-
-#: src/studio/dock.rs
-msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
-msgstr "Bu kumaşta {width} altında yok, {limit}’ye kadar orta yürütme, üstünde kontur + zikzak"
-
-#: src/studio/dock.rs
-msgid "Edge walk"
-msgstr "Kenar yürütme"
-
-#: src/studio/dock.rs
-msgid "A run just inside the edge: keeps the edges from curling"
-msgstr "Kenarın hemen içinden geçen dikiş: kenarların kıvrılmasını önler"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Rows"
-msgstr "Sıralar"
-
-#: src/studio/dock.rs
-msgid "Sparse rows across the fill's: hold the cloth flat under it"
-msgstr "Dolgu sıralarını kesen seyrek sıralar: alttaki kumaşı düz tutar"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: an edge walk and rows"
-msgstr "Bu kumaşın gerektirdiği: kenar yürütme ve sıralar"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: rows"
-msgstr "Bu kumaşın gerektirdiği: sıralar"
-
-#: src/studio/dock.rs
-msgid "Inset"
-msgstr "İç pay"
-
-#: src/studio/dock.rs
-msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
-msgstr "Alt dikişin kenardan ne kadar içeriden geçtiği; 0 kenarın üstüne koyar"
-
-#: src/studio/dock.rs
-msgid "Zigzag gap"
-msgstr "Zikzak aralığı"
-
-#: src/studio/dock.rs
-msgid "Row gap"
-msgstr "Sıra aralığı"
-
-#: src/studio/dock.rs
-msgid "Smaller gaps make the underlay denser without changing the top stitches"
-msgstr "Daha dar aralıklar üst dikişleri değiştirmeden altlığı sıklaştırır"
-
-#: src/studio/dock.rs
-msgid "Stitch length of the underlay passes"
-msgstr "Altlık geçişlerinin dikiş uzunluğu"
-
-#: src/studio/dock.rs
-msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
-msgstr "Üst dolguya göre altlık sıralarının açısı; 90° dik olarak geçer"
 
 #: src/studio/dock.rs
 msgid "How many times each cross is sewn, for a bolder one"

@@ -291,7 +291,7 @@ msgstr "Rimuovi contorno"
 msgid "Outline Stroke"
 msgstr "Contorna traccia"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgid "Narrow to Satin Width"
 msgstr "Restringi a larghezza punto piatto"
 
@@ -503,7 +503,7 @@ msgstr "Crea contorni"
 msgid "Convert to Text"
 msgstr "Converti in testo"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs
 msgid "Stitch"
 msgstr "Punto"
 
@@ -515,7 +515,7 @@ msgstr "Tipo di punto"
 msgid "Fill"
 msgstr "Riempimento"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Piatto"
 
@@ -2503,7 +2503,7 @@ msgstr "Centro 5"
 msgid "Middle 6"
 msgstr "Centro 6"
 
-#: src/studio/dock.rs src/studio/template_ui.rs src/studio/widgets.rs
+#: src/studio/dock/underlay.rs src/studio/template_ui.rs src/studio/widgets.rs
 msgid "Contour"
 msgstr "Contorno"
 
@@ -3273,7 +3273,7 @@ msgctxt "tool"
 msgid "Pen"
 msgstr "Penna"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock/satin.rs
 msgctxt "tool"
 msgid "Brush"
 msgstr "Pennello"
@@ -4082,11 +4082,11 @@ msgstr "Disegnata una linea a filza."
 msgid "Brush style"
 msgstr "Stile del pennello"
 
-#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
+#: src/editor/tools/brush.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/pads.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/trace_ui.rs
 msgid "Angle"
 msgstr "Angolo"
 
-#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
+#: src/editor/tools/brush.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/lettering.rs src/studio/shapes.rs src/studio/trace_ui/controls.rs
 msgid "Width"
 msgstr "Larghezza"
 
@@ -4790,7 +4790,7 @@ msgstr "Disegnata una linea ({what})."
 msgid "Couldn't add the shape: {error}"
 msgstr "Impossibile aggiungere la forma: {error}"
 
-#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/layout.rs
+#: src/editor/tools/shapes.rs src/studio/distort.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Corners"
 msgstr "Angoli"
 
@@ -6693,7 +6693,7 @@ msgctxt "one color"
 msgid "Solid"
 msgstr "Tinta unita"
 
-#: src/studio/color_stops.rs src/studio/dock.rs src/studio/layout.rs
+#: src/studio/color_stops.rs src/studio/dock.rs src/studio/dock/satin.rs src/studio/layout.rs
 msgid "Position"
 msgstr "Posizione"
 
@@ -6929,7 +6929,7 @@ msgstr "Assoluto"
 msgid "Smooth"
 msgstr "Morbido"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Corner"
 msgstr "Angolo"
 
@@ -7010,7 +7010,7 @@ msgstr "Rifletti X"
 msgid "Reflect Y"
 msgstr "Rifletti Y"
 
-#: src/studio/distort.rs src/studio/dock.rs
+#: src/studio/distort.rs src/studio/dock/satin.rs
 msgid "Random"
 msgstr "Casuale"
 
@@ -7081,6 +7081,251 @@ msgid "{effect} on {n} path."
 msgid_plural "{effect} on {n} paths."
 msgstr[0] "{effect}: {n} tracciato."
 msgstr[1] "{effect}: {n} tracciati."
+
+#: src/studio/dock/satin.rs
+msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
+msgstr "La restringe a {width} dove è più larga, così un solo punto la attraversa"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "Forma"
+
+#: src/studio/dock/satin.rs
+msgid "Column"
+msgstr "Colonna"
+
+#: src/studio/dock/satin.rs
+msgid "Border"
+msgstr "Bordo"
+
+#: src/studio/dock/satin.rs
+msgctxt "satin"
+msgid "Columns"
+msgstr "Colonne"
+
+#: src/studio/dock/satin.rs
+msgid "Strokes"
+msgstr "Tratti"
+
+#: src/studio/dock/satin.rs
+msgid "Overlapping"
+msgstr "Sovrapposti"
+
+#: src/studio/dock/satin.rs
+msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
+msgstr "Questo testo usa tratti sovrapposti, che non sono più disponibili: lasciano più giunture e punto piatto ammucchiato delle colonne. Tratti lo ripristina."
+
+#: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "Auto"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Mitred"
+msgstr "Angolati"
+
+#: src/studio/dock/satin.rs
+msgctxt "corners"
+msgid "Cut"
+msgstr "Tagliati"
+
+#: src/studio/dock/satin.rs
+msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
+msgstr "Angolati: ogni tratto di una lettera è una colonna a sé, e dove due si incontrano in un angolo entrambi finiscono sulla linea tra loro. Tagliati: la forma è tagliata in colonne dove i tratti si separano, angoli squadrati, un tratto prosegue e l'altro finisce contro di esso. Auto: angolati, a meno che un angolo sia troppo acuto per un'unione angolata pulita (la punta di una V) o un'unione non si legga bene, nel qual caso è tagliato. Tagliati è il predefinito."
+
+#: src/studio/dock/satin.rs
+msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
+msgstr "Dove sta il raso rispetto al bordo: 0 tutto fuori, 50 centrato, 100 tutto dentro. Su una linea aperta, 100 è a sinistra del verso in cui è stata disegnata"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Options"
+msgstr "Opzioni"
+
+#: src/studio/dock/satin.rs
+msgid "S-stitch"
+msgstr "Punto S"
+
+#: src/studio/dock/satin.rs
+msgid "Zig-zag"
+msgstr "Zigzag"
+
+#: src/studio/dock/satin.rs
+msgid "Hand sewn"
+msgstr "A mano"
+
+#: src/studio/dock/satin.rs
+msgid "Capped"
+msgstr "Con cappuccio"
+
+#: src/studio/dock/satin.rs
+msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
+msgstr "Come il raso gira un angolo vivo. Auto: i punti si aprono a ventaglio attorno. A mano: una colonna prosegue oltre e la successiva inizia contro di essa. Angolati: le colonne si incontrano su una diagonale. Con cappuccio: un cappuccio copre l'angolo."
+
+#: src/studio/dock/satin.rs
+msgid "Curves"
+msgstr "Curve"
+
+#: src/studio/dock/satin.rs
+msgid "Short stitches"
+msgstr "Punti corti"
+
+#: src/studio/dock/satin.rs
+msgid "Shortens every other stitch on the inside of tight curves"
+msgstr "Accorcia un punto sì e uno no all'interno delle curve strette"
+
+#: src/studio/dock/satin.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
+msgid "Stitches"
+msgstr "Punti"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Even"
+msgstr "Uniforme"
+
+#: src/studio/dock/satin.rs
+msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
+msgstr "Ogni passo lungo la colonna è diviso tra il punto di andata e quello di ritorno, così entrambi sono inclinati allo stesso modo. Disattivato: un punto va dritto attraverso e il successivo fa tutto il passo."
+
+#: src/studio/dock/satin.rs
+msgid "Lean"
+msgstr "Inclinazione"
+
+#: src/studio/dock/satin.rs
+msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
+msgstr "Quanto i punti si inclinano rispetto alla perpendicolare della colonna. Pochi gradi evitano che affondino tra le file di una maglia; di più mostra un'inclinazione, come le venature di una foglia."
+
+#: src/studio/dock/satin.rs
+msgid "Auto split"
+msgstr "Divisione auto"
+
+#: src/studio/dock/satin.rs
+msgid "Split stitches longer than this so wide columns don't snag"
+msgstr "Divide i punti più lunghi di così perché le colonne larghe non si impiglino"
+
+#: src/studio/dock/satin.rs
+msgid "Split length"
+msgstr "Lunghezza divisione"
+
+#: src/studio/dock/satin.rs
+msgid "Vary split"
+msgstr "Varia divisione"
+
+#: src/studio/dock/satin.rs
+msgid "Vary where long stitches are split"
+msgstr "Varia dove si dividono i punti lunghi"
+
+#: src/studio/dock.rs src/studio/dock/satin.rs
+msgid "Edge"
+msgstr "Bordo"
+
+#: src/studio/dock/satin.rs
+msgid "Straight"
+msgstr "Dritto"
+
+#: src/studio/dock/satin.rs
+msgid "Random variation as a percentage of satin width, up to 2 mm."
+msgstr "Variazione casuale in percentuale della larghezza del raso, fino a 2 mm."
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge A"
+msgstr "Varia bordo A"
+
+#: src/studio/dock/satin.rs
+msgid "Vary edge B"
+msgstr "Varia bordo B"
+
+#: src/studio/dock/underlay.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
+msgid "None"
+msgstr "Nessuno"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/stitch_edit.rs
+msgid "Underlay"
+msgstr "Sottopunto"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Center"
+msgstr "Centro"
+
+#: src/studio/dock/underlay.rs
+msgid "A run down the middle: anchors narrow columns"
+msgstr "Una filza al centro: ancora le colonne strette"
+
+#: src/studio/dock/underlay.rs
+msgid "Runs just inside both edges: crisp edges on wide columns"
+msgstr "Filze appena dentro entrambi i bordi: bordi netti sulle colonne larghe"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs
+msgid "Zigzag"
+msgstr "Zigzag"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse zigzag: lifts and supports wide columns"
+msgstr "Zigzag rado: solleva e sostiene le colonne larghe"
+
+#: src/studio/dock/underlay.rs
+msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
+msgstr "Nessuno sotto {width} su questo tessuto, filza centrale fino a {limit}, contorno + zigzag oltre"
+
+#: src/studio/dock/underlay.rs
+msgid "Edge walk"
+msgstr "Bordo"
+
+#: src/studio/dock/underlay.rs
+msgid "A run just inside the edge: keeps the edges from curling"
+msgstr "Una passata appena dentro il bordo: evita che i bordi si arriccino"
+
+#: src/studio/dock/underlay.rs
+msgctxt "underlay"
+msgid "Rows"
+msgstr "File"
+
+#: src/studio/dock/underlay.rs
+msgid "Sparse rows across the fill's: hold the cloth flat under it"
+msgstr "File rade che attraversano quelle del riempimento: tengono piatto il tessuto sotto"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: an edge walk and rows"
+msgstr "Ciò che serve a questo tessuto: bordo e file"
+
+#: src/studio/dock/underlay.rs
+msgid "What this fabric needs: rows"
+msgstr "Ciò che serve a questo tessuto: file"
+
+#: src/studio/dock/underlay.rs
+msgid "Inset"
+msgstr "Rientro"
+
+#: src/studio/dock/underlay.rs
+msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
+msgstr "Quanto il sottopunto resta all'interno del bordo; 0 lo mette sul bordo"
+
+#: src/studio/dock/underlay.rs
+msgid "Zigzag gap"
+msgstr "Passo zigzag"
+
+#: src/studio/dock/underlay.rs
+msgid "Row gap"
+msgstr "Passo righe"
+
+#: src/studio/dock/underlay.rs
+msgid "Smaller gaps make the underlay denser without changing the top stitches"
+msgstr "Riduci il passo per infittire la base senza cambiare i punti superiori"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "Lunghezza"
+
+#: src/studio/dock/underlay.rs
+msgid "Stitch length of the underlay passes"
+msgstr "Lunghezza punto dei passaggi della base"
+
+#: src/studio/dock/underlay.rs
+msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
+msgstr "Angolo delle righe della base rispetto al riempimento superiore; 90° lo attraversa perpendicolarmente"
+
+#: src/studio/dock.rs src/studio/dock/underlay.rs src/studio/settings.rs src/studio/trace_ui/models.rs
+msgid "Automatic"
+msgstr "Automatico"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
@@ -7778,10 +8023,6 @@ msgstr "Spaziatura"
 msgid "Row spacing: smaller is denser"
 msgstr "Spaziatura delle file: più piccola è più densa"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Lunghezza"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Punto più lungo di una fila"
@@ -7907,10 +8148,6 @@ msgstr "Larghezza extra per lato; i punti piatti si restringono rispetto al dise
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Layout"
 msgstr "Disposizione"
-
-#: src/studio/dock.rs src/studio/shape_library.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "Forma"
 
 #: src/studio/dock.rs
 msgid "Echo"
@@ -8045,10 +8282,6 @@ msgid "Spiral"
 msgstr "Spirale"
 
 #: src/studio/dock.rs
-msgid "Zigzag"
-msgstr "Zigzag"
-
-#: src/studio/dock.rs
 msgid "The yarn goes round and round, following the outline"
 msgstr "Il filato gira tutto intorno seguendo il contorno"
 
@@ -8061,10 +8294,6 @@ msgid "Start"
 msgstr "Avvia"
 
 #: src/studio/dock.rs
-msgid "Edge"
-msgstr "Bordo"
-
-#: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
 msgstr "Parte dal contorno e si avvolge verso l’interno"
 
@@ -8075,10 +8304,6 @@ msgstr "Parte dal centro e si avvolge verso l’esterno"
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "L’angolo da cui parte la prima fila, con le file ruotate dall’angolo"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "Auto"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8167,10 +8392,6 @@ msgstr "Larghezza copertura punto piatto"
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
 msgstr "Dove sta la copertura rispetto al bordo tagliato: sotto 50 più fuori, sopra 50 più dentro. Copre sempre il bordo vivo e l'imbastitura"
-
-#: src/studio/dock.rs src/studio/stitch_edit.rs
-msgid "Underlay"
-msgstr "Sottopunto"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8333,10 +8554,6 @@ msgstr "Cancella punto finale"
 msgid "Connection"
 msgstr "Connessione"
 
-#: src/studio/dock.rs src/studio/settings.rs src/studio/trace_ui/models.rs
-msgid "Automatic"
-msgstr "Automatico"
-
 #: src/studio/dock.rs
 msgid "Let the planner choose the connection to the next object"
 msgstr "Lascia che il pianificatore scelga il collegamento con il prossimo oggetto"
@@ -8460,57 +8677,6 @@ msgstr "Opzioni livello"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "L’ultimo oggetto di questo filo: il filo finisce qui comunque"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
-msgid "None"
-msgstr "Nessuno"
-
-#: src/studio/dock.rs
-msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "La restringe a {width} dove è più larga, così un solo punto la attraversa"
-
-#: src/studio/dock.rs
-msgid "Column"
-msgstr "Colonna"
-
-#: src/studio/dock.rs
-msgid "Border"
-msgstr "Bordo"
-
-#: src/studio/dock.rs
-msgctxt "satin"
-msgid "Columns"
-msgstr "Colonne"
-
-#: src/studio/dock.rs
-msgid "Strokes"
-msgstr "Tratti"
-
-#: src/studio/dock.rs
-msgid "Overlapping"
-msgstr "Sovrapposti"
-
-#: src/studio/dock.rs
-msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "Questo testo usa tratti sovrapposti, che non sono più disponibili: lasciano più giunture e punto piatto ammucchiato delle colonne. Tratti lo ripristina."
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Mitred"
-msgstr "Angolati"
-
-#: src/studio/dock.rs
-msgctxt "corners"
-msgid "Cut"
-msgstr "Tagliati"
-
-#: src/studio/dock.rs
-msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "Angolati: ogni tratto di una lettera è una colonna a sé, e dove due si incontrano in un angolo entrambi finiscono sulla linea tra loro. Tagliati: la forma è tagliata in colonne dove i tratti si separano, angoli squadrati, un tratto prosegue e l'altro finisce contro di esso. Auto: angolati, a meno che un angolo sia troppo acuto per un'unione angolata pulita (la punta di una V) o un'unione non si legga bene, nel qual caso è tagliato. Tagliati è il predefinito."
-
-#: src/studio/dock.rs
-msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "Dove sta il raso rispetto al bordo: 0 tutto fuori, 50 centrato, 100 tutto dentro. Su una linea aperta, 100 è a sinistra del verso in cui è stata disegnata"
-
 #: src/studio/dock.rs
 msgid "Forward"
 msgstr "Avanti"
@@ -8518,172 +8684,6 @@ msgstr "Avanti"
 #: src/studio/dock.rs
 msgid "Reverse"
 msgstr "Indietro"
-
-#: src/studio/dock.rs
-msgid "Options"
-msgstr "Opzioni"
-
-#: src/studio/dock.rs
-msgid "S-stitch"
-msgstr "Punto S"
-
-#: src/studio/dock.rs
-msgid "Zig-zag"
-msgstr "Zigzag"
-
-#: src/studio/dock.rs
-msgid "Hand sewn"
-msgstr "A mano"
-
-#: src/studio/dock.rs
-msgid "Capped"
-msgstr "Con cappuccio"
-
-#: src/studio/dock.rs
-msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "Come il raso gira un angolo vivo. Auto: i punti si aprono a ventaglio attorno. A mano: una colonna prosegue oltre e la successiva inizia contro di essa. Angolati: le colonne si incontrano su una diagonale. Con cappuccio: un cappuccio copre l'angolo."
-
-#: src/studio/dock.rs
-msgid "Curves"
-msgstr "Curve"
-
-#: src/studio/dock.rs
-msgid "Short stitches"
-msgstr "Punti corti"
-
-#: src/studio/dock.rs
-msgid "Shortens every other stitch on the inside of tight curves"
-msgstr "Accorcia un punto sì e uno no all'interno delle curve strette"
-
-#: src/studio/dock.rs src/studio/issue_spot.rs src/studio/settings.rs src/studio/simplify.rs src/studio/stitch_edit.rs
-msgid "Stitches"
-msgstr "Punti"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "Uniforme"
-
-#: src/studio/dock.rs
-msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
-msgstr "Ogni passo lungo la colonna è diviso tra il punto di andata e quello di ritorno, così entrambi sono inclinati allo stesso modo. Disattivato: un punto va dritto attraverso e il successivo fa tutto il passo."
-
-#: src/studio/dock.rs
-msgid "Lean"
-msgstr "Inclinazione"
-
-#: src/studio/dock.rs
-msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "Quanto i punti si inclinano rispetto alla perpendicolare della colonna. Pochi gradi evitano che affondino tra le file di una maglia; di più mostra un'inclinazione, come le venature di una foglia."
-
-#: src/studio/dock.rs
-msgid "Auto split"
-msgstr "Divisione auto"
-
-#: src/studio/dock.rs
-msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "Divide i punti più lunghi di così perché le colonne larghe non si impiglino"
-
-#: src/studio/dock.rs
-msgid "Split length"
-msgstr "Lunghezza divisione"
-
-#: src/studio/dock.rs
-msgid "Vary split"
-msgstr "Varia divisione"
-
-#: src/studio/dock.rs
-msgid "Vary where long stitches are split"
-msgstr "Varia dove si dividono i punti lunghi"
-
-#: src/studio/dock.rs
-msgid "Straight"
-msgstr "Dritto"
-
-#: src/studio/dock.rs
-msgid "Random variation as a percentage of satin width, up to 2 mm."
-msgstr "Variazione casuale in percentuale della larghezza del raso, fino a 2 mm."
-
-#: src/studio/dock.rs
-msgid "Vary edge A"
-msgstr "Varia bordo A"
-
-#: src/studio/dock.rs
-msgid "Vary edge B"
-msgstr "Varia bordo B"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Center"
-msgstr "Centro"
-
-#: src/studio/dock.rs
-msgid "A run down the middle: anchors narrow columns"
-msgstr "Una filza al centro: ancora le colonne strette"
-
-#: src/studio/dock.rs
-msgid "Runs just inside both edges: crisp edges on wide columns"
-msgstr "Filze appena dentro entrambi i bordi: bordi netti sulle colonne larghe"
-
-#: src/studio/dock.rs
-msgid "Sparse zigzag: lifts and supports wide columns"
-msgstr "Zigzag rado: solleva e sostiene le colonne larghe"
-
-#: src/studio/dock.rs
-msgid "None under {width} on this fabric, center walk to {limit}, contour + zigzag above"
-msgstr "Nessuno sotto {width} su questo tessuto, filza centrale fino a {limit}, contorno + zigzag oltre"
-
-#: src/studio/dock.rs
-msgid "Edge walk"
-msgstr "Bordo"
-
-#: src/studio/dock.rs
-msgid "A run just inside the edge: keeps the edges from curling"
-msgstr "Una passata appena dentro il bordo: evita che i bordi si arriccino"
-
-#: src/studio/dock.rs
-msgctxt "underlay"
-msgid "Rows"
-msgstr "File"
-
-#: src/studio/dock.rs
-msgid "Sparse rows across the fill's: hold the cloth flat under it"
-msgstr "File rade che attraversano quelle del riempimento: tengono piatto il tessuto sotto"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: an edge walk and rows"
-msgstr "Ciò che serve a questo tessuto: bordo e file"
-
-#: src/studio/dock.rs
-msgid "What this fabric needs: rows"
-msgstr "Ciò che serve a questo tessuto: file"
-
-#: src/studio/dock.rs
-msgid "Inset"
-msgstr "Rientro"
-
-#: src/studio/dock.rs
-msgid "How far inside the edge the underlay runs; 0 puts it on the edge"
-msgstr "Quanto il sottopunto resta all'interno del bordo; 0 lo mette sul bordo"
-
-#: src/studio/dock.rs
-msgid "Zigzag gap"
-msgstr "Passo zigzag"
-
-#: src/studio/dock.rs
-msgid "Row gap"
-msgstr "Passo righe"
-
-#: src/studio/dock.rs
-msgid "Smaller gaps make the underlay denser without changing the top stitches"
-msgstr "Riduci il passo per infittire la base senza cambiare i punti superiori"
-
-#: src/studio/dock.rs
-msgid "Stitch length of the underlay passes"
-msgstr "Lunghezza punto dei passaggi della base"
-
-#: src/studio/dock.rs
-msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
-msgstr "Angolo delle righe della base rispetto al riempimento superiore; 90° lo attraversa perpendicolarmente"
 
 #: src/studio/dock.rs
 msgid "How many times each cross is sewn, for a bolder one"
