@@ -586,6 +586,10 @@ msgid "Add Appliqué Around"
 msgstr "Tilføj applikation omkring"
 
 #: src/studio/commands.rs
+msgid "Trim under overlaps"
+msgstr "Beskær under overlap"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Skil applikation ad"
 
