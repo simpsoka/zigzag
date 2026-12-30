@@ -2839,6 +2839,41 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// Sign Out waits until the account has loaded, and is there too when
+    /// loading it failed.
+    #[test]
+    fn sign_out_is_hidden_while_the_account_loads() {
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+        let mut studio = Studio::with_file(None, None);
+        studio.account.file().account = Some(crate::account::Account {
+            email: "kelly@example.com".into(),
+            device: "device".into(),
+        });
+        studio.account.claim_asked = true;
+        let (answer, loading) = mpsc::channel();
+        studio.account.busy = Some(loading);
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), studio);
+        h.state_mut().open_settings(crate::settings::Section::Account);
+        h.run_steps(2);
+        assert!(h.query_by_label(tr("Talking to zigzag.diy…")).is_some());
+        assert!(h.query_by_label(tr("Sign Out")).is_none());
+
+        answer.send(crate::account::Msg::Failed("No connection.".into())).unwrap();
+        h.run_steps(2);
+        assert!(h.query_by_label(tr("Sign Out")).is_some());
+
+        // Loaded: there, and still there during a later job.
+        h.state_mut().account.error = None;
+        h.state_mut().account.me = Some(Default::default());
+        let (_answer, saving) = mpsc::channel();
+        h.state_mut().account.busy = Some(saving);
+        h.run_steps(2);
+        assert!(h.query_by_label(tr("Sign Out")).is_some());
+    }
+
     /// Settings › Account, clicked through: an address, the code, signed
     /// in; what this computer shared goes with it, and shares from then
     /// on are the account's. Signed out, those can't be changed here.

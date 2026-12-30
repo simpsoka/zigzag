@@ -353,13 +353,14 @@ impl Studio {
     pub(crate) fn settings_account(&mut self, ui: &mut egui::Ui) {
         use crate::settings::{group, note, row, under_controls};
         self.take_account_news();
-        let busy = self.account.busy.is_some();
+        let mut busy = self.account.busy.is_some();
         group(ui, tr("Account"), true);
         if let Some(a) = self.account.signed_in() {
             // Who you are there: asked for once.
             if self.account.me.is_none() && !busy && self.account.error.is_none() {
                 let device = a.device.clone();
                 self.account_job(move |base| fetch_me(base, &device));
+                busy = true;
             }
             // (A server without screen names yet: nothing to show.)
             if let Some(me) = self
@@ -415,15 +416,19 @@ impl Studio {
                     },
                 );
             }
-            row(ui, "", |ui, _| {
-                if ui
-                    .add_enabled(!busy, egui::Button::new(tr("Sign Out")))
-                    .clicked()
-                {
-                    let device = a.device.clone();
-                    self.account_job(move |base| sign_out(base, &device));
-                }
-            });
+            // (Not while the account is still loading. If that fails, it's
+            // back: signing out is always possible.)
+            if self.account.me.is_some() || !busy {
+                row(ui, "", |ui, _| {
+                    if ui
+                        .add_enabled(!busy, egui::Button::new(tr("Sign Out")))
+                        .clicked()
+                    {
+                        let device = a.device.clone();
+                        self.account_job(move |base| sign_out(base, &device));
+                    }
+                });
+            }
             if crate::platform::MAC_APP_STORE && !self.account.editing {
                 self.delete_account_controls(ui, DeleteTarget::SignedIn(a));
             }

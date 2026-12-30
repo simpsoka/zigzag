@@ -9,7 +9,8 @@
   skipped stitches, a sewing fault.
 - **Settings › Account** says how much a free account holds and that your first
   sign-in makes it. What it answers ("Signed out.", a wrong code) lines up
-  under the fields and is in your language, and so are file sizes.
+  under the fields and is in your language, and so are file sizes. **Sign Out**
+  appears once your account has loaded.
 
 ### Pattern Fill
 
