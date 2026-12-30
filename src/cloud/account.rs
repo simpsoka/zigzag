@@ -42,6 +42,8 @@ pub enum Msg {
         claimed: u64,
         created: bool,
     },
+    /// The code was refused: mistyped, or too old.
+    WrongCode,
     Me(Me),
     Checked(Check),
     Saved(Me),
@@ -86,6 +88,7 @@ pub fn verify(base: &str, email: &str, code: &str, guest: Option<&str>) -> Msg {
             },
             _ => Msg::Failed("zigzag.diy didn't sign this computer in.".into()),
         },
+        Err(e) if e.status == 401 || e.code == "code" => Msg::WrongCode,
         Err(e) => Msg::Failed(e.say()),
     }
 }

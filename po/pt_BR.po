@@ -4995,8 +4995,22 @@ msgid "We sent a new code. Use the newest one."
 msgstr "Enviamos um novo código. Use o mais recente."
 
 #: src/studio/account.rs
+msgid "Signed in."
+msgstr "Conectado."
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] "Conectado. O design compartilhado deste computador agora está na sua conta."
+msgstr[1] "Conectado. Os {n} designs compartilhados deste computador agora estão na sua conta."
+
+#: src/studio/account.rs
 msgid "Signed in as {email}."
 msgstr "Conectado como {email}."
+
+#: src/studio/account.rs
+msgid "Saved."
+msgstr "Salvo."
 
 #: src/studio/account.rs
 msgid "Guest account and its shared links deleted."
@@ -5007,8 +5021,16 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr "Conta excluída. Os arquivos salvos neste Mac não foram alterados."
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr "Desconectado."
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "Desconectado do zigzag.diy."
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "O código está incorreto ou expirou. Confira-o ou peça um novo."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
@@ -5047,8 +5069,8 @@ msgid "Sign In"
 msgstr "Entrar"
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
-msgstr "Entre para salvar designs na nuvem e abri-los em qualquer computador, e para alterar os que você compartilhou. Enviaremos um código por e-mail, sem senha."
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
+msgstr "Conta grátis: {size} para salvar seus designs na nuvem e abri-los em qualquer computador. Enviaremos um código por e-mail, sem senha. Primeira vez? Sua conta é criada automaticamente."
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
 msgid "Code"
@@ -9971,6 +9993,18 @@ msgstr "Como lista"
 #: src/studio/library.rs
 msgid "As Pictures"
 msgstr "Como imagens"
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr "{n} MB"
+
+#: src/studio/library.rs
+msgid "{n} KB"
+msgstr "{n} KB"
 
 #: src/studio/library.rs
 msgid "Sign in to keep designs in the cloud."

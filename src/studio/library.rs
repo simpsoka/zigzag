@@ -379,7 +379,7 @@ pub(crate) fn footer_row(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
 /// How much a free zigzag.diy account keeps (zigzag-server's
 /// `STORAGE.quotaBytes`), said where you're asked to sign in; and about
 /// how tall what's said there is, to put it in the window's middle.
-const FREE_CLOUD_BYTES: u64 = 1_000_000_000;
+pub(crate) const FREE_CLOUD_BYTES: u64 = 1_000_000_000;
 const SIGNED_OUT_H: f32 = 232.0;
 
 /// The list's rows: how tall, the picture's side, and how wide the
@@ -499,11 +499,12 @@ pub(crate) fn size_text(bytes: u64) -> String {
     let b = bytes as f64;
     if b >= 1e9 {
         // ("1 GB", not "1.0 GB".)
-        format!("{:.1} GB", b / 1e9).replace(".0 GB", " GB")
+        let n = format!("{:.1}", b / 1e9);
+        tr!("{n} GB", n = n.strip_suffix(".0").unwrap_or(&n))
     } else if b >= 1e6 {
-        format!("{:.0} MB", b / 1e6)
+        tr!("{n} MB", n = format!("{:.0}", b / 1e6))
     } else {
-        format!("{:.0} KB", (b / 1e3).max(1.0))
+        tr!("{n} KB", n = format!("{:.0}", (b / 1e3).max(1.0)))
     }
 }
 

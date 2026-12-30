@@ -4995,8 +4995,22 @@ msgid "We sent a new code. Use the newest one."
 msgstr "Yeni bir kod gönderdik. En yenisini kullanın."
 
 #: src/studio/account.rs
+msgid "Signed in."
+msgstr "Oturum açıldı."
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] "Oturum açıldı. Bu bilgisayardan paylaşılan tasarım artık hesabınızda."
+msgstr[1] "Oturum açıldı. Bu bilgisayardan paylaşılan {n} tasarım artık hesabınızda."
+
+#: src/studio/account.rs
 msgid "Signed in as {email}."
 msgstr "{email} olarak oturum açıldı."
+
+#: src/studio/account.rs
+msgid "Saved."
+msgstr "Kaydedildi."
 
 #: src/studio/account.rs
 msgid "Guest account and its shared links deleted."
@@ -5007,8 +5021,16 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr "Hesap silindi. Bu Mac’teki dosyalar değişmedi."
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr "Oturum kapatıldı."
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "zigzag.diy oturumu kapatıldı."
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "Kod yanlış veya süresi dolmuş. Kontrol edin ya da yeni bir kod isteyin."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
@@ -5047,8 +5069,8 @@ msgid "Sign In"
 msgstr "Oturum Aç"
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
-msgstr "Tasarımları buluta kaydetmek ve herhangi bir bilgisayarda açmak, paylaştığınız tasarımları değiştirmek için oturum açın. Size e-postayla bir kod göndeririz; parola yok."
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
+msgstr "Ücretsiz hesap: tasarımlarınızı buluta kaydetmek ve herhangi bir bilgisayarda açmak için {size}. Size e-postayla bir kod göndeririz; parola yok. İlk kez mi? Hesabınız otomatik olarak oluşturulur."
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
 msgid "Code"
@@ -9971,6 +9993,18 @@ msgstr "Liste olarak"
 #: src/studio/library.rs
 msgid "As Pictures"
 msgstr "Resim olarak"
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr "{n} MB"
+
+#: src/studio/library.rs
+msgid "{n} KB"
+msgstr "{n} KB"
 
 #: src/studio/library.rs
 msgid "Sign in to keep designs in the cloud."

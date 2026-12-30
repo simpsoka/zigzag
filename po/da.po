@@ -4993,8 +4993,22 @@ msgid "We sent a new code. Use the newest one."
 msgstr "Vi har sendt en ny kode. Brug den nyeste."
 
 #: src/studio/account.rs
+msgid "Signed in."
+msgstr "Logget ind."
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] "Logget ind. Designet, der er delt fra denne computer, er nu på din konto."
+msgstr[1] "Logget ind. De {n} designs, der er delt fra denne computer, er nu på din konto."
+
+#: src/studio/account.rs
 msgid "Signed in as {email}."
 msgstr "Logget ind som {email}."
+
+#: src/studio/account.rs
+msgid "Saved."
+msgstr "Gemt."
 
 #: src/studio/account.rs
 msgid "Guest account and its shared links deleted."
@@ -5005,8 +5019,16 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr "Kontoen er slettet. Filer gemt på denne Mac er uændrede."
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr "Logget ud."
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "Logget ud af zigzag.diy."
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "Koden er forkert eller udløbet. Tjek den, eller bed om en ny."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
@@ -5045,8 +5067,8 @@ msgid "Sign In"
 msgstr "Log ind"
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
-msgstr "Log ind for at gemme designs i skyen og åbne dem på enhver computer, og for at ændre de designs, du har delt. Vi sender dig en kode; ingen adgangskode."
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
+msgstr "Gratis konto: {size} til at gemme dine designs i skyen og åbne dem på enhver computer. Vi sender dig en kode på e-mail; ingen adgangskode. Første gang? Din konto oprettes automatisk."
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
 msgid "Code"
@@ -9969,6 +9991,18 @@ msgstr "Som liste"
 #: src/studio/library.rs
 msgid "As Pictures"
 msgstr "Som billeder"
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr "{n} MB"
+
+#: src/studio/library.rs
+msgid "{n} KB"
+msgstr "{n} KB"
 
 #: src/studio/library.rs
 msgid "Sign in to keep designs in the cloud."

@@ -4992,7 +4992,21 @@ msgid "We sent a new code. Use the newest one."
 msgstr ""
 
 #: src/studio/account.rs
+msgid "Signed in."
+msgstr ""
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/studio/account.rs
 msgid "Signed in as {email}."
+msgstr ""
+
+#: src/studio/account.rs
+msgid "Saved."
 msgstr ""
 
 #: src/studio/account.rs
@@ -5004,7 +5018,15 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr ""
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr ""
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
+msgstr ""
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
 msgstr ""
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
@@ -5044,7 +5066,7 @@ msgid "Sign In"
 msgstr ""
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
 msgstr ""
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
@@ -9967,6 +9989,18 @@ msgstr ""
 
 #: src/studio/library.rs
 msgid "As Pictures"
+msgstr ""
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr ""
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr ""
+
+#: src/studio/library.rs
+msgid "{n} KB"
 msgstr ""
 
 #: src/studio/library.rs

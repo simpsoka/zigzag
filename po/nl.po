@@ -4995,8 +4995,22 @@ msgid "We sent a new code. Use the newest one."
 msgstr "We hebben een nieuwe code gestuurd. Gebruik de nieuwste."
 
 #: src/studio/account.rs
+msgid "Signed in."
+msgstr "Ingelogd."
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] "Ingelogd. Het ontwerp dat vanaf deze computer is gedeeld, staat nu in je account."
+msgstr[1] "Ingelogd. De {n} ontwerpen die vanaf deze computer zijn gedeeld, staan nu in je account."
+
+#: src/studio/account.rs
 msgid "Signed in as {email}."
 msgstr "Ingelogd als {email}."
+
+#: src/studio/account.rs
+msgid "Saved."
+msgstr "Bewaard."
 
 #: src/studio/account.rs
 msgid "Guest account and its shared links deleted."
@@ -5007,8 +5021,16 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr "Account verwijderd. De bestanden op deze Mac zijn ongewijzigd."
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr "Uitgelogd."
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "Uitgelogd bij zigzag.diy."
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "De code is onjuist of verlopen. Controleer hem of vraag een nieuwe aan."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
@@ -5047,8 +5069,8 @@ msgid "Sign In"
 msgstr "Log in"
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
-msgstr "Log in om ontwerpen in de cloud te bewaren en ze op elke computer te openen, en om je gedeelde ontwerpen te wijzigen. We mailen je een code, geen wachtwoord."
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
+msgstr "Gratis account: {size} om je ontwerpen in de cloud te bewaren en ze op elke computer te openen. We mailen je een code, geen wachtwoord. Eerste keer? Je account wordt automatisch aangemaakt."
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
 msgid "Code"
@@ -9971,6 +9993,18 @@ msgstr "Als lijst"
 #: src/studio/library.rs
 msgid "As Pictures"
 msgstr "Als afbeeldingen"
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr "{n} MB"
+
+#: src/studio/library.rs
+msgid "{n} KB"
+msgstr "{n} KB"
 
 #: src/studio/library.rs
 msgid "Sign in to keep designs in the cloud."

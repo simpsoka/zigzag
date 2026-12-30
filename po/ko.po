@@ -4946,8 +4946,21 @@ msgid "We sent a new code. Use the newest one."
 msgstr "새 코드를 보냈습니다. 가장 최근 코드를 사용하세요."
 
 #: src/studio/account.rs
+msgid "Signed in."
+msgstr "로그인했습니다."
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] "로그인했습니다. 이 컴퓨터에서 공유한 디자인 {n}개가 이제 계정에 있습니다."
+
+#: src/studio/account.rs
 msgid "Signed in as {email}."
 msgstr "{email}(으)로 로그인했습니다."
+
+#: src/studio/account.rs
+msgid "Saved."
+msgstr "저장했습니다."
 
 #: src/studio/account.rs
 msgid "Guest account and its shared links deleted."
@@ -4958,8 +4971,16 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr "계정을 삭제했습니다. 이 Mac에 저장된 파일은 변경되지 않았습니다."
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr "로그아웃했습니다."
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "zigzag.diy에서 로그아웃했습니다."
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "코드가 올바르지 않거나 만료되었습니다. 확인하거나 새 코드를 요청하세요."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
@@ -4998,8 +5019,8 @@ msgid "Sign In"
 msgstr "로그인"
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
-msgstr "로그인하면 디자인을 클라우드에 저장하고 어느 컴퓨터에서든 열 수 있으며, 공유한 디자인도 변경할 수 있습니다. 비밀번호 없이 이메일로 코드를 보내 드립니다."
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
+msgstr "무료 계정: {size}까지 디자인을 클라우드에 저장하고 어느 컴퓨터에서든 열 수 있습니다. 비밀번호 없이 이메일로 코드를 보내 드립니다. 처음이신가요? 계정이 자동으로 만들어집니다."
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
 msgid "Code"
@@ -9860,6 +9881,18 @@ msgstr "목록으로"
 #: src/studio/library.rs
 msgid "As Pictures"
 msgstr "그림으로"
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr "{n} MB"
+
+#: src/studio/library.rs
+msgid "{n} KB"
+msgstr "{n} KB"
 
 #: src/studio/library.rs
 msgid "Sign in to keep designs in the cloud."

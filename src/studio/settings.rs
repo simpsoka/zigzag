@@ -1313,11 +1313,16 @@ pub(crate) fn row<R>(
 
 /// A line of explanation under a row, in the controls' column.
 pub(crate) fn note(ui: &mut egui::Ui, text: &str) {
+    under_controls(ui, |ui| caption(ui, text));
+}
+
+/// What `add` puts under a row, in the controls' column.
+pub(crate) fn under_controls<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) {
     ui.add_space(space::XS - ui.spacing().item_spacing.y);
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = space::M;
         ui.allocate_exact_size(Vec2::new(LABEL_W, 0.0), egui::Sense::hover());
-        ui.vertical(|ui| caption(ui, text));
+        ui.vertical(add);
     });
 }
 

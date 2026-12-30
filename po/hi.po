@@ -4995,8 +4995,22 @@ msgid "We sent a new code. Use the newest one."
 msgstr "हमने नया कोड भेजा है। सबसे नया कोड ही इस्तेमाल करें।"
 
 #: src/studio/account.rs
+msgid "Signed in."
+msgstr "साइन इन किया गया।"
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] "साइन इन किया गया। इस कंप्यूटर से शेयर किया गया डिज़ाइन अब आपके खाते में है।"
+msgstr[1] "साइन इन किया गया। इस कंप्यूटर से शेयर किए गए {n} डिज़ाइन अब आपके खाते में हैं।"
+
+#: src/studio/account.rs
 msgid "Signed in as {email}."
 msgstr "{email} से साइन इन किया गया।"
+
+#: src/studio/account.rs
+msgid "Saved."
+msgstr "सहेजा गया।"
 
 #: src/studio/account.rs
 msgid "Guest account and its shared links deleted."
@@ -5007,8 +5021,16 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr "खाता हटा दिया गया है। इस Mac पर सेव की गई फ़ाइलों में कोई बदलाव नहीं हुआ है।"
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr "साइन आउट किया गया।"
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "zigzag.diy से साइन आउट किया गया।"
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "कोड गलत है या उसकी समय-सीमा खत्म हो गई है। उसे जाँचें या नया कोड मँगाएँ।"
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
@@ -5047,8 +5069,8 @@ msgid "Sign In"
 msgstr "साइन इन करें"
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
-msgstr "डिज़ाइन क्लाउड में सहेजने, किसी भी कंप्यूटर पर खोलने और अपने शेयर किए डिज़ाइन बदलने के लिए साइन इन करें। हम आपको ईमेल से कोड भेजेंगे; पासवर्ड की ज़रूरत नहीं।"
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
+msgstr "मुफ़्त खाता: अपने डिज़ाइन क्लाउड में सहेजने और किसी भी कंप्यूटर पर खोलने के लिए {size}। हम आपको ईमेल से कोड भेजेंगे; पासवर्ड की ज़रूरत नहीं। पहली बार? आपका खाता अपने-आप बन जाता है।"
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
 msgid "Code"
@@ -9971,6 +9993,18 @@ msgstr "सूची में"
 #: src/studio/library.rs
 msgid "As Pictures"
 msgstr "तस्वीरों में"
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr "{n} MB"
+
+#: src/studio/library.rs
+msgid "{n} KB"
+msgstr "{n} KB"
 
 #: src/studio/library.rs
 msgid "Sign in to keep designs in the cloud."

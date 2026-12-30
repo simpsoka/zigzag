@@ -2758,6 +2758,87 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// What Settings › Account says while it works, when a code is refused
+    /// and once signed out: in the controls' column, in the person's
+    /// language.
+    #[test]
+    fn the_account_section_answers_under_its_fields_and_translated() {
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+        /// The interface in French on this thread, put back however the
+        /// test ends.
+        struct French;
+        impl Drop for French {
+            fn drop(&mut self) {
+                zigzag::i18n::set_thread_language(None);
+            }
+        }
+        let f = fake();
+        let dir = std::env::temp_dir().join(format!("zigzag-account-said-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut studio = Studio::with_file(None, None);
+        studio.share.store = Some(Store::at(dir.join("shares.json")));
+        studio.share.base = Some(f.base.clone());
+        studio.account.file = Some(crate::account::AccountFile::at(dir.join("account.json")));
+        studio.account.base = Some(f.base.clone());
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), studio);
+        let settle = |h: &mut Harness<'_, Studio>| {
+            for _ in 0..200 {
+                h.run_steps(1);
+                if h.state().account.busy.is_none() {
+                    h.run_steps(2);
+                    return;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            panic!("the server never answered");
+        };
+        let _french = French;
+        zigzag::i18n::set_thread_language(Some("fr"));
+        h.state_mut().open_settings(crate::settings::Section::Account);
+        h.run_steps(2);
+        // How much a free account holds, before signing in.
+        assert!(h.query_by_label_contains("1 Go").is_some());
+
+        // Under the code's field, not in the middle of the window. (Send
+        // Again is the first control of its row: where the column starts.)
+        h.state_mut().account.step = crate::account::Step::Code("kelly@example.com".into());
+        h.state_mut().account.code = "000000".into();
+        h.run_steps(2);
+        let column = h.get_by_label(tr("Send Again")).rect().left();
+        let from_column = |h: &Harness<'_, Studio>, said: &str| {
+            h.get_by_label(said).rect().left() - column
+        };
+        let (_answer, waiting) = mpsc::channel();
+        h.state_mut().account.busy = Some(waiting);
+        h.run_steps(2);
+        // (After the wheel.)
+        let off = from_column(&h, tr("Talking to zigzag.diy…"));
+        assert!((0.0..40.0).contains(&off), "{off} from the column");
+        h.state_mut().account.busy = None;
+        h.run_steps(2);
+        h.get_by_label(tr("Continue")).click();
+        settle(&mut h);
+        let refused = "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.";
+        assert_eq!(h.state().account.error.as_deref(), Some(refused));
+        let off = from_column(&h, refused);
+        assert!(off.abs() < 2.0, "{off} from the column");
+
+        h.state_mut().account.code = "123456".into();
+        h.run_steps(1);
+        h.get_by_label(tr("Continue")).click();
+        settle(&mut h);
+        assert_eq!(h.state().account.error, None);
+        h.get_by_label(tr("Sign Out")).click();
+        settle(&mut h);
+        assert_eq!(h.state().account.notice.as_deref(), Some("Déconnecté."));
+        let off = from_column(&h, "Déconnecté.");
+        assert!(off.abs() < 2.0, "{off} from the column");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// Settings › Account, clicked through: an address, the code, signed
     /// in; what this computer shared goes with it, and shares from then
     /// on are the account's. Signed out, those can't be changed here.

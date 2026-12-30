@@ -4946,8 +4946,21 @@ msgid "We sent a new code. Use the newest one."
 msgstr "我们已发送新的验证码，请使用最新的那个。"
 
 #: src/studio/account.rs
+msgid "Signed in."
+msgstr "已登录。"
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] "已登录。从这台电脑共享的 {n} 个图案现已归入你的账户。"
+
+#: src/studio/account.rs
 msgid "Signed in as {email}."
 msgstr "已以 {email} 登录。"
+
+#: src/studio/account.rs
+msgid "Saved."
+msgstr "已存储。"
 
 #: src/studio/account.rs
 msgid "Guest account and its shared links deleted."
@@ -4958,8 +4971,16 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr "账户已删除。此 Mac 上保存的文件未更改。"
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr "已退出。"
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "已退出 zigzag.diy。"
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "验证码错误或已过期。请检查，或重新获取。"
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
@@ -4998,8 +5019,8 @@ msgid "Sign In"
 msgstr "登录"
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
-msgstr "登录即可将图案存储到云端，并在任何电脑上打开，还能更改你共享过的图案。我们会通过电子邮件发送验证码，无需密码。"
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
+msgstr "免费账户：提供 {size} 空间，可将图案存储到云端，并在任何电脑上打开。我们会通过电子邮件发送验证码，无需密码。首次登录？系统会自动为你创建账户。"
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
 msgid "Code"
@@ -9860,6 +9881,18 @@ msgstr "列表视图"
 #: src/studio/library.rs
 msgid "As Pictures"
 msgstr "图片视图"
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr "{n} MB"
+
+#: src/studio/library.rs
+msgid "{n} KB"
+msgstr "{n} KB"
 
 #: src/studio/library.rs
 msgid "Sign in to keep designs in the cloud."

@@ -5153,10 +5153,25 @@ msgstr "ZigZag не вдалося підтвердити видалення о�
 msgid "We sent a new code. Use the newest one."
 msgstr "Ми надіслали новий код. Використайте останній отриманий код."
 
+#: src/studio/account.rs
+msgid "Signed in."
+msgstr "Ви увійшли."
+
+#: src/studio/account.rs
+msgid "Signed in. The design shared from this computer is in your account now."
+msgid_plural "Signed in. The {n} designs shared from this computer are in your account now."
+msgstr[0] "Ви увійшли. {n} дизайн, поширений із цього комп’ютера, тепер у вашому обліковому записі."
+msgstr[1] "Ви увійшли. {n} дизайни, поширені з цього комп’ютера, тепер у вашому обліковому записі."
+msgstr[2] "Ви увійшли. {n} дизайнів, поширених із цього комп’ютера, тепер у вашому обліковому записі."
+
 #, python-brace-format
 #: src/studio/account.rs
 msgid "Signed in as {email}."
 msgstr "Ви увійшли як {email}."
+
+#: src/studio/account.rs
+msgid "Saved."
+msgstr "Збережено."
 
 #: src/studio/account.rs
 msgid "Guest account and its shared links deleted."
@@ -5167,8 +5182,16 @@ msgid "Account deleted. Files saved on this Mac are unchanged."
 msgstr "Обліковий запис видалено. Файли на цьому Mac залишилися без змін."
 
 #: src/studio/account.rs
+msgid "Signed out."
+msgstr "Ви вийшли."
+
+#: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "Ви вийшли з zigzag.diy."
+
+#: src/studio/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "Код неправильний або його термін дії минув. Перевірте його або запросіть новий."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
@@ -5207,8 +5230,8 @@ msgid "Sign In"
 msgstr "Увійти"
 
 #: src/studio/account.rs
-msgid "Sign in to save designs to the cloud and open them on any computer, and to change the designs you've shared. We'll email you a code; no password."
-msgstr "Увійдіть, щоб зберігати дизайни в хмарі, відкривати їх на будь-якому комп’ютері та змінювати поширені дизайни. Ми надішлемо код електронною поштою. Пароль не потрібен."
+msgid "Free account: {size} to save your designs in the cloud and open them on any computer. We'll email you a code; no password. First time? Your account is created automatically."
+msgstr "Безкоштовний обліковий запис: {size}, щоб зберігати дизайни в хмарі та відкривати їх на будь-якому комп’ютері. Ми надішлемо код електронною поштою. Пароль не потрібен. Уперше тут? Обліковий запис створиться автоматично."
 
 #: src/studio/account.rs src/studio/wlan/connect.rs
 msgid "Code"
@@ -10395,6 +10418,18 @@ msgstr "Списком"
 #: src/studio/library.rs
 msgid "As Pictures"
 msgstr "Ескізами"
+
+#: src/studio/library.rs
+msgid "{n} GB"
+msgstr "{n} ГБ"
+
+#: src/studio/library.rs
+msgid "{n} MB"
+msgstr "{n} МБ"
+
+#: src/studio/library.rs
+msgid "{n} KB"
+msgstr "{n} КБ"
 
 #: src/studio/library.rs
 msgid "Sign in to keep designs in the cloud."
