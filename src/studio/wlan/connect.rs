@@ -1722,7 +1722,11 @@ mod tests {
         h.get_by_label("Send Design").click();
         for _ in 0..400 {
             h.run_steps(1);
-            if h.state().wlan.queue.as_ref().is_some_and(|q| q.all_sent()) {
+            // The window ignores Escape until the sender has finished too.
+            let s = h.state();
+            if s.wlan.queue.as_ref().is_some_and(|q| q.all_sent())
+                && s.wlan.snapshot().sending.is_none()
+            {
                 break;
             }
             std::thread::sleep(Duration::from_millis(10));
