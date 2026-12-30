@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **Remove overlaps** now covers satins and appliqués as well as fills. A
+  satin is sewn as a run along its center where a shape sewn later covers it
+  completely; where any of its width shows, it stays satin. An appliqué, whole
+  or broken apart, is trimmed only where another appliqué covers it: 1 mm of
+  its outline stays tucked under, and its satin cover and zigzag tack-down
+  are a run there. Fills, contours and satins over an appliqué leave its
+  outline, tack-down and cover whole, and an appliqué lying wholly on another
+  cuts no hole in it. To leave what's under an appliqué whole, select the one
+  on top and turn off **Stitch › Appliqué › Trim under overlaps**. Overlap is
+  removed only where a shape is covered, but designs you already have may sew
+  differently.
+
 ## 0.1.29 — 2026-12-29
 
 Thank you to everyone who contributed to this release: Maarten Thomassen,

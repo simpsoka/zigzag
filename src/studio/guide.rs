@@ -191,6 +191,7 @@ const SETTINGS: &[(&str, &str)] = &[
     ("around_smoothness_pct", "**Stitch** panel, [[Smoothness]] row (a shape or an appliqué put around objects)."),
     ("background_margin_mm", "**Stitch** panel, [[Edge margin]] row (the Background)."),
     ("applique_distance_mm", "**Stitch** panel, [[Distance]] row (an appliqué put around a design)."),
+    ("applique_trim", "**Stitch › Appliqué › Trim under overlaps**, with the appliqué on top selected (whole, or any step of one broken apart): it trims what's under it. It works with [[Remove overlaps]] in the **Document** panel."),
     ("satin_brush_angle", "**Stitch** panel, the [[Angle]] row under [[Brush]], once Flat or Oval is chosen there: a calligraphy pen's angle. For new strokes, Angle in the **Brush** tool's bar."),
     ("split_mm", "For satin, click … ([[Options]]) in the **Stitch** panel to reach [[Auto split]]."),
     ("satin_edge_a_pct", "For satin, click … ([[Options]]) and choose [[Random]] under [[Edge]]. Set [[Vary edge A]] as a percentage of the width."),

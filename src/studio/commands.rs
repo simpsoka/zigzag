@@ -148,6 +148,9 @@ pub enum Action {
     UseAsShapeAround,
     /// Object › Unlink Shape: a shape put around a design stops following it.
     UnlinkShape,
+    /// Stitch › Appliqué › Trim under overlaps: whether the appliqués
+    /// selected trim what's under them.
+    ToggleAppliqueTrim,
     SewAppliqueTogether,
     SewAppliqueEachPiece,
     AddBastingBox,
@@ -617,6 +620,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                     "Appliqué",
                     vec![
                         Item(Action::AddAppliqueAround, "Add Appliqué Around", None),
+                        Item(Action::ToggleAppliqueTrim, "Trim under overlaps", None),
                         Sep,
                         Item(Action::BreakApartApplique, "Break Apart Appliqué", None),
                         Sub(
@@ -1194,6 +1198,7 @@ impl Studio {
             Action::UseAsShapeAround => ms.can_surround,
             Action::AddBackground => self.ed.doc.background().is_none(),
             Action::AddBastingBox => !self.ed.doc.shapes.is_empty(),
+            Action::ToggleAppliqueTrim => self.can_toggle_applique_trim(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::Layers3d => !self.raisable().is_empty(),
@@ -1352,6 +1357,7 @@ impl Studio {
             Action::UseAsShapeAround => self.shape_around_edge(&self.subjects()).is_some(),
             Action::AddBackground => self.ed.doc.background().is_none(),
             Action::AddBastingBox => !self.ed.doc.shapes.is_empty(),
+            Action::ToggleAppliqueTrim => self.can_toggle_applique_trim(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::Layers3d => !self.raisable().is_empty(),
@@ -1452,6 +1458,7 @@ impl Studio {
             Action::ToggleRealisticThread => self.prefs.realistic_thread && self.realistic_thread_possible(),
             Action::ToggleEditConnections => self.prefs.edit_connections,
             Action::ToggleEditDirection => self.prefs.edit_direction,
+            Action::ToggleAppliqueTrim => self.applique_trim_on(),
             Action::ToggleDensity => self.ws.view_tools.density,
             Action::ToggleOrder => self.ws.view_tools.order_labels,
             Action::Panel(p) => self.dock.visible(p),
@@ -1743,6 +1750,7 @@ impl Studio {
             Action::UseAsShapeAround => self.use_as_shape_around_selected(),
             Action::AddBackground => self.add_background(),
             Action::UnlinkShape => self.unlink_selected(),
+            Action::ToggleAppliqueTrim => self.toggle_applique_trim(),
             Action::SewAppliqueTogether => self.break_apart_applique_selected(Sewn::Together),
             Action::SewAppliqueEachPiece => self.break_apart_applique_selected(Sewn::EachPiece),
             Action::AddBastingBox => self.add_basting_box(),

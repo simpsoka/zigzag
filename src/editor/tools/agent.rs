@@ -1001,6 +1001,7 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "padding_layers": { "type": ["integer", "null"], "minimum": 0, "maximum": 3, "description": "3D (raised) satin: how many smaller satins are sewn under this one, smallest first, so it bulges: a teddy bear's eye, pupil, nose or mouth. They follow the object when it's moved or reshaped and need no objects of their own. 2 suits a satin 4 to 7 mm wide; 3 can pile up too much thread (measure_stitching or the design's issues say so). A layer that would be under 1 mm wide is left out. 0 or null: none." },
         "padding_step_percent": { "type": ["number", "null"], "minimum": 50, "maximum": 85, "description": "How big each of a satin's padding_layers is against the one above it, percent (null: 66). 66 with 2 layers: 66% and 44% of the satin's width. Closer to 85 is fuller and steeper at the edges, with more thread piled up." },
         "padding_angle": { "type": ["number", "null"], "minimum": 0, "maximum": 60, "description": "How far a satin's padding_layers slant from its own stitches, to one side and the other in turn, degrees (null: 45, where they cross each other square). 0: they lie the same way as the satin. Its own stitches keep their angle." },
+        "applique_trim": { "type": ["boolean", "null"], "description": "Stitch › Appliqué › Trim under overlaps. Belongs to the covering (top) appliqué, so set it there: whether shapes sewn before it are trimmed where it covers them (needs the design's remove_overlaps on). true or null (the default): fills are cut away under it, an appliqué's outline (whole, or every step of one broken apart) is cut back to 1 mm under it, and satins, satin covers and zigzag tack-downs are a running stitch there. false: it trims nothing, and what's under it is sewn whole. It doesn't change how this appliqué is trimmed by appliqués over it (nothing else trims one, and one lying wholly on it cuts no hole in it). Set on one step of an appliqué broken apart, it's set on all of them." },
         "satin_corner": { "type": ["string", "null"], "enum": ["auto", "hand", "mitre", "cap", null], "description": "How a satin stroke or border turns the sharp corners of its line (45 to 150 degrees of turn), as Pulse names them. Auto (the default; null puts it back): one column all the way round, its stitches fanning round the inside. Hand (Hand Sewn Corner): the column into the corner runs on square to the far side of the next, which starts square against it. Mitre (Mitered Corner): both columns end on the line from the inside of the corner to its outside point, their stitches square and meeting along it. Cap (Capped Corner): both end square where they meet inside, and a cap of its own covers the corner, its point cut off. A tapered brush always turns as Auto does." },
         "couching_sequence": { "type": "string", "enum": ["spiral", "zigzag"], "description": "How yarn fills a couching shape with border false." },
         "couching_start": { "type": "string", "enum": ["edge", "center", "auto", "tl", "tr", "bl", "br"], "description": "Spiral starts at edge or center. Zigzag starts at auto or a corner of the rotated rows." },
@@ -1576,6 +1577,7 @@ impl Workspace {
                     }
                     fit_settings(a, &mut settings);
                 }
+                settings.insert("applique_trim".into(), json!(p.applique_trim != Some(false)));
                 if cover == crate::params::AppliqueCover::Satin {
                     settings.insert("spacing_mm".into(), json!(p.satin_spacing(&f)));
                     settings.insert(
@@ -4481,6 +4483,9 @@ impl Workspace {
         if let Some(v) = flag("applique_place_twice")? {
             p.applique_place_twice = v.filter(|&x| x);
         }
+        if let Some(v) = flag("applique_trim")? {
+            p.applique_trim = v;
+        }
         if let Some(v) = flag("even")? {
             p.even = v.filter(|&x| x != crate::params::defaults::SATIN_EVEN);
         }
@@ -5002,7 +5007,15 @@ impl Workspace {
                 d.shapes[k].color = color;
                 k
             } else {
+                let trim_said = (args.get("applique_trim").is_some() && p.kind == Some(Kind::Applique))
+                    .then_some(p.applique_trim);
                 d.shapes[i].params = p;
+                // (Said of an appliqué broken apart, it's said of all its steps.)
+                if let Some(trim) = trim_said {
+                    for k in d.applique_siblings(&[i]) {
+                        d.shapes[k].params.applique_trim = trim;
+                    }
+                }
                 d.shapes[i].color = color;
                 i
             };
