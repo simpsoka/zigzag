@@ -8,9 +8,10 @@
 - In French, jump stitches are "points de saut". "Points sautés" means
   skipped stitches, a sewing fault.
 - **Settings › Account** says how much a free account holds and that your first
-  sign-in makes it. What it answers ("Signed out.", a wrong code) lines up
-  under the fields and is in your language, and so are file sizes. **Sign Out**
-  appears once your account has loaded.
+  sign-in makes it. Its messages line up under the fields. "Signed out.",
+  "Saved.", a wrong code and file sizes are in your language; other errors
+  from zigzag.diy are still in English. **Sign Out** appears once your account
+  has loaded.
 
 ### Pattern Fill
 

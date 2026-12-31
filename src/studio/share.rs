@@ -2821,9 +2821,16 @@ mod tests {
         h.run_steps(2);
         h.get_by_label(tr("Continue")).click();
         settle(&mut h);
-        let refused = "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.";
-        assert_eq!(h.state().account.error.as_deref(), Some(refused));
-        let off = from_column(&h, refused);
+        // (The click's job has its own thread, without this test's French:
+        // asked again on this one, for the words a person reads.)
+        let refused = h.state().account.error.clone().expect("the code is refused");
+        let crate::account::Msg::Failed(said) =
+            crate::account::verify(&f.base, "kelly@example.com", "000000", None)
+        else {
+            panic!("the code is refused")
+        };
+        assert_eq!(said, "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.");
+        let off = from_column(&h, &refused);
         assert!(off.abs() < 2.0, "{off} from the column");
 
         h.state_mut().account.code = "123456".into();

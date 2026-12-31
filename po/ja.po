@@ -3779,6 +3779,10 @@ msgstr "ミシン"
 msgid "Language"
 msgstr "言語"
 
+#: src/cloud/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "コードが正しくないか、有効期限が切れています。確認するか、新しいコードを送信してください。"
+
 #: src/cloud/designs.rs src/studio/library.rs
 msgid "Recent"
 msgstr "最近"
@@ -4977,10 +4981,6 @@ msgstr "サインアウトしました。"
 #: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "zigzag.diy からサインアウトしました。"
-
-#: src/studio/account.rs
-msgid "That code is wrong or has expired. Check it or ask for a new one."
-msgstr "コードが正しくないか、有効期限が切れています。確認するか、新しいコードを送信してください。"
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"

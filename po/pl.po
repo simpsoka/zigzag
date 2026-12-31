@@ -3801,6 +3801,10 @@ msgstr "Maszyna"
 msgid "Language"
 msgstr "Język"
 
+#: src/cloud/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "Kod jest nieprawidłowy lub wygasł. Sprawdź go albo poproś o nowy."
+
 #: src/cloud/designs.rs src/studio/library.rs
 msgid "Recent"
 msgstr "Ostatnie"
@@ -5077,10 +5081,6 @@ msgstr "Wylogowano."
 #: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "Wylogowano z zigzag.diy."
-
-#: src/studio/account.rs
-msgid "That code is wrong or has expired. Check it or ask for a new one."
-msgstr "Kod jest nieprawidłowy lub wygasł. Sprawdź go albo poproś o nowy."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"

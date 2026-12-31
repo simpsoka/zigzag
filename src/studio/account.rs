@@ -340,11 +340,6 @@ impl Studio {
                     self.ws.status = tr("Signed out of zigzag.diy.").into();
                 }
             }
-            Msg::WrongCode => {
-                self.account.error = Some(
-                    tr("That code is wrong or has expired. Check it or ask for a new one.").into(),
-                );
-            }
             Msg::Failed(why) => self.account.error = Some(why),
         }
     }

@@ -3790,6 +3790,10 @@ msgstr "মেশিন"
 msgid "Language"
 msgstr "ভাষা"
 
+#: src/cloud/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "কোডটি ভুল বা মেয়াদ শেষ হয়ে গেছে। কোডটি দেখে নিন বা নতুন কোড চান।"
+
 #: src/cloud/designs.rs src/studio/library.rs
 msgid "Recent"
 msgstr "সাম্প্রতিক"
@@ -5027,10 +5031,6 @@ msgstr "সাইন আউট হয়েছে।"
 #: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "zigzag.diy থেকে সাইন আউট হয়েছে।"
-
-#: src/studio/account.rs
-msgid "That code is wrong or has expired. Check it or ask for a new one."
-msgstr "কোডটি ভুল বা মেয়াদ শেষ হয়ে গেছে। কোডটি দেখে নিন বা নতুন কোড চান।"
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"

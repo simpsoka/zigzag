@@ -7,6 +7,7 @@
 use serde_json::{Value, json};
 
 use super::{Api, Cred, encode};
+use crate::i18n::tr;
 
 /// Signed in on this computer.
 #[derive(Clone, Debug, PartialEq)]
@@ -42,8 +43,6 @@ pub enum Msg {
         claimed: u64,
         created: bool,
     },
-    /// The code was refused: mistyped, or too old.
-    WrongCode,
     Me(Me),
     Checked(Check),
     Saved(Me),
@@ -88,7 +87,11 @@ pub fn verify(base: &str, email: &str, code: &str, guest: Option<&str>) -> Msg {
             },
             _ => Msg::Failed("zigzag.diy didn't sign this computer in.".into()),
         },
-        Err(e) if e.status == 401 || e.code == "code" => Msg::WrongCode,
+        // (The code was refused: mistyped, or too old. Said here, so every
+        // app says it, in the person's language.)
+        Err(e) if e.status == 401 || e.code == "code" => Msg::Failed(
+            tr("That code is wrong or has expired. Check it or ask for a new one.").into(),
+        ),
         Err(e) => Msg::Failed(e.say()),
     }
 }

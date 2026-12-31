@@ -3790,6 +3790,10 @@ msgstr "Machine"
 msgid "Language"
 msgstr "Taal"
 
+#: src/cloud/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "De code is onjuist of verlopen. Controleer hem of vraag een nieuwe aan."
+
 #: src/cloud/designs.rs src/studio/library.rs
 msgid "Recent"
 msgstr "Recent"
@@ -5027,10 +5031,6 @@ msgstr "Uitgelogd."
 #: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "Uitgelogd bij zigzag.diy."
-
-#: src/studio/account.rs
-msgid "That code is wrong or has expired. Check it or ask for a new one."
-msgstr "De code is onjuist of verlopen. Controleer hem of vraag een nieuwe aan."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"

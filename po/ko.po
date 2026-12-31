@@ -3779,6 +3779,10 @@ msgstr "자수기"
 msgid "Language"
 msgstr "언어"
 
+#: src/cloud/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "코드가 올바르지 않거나 만료되었습니다. 확인하거나 새 코드를 요청하세요."
+
 #: src/cloud/designs.rs src/studio/library.rs
 msgid "Recent"
 msgstr "최근"
@@ -4977,10 +4981,6 @@ msgstr "로그아웃했습니다."
 #: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "zigzag.diy에서 로그아웃했습니다."
-
-#: src/studio/account.rs
-msgid "That code is wrong or has expired. Check it or ask for a new one."
-msgstr "코드가 올바르지 않거나 만료되었습니다. 확인하거나 새 코드를 요청하세요."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"

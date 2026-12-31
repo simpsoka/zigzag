@@ -3779,6 +3779,10 @@ msgstr "Máy"
 msgid "Language"
 msgstr "Ngôn ngữ"
 
+#: src/cloud/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "Mã không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc yêu cầu mã mới."
+
 #: src/cloud/designs.rs src/studio/library.rs
 msgid "Recent"
 msgstr "Gần đây"
@@ -4977,10 +4981,6 @@ msgstr "Đã đăng xuất."
 #: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "Đã đăng xuất khỏi zigzag.diy."
-
-#: src/studio/account.rs
-msgid "That code is wrong or has expired. Check it or ask for a new one."
-msgstr "Mã không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc yêu cầu mã mới."
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"

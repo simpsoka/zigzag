@@ -3790,6 +3790,10 @@ msgstr "मशीन"
 msgid "Language"
 msgstr "भाषा"
 
+#: src/cloud/account.rs
+msgid "That code is wrong or has expired. Check it or ask for a new one."
+msgstr "कोड गलत है या उसकी समय-सीमा खत्म हो गई है। उसे जाँचें या नया कोड मँगाएँ।"
+
 #: src/cloud/designs.rs src/studio/library.rs
 msgid "Recent"
 msgstr "हाल के"
@@ -5027,10 +5031,6 @@ msgstr "साइन आउट किया गया।"
 #: src/studio/account.rs
 msgid "Signed out of zigzag.diy."
 msgstr "zigzag.diy से साइन आउट किया गया।"
-
-#: src/studio/account.rs
-msgid "That code is wrong or has expired. Check it or ask for a new one."
-msgstr "कोड गलत है या उसकी समय-सीमा खत्म हो गई है। उसे जाँचें या नया कोड मँगाएँ।"
 
 #: src/studio/account.rs src/studio/settings.rs src/studio/wlan/connect.rs
 msgid "Account"
