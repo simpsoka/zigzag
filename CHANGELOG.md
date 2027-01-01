@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- You can choose the optional 100 × 40 mm RE10b hoop on the Janome Memory Craft
+  400E, 500E and 550E.
 - **Add Shape Around**, **Add Appliqué Around**, **Use as Shape Around** and
   the **Background** treat a ripple between two lines as one solid object:
   they go around the whole rippled area instead of around each line.

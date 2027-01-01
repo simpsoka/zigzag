@@ -1033,19 +1033,20 @@ mod tests {
         let menu = h.state().hoop_menu();
         let names: Vec<&str> = menu.iter().map(|x| x.1.as_str()).collect();
         assert_eq!(
-            names[..5],
+            names[..6],
             [
                 "200 × 360 mm",
                 "200 × 200 mm",
                 "140 × 200 mm",
                 "140 × 140 mm",
+                "100 × 40 mm",
                 "20 × 60 mm"
             ]
         );
-        assert_eq!(menu.len(), 4 + HOOPS.len() - 2);
+        assert_eq!(menu.len(), 5 + HOOPS.len() - 2);
         assert!(names.iter().all(|n| !n.contains('·')), "sizes, not other machines' names: {names:?}");
         let rules: Vec<usize> = (0..menu.len()).filter(|&k| menu[k].2).collect();
-        assert_eq!(rules, [4]);
+        assert_eq!(rules, [5]);
         // One of the machine's hoops isn't a custom hoop, standard or not.
         assert!(h.query_by_label("Hoop height").is_none());
         h.get_by_label("Hoop").click();
@@ -1096,7 +1097,7 @@ mod tests {
         assert!(!h.state().ws.machines.is_yours("janome-550e"), "in its place");
         assert_eq!(h.state().ws.machines.current.as_deref(), Some(copy.as_str()));
         assert_eq!(h.state().ws.machines.find(&copy).unwrap().name, "Janome Memory Craft 550E");
-        assert_eq!(h.state().ws.machines.find(&copy).unwrap().hoops.len(), 4);
+        assert_eq!(h.state().ws.machines.find(&copy).unwrap().hoops.len(), 5);
         assert!(h.query_by_label("Machine name").is_some());
         h.get_by_label("Done Editing Machine").click();
         h.run_steps(3);

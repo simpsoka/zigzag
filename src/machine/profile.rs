@@ -504,6 +504,23 @@ mod tests {
     }
 
     #[test]
+    fn janome_re10b_fits_small_designs_without_changing_the_default_hoop() {
+        for (id, default) in [
+            ("janome-500e", (200.0, 280.0)),
+            ("janome-400e", (200.0, 200.0)),
+            ("janome-550e", (200.0, 360.0)),
+        ] {
+            let p = builtin_named(id).unwrap();
+            let fits = |size, turn| smallest_hoop_fitting(&p.hoops, size, turn);
+            assert_eq!(p.default_hoop, default, "{id}");
+            assert_eq!(fits((100.0, 40.0), false), Some((100.0, 40.0)), "{id}");
+            assert_eq!(fits((40.0, 100.0), false), Some((140.0, 140.0)), "{id}");
+            assert_eq!(fits((40.0, 100.0), true), Some((100.0, 40.0)), "{id}");
+            assert_eq!(fits((100.0, 40.1), false), Some((140.0, 140.0)), "{id}");
+        }
+    }
+
+    #[test]
     fn bai_profiles_match_their_specs() {
         for (id, name, hoops) in [
             (
