@@ -4305,6 +4305,14 @@ msgstr "आगे अगली जोड़ी पर क्लिक करे�
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
 msgstr "आगे अगली जोड़ी पर क्लिक करें (Alt-क्लिक: कोना, Shift: 45° के स्टेप) · पॉइंट खिसकाने के लिए ड्रैग करें · Backspace से पिछला पॉइंट हटता है · Enter से कॉलम पूरा होता है"
 
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
+msgid "Wilcom clicks"
+msgstr "Wilcom क्लिक"
+
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs
+msgid "Left-click places a corner point, right-click places a curve point"
+msgstr "बायाँ क्लिक कोना बिंदु और दायाँ क्लिक वक्र बिंदु रखता है"
+
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
 msgstr "कॉलम के लिए पॉइंट की दो जोड़ियाँ चाहिए: कुछ नहीं बना।"
@@ -4318,6 +4326,36 @@ msgstr[1] "{n} रंग वाला साटन कॉलम बनाया 
 #: src/editor/tools/column.rs
 msgid "Couldn't add the column: {error}"
 msgstr "कॉलम नहीं जुड़ सका: {error}"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Closed"
+msgstr "बंद"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Open"
+msgstr "खुला"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click for a corner, right-click for a curve"
+msgstr "कोने के लिए बायाँ क्लिक, वक्र के लिए दायाँ क्लिक"
+
+#: src/editor/tools/curvature.rs
+msgid "Click points: the curve runs through them · Alt-click for a corner"
+msgstr "बिंदु क्लिक करें: वक्र उनसे होकर गुजरता है · कोने के लिए Alt+क्लिक"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"
+msgstr "बायाँ क्लिक: कोना, दायाँ क्लिक: वक्र (Shift: 45° चरण) · बिंदु खींचें · डबल-क्लिक बदलें · Enter आकृति बंद करता है"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"
+msgstr "बायाँ क्लिक: कोना, दायाँ क्लिक: वक्र (Shift: 45° चरण) · बिंदु खींचें · डबल-क्लिक बदलें · बंद करने हेतु पहले बिंदु पर क्लिक करें · Enter रेखा समाप्त करता है"
+
+#: src/editor/tools/curvature.rs
+msgid "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
+msgstr "अगले बिंदु के लिए क्लिक करें (Alt+क्लिक: कोना, Shift: 45° चरण) · बिंदु खींचें · चिकना/कोना बदलने हेतु डबल-क्लिक करें · पहले पर क्लिक कर बंद करें · Enter रेखा समाप्त करता है"
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
 msgid "Added a point."
@@ -4338,8 +4376,16 @@ msgstr[0] "पाथ आगे बढ़ाया गया ({n} पॉइंट
 msgstr[1] "पाथ आगे बढ़ाया गया ({n} पॉइंट)।"
 
 #: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr "बायाँ क्लिक: कोना, दायाँ क्लिक: वक्र (Shift: 45° चरण) · बंद करने हेतु दूसरे छोर पर क्लिक करें · Enter छोड़ता है"
+
+#: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
 msgstr "इस सिरे से आगे बढ़ने के लिए क्लिक करें (Alt-क्लिक: कोना, Shift: 45° के स्टेप) · बंद करने के लिए दूसरे सिरे पर क्लिक करें · Enter से इसे छोड़ें"
+
+#: src/editor/tools/curvature.rs
+msgid "Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"
+msgstr "बिंदु खींचें · कोना/वक्र बदलने हेतु डबल-क्लिक · बाहरी रेखा पर बायाँ क्लिक कोना, दायाँ क्लिक वक्र · Backspace हटाता है · नया बनाने हेतु बाहर क्लिक करें"
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
@@ -4542,8 +4588,36 @@ msgid "Drag a point of the connection to move it, or a straight stretch to pull 
 msgstr "कनेक्शन का पॉइंट खिसकाने के लिए उसे ड्रैग करें, नया पॉइंट निकालने के लिए सीधे हिस्से को।"
 
 #: src/editor/tools/path_edit.rs
+msgid "Left-click outline for corner, right-click for curve, Space toggles selected nodes"
+msgstr "बाहरी रेखा पर बायाँ क्लिक कोना, दायाँ क्लिक वक्र, और Space चयनित नोड बदलता है"
+
+#: src/editor/tools/path_edit.rs
+msgid "Handles"
+msgstr "हैंडल"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)"
+msgstr "चयनित बिंदुओं पर बेज़ियर हैंडल दिखाएँ (वक्र हटाने हेतु हैंडल पर Ctrl+क्लिक करें)"
+
+#: src/editor/tools/path_edit.rs
+msgid "Start/End"
+msgstr "शुरू/अंत"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show and drag Start and End embroidery markers"
+msgstr "कढ़ाई के शुरू और अंत मार्कर दिखाएँ और खींचें"
+
+#: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
 msgstr "पाथ एडिट नहीं हो सका: {error}"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a corner point."
+msgstr "कोना बिंदु जोड़ा गया।"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a curve point."
+msgstr "वक्र बिंदु जोड़ा गया।"
 
 #: src/editor/tools/path_edit.rs
 msgid "Reshaped the curve."
@@ -4578,6 +4652,14 @@ msgstr[1] "ये {n} कोने गोल करने के लिए ड�
 #: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
 msgid "Converted the point."
 msgstr "पॉइंट बदला गया।"
+
+#: src/editor/tools/path_edit.rs
+msgid "Removed curve handle."
+msgstr "वक्र हैंडल हटाया गया।"
+
+#: src/editor/tools/path_edit.rs
+msgid "Converted points."
+msgstr "बिंदु बदले गए।"
 
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
@@ -12058,6 +12140,18 @@ msgstr "गाइड और अन्य वस्तुओं पर स्न�
 #: src/studio/settings.rs
 msgid "Snap to the grid"
 msgstr "ग्रिड पर स्नैप करें"
+
+#: src/studio/settings.rs
+msgid "Node clicks"
+msgstr "नोड क्लिक"
+
+#: src/studio/settings.rs
+msgid "Wilcom style (left: corner, right: curve)"
+msgstr "Wilcom शैली (बायाँ: कोना, दायाँ: वक्र)"
+
+#: src/studio/settings.rs
+msgid "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging."
+msgstr "वक्रता, प्रत्यक्ष चयन और साटिन स्तंभ पर लागू होता है। पेन बेज़ियर ड्रैग बनाए रखता है।"
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."

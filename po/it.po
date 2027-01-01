@@ -4305,6 +4305,14 @@ msgstr "Fai clic sulla coppia successiva, più avanti (clic: un angolo, clic des
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
 msgstr "Fai clic sulla coppia successiva, più avanti (Alt-clic: un angolo, Maiusc: passi di 45°) · trascina un punto per spostarlo · Backspace toglie l'ultimo · Invio termina la colonna"
 
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
+msgid "Wilcom clicks"
+msgstr "Clic Wilcom"
+
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs
+msgid "Left-click places a corner point, right-click places a curve point"
+msgstr "Clic sinistro per un angolo, clic destro per una curva"
+
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
 msgstr "Una colonna richiede due coppie di punti: non è stato disegnato nulla."
@@ -4318,6 +4326,36 @@ msgstr[1] "Disegnata una colonna a punto piatto con {n} pioli."
 #: src/editor/tools/column.rs
 msgid "Couldn't add the column: {error}"
 msgstr "Impossibile aggiungere la colonna: {error}"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Closed"
+msgstr "Chiusa"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Open"
+msgstr "Aperta"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click for a corner, right-click for a curve"
+msgstr "Clic sinistro per angolo, clic destro per curva"
+
+#: src/editor/tools/curvature.rs
+msgid "Click points: the curve runs through them · Alt-click for a corner"
+msgstr "Fai clic sui punti: la curva passa per essi · Alt+clic per un angolo"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"
+msgstr "Clic sx: angolo, clic dx: curva (Maiusc: passi di 45°) · trascina un punto per spostarlo · doppio clic alterna · Invio chiude la forma"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"
+msgstr "Clic sx: angolo, clic dx: curva (Maiusc: passi di 45°) · trascina un punto per spostarlo · doppio clic alterna · clic sul primo per chiudere · Invio termina la linea"
+
+#: src/editor/tools/curvature.rs
+msgid "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
+msgstr "Clic per il punto successivo (Alt+clic: angolo, Maiusc: passi di 45°) · trascina un punto · doppio clic alterna tra morbido e angolo · clic sul primo per chiudere · Invio termina la linea"
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
 msgid "Added a point."
@@ -4338,8 +4376,16 @@ msgstr[0] "Tracciato esteso ({n} punto)."
 msgstr[1] "Tracciato esteso ({n} punti)."
 
 #: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr "Clic sx: angolo, clic dx: curva (Maiusc: passi di 45°) · clic sull'altra estremità per chiudere · Invio rilascia"
+
+#: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
 msgstr "Fai clic per proseguire da questa estremità (Alt-clic: un angolo, Maiusc: passi di 45°) · fai clic sull'altra estremità per chiudere · Invio la rilascia"
+
+#: src/editor/tools/curvature.rs
+msgid "Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"
+msgstr "Trascina un punto · doppio clic alterna angolo/curva · clic sx sul contorno per angolo, clic dx per curva · Backspace elimina · clic fuori per disegnare"
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
@@ -4542,8 +4588,36 @@ msgid "Drag a point of the connection to move it, or a straight stretch to pull 
 msgstr "Trascina un punto della connessione per spostarlo, o un tratto dritto per estrarne un punto."
 
 #: src/editor/tools/path_edit.rs
+msgid "Left-click outline for corner, right-click for curve, Space toggles selected nodes"
+msgstr "Clic sinistro sul contorno per angolo, clic destro per curva, Spazio alterna i nodi selezionati"
+
+#: src/editor/tools/path_edit.rs
+msgid "Handles"
+msgstr "Maniglie"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)"
+msgstr "Mostra le maniglie Bézier sui punti selezionati (Ctrl+clic su una maniglia rimuove la curva)"
+
+#: src/editor/tools/path_edit.rs
+msgid "Start/End"
+msgstr "Inizio/Fine"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show and drag Start and End embroidery markers"
+msgstr "Mostra e trascina i marcatori di Inizio e Fine del ricamo"
+
+#: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
 msgstr "Impossibile modificare il tracciato: {error}"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a corner point."
+msgstr "Punto d'angolo aggiunto."
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a curve point."
+msgstr "Punto di curva aggiunto."
 
 #: src/editor/tools/path_edit.rs
 msgid "Reshaped the curve."
@@ -4578,6 +4652,14 @@ msgstr[1] "Trascina per arrotondare questi {n} angoli."
 #: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
 msgid "Converted the point."
 msgstr "Punto convertito."
+
+#: src/editor/tools/path_edit.rs
+msgid "Removed curve handle."
+msgstr "Maniglia di curva rimossa."
+
+#: src/editor/tools/path_edit.rs
+msgid "Converted points."
+msgstr "Punti convertiti."
 
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
@@ -12058,6 +12140,18 @@ msgstr "Aggancia a guide e altri oggetti"
 #: src/studio/settings.rs
 msgid "Snap to the grid"
 msgstr "Aggancia alla griglia"
+
+#: src/studio/settings.rs
+msgid "Node clicks"
+msgstr "Clic sui nodi"
+
+#: src/studio/settings.rs
+msgid "Wilcom style (left: corner, right: curve)"
+msgstr "Stile Wilcom (sinistro: angolo, destro: curva)"
+
+#: src/studio/settings.rs
+msgid "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging."
+msgstr "Si applica a Curvatura, Selezione diretta e Colonna raso. Penna mantiene il trascinamento Bézier."
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."

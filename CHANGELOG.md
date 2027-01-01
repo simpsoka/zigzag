@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- **Wilcom-style vector drawing and reshaping:** **Settings › General › Pen
+  and Curvature** (and the tool bar for **Curvature**, **Direct Selection**
+  and **Satin Column**) adds **Wilcom clicks** (on by default on Linux and
+  Windows, off on macOS). With it on:
+  - **Curvature** places corners on left-click and smooth curves on right-click,
+    with a **Closed / Open** toggle in its bar so **Enter** closes a shape or
+    ends a line.
+  - **Direct Selection** draws corner points as squares and smooth curve points
+    as circles, hides Bézier handles until toggled on (or pulled with
+    `Ctrl`-drag), inserts corner points on left-click and smooth curve points
+    on right-click along an outline, deletes points with `Shift`-click, toggles
+    selected points between corner and curve on a tap of **Space**, bends
+    curves with `Ctrl`-drag (and one side alone with `Ctrl+Shift`-drag, snapping
+    with Smart Guides including sibling segments), retracts a single Bézier
+    handle with `Ctrl`-click (and unlocks one handle from its opposite with
+    `Ctrl`-drag), and shows draggable green Start and red End markers on the
+    outline (toggleable in the bar).
 - **Add Shape Around**, **Add Appliqué Around**, **Use as Shape Around** and
   the **Background** treat a ripple between two lines as one solid object:
   they go around the whole rippled area instead of around each line.

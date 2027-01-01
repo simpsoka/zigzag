@@ -60,6 +60,9 @@ impl Studio {
             return;
         }
         let bar = match self.ws.tool {
+            Tool::Direct if self.stitch_edit_index().is_none() && self.ws.borrowed.is_none() => {
+                Some("direct-options")
+            }
             Tool::Eraser => Some("eraser-options"),
             Tool::Blob => Some("blob-options"),
             Tool::PaintBucket => Some("bucket-options"),
@@ -68,6 +71,8 @@ impl Studio {
             Tool::Pencil => Some("pencil-options"),
             Tool::Smooth => Some("smooth-options"),
             Tool::Pen => Some("pen-options"),
+            Tool::Curvature => Some("curvature-options"),
+            Tool::Column => Some("column-options"),
             _ => None,
         };
         if let Some(id) = bar {

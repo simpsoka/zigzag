@@ -6,11 +6,6 @@ use crate::app::{Studio, Tool};
 use eframe::egui::{self, Key};
 
 impl Studio {
-    /// Whether a right-click on the canvas is the Satin Column tool's.
-    pub(crate) fn column_right_click(&self) -> bool {
-        self.ws.column_right_click()
-    }
-
     /// Enter and Escape end the column being drawn, keeping it; Backspace
     /// takes back its last point.
     pub fn column_keys(&mut self, ctx: &egui::Context) -> bool {

@@ -44,7 +44,14 @@ impl Studio {
         {
             self.edit_radial(i, change);
         }
-        if !self.set_satin_guide_option(change) { self.ws.set_tool_option(change); }
+        if !self.set_satin_guide_option(change) {
+            let before = self.ws.wilcom_clicks;
+            self.ws.set_tool_option(change);
+            if self.ws.wilcom_clicks != before {
+                self.prefs.wilcom_clicks = self.ws.wilcom_clicks;
+                self.prefs.save();
+            }
+        }
     }
 }
 
@@ -366,6 +373,7 @@ impl Studio {
             Item::Toggle { id, text, style, on, tip } => {
                 let word = egui::RichText::new(text);
                 let word = match style {
+                    Emphasis::Plain => word.size(12.0),
                     Emphasis::Bold => word.strong(),
                     Emphasis::Italic => word.italics(),
                 };
@@ -469,7 +477,9 @@ mod tests {
         assert_eq!(s.tool_bar().unwrap().id, "pen");
         assert_eq!(ids(&s.tool_bar().unwrap()), ["mode"]);
         s.set_tool(Tool::Curvature);
-        assert!(s.tool_bar().is_none());
+        let bar = s.tool_bar().unwrap();
+        assert_eq!(bar.id, "curvature");
+        assert!(!ids(&bar).iter().any(|id| id.contains("snap") || id.contains("grid") || id.contains("guide")));
     }
 }
 

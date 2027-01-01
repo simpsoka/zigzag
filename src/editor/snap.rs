@@ -638,6 +638,67 @@ impl Workspace {
         }
     }
 
+    /// Whether the last snap call produced an active smart-guide snap this frame.
+    pub fn has_snapped(&self) -> bool {
+        self.snap.shown.borrow().is_some()
+    }
+
+    /// Snap `p` onto another segment of the object's own path `base_path`,
+    /// skipping segments where `skip(subpath, start_anchor, end_anchor)` is
+    /// true. Records a `"path"` smart guide when within `snap_tol`.
+    pub fn snap_own_path(
+        &self,
+        p: P,
+        base_path: &crate::bezier::BezPath,
+        skip: impl Fn(usize, usize, usize) -> bool,
+    ) -> Option<P> {
+        if !self.guides().smart {
+            return None;
+        }
+        let tol = self.snap_tol();
+        let mut best: Option<(f64, P)> = None;
+        for (s, sp) in base_path.iter().enumerate() {
+            let n = sp.anchors.len();
+            if n < 2 {
+                continue;
+            }
+            for a in 0..if sp.closed { n } else { n - 1 } {
+                let b = if a + 1 == n { 0 } else { a + 1 };
+                if skip(s, a, b) {
+                    continue;
+                }
+                let c = sp.cubic(a, b);
+                let (lo, hi) = c.iter().fold((c[0], c[0]), |(lo, hi), pt| {
+                    (
+                        P::new(lo.x.min(pt.x), lo.y.min(pt.y)),
+                        P::new(hi.x.max(pt.x), hi.y.max(pt.y)),
+                    )
+                });
+                if p.x < lo.x - tol || p.x > hi.x + tol || p.y < lo.y - tol || p.y > hi.y + tol {
+                    continue;
+                }
+                let single = crate::bezier::SubPath {
+                    anchors: vec![sp.anchors[a], sp.anchors[b]],
+                    closed: false,
+                };
+                if let Some((_, _, t)) = crate::bezier::hit_segment(&[single], p, tol) {
+                    let hit = crate::bezier::cubic_at(&c, t);
+                    let dist = hit.dist(p);
+                    if dist <= tol && best.is_none_or(|(bd, _)| dist < bd) {
+                        best = Some((dist, hit));
+                    }
+                }
+            }
+        }
+        let (_, hit) = best?;
+        *self.snap.shown.borrow_mut() = Some(Snapped {
+            p: hit,
+            label: Some("path"),
+            lines: Vec::new(),
+        });
+        Some(hit)
+    }
+
     /// Snap a point picked on the artwork (the Rotate tool's reference
     /// point) to the nearest anchor or center, labelled by `draw_snap`: to
     /// the grid when it's showing, and left where it is with smart guides

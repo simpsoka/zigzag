@@ -230,12 +230,54 @@ impl Workspace {
             let d = Vec2::new(x, y) * len.clamp(24.0, 160.0);
             [(Marker::Stamp, at), (Marker::StampAhead, at + d), (Marker::StampBehind, at - d)]
         });
-        [(Marker::Start, p.start), (Marker::End, p.end), (Marker::Join, p.join_at.filter(|_| joined))]
-            .into_iter()
-            .filter_map(|(m, t)| {
-                let p = crate::design::outline_at(&s.geometry, t?)?;
-                Some((m, self.view.to_screen(rect, p)))
+        let show_direct_ends = self.tool == Tool::Direct
+            && self.show_direct_markers()
+            && !s.background
+            && self.view_tools.stitch_edit.is_none()
+            && !self.shows_shapes();
+        let (auto_start, auto_end) = if show_direct_ends
+            && (p.start.is_none() || p.end.is_none())
+            && !ed.dirty
+            && !ed.planner.pending
+        {
+            let runs = ed.design.shape_stitches(i);
+            let on_outline = |pt: P| {
+                crate::design::mark_param(&s.geometry, p, pt)
+                    .and_then(|t| crate::design::outline_at(&s.geometry, t))
+                    .unwrap_or(pt)
+            };
+            let first = runs.iter().find_map(|r| r.first().copied()).map(on_outline);
+            let last = runs.iter().rev().find_map(|r| r.last().copied()).map(on_outline);
+            (first, last)
+        } else {
+            (None, None)
+        };
+        let hide_ends = self.tool == Tool::Direct && !self.show_direct_markers();
+        let start_pos = (!hide_ends)
+            .then(|| {
+                p.start
+                    .and_then(|t| crate::design::outline_at(&s.geometry, t))
+                    .or(auto_start)
             })
+            .flatten()
+            .map(|pt| (Marker::Start, self.view.to_screen(rect, pt)));
+        let end_pos = (!hide_ends)
+            .then(|| {
+                p.end
+                    .and_then(|t| crate::design::outline_at(&s.geometry, t))
+                    .or(auto_end)
+            })
+            .flatten()
+            .map(|pt| (Marker::End, self.view.to_screen(rect, pt)));
+        let join_pos = p
+            .join_at
+            .filter(|_| joined)
+            .and_then(|t| crate::design::outline_at(&s.geometry, t))
+            .map(|pt| (Marker::Join, self.view.to_screen(rect, pt)));
+        start_pos
+            .into_iter()
+            .chain(end_pos)
+            .chain(join_pos)
             .chain(middle)
             .chain(stamp)
             .collect()
@@ -285,9 +327,7 @@ impl Workspace {
             return false;
         }
         let mut positions = self.marker_positions(ed, rect);
-        if self.tool == Tool::Direct && !ed.doc.shapes[i].background {
-            // (A start or end may lie on a point of the outline, which that
-            // tool is there to move.)
+        if self.tool == Tool::Direct && !self.show_direct_markers() && !ed.doc.shapes[i].background {
             positions.retain(|(m, _)| !matches!(m, Marker::Start | Marker::End));
         }
         let reach = self.grab_radius(8.0);
@@ -298,7 +338,9 @@ impl Workspace {
                 .find(|(_, s)| s.distance(pos) <= reach)
                 .map(|(m, _)| *m)
         };
-        if input.drag_started_by(crate::editor::input::Button::Primary)
+        let plain = !input.mods.command && !input.mods.shift && !input.mods.alt;
+        if plain
+            && input.drag_started_by(crate::editor::input::Button::Primary)
             && let Some(m) = hit(input.press_origin)
         {
             self.view_tools.marker_drag = Some(m);
@@ -331,9 +373,11 @@ impl Workspace {
             ed.doc.shapes[i].params.offset = None;
             return true;
         }
-        if hit(input.hover_pos()).is_some() {
+        if plain && hit(input.hover_pos()).is_some() {
             self.system_cursor = Some(crate::editor::workspace::SystemCursor::Grab);
-            return true;
+            // In Direct Selection, let plain clicks and modifier gestures
+            // pass through to anchors underneath while still grabbing drags.
+            return self.tool != Tool::Direct;
         }
         false
     }

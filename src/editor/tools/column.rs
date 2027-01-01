@@ -288,6 +288,28 @@ impl Workspace {
         self.tool == Tool::Column && (self.wilcom_clicks || !self.column.pts.is_empty())
     }
 
+    /// Options bar for the Satin Column tool.
+    pub fn column_bar(&self) -> crate::editor::bars::Bar {
+        use crate::editor::bars::{Bar, Emphasis, Item};
+        Bar {
+            id: "column",
+            items: vec![Item::Toggle {
+                id: "wilcom",
+                text: tr("Wilcom clicks").into(),
+                style: Emphasis::Plain,
+                on: self.wilcom_clicks,
+                tip: tr("Left-click places a corner point, right-click places a curve point").into(),
+            }],
+        }
+    }
+
+    /// Apply a change from the Satin Column tool's options bar.
+    pub fn set_column_option(&mut self, change: &crate::editor::bars::Change) {
+        if let crate::editor::bars::Change::Toggle("wilcom", on) = *change {
+            self.wilcom_clicks = on;
+        }
+    }
+
     /// A new point of the column at `at` on screen, snapped: a corner in
     /// its edge, or a curve point.
     fn column_place(&mut self, rect: Rect, at: Pos2, corner: bool, shift: bool) {

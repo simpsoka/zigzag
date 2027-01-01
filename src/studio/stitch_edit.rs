@@ -805,6 +805,7 @@ mod tests {
     #[test]
     fn a_double_click_with_direct_selection_goes_into_an_objects_stitches_too() {
         let (mut h, i) = studio();
+        h.state_mut().ws.wilcom_clicks = false;
         h.state_mut().set_tool(Tool::Direct);
         h.state_mut().set_selection(&[]);
         h.run_steps(3);

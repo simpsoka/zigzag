@@ -50,15 +50,20 @@ impl Studio {
         if self.ws.view_tools.curve.pts.is_empty() {
             return self.curvature_edit_keys(ctx);
         }
-        let (end, back) = ctx.input_mut(|i| {
+        let (enter, esc, back) = ctx.input_mut(|i| {
             (
-                i.consume_key(egui::Modifiers::NONE, Key::Enter)
-                    || i.consume_key(egui::Modifiers::NONE, Key::Escape),
+                i.consume_key(egui::Modifiers::NONE, Key::Enter),
+                i.consume_key(egui::Modifiers::NONE, Key::Escape),
                 i.consume_key(egui::Modifiers::NONE, Key::Backspace)
                     || i.consume_key(egui::Modifiers::NONE, Key::Delete),
             )
         });
-        if end {
+        if enter {
+            let close = self.ws.wilcom_clicks
+                && self.ws.curvature_closed
+                && self.ws.view_tools.curve.pts.len() >= 3;
+            self.finish_curvature(close);
+        } else if esc {
             self.finish_curvature(false);
         } else if back
             && let Some(last) = self.ws.view_tools.curve.pts.len().checked_sub(1)
@@ -69,7 +74,7 @@ impl Studio {
             d.current = None;
             d.grab = None;
         }
-        end || back
+        enter || esc || back
     }
 
     /// The keys while a point of the selected path is the current one:
@@ -172,6 +177,8 @@ mod tests {
             );
         h.run_steps(2);
         h.key_press_modifiers(egui::Modifiers::SHIFT, Key::Backtick);
+        h.run_steps(1);
+        h.state_mut().ws.wilcom_clicks = false;
         h.run_steps(1);
         assert_eq!(h.state().ws.tool, Tool::Curvature);
         assert_eq!(h.state().ws.view_tools.pen_slot, Tool::Curvature);
@@ -1004,5 +1011,62 @@ mod tests {
         let now = h.state().ed.doc.edit_path(i).unwrap();
         assert!(now[0].anchors.iter().any(|q| q.p.dist(to) < 0.3), "{:?}", now[0].anchors);
         assert!(h.state().ed.doc.shapes[i].params.via.is_none());
+    }
+
+    fn right_click(h: &mut Harness<'_, Studio>, at: Pos2) {
+        h.hover_at(at);
+        h.run_steps(1);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Secondary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+            h.run_steps(1);
+        }
+        h.run_steps(2);
+    }
+
+    #[test]
+    fn wilcom_curvature_left_corner_right_curve_and_enter_closes_or_opens() {
+        let mut h = studio();
+        h.state_mut().ws.wilcom_clicks = true;
+        h.state_mut().ws.curvature_closed = true;
+        h.run_steps(1);
+        let at = three(&h);
+        // Left-click places corner, right-click places curve, left-click places corner.
+        click(&mut h, at[0]);
+        right_click(&mut h, at[1]);
+        click(&mut h, at[2]);
+        assert_eq!(h.state().ws.view_tools.curve.pts.len(), 3);
+        assert!(h.state().ws.view_tools.curve.pts[0].1, "left-click is corner");
+        assert!(!h.state().ws.view_tools.curve.pts[1].1, "right-click is curve");
+        assert!(h.state().ws.view_tools.curve.pts[2].1, "left-click is corner");
+        // In Closed mode (default), Enter closes the shape into a Fill.
+        h.key_press(Key::Enter);
+        h.run_steps(3);
+        let s = h.state();
+        assert_eq!(s.ed.doc.shapes.len(), 1);
+        assert_eq!(s.ed.doc.shapes[0].params.kind, Some(Kind::Fill));
+        let path = s.ed.doc.edit_path(0).unwrap();
+        assert!(path[0].closed, "Enter closes in Wilcom Closed mode");
+        assert!(!path[0].anchors[0].is_smooth(), "corner stays corner");
+        assert!(path[0].anchors[1].is_smooth(), "right-clicked point is smooth");
+
+        // Switching to Open mode: Enter finishes as an open Run line.
+        h.state_mut().set_selection(&[]);
+        h.state_mut().ws.curvature_closed = false;
+        h.run_steps(1);
+        click(&mut h, at[0] + Vec2::new(0.0, 120.0));
+        right_click(&mut h, at[1] + Vec2::new(0.0, 120.0));
+        click(&mut h, at[2] + Vec2::new(0.0, 120.0));
+        h.key_press(Key::Enter);
+        h.run_steps(3);
+        let s = h.state();
+        assert_eq!(s.ed.doc.shapes.len(), 2);
+        assert_eq!(s.ed.doc.shapes[1].params.kind, Some(Kind::Run));
+        let path = s.ed.doc.edit_path(1).unwrap();
+        assert!(!path[0].closed, "Enter leaves line open in Open mode");
     }
 }

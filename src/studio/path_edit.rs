@@ -106,6 +106,13 @@ impl Studio {
         false
     }
 
+    /// `Workspace::toggle_selected_nodes` (in `zigzag::editor::tools::path_edit`), with the window told and answered.
+    pub fn toggle_selected_nodes(&mut self) {
+        self.tell_ws();
+        self.ws.toggle_selected_nodes(&mut self.ed);
+        self.after_ws();
+    }
+
     /// `Workspace::has_editable_path` (in `zigzag::editor::tools::path_edit`), with the window told and answered.
     pub fn has_editable_path(&mut self) -> bool {
         self.tell_ws();
@@ -266,6 +273,7 @@ mod tests {
                 |ui, s: &mut Studio| s.frame(ui),
                 Studio::with_file(Some(path), None),
             );
+        h.state_mut().ws.wilcom_clicks = false;
         h.run_steps(4);
         h
     }
@@ -314,6 +322,7 @@ mod tests {
             );
         h.state_mut()
             .set_document(Document::from_svg(svg, "t", None).unwrap());
+        h.state_mut().ws.wilcom_clicks = false;
         h.run_steps(3);
         h.state_mut().set_tool(Tool::Direct);
         h.state_mut().set_selection(&[]);
@@ -576,6 +585,7 @@ mod tests {
             );
         h.state_mut()
             .set_document(Document::from_svg(svg, "t", None).unwrap());
+        h.state_mut().ws.wilcom_clicks = false;
         h.run_steps(3);
         h.state_mut().set_selection(&[0]);
         h.state_mut().break_into_columns_selected();
@@ -810,6 +820,7 @@ mod tests {
                 Studio::with_file(None, None),
             );
         h.state_mut().set_document(Document::from_svg(svg, "t", None).unwrap());
+        h.state_mut().ws.wilcom_clicks = false;
         h.state_mut().prefs.smart_guides = true;
         if let Some(k) = free_key {
             h.state_mut().prefs.shortcuts.insert(crate::shortcuts::FreeKey::ID.into(), k.into());
@@ -887,6 +898,7 @@ mod tests {
                 Studio::with_file(None, None),
             );
         h.state_mut().set_document(doc);
+        h.state_mut().ws.wilcom_clicks = false;
         h.run_steps(3);
         h
     }
@@ -2695,6 +2707,7 @@ mod tests {
                 Studio::with_file(None, None),
             );
         h.state_mut().set_document(doc);
+        h.state_mut().ws.wilcom_clicks = false;
         h.run_steps(3);
         h.state_mut().prefs.smart_guides = false;
         h.state_mut().request_fit();
@@ -2735,6 +2748,7 @@ mod tests {
                 Studio::with_file(None, None),
             );
         h.state_mut().set_document(doc);
+        h.state_mut().ws.wilcom_clicks = false;
         h.run_steps(3);
         h.state_mut().prefs.smart_guides = false;
         h.state_mut().request_fit();
@@ -2840,8 +2854,9 @@ mod tests {
         let a = path[0].anchors[0];
         let on = screen(&h, a.p);
         let marks = hover(&mut h, a.p, Glyph::Hollow(true));
+        // Smooth curve anchors highlight with a circle (corners with a square).
         assert!(marks.marks.iter().any(|m| matches!(m,
-            Mark::Shape(egui::Shape::Rect(r)) if r.rect.center().distance(on) < 0.1
+            Mark::Shape(egui::Shape::Circle(c)) if c.center.distance(on) < 0.1
         )));
         assert!(h.state().sel_indices().is_empty());
         click(&mut h, on);
@@ -3007,5 +3022,299 @@ mod tests {
         h.run_steps(3);
         let now = h.state().ed.doc.edit_path(i).unwrap();
         assert!(now[0].anchors[0].p.dist(to) < 1e-6, "snapped onto its neighbour: {:?}", now[0].anchors[0].p);
+    }
+
+    fn right_click(h: &mut Harness<'_, Studio>, at: Pos2) {
+        h.hover_at(at);
+        h.run_steps(1);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Secondary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+            h.run_steps(1);
+        }
+        h.run_steps(3);
+    }
+
+    fn right_drag(h: &mut Harness<'_, Studio>, from: Pos2, to: Pos2) {
+        h.hover_at(from);
+        h.run_steps(1);
+        h.event(egui::Event::PointerButton {
+            pos: from,
+            button: egui::PointerButton::Secondary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run_steps(1);
+        for k in 1..=4 {
+            h.hover_at(from + (to - from) * (k as f32 / 4.0));
+            h.run_steps(1);
+        }
+        h.event(egui::Event::PointerButton {
+            pos: to,
+            button: egui::PointerButton::Secondary,
+            pressed: false,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run_steps(3);
+    }
+
+    #[test]
+    fn ctrl_click_on_bezier_handle_retracts_only_that_handle() {
+        let mut h = studio();
+        let i = sun(&h);
+        h.state_mut().set_selection(&[i]);
+        h.state_mut().set_tool(Tool::Direct);
+        h.run_steps(2);
+        let path = h.state_mut().editable_path().unwrap();
+        let a = path[0].anchors[0];
+        assert!(a.h_in != a.p && a.h_out != a.p, "circle anchor has both handles");
+        // Select the anchor so its handles are visible.
+        let on = screen(&h, a.p);
+        click(&mut h, on);
+        assert_eq!(h.state().ws.path_edit.selected, vec![(0, 0)]);
+        // Ctrl + left-click on the outgoing handle retracts ONLY h_out.
+        let handle = screen(&h, a.h_out);
+        h.event(egui::Event::ModifiersChanged(egui::Modifiers::COMMAND));
+        h.run_steps(1);
+        click(&mut h, handle);
+        h.event(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
+        h.run_steps(2);
+        let after = h.state_mut().editable_path().unwrap()[0].anchors[0];
+        assert!(after.h_out.dist(after.p) < 1e-4, "h_out retracted: {after:?}");
+        assert!(after.h_in.dist(a.h_in) < 1e-4, "h_in preserved: {after:?}");
+        assert_eq!(h.state().ed.undo.len(), 1, "one undo step");
+    }
+
+    #[test]
+    fn wilcom_direct_selection_clicks_space_toggle_handles_and_markers() {
+        let mut h = squares();
+        h.state_mut().ws.wilcom_clicks = true;
+        h.state_mut().ws.direct_handles = None;
+        h.state_mut().ws.direct_markers = None;
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(3);
+        assert!(!h.state().ws.show_direct_handles(), "handles hidden by default in Wilcom mode");
+        assert!(h.state().ws.show_direct_markers(), "Start/End markers shown by default in Wilcom mode");
+
+        // Automatic Start and End markers appear in Direct Selection.
+        let rect = h.state().ws.canvas_rect;
+        let markers = h.state().ws.marker_positions(&h.state().ed, rect);
+        assert!(markers.iter().any(|(m, _)| *m == crate::view_tools::Marker::Start), "auto Start shown");
+        assert!(markers.iter().any(|(m, _)| *m == crate::view_tools::Marker::End), "auto End shown");
+
+        // Dragging the Start marker fixes params.start without moving the outline anchors.
+        let start_screen = markers
+            .iter()
+            .find(|(m, _)| *m == crate::view_tools::Marker::Start)
+            .unwrap()
+            .1;
+        let before_anchors = h.state_mut().editable_path().unwrap()[0].anchors.clone();
+        let target = screen(&h, before_anchors[1].p.lerp(before_anchors[2].p, 0.5));
+        drag(&mut h, start_screen, target);
+        assert!(h.state().ed.doc.shapes[0].params.start.is_some(), "Start fixed by drag");
+        assert_eq!(h.state_mut().editable_path().unwrap()[0].anchors, before_anchors, "outline untouched");
+
+        // Hide Start/End markers via the tool bar toggle.
+        h.state_mut().set_tool_option(&crate::tool_options::Change::Toggle("markers", false));
+        h.run_steps(2);
+        assert!(!h.state().ws.show_direct_markers());
+        let markers_after = h.state().ws.marker_positions(&h.state().ed, rect);
+        assert!(!markers_after.iter().any(|(m, _)| matches!(m, crate::view_tools::Marker::Start | crate::view_tools::Marker::End)));
+
+        // Left-click on outline segment inserts a corner node.
+        let path = h.state_mut().editable_path().unwrap();
+        let top_mid = path[0].anchors[0].p.lerp(path[0].anchors[1].p, 0.5);
+        let top_at = screen(&h, top_mid);
+        click(&mut h, top_at);
+        let after_left = h.state_mut().editable_path().unwrap();
+        assert_eq!(after_left[0].anchors.len(), 5, "left-click added corner point");
+        let added_k = h.state().ws.path_edit.selected[0].1;
+        assert!(!bezier::curvature_is_smooth(&after_left[0], added_k), "added point is a corner");
+
+        // Tap Space with that corner selected toggles it into a smooth curve node.
+        h.key_down(Key::Space);
+        h.run_steps(1);
+        h.key_up(Key::Space);
+        h.run_steps(3);
+        let after_space = h.state_mut().editable_path().unwrap();
+        assert!(bezier::curvature_is_smooth(&after_space[0], added_k), "Space turned corner into curve");
+
+        // Tap Space again turns it back into a corner.
+        h.key_down(Key::Space);
+        h.run_steps(1);
+        h.key_up(Key::Space);
+        h.run_steps(3);
+        let after_space2 = h.state_mut().editable_path().unwrap();
+        assert!(!bezier::curvature_is_smooth(&after_space2[0], added_k), "Space turned curve back into corner");
+
+        // Plain right-click on left outline segment inserts a smooth curve node.
+        let left_mid = after_space2[0].anchors[4].p.lerp(after_space2[0].anchors[0].p, 0.5);
+        let left_at = screen(&h, left_mid);
+        right_click(&mut h, left_at);
+        let after_rc = h.state_mut().editable_path().unwrap();
+        assert_eq!(after_rc[0].anchors.len(), 6, "right-click added curve point");
+        let rc_k = h.state().ws.path_edit.selected[0].1;
+        assert!(bezier::curvature_is_smooth(&after_rc[0], rc_k), "right-clicked point is smooth");
+
+        // Right-click-drag on right outline segment inserts a curve node and drags it without panning.
+        let view_before = h.state().ws.view.center;
+        let right_mid = after_rc[0].anchors[2].p.lerp(after_rc[0].anchors[3].p, 0.5);
+        let right_moved = right_mid + P::new(25.0, 0.0);
+        let (from, to) = (screen(&h, right_mid), screen(&h, right_moved));
+        right_drag(&mut h, from, to);
+        let after_right = h.state_mut().editable_path().unwrap();
+        assert_eq!(after_right[0].anchors.len(), 7, "right-drag added curve point");
+        let curve_k = h.state().ws.path_edit.selected[0].1;
+        assert!(bezier::curvature_is_smooth(&after_right[0], curve_k), "right-dragged point is smooth");
+        assert!(after_right[0].anchors[curve_k].p.dist(right_moved) < 3.0, "right-drag moved the inserted curve node");
+        assert_eq!(h.state().ws.view.center, view_before, "right-drag on outline did not pan canvas");
+
+        // Handles hidden by default in Wilcom mode, shown when toggled ON in the bar.
+        assert!(h.state().ws.shown_handles(&after_right).is_empty());
+        h.state_mut().set_tool_option(&crate::tool_options::Change::Toggle("handles", true));
+        assert!(!h.state().ws.shown_handles(&after_right).is_empty());
+
+        // Holding Ctrl and hovering a straight outline segment immediately shows
+        // the Reshape curve cursor, and Ctrl+left-drag bends it into a curve.
+        let mut h = squares();
+        h.state_mut().ws.wilcom_clicks = true;
+        h.state_mut().ws.direct_markers = Some(false);
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(2);
+        let path = h.state_mut().editable_path().unwrap();
+        let top_mid = path[0].anchors[0].p.lerp(path[0].anchors[1].p, 0.5);
+        let at = screen(&h, top_mid);
+        {
+            let s = h.state_mut();
+            let rect = s.ws.canvas_rect;
+            let mut input = crate::canvas_input::CanvasInput::idle(rect);
+            input.hover = Some(at);
+            input.hovered = true;
+            input.mods.command = true;
+            let mut overlay = zigzag::editor::overlay::Overlay::default();
+            s.ws.take_cursor();
+            s.ws.canvas_tools(&mut s.ed, &input, &mut overlay, rect, 1.0, false, false, false);
+            assert_eq!(
+                s.ws.take_cursor(),
+                Some(crate::cursors::Glyph::Reshape),
+                "Ctrl+hover on segment shows curve reshape cursor immediately"
+            );
+        }
+        let bent_to = top_mid + P::new(0.0, -25.0);
+        drag_with(&mut h, egui::Modifiers::COMMAND, top_mid, bent_to);
+        let after_bend = h.state_mut().editable_path().unwrap();
+        assert_eq!(after_bend[0].anchors.len(), 4, "Ctrl+drag bends without inserting a node");
+        assert!(
+            after_bend[0].anchors[0].h_out != after_bend[0].anchors[0].p
+                || after_bend[0].anchors[1].h_in != after_bend[0].anchors[1].p,
+            "straight segment bent into a curve"
+        );
+
+        // Holding Shift and hovering a point in Wilcom mode shows the delete
+        // cursor (`-`), and Shift+left-click removes that point.
+        let pt = after_bend[0].anchors[1].p;
+        let pt_screen = screen(&h, pt);
+        {
+            let s = h.state_mut();
+            let rect = s.ws.canvas_rect;
+            let mut input = crate::canvas_input::CanvasInput::idle(rect);
+            input.hover = Some(pt_screen);
+            input.hovered = true;
+            input.mods.shift = true;
+            let mut overlay = zigzag::editor::overlay::Overlay::default();
+            s.ws.take_cursor();
+            s.ws.canvas_tools(&mut s.ed, &input, &mut overlay, rect, 1.0, true, false, false);
+            assert_eq!(
+                s.ws.take_cursor(),
+                Some(crate::cursors::Glyph::Pen("-")),
+                "Shift+hover on anchor shows delete-point cursor"
+            );
+        }
+        h.event(egui::Event::ModifiersChanged(egui::Modifiers::SHIFT));
+        h.run_steps(1);
+        click(&mut h, pt_screen);
+        h.event(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
+        h.run_steps(2);
+        let after_del = h.state_mut().editable_path().unwrap();
+        assert_eq!(after_del[0].anchors.len(), 3, "Shift+left-click removed the point");
+
+        // Ctrl+Shift+drag on one half of a straight segment bends ONLY that
+        // side while keeping the far side's handle locked.
+        let mut h = squares();
+        h.state_mut().ws.wilcom_clicks = true;
+        h.state_mut().ws.direct_markers = Some(false);
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(2);
+        let before = h.state_mut().editable_path().unwrap();
+        let near_a = before[0].anchors[0].p.lerp(before[0].anchors[1].p, 0.25);
+        drag_with(
+            &mut h,
+            egui::Modifiers::COMMAND | egui::Modifiers::SHIFT,
+            near_a,
+            near_a + P::new(0.0, -25.0),
+        );
+        let one_side = h.state_mut().editable_path().unwrap();
+        assert!(
+            one_side[0].anchors[0].h_out.dist(one_side[0].anchors[0].p) > 5.0,
+            "near side handle moved"
+        );
+        assert!(
+            one_side[0].anchors[1].h_in.dist(one_side[0].anchors[1].p) < 1e-4,
+            "far side handle stayed locked: {:?}",
+            one_side[0].anchors[1]
+        );
+
+        // With Handles shown, Ctrl+drag on a smooth node's handle moves only
+        // that handle while locking the opposite handle.
+        let mut h = studio();
+        let i = sun(&h);
+        h.state_mut().set_selection(&[i]);
+        h.state_mut().set_tool(Tool::Direct);
+        h.run_steps(2);
+        let path = h.state_mut().editable_path().unwrap();
+        let a = path[0].anchors[0];
+        let on = screen(&h, a.p);
+        click(&mut h, on);
+        drag_with(&mut h, egui::Modifiers::COMMAND, a.h_out, a.h_out + P::new(20.0, -20.0));
+        let broken = h.state_mut().editable_path().unwrap()[0].anchors[0];
+        assert!(broken.h_out.dist(a.h_out) > 5.0, "dragged handle moved");
+        assert!(broken.h_in.dist(a.h_in) < 1e-4, "opposite handle stayed locked: {broken:?}");
+
+        // Smart Guides snap a bent curve onto a nearby line of the same path.
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">
+          <path id="loop" fill="none" stroke="#000" d="M20 40 L80 40 L80 55 L20 55"/>
+        </svg>"##;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        h.state_mut()
+            .set_document(Document::from_svg(svg, "t", None).unwrap());
+        h.state_mut().prefs.smart_guides = true;
+        h.state_mut().ws.wilcom_clicks = true;
+        h.state_mut().ws.direct_markers = Some(false);
+        h.run_steps(3);
+        h.state_mut().set_tool(Tool::Direct);
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(2);
+        let p = h.state_mut().editable_path().unwrap();
+        let top_mid = p[0].anchors[0].p.lerp(p[0].anchors[1].p, 0.5);
+        let bot_mid = p[0].anchors[2].p.lerp(p[0].anchors[3].p, 0.5);
+        // Drag near the bottom segment (within smart-guide tolerance, slightly off by 2 px):
+        // it should snap squarely onto `bot_mid.y`.
+        let near_bot = bot_mid + P::new(0.0, -2.0);
+        drag_with(&mut h, egui::Modifiers::COMMAND, top_mid, near_bot);
+        let snapped = h.state_mut().editable_path().unwrap();
+        let curve_mid = bezier::cubic_at(&snapped[0].cubic(0, 1), 0.5);
+        assert!(
+            (curve_mid.y - bot_mid.y).abs() < 0.2,
+            "bent curve snapped onto sibling line: {curve_mid:?} vs {bot_mid:?}"
+        );
     }
 }

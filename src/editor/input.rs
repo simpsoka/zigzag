@@ -234,6 +234,10 @@ impl CanvasInput {
         self.button_down(Button::Primary)
     }
 
+    pub fn secondary_down(&self) -> bool {
+        self.button_down(Button::Secondary)
+    }
+
     /// The button went down this frame.
     pub fn button_pressed(&self, b: Button) -> bool {
         self.buttons[b.at()].pressed
@@ -241,6 +245,10 @@ impl CanvasInput {
 
     pub fn primary_pressed(&self) -> bool {
         self.button_pressed(Button::Primary)
+    }
+
+    pub fn secondary_pressed(&self) -> bool {
+        self.button_pressed(Button::Secondary)
     }
 
     /// The button came up this frame.

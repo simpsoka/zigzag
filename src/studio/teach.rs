@@ -2490,6 +2490,7 @@ struct Was {
     tool: Tool,
     dock: crate::dock::DockState,
     folds: std::collections::BTreeMap<String, bool>,
+    wilcom_clicks: bool,
 }
 
 #[derive(Default)]
@@ -3868,9 +3869,12 @@ impl Studio {
             tool: self.ws.tool,
             dock: self.dock.clone(),
             folds: self.prefs.folds.clone(),
+            wilcom_clicks: self.ws.wilcom_clicks,
         });
         self.teach_close(Outcome::Closed);
         self.teach.was = Some(was);
+        // Lessons draw Curvature paths with Illustrator clicks (Alt-click for corners).
+        self.ws.wilcom_clicks = false;
         // The conversation is put away while the lesson is open: what's
         // shown is on the canvas, and the bar says what the agent is at.
         if self.agent_showing() {
@@ -4004,6 +4008,7 @@ impl Studio {
             self.set_tool(was.tool);
         }
         self.dock = was.dock;
+        self.ws.wilcom_clicks = was.wilcom_clicks;
         if self.prefs.folds != was.folds {
             self.prefs.folds = was.folds;
             self.prefs.save();

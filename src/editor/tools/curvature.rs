@@ -66,6 +66,9 @@ pub struct Held {
     /// against committing onto a different tab/document or stale state.
     pub uid: usize,
     pub rev: u64,
+    /// Which mouse button holds this point (Primary, or Secondary when
+    /// added as a curve point with Wilcom right-click).
+    pub button: crate::editor::input::Button,
     /// The path as the drag has it.
     pub shown: BezPath,
 }
@@ -190,6 +193,50 @@ fn draw_handle(overlay: &mut Overlay, anchor: Pos2, handle: Pos2) {
 }
 
 impl Workspace {
+    /// Whether a right-click on the canvas is the Curvature tool's just
+    /// now (Wilcom curve point) and should not open the context menu.
+    pub fn curvature_right_click(&self) -> bool {
+        self.tool == crate::editor::tool::Tool::Curvature && self.wilcom_clicks
+    }
+
+    /// Options bar for the Curvature tool.
+    pub fn curvature_bar(&self) -> crate::editor::bars::Bar {
+        use crate::editor::bars::{Bar, Emphasis, Item};
+        let mut items = Vec::new();
+        if self.wilcom_clicks {
+            items.push(Item::Words {
+                id: "shape",
+                options: vec![
+                    crate::i18n::trc("shape", "Closed").into(),
+                    crate::i18n::trc("shape", "Open").into(),
+                ],
+                chosen: usize::from(!self.curvature_closed),
+            });
+            items.push(Item::Separator);
+        }
+        items.push(Item::Toggle {
+            id: "wilcom",
+            text: tr("Wilcom clicks").into(),
+            style: Emphasis::Plain,
+            on: self.wilcom_clicks,
+            tip: tr("Left-click places a corner point, right-click places a curve point").into(),
+        });
+        Bar { id: "curvature", items }
+    }
+
+    /// Apply a change from the Curvature tool's options bar.
+    pub fn set_curvature_option(&mut self, change: &crate::editor::bars::Change) {
+        match *change {
+            crate::editor::bars::Change::Choose("shape", k) => {
+                self.curvature_closed = k == 0;
+            }
+            crate::editor::bars::Change::Toggle("wilcom", on) => {
+                self.wilcom_clicks = on;
+            }
+            _ => {}
+        }
+    }
+
     /// Canvas input and drawing for the Curvature tool.
     pub fn curvature_canvas(
         &mut self,
@@ -199,6 +246,7 @@ impl Workspace {
         rect: Rect,
     ) {
         self.snap_targets(ed, None, false);
+        let wilcom = self.wilcom_clicks;
         let (pressed, down, alt, shift, press_pos, pos, now) = (
             input.primary_pressed(),
             input.primary_down(),
@@ -210,6 +258,7 @@ impl Workspace {
             input.interact,
             input.time,
         );
+        let corner = wilcom != alt;
         // With no path being drawn, the selected object's is the tool's.
         if self.view_tools.curve.pts.is_empty()
             && self.curvature_edit(ed, input, overlay, rect)
@@ -262,9 +311,33 @@ impl Workspace {
                     let own: Vec<P> = self.view_tools.curve.pts.iter().map(|p| p.0).collect();
                     let q = self.snap_point(raw, own.last().copied(), shift, &own);
                     let d = &mut self.view_tools.curve;
-                    d.pts.push((q, alt));
+                    d.pts.push((q, corner));
                     d.current = Some(d.pts.len() - 1);
                     d.placed = true;
+                }
+            }
+        }
+        // ---- Right-click in Wilcom mode: a curve point, or turn the
+        // hovered point into a curve point. (Click, not press: right-drag
+        // still pans the canvas.)
+        if wilcom
+            && input.secondary_clicked()
+            && !panning
+            && let Some(at) = pos
+        {
+            match on(&self.view_tools.curve.pts, at) {
+                Some(i) => {
+                    let d = &mut self.view_tools.curve;
+                    d.pts[i].1 = false;
+                    d.current = Some(i);
+                }
+                None => {
+                    let raw = self.view.to_design(rect, at);
+                    let own: Vec<P> = self.view_tools.curve.pts.iter().map(|p| p.0).collect();
+                    let q = self.snap_point(raw, own.last().copied(), shift, &own);
+                    let d = &mut self.view_tools.curve;
+                    d.pts.push((q, false));
+                    d.current = Some(d.pts.len() - 1);
                 }
             }
         }
@@ -321,7 +394,7 @@ impl Workspace {
         let d = &self.view_tools.curve;
         let dragging = d.grab.is_some_and(|g| g.2);
         let closing = !down && !alt && over == Some(0) && closable(&d.pts);
-        let preview = curve_preview(&d.pts, preview_pt.map(|q| (q, alt)), closing);
+        let preview = curve_preview(&d.pts, preview_pt.map(|q| (q, corner)), closing);
         if preview.path.anchors.len() >= 2 {
             let line = trace(&preview.path, to);
             overlay.add(Shape::line(line, Stroke::new(1.0, BLUE)));
@@ -348,12 +421,13 @@ impl Workspace {
             Some(0) if closable(&d.pts) && !dragging => "o",
             _ => "~",
         }));
-        self.hint(if d.pts.is_empty() {
-                "Click points: the curve runs through them · Alt-click for a corner"
-            } else {
-                "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
-            },
-        );
+        self.hint(match (d.pts.is_empty(), wilcom, self.curvature_closed) {
+            (true, true, _) => tr("Left-click for a corner, right-click for a curve"),
+            (true, false, _) => tr("Click points: the curve runs through them · Alt-click for a corner"),
+            (false, true, true) => tr("Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"),
+            (false, true, false) => tr("Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"),
+            (false, false, _) => tr("Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"),
+        });
     }
 
     /// The Curvature tool on the selected object's path, while no path is
@@ -367,6 +441,8 @@ impl Workspace {
         overlay: &mut Overlay,
         rect: Rect,
     ) -> bool {
+        use crate::editor::input::Button;
+        let wilcom = self.wilcom_clicks;
         let (pressed, down, alt, shift, press_pos, pos, now) = (
             input.primary_pressed(),
             input.primary_down(),
@@ -378,11 +454,16 @@ impl Workspace {
             input.interact,
             input.time,
         );
+        let corner = wilcom != alt;
         let reach = self.grab_radius(REACH);
         let tol = self.tol(f64::from(reach));
         // ---- A point held: it follows the pointer, and is kept when let go.
         if let Some(h) = &self.view_tools.curve.held {
-            if down {
+            let held_down = match h.button {
+                Button::Secondary => input.secondary_down(),
+                _ => down,
+            };
+            if held_down {
                 let (s, k) = h.at;
                 if let Some(at) = pos
                     && (h.moved || (at - h.from).length() >= DRAG)
@@ -517,6 +598,7 @@ impl Workspace {
                         added: false,
                         uid,
                         rev: ed.doc.rev(),
+                        button: Button::Primary,
                         shown: (*path).clone(),
                     });
                 }
@@ -529,16 +611,16 @@ impl Workspace {
                 let q = self.snap_point(q, from, shift, &own);
                 let how = self.curvature_end_curve(uid, s, start, n);
                 let mut p = (*path).clone();
-                bezier::curvature_extend(&mut p[s], start, q, how, alt);
+                bezier::curvature_extend(&mut p[s], start, q, how, corner);
                 self.view_tools.curve.went_on = Some(Placed {
                     uid,
                     sub: s,
                     start,
                     anchors: n + 1,
-                    corner: alt,
+                    corner,
                 });
                 self.path_edit.selected = vec![(s, if start { 0 } else { n })];
-                self.commit_path(ed, 
+                self.commit_path(ed,
                     p,
                     &crate::trn!("Extended the path ({n} point).", "Extended the path ({n} points).", n = 1),
                 );
@@ -546,7 +628,12 @@ impl Workspace {
             } else if let Some((s, a, t)) = bezier::hit_segment(mine, q, tol) {
                 // On the outline: a new point, which a drag moves at once.
                 let mut p = (*path).clone();
-                if let Some(k) = bezier::curvature_insert(&mut p[s], a, t) {
+                let inserted = if corner {
+                    bezier::curvature_insert_corner(&mut p[s], a, t)
+                } else {
+                    bezier::curvature_insert(&mut p[s], a, t)
+                };
+                if let Some(k) = inserted {
                     self.path_edit.selected = vec![(s, k)];
                     self.view_tools.curve.held = Some(Held {
                         path: p.clone(),
@@ -556,13 +643,83 @@ impl Workspace {
                         added: true,
                         uid,
                         rev: ed.doc.rev(),
+                        button: Button::Primary,
                         shown: p,
                     });
                     used = true;
                 }
             }
         }
-        if pressed && !used && input.hovered() && !panning {
+        // ---- Right-click in Wilcom mode: insert a curve point on the
+        // outline, turn a corner point smooth, or extend an open end with a
+        // curve point.
+        if !used
+            && wilcom
+            && !panning
+            && input.hovered()
+        {
+            if input.secondary_pressed()
+                && let Some(at) = press_pos.or(pos)
+                && !just_closed(at)
+            {
+                let q = design(at);
+                if bezier::hit_anchor(mine, q, tol).is_none()
+                    && end.is_none()
+                    && let Some((s, a, t)) = bezier::hit_segment(mine, q, tol)
+                {
+                    let mut p = (*path).clone();
+                    if let Some(k) = bezier::curvature_insert(&mut p[s], a, t) {
+                        self.path_edit.selected = vec![(s, k)];
+                        self.view_tools.curve.held = Some(Held {
+                            path: p.clone(),
+                            at: (s, k),
+                            from: at,
+                            moved: false,
+                            added: true,
+                            uid,
+                            rev: ed.doc.rev(),
+                            button: Button::Secondary,
+                            shown: p,
+                        });
+                        used = true;
+                    }
+                }
+            } else if input.secondary_clicked()
+                && let Some(at) = pos
+                && !just_closed(at)
+            {
+                let q = design(at);
+                if let Some((s, k)) = bezier::hit_anchor(mine, q, tol) {
+                    self.path_edit.selected = vec![(s, k)];
+                    if !bezier::curvature_is_smooth(&path[s], k) {
+                        self.curvature_toggle(ed, (s, k));
+                    }
+                    used = true;
+                } else if let Some((s, start, n, _)) = end {
+                    let sp = &path[s];
+                    let own: Vec<P> = sp.anchors.iter().map(|a| a.p).collect();
+                    let from = if start { own.first() } else { own.last() }.copied();
+                    let q = self.snap_point(q, from, shift, &own);
+                    let how = self.curvature_end_curve(uid, s, start, n);
+                    let mut p = (*path).clone();
+                    bezier::curvature_extend(&mut p[s], start, q, how, false);
+                    self.view_tools.curve.went_on = Some(Placed {
+                        uid,
+                        sub: s,
+                        start,
+                        anchors: n + 1,
+                        corner: false,
+                    });
+                    self.path_edit.selected = vec![(s, if start { 0 } else { n })];
+                    self.commit_path(ed,
+                        p,
+                        &crate::trn!("Extended the path ({n} point).", "Extended the path ({n} points).", n = 1),
+                    );
+                    used = true;
+                }
+            }
+        }
+        if (pressed || (wilcom && input.secondary_clicked())) && !used && input.hovered() && !panning {
             // A press off the path starts a new one.
             return false;
         }
@@ -620,7 +777,7 @@ impl Workspace {
             let own: Vec<P> = sp.anchors.iter().map(|a| a.p).collect();
             let from = if start { own.first() } else { own.last() }.copied();
             let q = self.snap_point(design(at), from, shift, &own);
-            bezier::curvature_extend(&mut sp, start, q, how, alt);
+            bezier::curvature_extend(&mut sp, start, q, how, corner);
             let k = if start { 0 } else { n - 1 };
             let c = sp.cubic(k, k + 1);
             let line: Vec<Pos2> = bezier::sample(&c, 20)
@@ -645,12 +802,12 @@ impl Workspace {
             _ if on_outline => "+",
             _ => "~",
         }));
-        self.hint(if going.is_some() {
-                tr("Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it")
-            } else {
-                tr("Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw")
-            },
-        );
+        self.hint(match (going.is_some(), wilcom) {
+            (true, true) => tr("Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"),
+            (true, false) => tr("Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"),
+            (false, true) => tr("Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"),
+            (false, false) => tr("Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"),
+        });
         // (The path, the pointer and the hint are this path's: not also
         // those of a path about to be drawn.)
         true

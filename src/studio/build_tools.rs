@@ -568,6 +568,7 @@ mod tests {
 
         for draw in [Tool::Shape, Tool::Pen, Tool::Curvature] {
             let mut h = studio(&[]);
+            h.state_mut().ws.wilcom_clicks = false;
             h.state_mut().prefs.smart_guides = false;
             h.state_mut().set_tool(draw);
             h.state_mut().ws.shapes.kind = ShapeKind::Line;

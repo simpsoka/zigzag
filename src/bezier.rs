@@ -447,6 +447,24 @@ pub fn bend_segment(sp: &mut SubPath, a: usize, t: f64, delta: P, keep_smooth: b
     bend(&mut sp.anchors[b], false);
 }
 
+/// Bend only the nearer side of the segment after anchor `a`, keeping the
+/// farther handle and adjacent segments completely locked.
+pub fn bend_segment_one_side(sp: &mut SubPath, a: usize, t: f64, delta: P) {
+    let n = sp.anchors.len();
+    if n < 2 {
+        return;
+    }
+    let b = (a + 1) % n;
+    let t = t.clamp(0.12, 0.88);
+    if t < 0.5 {
+        let denom = 3.0 * (1.0 - t) * (1.0 - t) * t;
+        sp.anchors[a].h_out = sp.anchors[a].h_out + delta * (1.0 / denom);
+    } else {
+        let denom = 3.0 * (1.0 - t) * t * t;
+        sp.anchors[b].h_in = sp.anchors[b].h_in + delta * (1.0 / denom);
+    }
+}
+
 pub fn split(path: &mut BezPath, s: usize, a: usize, t: f64) -> AnchorRef {
     let sp = &mut path[s];
     let n = sp.anchors.len();
@@ -2586,6 +2604,23 @@ pub fn curvature_insert(sp: &mut SubPath, seg: usize, t: f64) -> Option<usize> {
     *sp = path.remove(0);
     if line {
         curvature_smooth(sp, i);
+    }
+    Some(i)
+}
+
+/// Add a corner anchor at `t` on the segment after anchor `seg` of `sp`:
+/// the new anchor's index. On a straight segment the line is unchanged; on
+/// a curve the new point's handles are pulled in so it is a sharp corner.
+/// None when there is no such segment.
+pub fn curvature_insert_corner(sp: &mut SubPath, seg: usize, t: f64) -> Option<usize> {
+    let &(a, _) = sp.segments().get(seg)?;
+    let t = if t.is_finite() { t.clamp(0.0, 1.0) } else { 0.5 };
+    let mut path = vec![std::mem::replace(sp, SubPath { anchors: Vec::new(), closed: false })];
+    let (_, i) = split(&mut path, 0, a, t);
+    *sp = path.remove(0);
+    if let Some(anchor) = sp.anchors.get_mut(i) {
+        anchor.h_in = anchor.p;
+        anchor.h_out = anchor.p;
     }
     Some(i)
 }

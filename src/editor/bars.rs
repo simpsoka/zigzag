@@ -137,6 +137,7 @@ pub enum MenuIcon {
 /// How an [`Item::Toggle`]'s word is written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Emphasis {
+    Plain,
     Bold,
     Italic,
 }

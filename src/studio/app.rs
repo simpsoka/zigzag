@@ -282,6 +282,7 @@ impl Studio {
         // (Before the tabs come back: a kept plan is found by the limits
         // it was made under, which are among these.)
         s.prefs = crate::settings::Prefs::load();
+        s.ws.wilcom_clicks = s.prefs.wilcom_clicks;
         if s.prefs.agent_notify == crate::notify::AgentNotify::Banner {
             crate::notify::prepare_banners();
         }
@@ -4043,12 +4044,18 @@ impl Studio {
             self.ws.space_pan = Some(false);
         }
         if !space_down {
-            if !typing
-                && self.ws.space_pan == Some(false)
-                && !self.prefs.shortcuts.contains_key("PlayPause")
-                && self.action_enabled(crate::commands::Action::PlayPause)
-            {
-                self.toggle_play();
+            if !typing && self.ws.space_pan == Some(false) {
+                if self.ws.wilcom_clicks
+                    && self.ws.tool == Tool::Direct
+                    && self.stitch_edit_index().is_none()
+                    && !self.ws.path_edit.selected.is_empty()
+                {
+                    self.toggle_selected_nodes();
+                } else if !self.prefs.shortcuts.contains_key("PlayPause")
+                    && self.action_enabled(crate::commands::Action::PlayPause)
+                {
+                    self.toggle_play();
+                }
             }
             self.ws.space_pan = None;
         }
@@ -4069,9 +4076,16 @@ impl Studio {
             self.gradient_tool(&ctx, &input, rect, tol);
         }
 
-        // (Not when the right-click is the Satin Column tool's: a curve
-        // point, or the end of the column.)
-        if !self.column_right_click() {
+        // (Not when the right-click belongs to Satin Column, Curvature in
+        // Wilcom mode, or Direct Selection inserting a curve node on an
+        // outline.)
+        let right_taken = {
+            self.tell_ws();
+            let r = self.ws.tool_right_click(&mut self.ed, &input, rect, tol);
+            self.after_ws();
+            r
+        };
+        if !right_taken {
             resp.context_menu(|ui| {
                 ui.set_min_width(240.0);
                 ui.spacing_mut().item_spacing.y = 0.0;

@@ -69,6 +69,7 @@ impl Studio {
             "sewing_order": v.order_labels, "layer_outlines": v.pad_outlines, "smart_guides": self.prefs.smart_guides,
             "pen_smart_guides": self.prefs.pen_smart_guides,
             "pen_grid": self.prefs.pen_grid,
+            "wilcom_clicks": self.prefs.wilcom_clicks,
             "jump_stitches": self.prefs.show_jumps, "hoop": self.prefs.show_hoop, "sewing_area": self.prefs.show_sewing_area, "edit_direction": self.prefs.edit_direction,
             "edit_connections": self.prefs.edit_connections,
             "display": match v.stitch_view {
@@ -94,6 +95,7 @@ impl Studio {
             ("smart_guides", &mut self.prefs.smart_guides),
             ("pen_smart_guides", &mut self.prefs.pen_smart_guides),
             ("pen_grid", &mut self.prefs.pen_grid),
+            ("wilcom_clicks", &mut self.prefs.wilcom_clicks),
             ("jump_stitches", &mut self.prefs.show_jumps),
             ("hoop", &mut self.prefs.show_hoop),
             ("sewing_area", &mut self.prefs.show_sewing_area),
@@ -104,6 +106,7 @@ impl Studio {
                 *value = on;
             }
         }
+        self.ws.wilcom_clicks = self.prefs.wilcom_clicks;
         v.stitch_view = match state["display"].as_str() {
             Some("Shapes") => StitchView::Shapes,
             Some("Lines") => StitchView::Lines,

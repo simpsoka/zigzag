@@ -119,9 +119,20 @@ pub struct Workspace {
     /// The Satin Column tool: the column being drawn.
     pub column: super::tools::column::ColumnDraw,
     pub satin_guides: super::tools::satin_guides::GuideEditor,
-    /// Whose clicks the Satin Column tool takes: Wilcom's (a click is a
-    /// corner) or Embrilliance's (a click is a curve point).
+    /// Whose clicks the Satin Column, Curvature and Direct Selection tools
+    /// take: Wilcom's (left-click is a corner, right-click is a curve) or
+    /// Illustrator/Embrilliance's.
     pub wilcom_clicks: bool,
+    /// Curvature tool in Wilcom mode: Enter closes the shape (Closed) or
+    /// ends it as an open line (Open).
+    pub curvature_closed: bool,
+    /// Direct Selection: whether Bézier handles are shown on selected
+    /// anchors. None follows `!wilcom_clicks` (hidden in Wilcom mode, shown
+    /// in Illustrator mode).
+    pub direct_handles: Option<bool>,
+    /// Direct Selection: whether Start (green) and End (red) markers are
+    /// shown and draggable on the outline. None follows `wilcom_clicks`.
+    pub direct_markers: Option<bool>,
     /// The line Edit Thread Route made, and the object whose route it is
     /// (their uids): Route Thread Along Path puts it back from that alone.
     pub route_edit: Option<(usize, usize)>,
@@ -245,6 +256,9 @@ impl Default for Workspace {
             column: Default::default(),
             satin_guides: Default::default(),
             wilcom_clicks: super::tools::column::wilcom_clicks_here(),
+            curvature_closed: true,
+            direct_handles: None,
+            direct_markers: None,
             route_edit: None,
             route_active: None,
             route_hover: None,
@@ -382,10 +396,27 @@ impl Workspace {
         self.view_tools.rotate = Default::default();
     }
 
+    /// Whether Direct Selection draws and grabs Bézier handles on selected
+    /// anchors (hidden by default in Wilcom mode, shown in Illustrator mode,
+    /// overridable from the tool bar).
+    pub fn show_direct_handles(&self) -> bool {
+        self.direct_handles.unwrap_or(!self.wilcom_clicks)
+    }
+
+    /// Whether Direct Selection shows and lets you drag Start (green) and
+    /// End (red) markers on the outline (on by default in Wilcom mode,
+    /// overridable from the tool bar).
+    pub fn show_direct_markers(&self) -> bool {
+        self.direct_markers.unwrap_or(self.wilcom_clicks)
+    }
+
     /// The tool's options bar on the canvas, if it has one.
     pub fn tool_bar(&self) -> Option<super::bars::Bar> {
         match self.tool {
+            Tool::Direct => Some(self.direct_bar()),
             Tool::Pen => Some(self.pen_bar()),
+            Tool::Curvature => Some(self.curvature_bar()),
+            Tool::Column => Some(self.column_bar()),
             Tool::Brush => Some(self.brush_bar()),
             Tool::Smooth => Some(self.smooth_bar()),
             Tool::Blob => Some(self.blob_bar()),
@@ -399,7 +430,10 @@ impl Workspace {
     /// Take a change made in the current tool's options bar.
     pub fn set_tool_option(&mut self, change: &super::bars::Change) {
         match self.tool {
+            Tool::Direct => self.set_direct_option(change),
             Tool::Pen => self.set_pen_option(change),
+            Tool::Curvature => self.set_curvature_option(change),
+            Tool::Column => self.set_column_option(change),
             Tool::Brush => self.set_brush_option(change),
             Tool::Smooth => self.set_smooth_option(change),
             Tool::Blob => self.set_blob_option(change),

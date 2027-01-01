@@ -257,6 +257,9 @@ pub struct Prefs {
     /// Snap to the grid for the Pen and Curvature tools (Settings ›
     /// General): kept the same way.
     pub pen_grid: bool,
+    /// Wilcom-style node clicks (left-click: corner, right-click: curve) for
+    /// Curvature, Direct Selection and Satin Column (Settings › General).
+    pub wilcom_clicks: bool,
     /// A pen that says how hard it's pressed has painted here, so the Brush
     /// offers Pressure (see `tablet`). This computer's, so not synced.
     pub pen_pressure: bool,
@@ -345,6 +348,7 @@ impl Default for Prefs {
             smart_guides: true,
             pen_smart_guides: true,
             pen_grid: true,
+            wilcom_clicks: zigzag::editor::tools::column::wilcom_clicks_here(),
             pen_pressure: false,
             edit_connections: true,
             edit_direction: true,
@@ -588,6 +592,9 @@ impl Prefs {
         if let Some(on) = v["pen_grid"].as_bool() {
             p.pen_grid = on;
         }
+        if let Some(on) = v["wilcom_clicks"].as_bool() {
+            p.wilcom_clicks = on;
+        }
         if let Some(on) = v["pen_pressure"].as_bool() {
             p.pen_pressure = on;
         }
@@ -793,6 +800,7 @@ impl Prefs {
         v["font_preview_share"] = self.font_preview_share.into();
         v["pen_smart_guides"] = self.pen_smart_guides.into();
         v["pen_grid"] = self.pen_grid.into();
+        v["wilcom_clicks"] = self.wilcom_clicks.into();
         v["display_inches"] = serde_json::Value::Object(
             self.display_inches
                 .iter()
@@ -1552,6 +1560,7 @@ impl Studio {
         self.apply_limits();
         self.ws.view_tools.gpu_stitches = self.prefs.gpu;
         self.ws.brush.pen |= self.prefs.pen_pressure;
+        self.ws.wilcom_clicks = self.prefs.wilcom_clicks;
         // (An appearance forced from outside, for screenshots, stays.)
         let forced = std::env::var_os("ZIGZAG_THEME").is_some()
             || std::env::var_os("THREADLINE_THEME").is_some();
@@ -2399,6 +2408,15 @@ impl Studio {
         });
         row(ui, tr("Grid"), |ui, _| {
             ui.checkbox(&mut prefs.pen_grid, tr("Snap to the grid"));
+        });
+        row(ui, tr("Node clicks"), |ui, _| {
+            ui.checkbox(
+                &mut prefs.wilcom_clicks,
+                tr("Wilcom style (left: corner, right: curve)"),
+            )
+            .on_hover_text(tr(
+                "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging.",
+            ));
         });
         note(
             ui,
@@ -3778,6 +3796,8 @@ mod tests {
         p.pen_smart_guides = false;
         assert!(p.pen_grid, "pen grid snapping on unless it's turned off");
         p.pen_grid = false;
+        assert_eq!(p.wilcom_clicks, zigzag::editor::tools::column::wilcom_clicks_here());
+        p.wilcom_clicks = !p.wilcom_clicks;
         p.display_inches
             .insert("edid:DEL-41d2-ABC1234".to_string(), 27.0);
         p.display_inches.insert("default".to_string(), 15.6);

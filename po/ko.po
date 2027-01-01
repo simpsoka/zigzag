@@ -4284,6 +4284,14 @@ msgstr "더 나아가 다음 쌍을 클릭(클릭: 모퉁이, 오른쪽 클릭: 
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
 msgstr "더 나아가 다음 쌍을 클릭(Alt 클릭: 모퉁이, Shift: 45° 단위) · 점을 드래그해 이동 · Backspace로 마지막 점 취소 · Enter로 컬럼 끝내기"
 
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
+msgid "Wilcom clicks"
+msgstr "Wilcom 클릭"
+
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs
+msgid "Left-click places a corner point, right-click places a curve point"
+msgstr "왼쪽 클릭은 꼭짓점, 오른쪽 클릭은 곡선점을 배치합니다"
+
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
 msgstr "컬럼에는 점 두 쌍이 필요합니다. 아무것도 그리지 않았습니다."
@@ -4296,6 +4304,36 @@ msgstr[0] "가로대 {n}개인 새틴 컬럼을 그렸습니다."
 #: src/editor/tools/column.rs
 msgid "Couldn't add the column: {error}"
 msgstr "컬럼을 추가할 수 없습니다: {error}"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Closed"
+msgstr "닫힘"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Open"
+msgstr "열림"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click for a corner, right-click for a curve"
+msgstr "왼쪽 클릭: 꼭짓점, 오른쪽 클릭: 곡선"
+
+#: src/editor/tools/curvature.rs
+msgid "Click points: the curve runs through them · Alt-click for a corner"
+msgstr "점을 클릭하면 곡선이 이어집니다 · Alt+클릭으로 꼭짓점"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"
+msgstr "왼쪽 클릭: 꼭짓점, 오른쪽 클릭: 곡선(Shift: 45° 단위) · 드래그로 이동 · 더블 클릭으로 전환 · Enter로 닫기"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"
+msgstr "왼쪽 클릭: 꼭짓점, 오른쪽 클릭: 곡선(Shift: 45° 단위) · 드래그로 이동 · 더블 클릭으로 전환 · 첫 점 클릭으로 닫기 · Enter로 선 끝내기"
+
+#: src/editor/tools/curvature.rs
+msgid "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
+msgstr "클릭으로 다음 점(Alt+클릭: 꼭짓점, Shift: 45° 단위) · 드래그로 이동 · 더블 클릭으로 부드러움/꼭짓점 전환 · 첫 점 클릭으로 닫기 · Enter로 선 끝내기"
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
 msgid "Added a point."
@@ -4315,8 +4353,16 @@ msgid_plural "Extended the path ({n} points)."
 msgstr[0] "패스를 연장했습니다(점 {n}개)."
 
 #: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr "왼쪽 클릭: 꼭짓점, 오른쪽 클릭: 곡선(Shift: 45° 단위) · 반대쪽 끝 클릭으로 닫기 · Enter로 해제"
+
+#: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
 msgstr "클릭하면 이 끝에서 이어집니다(Alt 클릭: 모퉁이, Shift: 45° 단위) · 반대쪽 끝을 클릭해 닫기 · Enter로 끝 놓기"
+
+#: src/editor/tools/curvature.rs
+msgid "Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"
+msgstr "드래그로 이동 · 더블 클릭으로 꼭짓점/곡선 전환 · 윤곽선 왼쪽 클릭은 꼭짓점, 오른쪽 클릭은 곡선 · Backspace로 삭제 · 바깥 클릭으로 그리기"
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
@@ -4509,8 +4555,36 @@ msgid "Drag a point of the connection to move it, or a straight stretch to pull 
 msgstr "연결의 점을 드래그해 옮기거나, 곧은 구간을 드래그해 점을 끌어냅니다."
 
 #: src/editor/tools/path_edit.rs
+msgid "Left-click outline for corner, right-click for curve, Space toggles selected nodes"
+msgstr "윤곽선 왼쪽 클릭은 꼭짓점, 오른쪽 클릭은 곡선 추가, Space 키로 선택 노드를 전환합니다"
+
+#: src/editor/tools/path_edit.rs
+msgid "Handles"
+msgstr "핸들"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)"
+msgstr "선택한 점에 베지어 핸들 표시(핸들을 Ctrl+클릭하면 해당 곡선 제거)"
+
+#: src/editor/tools/path_edit.rs
+msgid "Start/End"
+msgstr "시작/끝"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show and drag Start and End embroidery markers"
+msgstr "자수 시작 및 끝 마커를 표시하고 드래그로 이동합니다"
+
+#: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
 msgstr "패스를 편집할 수 없습니다: {error}"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a corner point."
+msgstr "꼭짓점을 추가했습니다."
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a curve point."
+msgstr "곡선점을 추가했습니다."
 
 #: src/editor/tools/path_edit.rs
 msgid "Reshaped the curve."
@@ -4543,6 +4617,14 @@ msgstr[0] "드래그하여 모퉁이 {n}개를 둥글게 합니다."
 
 #: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
 msgid "Converted the point."
+msgstr "점을 변환했습니다."
+
+#: src/editor/tools/path_edit.rs
+msgid "Removed curve handle."
+msgstr "곡선 핸들을 제거했습니다."
+
+#: src/editor/tools/path_edit.rs
+msgid "Converted points."
 msgstr "점을 변환했습니다."
 
 #: src/editor/tools/path_edit.rs
@@ -11921,6 +12003,18 @@ msgstr "안내선 및 다른 객체에 맞추기"
 #: src/studio/settings.rs
 msgid "Snap to the grid"
 msgstr "격자에 맞추기"
+
+#: src/studio/settings.rs
+msgid "Node clicks"
+msgstr "노드 클릭"
+
+#: src/studio/settings.rs
+msgid "Wilcom style (left: corner, right: curve)"
+msgstr "Wilcom 방식(왼쪽: 꼭짓점, 오른쪽: 곡선)"
+
+#: src/studio/settings.rs
+msgid "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging."
+msgstr "곡선, 직접 선택, 새틴 기둥 도구에 적용됩니다. 펜 도구는 베지어 드래그를 유지합니다."
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."

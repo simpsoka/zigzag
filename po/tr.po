@@ -4305,6 +4305,14 @@ msgstr "İleride bir sonraki çifte tıklayın (tıklama: köşe, sağ tıklama:
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
 msgstr "İleride bir sonraki çifte tıklayın (Alt-tıklama: köşe, Shift: 45°’lik adımlar) · taşımak için bir noktayı sürükleyin · Backspace son noktayı geri alır · Enter sütunu bitirir"
 
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
+msgid "Wilcom clicks"
+msgstr "Wilcom tıklamaları"
+
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs
+msgid "Left-click places a corner point, right-click places a curve point"
+msgstr "Sol tık köşe noktası, sağ tık eğri noktası ekler"
+
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
 msgstr "Bir sütun için iki nokta çifti gerekir: hiçbir şey çizilmedi."
@@ -4318,6 +4326,36 @@ msgstr[1] "{n} basamaklı bir saten sütun çizildi."
 #: src/editor/tools/column.rs
 msgid "Couldn't add the column: {error}"
 msgstr "Sütun eklenemedi: {error}"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Closed"
+msgstr "Kapalı"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Open"
+msgstr "Açık"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click for a corner, right-click for a curve"
+msgstr "Köşe için sol tık, eğri için sağ tık"
+
+#: src/editor/tools/curvature.rs
+msgid "Click points: the curve runs through them · Alt-click for a corner"
+msgstr "Noktalara tıklayın: eğri içinden geçer · köşe için Alt+tık"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"
+msgstr "Sol tık: köşe, sağ tık: eğri (Shift: 45° adımlar) · taşımak için sürükleyin · çift tık değiştirir · Enter şekli kapatır"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"
+msgstr "Sol tık: köşe, sağ tık: eğri (Shift: 45° adımlar) · taşımak için sürükleyin · çift tık değiştirir · kapatmak için ilke tıklayın · Enter çizgiyi bitirir"
+
+#: src/editor/tools/curvature.rs
+msgid "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
+msgstr "Sonraki nokta için tıklayın (Alt+tık: köşe, Shift: 45° adımlar) · taşımak için sürükleyin · yumuşak/köşe için çift tıklayın · kapatmak için ilke tıklayın · Enter çizgiyi bitirir"
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
 msgid "Added a point."
@@ -4338,8 +4376,16 @@ msgstr[0] "Yol uzatıldı ({n} nokta)."
 msgstr[1] "Yol uzatıldı ({n} nokta)."
 
 #: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr "Sol tık: köşe, sağ tık: eğri (Shift: 45° adımlar) · kapatmak için diğer uca tıklayın · Enter bırakır"
+
+#: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
 msgstr "Bu uçtan devam etmek için tıklayın (Alt-tıklama: köşe, Shift: 45°’lik adımlar) · kapatmak için öteki uca tıklayın · Enter ucu bırakır"
+
+#: src/editor/tools/curvature.rs
+msgid "Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"
+msgstr "Taşımak için sürükleyin · köşe/eğri için çift tıklayın · kontura sol tık köşe, sağ tık eğri · Backspace siler · çizmek için dışarı tıklayın"
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
@@ -4542,8 +4588,36 @@ msgid "Drag a point of the connection to move it, or a straight stretch to pull 
 msgstr "Bağlantının bir noktasını taşımak için sürükleyin ya da düz bir bölümünden bir nokta çekip çıkarın."
 
 #: src/editor/tools/path_edit.rs
+msgid "Left-click outline for corner, right-click for curve, Space toggles selected nodes"
+msgstr "Kontura sol tık köşe, sağ tık eğri ekler; Boşluk seçili düğümleri dönüştürür"
+
+#: src/editor/tools/path_edit.rs
+msgid "Handles"
+msgstr "Tutamaklar"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)"
+msgstr "Seçili noktalarda Bézier tutamaklarını göster (eğrisini kaldırmak için tutamağa Ctrl+tık)"
+
+#: src/editor/tools/path_edit.rs
+msgid "Start/End"
+msgstr "Başla/Bitir"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show and drag Start and End embroidery markers"
+msgstr "Nakış Başlangıç ve Bitiş işaretçilerini göster ve sürükle"
+
+#: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
 msgstr "Yol düzenlenemedi: {error}"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a corner point."
+msgstr "Köşe noktası eklendi."
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a curve point."
+msgstr "Eğri noktası eklendi."
 
 #: src/editor/tools/path_edit.rs
 msgid "Reshaped the curve."
@@ -4578,6 +4652,14 @@ msgstr[1] "Bu {n} köşeyi yuvarlamak için sürükleyin."
 #: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
 msgid "Converted the point."
 msgstr "Nokta dönüştürüldü."
+
+#: src/editor/tools/path_edit.rs
+msgid "Removed curve handle."
+msgstr "Eğri tutamağı kaldırıldı."
+
+#: src/editor/tools/path_edit.rs
+msgid "Converted points."
+msgstr "Noktalar dönüştürüldü."
 
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
@@ -12058,6 +12140,18 @@ msgstr "Kılavuzlara ve diğer nesnelere hizala"
 #: src/studio/settings.rs
 msgid "Snap to the grid"
 msgstr "Izgaraya hizala"
+
+#: src/studio/settings.rs
+msgid "Node clicks"
+msgstr "Düğüm tıklamaları"
+
+#: src/studio/settings.rs
+msgid "Wilcom style (left: corner, right: curve)"
+msgstr "Wilcom stili (sol: köşe, sağ: eğri)"
+
+#: src/studio/settings.rs
+msgid "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging."
+msgstr "Eğrilik, Doğrudan Seçim ve Saten Sütun için geçerlidir. Kalem Bézier sürüklemeyi korur."
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."

@@ -4302,6 +4302,14 @@ msgstr ""
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
 msgstr ""
 
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
+msgid "Wilcom clicks"
+msgstr ""
+
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs
+msgid "Left-click places a corner point, right-click places a curve point"
+msgstr ""
+
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
 msgstr ""
@@ -4314,6 +4322,36 @@ msgstr[1] ""
 
 #: src/editor/tools/column.rs
 msgid "Couldn't add the column: {error}"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Closed"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Open"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click for a corner, right-click for a curve"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
+msgid "Click points: the curve runs through them · Alt-click for a corner"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
+msgid "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
 msgstr ""
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
@@ -4335,7 +4373,15 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr ""
+
+#: src/editor/tools/curvature.rs
+msgid "Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"
 msgstr ""
 
 #: src/editor/tools/curvature.rs
@@ -4539,7 +4585,35 @@ msgid "Drag a point of the connection to move it, or a straight stretch to pull 
 msgstr ""
 
 #: src/editor/tools/path_edit.rs
+msgid "Left-click outline for corner, right-click for curve, Space toggles selected nodes"
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
+msgid "Handles"
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
+msgid "Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)"
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
+msgid "Start/End"
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
+msgid "Show and drag Start and End embroidery markers"
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a corner point."
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a curve point."
 msgstr ""
 
 #: src/editor/tools/path_edit.rs
@@ -4574,6 +4648,14 @@ msgstr[1] ""
 
 #: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
 msgid "Converted the point."
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
+msgid "Removed curve handle."
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
+msgid "Converted points."
 msgstr ""
 
 #: src/editor/tools/path_edit.rs
@@ -12053,6 +12135,18 @@ msgstr ""
 
 #: src/studio/settings.rs
 msgid "Snap to the grid"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Node clicks"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Wilcom style (left: corner, right: curve)"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging."
 msgstr ""
 
 #: src/studio/settings.rs

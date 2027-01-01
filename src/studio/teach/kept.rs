@@ -259,6 +259,7 @@ impl Studio {
                 tool: self.ws.tool,
                 dock: self.dock.clone(),
                 folds: self.prefs.folds.clone(),
+                wilcom_clicks: self.ws.wilcom_clicks,
             });
         }
         if !at_end {

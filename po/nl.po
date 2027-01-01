@@ -4305,6 +4305,14 @@ msgstr "Klik het volgende paar, verderop (klik: een hoek, rechtsklik: een kromme
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
 msgstr "Klik het volgende paar, verderop (Alt-klik: een hoek, Shift: stappen van 45°) · sleep een punt om het te verplaatsen · Backspace neemt het laatste terug · Enter beëindigt de kolom"
 
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
+msgid "Wilcom clicks"
+msgstr "Wilcom-klikken"
+
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs
+msgid "Left-click places a corner point, right-click places a curve point"
+msgstr "Linksklik plaatst een hoekpunt, rechtsklik een curvepunt"
+
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
 msgstr "Een kolom heeft twee paren punten nodig: niets getekend."
@@ -4318,6 +4326,36 @@ msgstr[1] "Satijnkolom getekend met {n} sporten."
 #: src/editor/tools/column.rs
 msgid "Couldn't add the column: {error}"
 msgstr "Kan de kolom niet toevoegen: {error}"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Closed"
+msgstr "Gesloten"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Open"
+msgstr "Open"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click for a corner, right-click for a curve"
+msgstr "Linksklik voor hoek, rechtsklik voor curve"
+
+#: src/editor/tools/curvature.rs
+msgid "Click points: the curve runs through them · Alt-click for a corner"
+msgstr "Klik punten: de curve loopt erdoorheen · Alt-klik voor een hoek"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"
+msgstr "Linksklik: hoek, rechtsklik: curve (Shift: 45°-stappen) · sleep een punt om te verplaatsen · dubbelklik wisselt · Enter sluit de vorm"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"
+msgstr "Linksklik: hoek, rechtsklik: curve (Shift: 45°-stappen) · sleep een punt om te verplaatsen · dubbelklik wisselt · klik de eerste om te sluiten · Enter beëindigt de lijn"
+
+#: src/editor/tools/curvature.rs
+msgid "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
+msgstr "Klik voor het volgende punt (Alt-klik: hoek, Shift: 45°-stappen) · sleep een punt · dubbelklik wisselt vloeiend/hoek · klik de eerste om te sluiten · Enter beëindigt de lijn"
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
 msgid "Added a point."
@@ -4338,8 +4376,16 @@ msgstr[0] "Pad verlengd ({n} punt)."
 msgstr[1] "Pad verlengd ({n} punten)."
 
 #: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr "Linksklik: hoek, rechtsklik: curve (Shift: 45°-stappen) · klik het andere uiteinde om te sluiten · Enter laat los"
+
+#: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
 msgstr "Klik om vanaf dit uiteinde verder te gaan (Alt-klik: een hoek, Shift: stappen van 45°) · klik op het andere uiteinde om te sluiten · Enter laat het los"
+
+#: src/editor/tools/curvature.rs
+msgid "Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"
+msgstr "Sleep een punt · dubbelklik wisselt hoek/curve · linksklik op omtrek voor hoek, rechtsklik voor curve · Backspace verwijdert · klik ernaast om te tekenen"
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
@@ -4542,8 +4588,36 @@ msgid "Drag a point of the connection to move it, or a straight stretch to pull 
 msgstr "Sleep een punt van de verbinding om het te verplaatsen, of een recht stuk om er een punt uit te trekken."
 
 #: src/editor/tools/path_edit.rs
+msgid "Left-click outline for corner, right-click for curve, Space toggles selected nodes"
+msgstr "Linksklik op omtrek voor hoek, rechtsklik voor curve, Spatie wisselt geselecteerde punten"
+
+#: src/editor/tools/path_edit.rs
+msgid "Handles"
+msgstr "Grepen"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)"
+msgstr "Toon Bézier-grepen op geselecteerde punten (Ctrl-klik op een greep verwijdert de curve)"
+
+#: src/editor/tools/path_edit.rs
+msgid "Start/End"
+msgstr "Begin/Eind"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show and drag Start and End embroidery markers"
+msgstr "Toon en versleep Begin- en Eindmarkeringen van het borduurwerk"
+
+#: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
 msgstr "Kan het pad niet wijzigen: {error}"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a corner point."
+msgstr "Hoekpunt toegevoegd."
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a curve point."
+msgstr "Curvepunt toegevoegd."
 
 #: src/editor/tools/path_edit.rs
 msgid "Reshaped the curve."
@@ -4578,6 +4652,14 @@ msgstr[1] "Sleep om deze {n} hoeken af te ronden."
 #: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
 msgid "Converted the point."
 msgstr "Punt omgezet."
+
+#: src/editor/tools/path_edit.rs
+msgid "Removed curve handle."
+msgstr "Curvegreep verwijderd."
+
+#: src/editor/tools/path_edit.rs
+msgid "Converted points."
+msgstr "Punten omgezet."
 
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
@@ -12058,6 +12140,18 @@ msgstr "Aan hulplijnen en andere objecten koppelen"
 #: src/studio/settings.rs
 msgid "Snap to the grid"
 msgstr "Aan het raster koppelen"
+
+#: src/studio/settings.rs
+msgid "Node clicks"
+msgstr "Knooppuntklikken"
+
+#: src/studio/settings.rs
+msgid "Wilcom style (left: corner, right: curve)"
+msgstr "Wilcom-stijl (links: hoek, rechts: curve)"
+
+#: src/studio/settings.rs
+msgid "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging."
+msgstr "Geldt voor Kromming, Direct selecteren en Satijnkolom. Pen behoudt Bézier-slepen."
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."

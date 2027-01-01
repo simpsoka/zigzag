@@ -4284,6 +4284,14 @@ msgstr "Nhấp cặp tiếp theo, xa hơn dọc cột (nhấp: góc, nhấp chu�
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
 msgstr "Nhấp cặp tiếp theo, xa hơn dọc cột (Alt-nhấp: góc, Shift: bước 45°) · kéo một điểm để dời · Backspace bỏ điểm vừa đặt · Enter kết thúc cột"
 
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
+msgid "Wilcom clicks"
+msgstr "Nhấp kiểu Wilcom"
+
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs
+msgid "Left-click places a corner point, right-click places a curve point"
+msgstr "Nhấp trái đặt điểm góc, nhấp phải đặt điểm cong"
+
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
 msgstr "Một cột cần hai cặp điểm: chưa vẽ gì."
@@ -4296,6 +4304,36 @@ msgstr[0] "Đã vẽ cột satin với {n} cặp điểm."
 #: src/editor/tools/column.rs
 msgid "Couldn't add the column: {error}"
 msgstr "Không thêm được cột: {error}"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Closed"
+msgstr "Khép kín"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Open"
+msgstr "Hở"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click for a corner, right-click for a curve"
+msgstr "Nhấp trái tạo góc, nhấp phải tạo cong"
+
+#: src/editor/tools/curvature.rs
+msgid "Click points: the curve runs through them · Alt-click for a corner"
+msgstr "Nhấp các điểm: đường cong đi qua chúng · Alt+nhấp tạo góc"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"
+msgstr "Nhấp trái: góc, nhấp phải: cong (Shift: bước 45°) · kéo điểm để di chuyển · nhấp đúp chuyển đổi · Enter khép kín hình"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"
+msgstr "Nhấp trái: góc, nhấp phải: cong (Shift: bước 45°) · kéo điểm để di chuyển · nhấp đúp chuyển đổi · nhấp điểm đầu để đóng · Enter kết thúc đường"
+
+#: src/editor/tools/curvature.rs
+msgid "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
+msgstr "Nhấp cho điểm tiếp theo (Alt+nhấp: góc, Shift: bước 45°) · kéo điểm · nhấp đúp đổi mượt/góc · nhấp điểm đầu để đóng · Enter kết thúc đường"
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
 msgid "Added a point."
@@ -4315,8 +4353,16 @@ msgid_plural "Extended the path ({n} points)."
 msgstr[0] "Đã kéo dài đường nét ({n} điểm)."
 
 #: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr "Nhấp trái: góc, nhấp phải: cong (Shift: bước 45°) · nhấp đầu kia để đóng · Enter thả ra"
+
+#: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
 msgstr "Nhấp để vẽ tiếp từ đầu này (Alt-nhấp: góc, Shift: bước 45°) · nhấp đầu kia để khép kín · Enter để dừng"
+
+#: src/editor/tools/curvature.rs
+msgid "Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"
+msgstr "Kéo điểm để di chuyển · nhấp đúp đổi góc/cong · nhấp trái viền thêm góc, nhấp phải thêm cong · Backspace xóa · nhấp ra ngoài để vẽ"
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
@@ -4509,8 +4555,36 @@ msgid "Drag a point of the connection to move it, or a straight stretch to pull 
 msgstr "Kéo một điểm của đường nối để dời, hoặc kéo đoạn thẳng để tạo thêm điểm."
 
 #: src/editor/tools/path_edit.rs
+msgid "Left-click outline for corner, right-click for curve, Space toggles selected nodes"
+msgstr "Nhấp trái viền thêm góc, nhấp phải thêm cong, phím Cách chuyển đổi nút đã chọn"
+
+#: src/editor/tools/path_edit.rs
+msgid "Handles"
+msgstr "Tay cầm"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)"
+msgstr "Hiện tay cầm Bézier trên điểm đã chọn (Ctrl+nhấp tay cầm để bỏ độ cong)"
+
+#: src/editor/tools/path_edit.rs
+msgid "Start/End"
+msgstr "Đầu/Cuối"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show and drag Start and End embroidery markers"
+msgstr "Hiện và kéo dấu Đầu và Cuối của hình thêu"
+
+#: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
 msgstr "Không sửa được đường nét: {error}"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a corner point."
+msgstr "Đã thêm điểm góc."
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a curve point."
+msgstr "Đã thêm điểm cong."
 
 #: src/editor/tools/path_edit.rs
 msgid "Reshaped the curve."
@@ -4544,6 +4618,14 @@ msgstr[0] "Kéo để bo {n} góc này."
 #: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
 msgid "Converted the point."
 msgstr "Đã chuyển kiểu điểm."
+
+#: src/editor/tools/path_edit.rs
+msgid "Removed curve handle."
+msgstr "Đã bỏ tay cầm cong."
+
+#: src/editor/tools/path_edit.rs
+msgid "Converted points."
+msgstr "Đã chuyển đổi các điểm."
 
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
@@ -11921,6 +12003,18 @@ msgstr "Bắt dính vào đường gióng và các đối tượng khác"
 #: src/studio/settings.rs
 msgid "Snap to the grid"
 msgstr "Bắt dính vào lưới"
+
+#: src/studio/settings.rs
+msgid "Node clicks"
+msgstr "Nhấp nút"
+
+#: src/studio/settings.rs
+msgid "Wilcom style (left: corner, right: curve)"
+msgstr "Kiểu Wilcom (trái: góc, phải: cong)"
+
+#: src/studio/settings.rs
+msgid "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging."
+msgstr "Áp dụng cho Đường cong, Chọn trực tiếp và Cột satin. Bút giữ nguyên kéo Bézier."
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."

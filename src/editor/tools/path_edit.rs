@@ -159,6 +159,12 @@ pub struct PointDrag {
     /// The path's points that stay put, which the dragged one snaps to:
     /// the same for the whole of a drag, so found at its first move.
     pub others: Option<Arc<[P]>>,
+    /// Mouse button driving this drag (Primary, or Secondary when a Wilcom
+    /// right-click inserted and immediately dragged a curve point).
+    pub button: Button,
+    /// True when the drag started by inserting a new point on the outline
+    /// (so releasing commits the insertion even if the pointer barely moved).
+    pub inserted: bool,
     pub path: BezPath,
 }
 
@@ -1160,12 +1166,132 @@ impl Workspace {
             .min_by(|a, b| a.1.total_cmp(&b.1))
     }
 
+    /// Options bar for the Direct Selection (Reshape) tool.
+    pub fn direct_bar(&self) -> crate::editor::bars::Bar {
+        use crate::editor::bars::{Bar, Emphasis, Item};
+        Bar {
+            id: "direct",
+            items: vec![
+                Item::Toggle {
+                    id: "wilcom",
+                    text: tr("Wilcom clicks").into(),
+                    style: Emphasis::Plain,
+                    on: self.wilcom_clicks,
+                    tip: tr("Left-click outline for corner, right-click for curve, Space toggles selected nodes").into(),
+                },
+                Item::Separator,
+                Item::Toggle {
+                    id: "handles",
+                    text: tr("Handles").into(),
+                    style: Emphasis::Plain,
+                    on: self.show_direct_handles(),
+                    tip: tr("Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)").into(),
+                },
+                Item::Toggle {
+                    id: "markers",
+                    text: tr("Start/End").into(),
+                    style: Emphasis::Plain,
+                    on: self.show_direct_markers(),
+                    tip: tr("Show and drag Start and End embroidery markers").into(),
+                },
+            ],
+        }
+    }
+
+    /// Apply a change from the Direct Selection tool's options bar.
+    pub fn set_direct_option(&mut self, change: &crate::editor::bars::Change) {
+        match *change {
+            crate::editor::bars::Change::Toggle("wilcom", on) => {
+                self.wilcom_clicks = on;
+                // Follow the mode's default handle and marker visibility
+                // unless the user overrides them explicitly again.
+                self.direct_handles = None;
+                self.direct_markers = None;
+            }
+            crate::editor::bars::Change::Toggle("handles", on) => {
+                self.direct_handles = Some(on);
+            }
+            crate::editor::bars::Change::Toggle("markers", on) => {
+                self.direct_markers = Some(on);
+            }
+            _ => {}
+        }
+    }
+
+    /// Whether subpath `s` of the editable path is part of the object's own
+    /// outline (not its fill direction line or incoming connection).
+    fn is_outline_subpath(&self, s: usize) -> bool {
+        self.path_edit.line != LineSlot::At(s)
+            && self.path_edit.route.as_ref().is_none_or(|r| r.at != s)
+    }
+
+    /// Whether a right-click at the pointer is Direct Selection's Wilcom
+    /// curve-point insertion on an outline segment (and should not open the
+    /// canvas context menu or select another object).
+    pub fn direct_right_click(
+        &mut self,
+        ed: &mut Editor,
+        input: &CanvasInput,
+        rect: Rect,
+        tol: f64,
+    ) -> bool {
+        if self.tool != Tool::Direct
+            || !self.wilcom_clicks
+            || self.stitch_edit_index(ed).is_some()
+        {
+            return false;
+        }
+        if self
+            .path_edit
+            .drag
+            .as_ref()
+            .is_some_and(|d| d.button == Button::Secondary)
+        {
+            return true;
+        }
+        let Some(pos) = input
+            .press_origin
+            .or(input.interact_pointer_pos())
+            .or(input.hover_pos())
+        else {
+            return false;
+        };
+        let Some(path) = self.editable_path(ed) else {
+            return false;
+        };
+        let q = self.view.to_design(rect, pos);
+        matches!(self.path_hit(ed, &path, q, tol), Hit::Segment(s, ..) if self.is_outline_subpath(s))
+    }
+
+    /// Whether any active canvas tool claims right-click at this pointer
+    /// position (suppressing the canvas context menu and right-click selection).
+    pub fn tool_right_click(
+        &mut self,
+        ed: &mut Editor,
+        input: &CanvasInput,
+        rect: Rect,
+        tol: f64,
+    ) -> bool {
+        self.column_right_click()
+            || self.curvature_right_click()
+            || self.direct_right_click(ed, input, rect, tol)
+    }
+
     /// The handles drawn and grabbable: the selected points' (and their
-    /// neighbours'); with the Anchor Point tool, every one.
+    /// neighbours'); with the Anchor Point tool, every one. Hidden in Direct
+    /// Selection when `show_direct_handles()` is off, except while actively
+    /// pulling or dragging a handle.
     pub fn shown_handles(&self, path: &BezPath) -> Vec<(AnchorRef, bool)> {
         // (The Fill Angle tool's line is a few points: all their handles.)
         if matches!(self.tool, Tool::Anchor | Tool::Angle) || self.path_edit.show_all {
             visible_handles(path, &all_anchors(path))
+        } else if self.tool == Tool::Direct && !self.show_direct_handles() {
+            match self.path_edit.drag.as_ref().map(|d| d.grab) {
+                Some(Grab::Handle { at, .. } | Grab::Pull { at } | Grab::PullOne { at }) => {
+                    visible_handles(path, &[at])
+                }
+                _ => Vec::new(),
+            }
         } else {
             visible_handles(path, &self.path_edit.selected)
         }
@@ -1489,8 +1615,51 @@ impl Workspace {
             moved: false,
             shown: None,
             others: None,
+            button: Button::Primary,
+            inserted: false,
             path,
         });
+    }
+
+    /// Insert a corner (`corner == true`) or smooth curve point at `(s, a, t)`
+    /// on an outline segment. When `drag` is `Some((q, button))`, begins
+    /// dragging the inserted point right away; otherwise commits as one undo
+    /// step.
+    fn insert_outline_point(
+        &mut self,
+        ed: &mut Editor,
+        path: &BezPath,
+        (s, a, t): (usize, usize, f64),
+        corner: bool,
+        drag: Option<(P, Button)>,
+    ) {
+        if ed.sel_index().is_none_or(|i| !ed.free(i)) {
+            return;
+        }
+        let mut next = path.clone();
+        let inserted = if corner {
+            bezier::curvature_insert_corner(&mut next[s], a, t)
+        } else {
+            bezier::curvature_insert(&mut next[s], a, t)
+        };
+        let Some(k) = inserted else {
+            return;
+        };
+        self.path_edit.selected = vec![(s, k)];
+        if let Some((q, button)) = drag {
+            self.begin_point_drag(ed, next, q, Grab::Anchors, Some((s, k)));
+            if let Some(d) = &mut self.path_edit.drag {
+                d.button = button;
+                d.inserted = true;
+            }
+        } else {
+            let what = if corner {
+                tr("Added a corner point.")
+            } else {
+                tr("Added a curve point.")
+            };
+            self.commit_path(ed, next, what);
+        }
     }
 
     /// Start rounding from the widget of the corner at `at` (Illustrator's
@@ -1609,7 +1778,17 @@ impl Workspace {
                     && let Some(a) = base_path.get(s).and_then(|sp| sp.anchors.get(k))
                 {
                     let from = mods.shift.then_some(a.p);
-                    delta = self.snap_point(a.p + delta, from, mods.shift, &others) - a.p;
+                    let target = a.p + delta;
+                    let mut snapped = self.snap_point(target, from, mods.shift, &others);
+                    if !mods.shift
+                        && !self.has_snapped()
+                        && let Some(hit) = self.snap_own_path(target, &base_path, |os, oa, ob| {
+                            selected.contains(&(os, oa)) || selected.contains(&(os, ob))
+                        })
+                    {
+                        snapped = hit;
+                    }
+                    delta = snapped - a.p;
                 } else if mods.shift && delta.len() > 0.0 {
                     delta = bezier::constrain_45(P::default(), delta);
                 }
@@ -1628,7 +1807,26 @@ impl Workspace {
                 let a = base_path[s].anchors[k];
                 delta = self.snap_point(a.p + delta, Some(a.p), mods.shift, &others) - a.p;
             }
-            Grab::Segment { .. } | Grab::Corner | Grab::PullOne { .. } => {}
+            Grab::Segment { s, a, t } => {
+                if !free
+                    && let Some(sp) = base_path.get(s)
+                    && sp.anchors.len() >= 2
+                {
+                    let b = (a + 1) % sp.anchors.len();
+                    let origin = bezier::cubic_at(&sp.cubic(a, b), t);
+                    let target = origin + delta;
+                    let mut snapped = self.snap_point(target, None, false, &others);
+                    if !self.has_snapped()
+                        && let Some(hit) = self.snap_own_path(target, &base_path, |os, oa, _| {
+                            os == s && oa == a
+                        })
+                    {
+                        snapped = hit;
+                    }
+                    delta = snapped - origin;
+                }
+            }
+            Grab::Corner | Grab::PullOne { .. } => {}
         }
         let px = 10.0 / self.view.scale as f64;
         // (A connection's two ends stay where they are, whatever is
@@ -1658,6 +1856,11 @@ impl Workspace {
             }
             _ => None,
         };
+        let wilcom_single = self.wilcom_clicks
+            && !self.show_direct_handles()
+            && self.stitch_edit_index(ed).is_none()
+            && selected.len() == 1
+            && self.is_outline_subpath(selected[0].0);
         let Some(d) = &mut self.path_edit.drag else {
             return;
         };
@@ -1698,7 +1901,11 @@ impl Workspace {
                 d.now = Some(now);
             }
             Grab::Segment { s, a, t } => {
-                bezier::bend_segment(&mut path[s], a, t, delta, !mods.alt);
+                if mods.shift {
+                    bezier::bend_segment_one_side(&mut path[s], a, t, delta);
+                } else {
+                    bezier::bend_segment(&mut path[s], a, t, delta, !mods.alt);
+                }
             }
             Grab::Anchors if bend.is_some() => {
                 let (s, k) = bend.unwrap_or_default();
@@ -1726,11 +1933,19 @@ impl Workspace {
                 }
             }
             Grab::Anchors => {
-                for &(s, k) in &selected {
-                    if let Some(a) = path.get_mut(s).and_then(|sp| sp.anchors.get_mut(k)) {
-                        a.p = a.p + delta;
-                        a.h_in = a.h_in + delta;
-                        a.h_out = a.h_out + delta;
+                if wilcom_single
+                    && let Some(&(s, k)) = selected.first()
+                    && let Some(a) = path.get(s).and_then(|sp| sp.anchors.get(k))
+                {
+                    let to = a.p + delta;
+                    bezier::curvature_move(&mut path[s], k, to);
+                } else {
+                    for &(s, k) in &selected {
+                        if let Some(a) = path.get_mut(s).and_then(|sp| sp.anchors.get_mut(k)) {
+                            a.p = a.p + delta;
+                            a.h_in = a.h_in + delta;
+                            a.h_out = a.h_out + delta;
+                        }
                     }
                 }
             }
@@ -1912,12 +2127,16 @@ impl Workspace {
             self.plan_after_gesture(ed);
             return;
         }
-        if d.path != d.base_path {
-            let what = match d.grab {
-                Grab::Anchors => tr("Moved points."),
-                Grab::Handle { .. } | Grab::Segment { .. } | Grab::PullOne { .. } => tr("Reshaped the curve."),
-                Grab::Corner => tr("Rounded the corners."),
-                Grab::Pull { .. } => tr("Made a smooth point."),
+        if d.inserted || d.path != d.base_path {
+            let what = if d.inserted && d.path == d.base_path {
+                tr("Added a point.")
+            } else {
+                match d.grab {
+                    Grab::Anchors => tr("Moved points."),
+                    Grab::Handle { .. } | Grab::Segment { .. } | Grab::PullOne { .. } => tr("Reshaped the curve."),
+                    Grab::Corner => tr("Rounded the corners."),
+                    Grab::Pull { .. } => tr("Made a smooth point."),
+                }
             };
             let live = d.now.map(|live| {
                 let picked = self
@@ -2104,7 +2323,9 @@ impl Workspace {
                     Hit::Corner(at) => self.begin_corner_drag(ed, path.clone().unwrap(), at, q),
                     Hit::Handle(at, out) => {
                         let path = (**path.as_ref().unwrap()).clone();
-                        let smooth = path[at.0].anchors[at.1].is_smooth();
+                        // Ctrl+drag on a handle breaks smooth symmetry so the
+                        // opposite side stays locked (avoids Linux Alt+drag).
+                        let smooth = path[at.0].anchors[at.1].is_smooth() && !input.mods.command;
                         self.begin_point_drag(ed, path, q, Grab::Handle { at, out, smooth }, None);
                     }
                     Hit::Anchor(a) if input.mods.command && self.can_pull_handle(ed, path.as_deref(), a) => {
@@ -2126,7 +2347,29 @@ impl Workspace {
                         );
                     }
                     Hit::Segment(s, a, t) => {
-                        self.press_segment(ed, (**path.as_ref().unwrap()).clone(), (s, a, t), q, mods);
+                        let bend = mods.alt || (self.wilcom_clicks && input.mods.command);
+                        if self.wilcom_clicks
+                            && !bend
+                            && !mods.shift
+                            && self.is_outline_subpath(s)
+                            && self.stitch_edit_index(ed).is_none()
+                        {
+                            self.insert_outline_point(
+                                ed,
+                                path.as_ref().unwrap(),
+                                (s, a, t),
+                                true,
+                                Some((q, Button::Primary)),
+                            );
+                        } else {
+                            self.press_segment(
+                                ed,
+                                (**path.as_ref().unwrap()).clone(),
+                                (s, a, t),
+                                q,
+                                DragMods { alt: bend, ..mods },
+                            );
+                        }
                     }
                     // Shift on another object, its fill or its outline: it
                     // joins the selection (VectorCraft's `shift_press`,
@@ -2163,6 +2406,7 @@ impl Workspace {
                             }
                         }
                         Some((path, Hit::Segment(s, a, t))) => {
+                            let bend = mods.alt || (self.wilcom_clicks && input.mods.command);
                             ed.set_selection(&[i]);
                             self.path_edit.line = LineSlot::None;
                             self.path_edit.line_only = false;
@@ -2170,7 +2414,13 @@ impl Workspace {
                             self.path_edit.middle = None;
                             self.path_edit.points_of = Some(ed.doc.shapes[i].uid);
                             self.path_edit.selected.clear();
-                            self.press_segment(ed, (*path).clone(), (s, a, t), q, mods);
+                            self.press_segment(
+                                ed,
+                                (*path).clone(),
+                                (s, a, t),
+                                q,
+                                DragMods { alt: bend, ..mods },
+                            );
                         }
                         // Its fill: the whole object moves, and with it the
                         // others selected, when it's one of several (as a
@@ -2188,17 +2438,52 @@ impl Workspace {
                 }
             }
         }
+        // Wilcom mode: right-click-drag on an outline segment inserts a
+        // smooth curve node and immediately moves it.
+        if self.wilcom_clicks
+            && self.stitch_edit_index(ed).is_none()
+            && self.path_edit.drag.is_none()
+            && input.drag_started_by(Button::Secondary)
+            && let Some(path) = path.as_ref()
+        {
+            let start = input
+                .press_origin
+                .or(input.interact_pointer_pos())
+                .unwrap_or(rect.center());
+            let q = self.view.to_design(rect, start);
+            if let Hit::Segment(s, a, t) = self.path_hit(ed, path, q, tol)
+                && self.is_outline_subpath(s)
+            {
+                self.insert_outline_point(ed, path, (s, a, t), false, Some((q, Button::Secondary)));
+            }
+        }
         if self.track_corner_drag(ed, input, rect, mods) {
             return;
         }
-        if input.dragged_by(Button::Primary)
+        let active_drag_btn = self.path_edit.drag.as_ref().map(|d| d.button);
+        if let Some(btn) = active_drag_btn
+            && input.dragged_by(btn)
             && let Some(pos) = input.interact_pointer_pos()
         {
             let q = self.view.to_design(rect, pos);
-            if self.path_edit.drag.is_some() {
-                self.update_point_drag(ed, q, mods);
-                self.repaint = true;
-            } else if self.drag.is_some() {
+            let drag_mods = if input.mods.command
+                && self
+                    .path_edit
+                    .drag
+                    .as_ref()
+                    .is_some_and(|d| matches!(d.grab, Grab::Handle { .. }))
+            {
+                DragMods { alt: true, ..mods }
+            } else {
+                mods
+            };
+            self.update_point_drag(ed, q, drag_mods);
+            self.repaint = true;
+        } else if input.dragged_by(Button::Primary)
+            && let Some(pos) = input.interact_pointer_pos()
+        {
+            let q = self.view.to_design(rect, pos);
+            if self.drag.is_some() {
                 self.update_drag(ed, q, mods);
                 self.repaint = true;
             } else if let Some((_, to)) = &mut self.marquee {
@@ -2206,12 +2491,30 @@ impl Workspace {
                 self.repaint = true;
             }
         }
-        if input.drag_stopped() {
+        if input.drag_stopped()
+            || active_drag_btn == Some(Button::Secondary) && !input.secondary_down()
+        {
             self.end_point_drag(ed);
             self.end_drag(ed);
             self.panning = false;
             if let Some((a, b)) = self.marquee.take() {
                 self.finish_point_box(ed, a, b, Mode::of(input));
+            }
+        }
+        // Wilcom mode: plain right-click on an outline segment inserts a
+        // smooth curve point there.
+        if self.wilcom_clicks
+            && self.stitch_edit_index(ed).is_none()
+            && self.path_edit.drag.is_none()
+            && input.secondary_clicked()
+            && let Some(pos) = input.interact_pointer_pos()
+            && let Some(path) = path.as_ref()
+        {
+            let q = self.view.to_design(rect, pos);
+            if let Hit::Segment(s, a, t) = self.path_hit(ed, path, q, tol)
+                && self.is_outline_subpath(s)
+            {
+                self.insert_outline_point(ed, path, (s, a, t), false, None);
             }
         }
         if input.clicked()
@@ -2227,6 +2530,16 @@ impl Workspace {
             match hit {
                 Hit::Anchor(a) if convert && self.takes_handles(ed, path.as_deref(), a) => {
                     self.convert_point(ed, a);
+                }
+                Hit::Anchor(a)
+                    if self.wilcom_clicks
+                        && mods.shift
+                        && !input.mods.command
+                        && !mods.alt
+                        && self.stitch_edit_index(ed).is_none() =>
+                {
+                    self.path_edit.selected = vec![a];
+                    self.delete_selected_points(ed);
                 }
                 Hit::Anchor(a) => {
                     if mods.shift {
@@ -2259,7 +2572,22 @@ impl Workspace {
                         }
                     }
                 }
+                Hit::Handle(a, out) if convert && self.takes_handles(ed, path.as_deref(), a) => {
+                    self.retract_handle(ed, a, out);
+                }
                 Hit::Handle(..) => {}
+                Hit::Segment(s, a, t)
+                    if self.wilcom_clicks
+                        && !mods.alt
+                        && !mods.shift
+                        && !input.mods.command
+                        && self.is_outline_subpath(s)
+                        && self.stitch_edit_index(ed).is_none() =>
+                {
+                    if let Some(p) = path.as_ref() {
+                        self.insert_outline_point(ed, p, (s, a, t), true, None);
+                    }
+                }
                 Hit::Segment(..) => self.path_edit.selected.clear(),
                 // Shift-click an object: into the selection, or out of it.
                 Hit::Object(i) if mods.shift => {
@@ -2394,6 +2722,7 @@ impl Workspace {
                     self.hover_path_hit(ed, p, q, tol)
                 }
             });
+            let bend = mods.alt || (self.wilcom_clicks && input.mods.command);
             if let Some(path) = path.as_ref().filter(|_| hit != Hit::Nothing) {
                 if let Hit::Anchor(at) = hit {
                     self.path_edit.hovered_anchor = Some(at);
@@ -2401,7 +2730,34 @@ impl Workspace {
                 self.highlight_point(overlay, rect, path, hit);
                 match hit {
                     Hit::Anchor(a) if input.mods.command && self.takes_handles(ed, Some(path), a) => Glyph::Convert,
-                    _ => direct_cursor(path, hit, true, mods.alt),
+                    Hit::Anchor(a)
+                        if self.wilcom_clicks
+                            && mods.shift
+                            && !input.mods.command
+                            && !mods.alt
+                            && !stitches
+                            && !self.locked(path, a) =>
+                    {
+                        Glyph::Pen("-")
+                    }
+                    Hit::Handle(a, _) if input.mods.command && self.takes_handles(ed, Some(path), a) => Glyph::Convert,
+                    Hit::Segment(s, ..)
+                        if self.wilcom_clicks
+                            && bend
+                            && self.is_outline_subpath(s)
+                            && !stitches =>
+                    {
+                        Glyph::Reshape
+                    }
+                    Hit::Segment(s, ..)
+                        if self.wilcom_clicks
+                            && !bend
+                            && self.is_outline_subpath(s)
+                            && !stitches =>
+                    {
+                        Glyph::Pen("+")
+                    }
+                    _ => direct_cursor(path, hit, true, bend),
                 }
             } else if !stitches && !mods.shift
                 && let Some(i) = self.hovered.filter(|&i| ed.sel_index() != Some(i) && !ed.doc.shapes[i].background)
@@ -2409,7 +2765,7 @@ impl Workspace {
             {
                 // The canvas already picked the frontmost object for this frame.
                 self.highlight_point(overlay, rect, &other, hit);
-                direct_cursor(&other, hit, ed.sel_indices().contains(&i), mods.alt)
+                direct_cursor(&other, hit, ed.sel_indices().contains(&i), bend)
             } else {
                 Glyph::Hollow(false)
             }
@@ -2502,6 +2858,70 @@ impl Workspace {
         self.commit_path(ed, path, tr("Converted the point."));
     }
 
+    /// ⌘ (Ctrl) and a click on a Bézier handle: pull only that handle back
+    /// into its anchor so that side becomes straight (no curve), leaving the
+    /// opposite handle untouched.
+    fn retract_handle(&mut self, ed: &mut Editor, (s, k): AnchorRef, out: bool) {
+        self.path_edit.selected = vec![(s, k)];
+        if ed.sel_index().is_none_or(|i| !ed.free(i)) {
+            return;
+        }
+        let Some(path) = self.editable_path(ed) else {
+            return;
+        };
+        let mut path = (*path).clone();
+        let Some(a) = path.get_mut(s).and_then(|sp| sp.anchors.get_mut(k)) else {
+            return;
+        };
+        let changed = if out {
+            let had = a.h_out != a.p;
+            a.h_out = a.p;
+            had
+        } else {
+            let had = a.h_in != a.p;
+            a.h_in = a.p;
+            had
+        };
+        if changed {
+            self.commit_path(ed, path, tr("Removed curve handle."));
+        }
+    }
+
+    /// Tap Space with selected points in Direct Selection (Wilcom mode):
+    /// toggle selected outline points between corner and smooth curve in one
+    /// undo step.
+    pub fn toggle_selected_nodes(&mut self, ed: &mut Editor) {
+        if ed.sel_index().is_none_or(|i| !ed.free(i)) {
+            return;
+        }
+        let Some(path) = self.editable_path(ed) else {
+            return;
+        };
+        let mut next = (*path).clone();
+        let mut changed = false;
+        let selected = self.path_edit.selected.clone();
+        for (s, k) in selected {
+            if !self.takes_handles(ed, Some(&path), (s, k)) {
+                continue;
+            }
+            let Some(sp) = next.get_mut(s).filter(|sp| k < sp.anchors.len()) else {
+                continue;
+            };
+            if bezier::curvature_is_smooth(sp, k) || sp.anchors[k].has_handles() {
+                sp.anchors[k] = bezier::Anchor::corner(sp.anchors[k].p);
+                changed = true;
+            } else if bezier::curvature_smooth(sp, k) {
+                changed = true;
+            } else {
+                bezier::auto_smooth(sp, k);
+                changed = true;
+            }
+        }
+        if changed {
+            self.commit_path(ed, next, tr("Converted points."));
+        }
+    }
+
     /// Leave the point's selection visible inside a high-contrast outline.
     fn highlight_point(&self, overlay: &mut Overlay, rect: Rect, path: &BezPath, hit: Hit) {
         let halo = Stroke::new(4.0, Color32::WHITE);
@@ -2509,9 +2929,14 @@ impl Workspace {
         match hit {
             Hit::Anchor((s, k)) => {
                 let c = self.view.to_screen(rect, path[s].anchors[k].p);
-                let r = Rect::from_center_size(c, Vec2::splat(11.0));
-                overlay.rect_stroke(r, 0.0, halo, StrokeKind::Middle);
-                overlay.rect_stroke(r, 0.0, ink, StrokeKind::Middle);
+                if bezier::curvature_is_smooth(&path[s], k) {
+                    overlay.circle_stroke(c, 6.0, halo);
+                    overlay.circle_stroke(c, 6.0, ink);
+                } else {
+                    let r = Rect::from_center_size(c, Vec2::splat(11.0));
+                    overlay.rect_stroke(r, 0.0, halo, StrokeKind::Middle);
+                    overlay.rect_stroke(r, 0.0, ink, StrokeKind::Middle);
+                }
             }
             Hit::Handle(a, out) => {
                 let c = self.view.to_screen(rect, handle_pos(path, a, out));
@@ -3076,7 +3501,7 @@ impl Workspace {
         let seen = rect.expand(4.0);
         // (The ones picked last, on top: where a path comes back to the same
         // place, the points there later in it would cover them.)
-        let mut picked = Vec::new();
+        let mut picked: Vec<(Pos2, bool)> = Vec::new();
         for (s, sp) in path.iter().enumerate().take(shown) {
             for (k, a) in sp.anchors.iter().enumerate() {
                 let c = to(a.p);
@@ -3088,17 +3513,26 @@ impl Workspace {
                 if route_at == Some(s) && (k == 0 || k + 1 == sp.anchors.len()) {
                     continue;
                 }
-                let r = Rect::from_center_size(c, Vec2::splat(6.0));
+                let smooth = bezier::curvature_is_smooth(sp, k);
                 if selected.contains(&(s, k)) {
-                    picked.push(r);
+                    picked.push((c, smooth));
+                } else if smooth {
+                    overlay.circle_filled(c, 3.5, Color32::WHITE);
+                    overlay.circle_stroke(c, 3.5, Stroke::new(1.0, BLUE));
                 } else {
+                    let r = Rect::from_center_size(c, Vec2::splat(6.0));
                     overlay.rect_filled(r, 0.0, Color32::WHITE);
                     overlay.rect_stroke(r, 0.0, Stroke::new(1.0, BLUE), StrokeKind::Inside);
                 }
             }
         }
-        for r in picked {
-            overlay.rect_filled(r, 0.0, BLUE);
+        for (c, smooth) in picked {
+            if smooth {
+                overlay.circle_filled(c, 3.5, BLUE);
+            } else {
+                let r = Rect::from_center_size(c, Vec2::splat(6.0));
+                overlay.rect_filled(r, 0.0, BLUE);
+            }
         }
         // The connection's straight stretches, each with a point at its
         // middle to pull out (not while something's being dragged).

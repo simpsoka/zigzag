@@ -688,17 +688,29 @@ impl Workspace {
         {
             self.stitch_right_click(ed, self.view.to_design(rect, pos), tol);
         }
-        // (Not a right-click that's the Satin Column tool's.)
+        // (Not a right-click that's a Wilcom tool's: Satin Column,
+        // Curvature, or Direct Selection inserting a curve node on an outline.)
         if input.secondary_clicked()
-            && !self.column_right_click()
+            && !self.tool_right_click(ed, input, rect, tol)
             && self.stitch_edit_index(ed).is_none()
             && let Some(i) = self.hovered
             && !ed.sel_indices().contains(&i)
         {
             self.click_select(ed, i, false, on_border);
         }
+        let secondary_dragging_point = self
+            .path_edit
+            .drag
+            .as_ref()
+            .is_some_and(|d| d.button == Button::Secondary)
+            || self
+                .view_tools
+                .curve
+                .held
+                .as_ref()
+                .is_some_and(|h| h.button == Button::Secondary);
         let pan = input.dragged_by(Button::Middle)
-            || input.dragged_by(Button::Secondary)
+            || (input.dragged_by(Button::Secondary) && !secondary_dragging_point)
             || (input.dragged_by(Button::Primary)
                 && (self.panning || self.tool == Tool::Hand || space));
         if self.tool == Tool::Hand {

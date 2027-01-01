@@ -4284,6 +4284,14 @@ msgstr "继续向前点按下一对（点按：角点，右键点按：曲线点
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
 msgstr "继续向前点按下一对（Alt 点按：角点，Shift：45° 步进）· 拖移点可移动它 · Backspace 撤回最后一个点 · Enter 结束此柱"
 
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
+msgid "Wilcom clicks"
+msgstr "Wilcom 点击"
+
+#: src/editor/tools/column.rs src/editor/tools/curvature.rs
+msgid "Left-click places a corner point, right-click places a curve point"
+msgstr "左键放置角点，右键放置曲线点"
+
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
 msgstr "一条柱需要两对点：未绘制任何内容。"
@@ -4296,6 +4304,36 @@ msgstr[0] "已画出带 {n} 条横档的缎纹柱。"
 #: src/editor/tools/column.rs
 msgid "Couldn't add the column: {error}"
 msgstr "无法添加此柱：{error}"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Closed"
+msgstr "闭合"
+
+#: src/editor/tools/curvature.rs
+msgctxt "shape"
+msgid "Open"
+msgstr "开放"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click for a corner, right-click for a curve"
+msgstr "左键角点，右键曲线"
+
+#: src/editor/tools/curvature.rs
+msgid "Click points: the curve runs through them · Alt-click for a corner"
+msgstr "点击放置点绘制平滑曲线 · 按住 Alt 点击为角点"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · Enter closes the shape"
+msgstr "左键角点，右键曲线（Shift 45°步进）· 拖动移动点 · 双击切换 · Enter 闭合形状"
+
+#: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · drag a point to move it · double-click to toggle · click the first to close · Enter ends the line"
+msgstr "左键角点，右键曲线（Shift 45°步进）· 拖动移动点 · 双击切换 · 点击首点闭合 · Enter 结束线条"
+
+#: src/editor/tools/curvature.rs
+msgid "Click for the next point (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · double-click one to turn it between smooth and corner · click the first to close · Enter ends the line"
+msgstr "点击添加下一点（Alt+点击：角点，Shift：45°步进）· 拖动移动点 · 双击切换平滑/角点 · 点击首点闭合 · Enter 结束线条"
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
 msgid "Added a point."
@@ -4315,8 +4353,16 @@ msgid_plural "Extended the path ({n} points)."
 msgstr[0] "已延长路径（{n} 个点）。"
 
 #: src/editor/tools/curvature.rs
+msgid "Left-click: corner, right-click: curve (Shift: 45° steps) · click the other end to close · Enter lets go of it"
+msgstr "左键角点，右键曲线（Shift 45°步进）· 点击另一端闭合 · Enter 释放"
+
+#: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
 msgstr "点按可从这一端继续（Alt 点按：角点，Shift：45° 步进）· 点按另一端可闭合 · Enter 放开这一端"
+
+#: src/editor/tools/curvature.rs
+msgid "Drag a point to move it · double-click to toggle corner/curve · left-click outline for corner, right-click for curve · Backspace deletes · click away to draw"
+msgstr "拖动移动点 · 双击切换角点/曲线 · 左键轮廓加角点，右键加曲线 · Backspace 删除 · 点击空白处新建绘制"
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
@@ -4509,8 +4555,36 @@ msgid "Drag a point of the connection to move it, or a straight stretch to pull 
 msgstr "拖动连接上的点来移动它，或拖动直线段拉出一个点。"
 
 #: src/editor/tools/path_edit.rs
+msgid "Left-click outline for corner, right-click for curve, Space toggles selected nodes"
+msgstr "左键轮廓添加角点，右键添加曲线点，空格键切换选中节点类型"
+
+#: src/editor/tools/path_edit.rs
+msgid "Handles"
+msgstr "控制柄"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show Bézier curve handles on selected points (Ctrl-click a handle to remove its curve)"
+msgstr "在选中点显示贝塞尔控制柄（Ctrl+点击控制柄可清除该侧曲线）"
+
+#: src/editor/tools/path_edit.rs
+msgid "Start/End"
+msgstr "起点/终点"
+
+#: src/editor/tools/path_edit.rs
+msgid "Show and drag Start and End embroidery markers"
+msgstr "显示并拖动刺绣起点和终点标记"
+
+#: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
 msgstr "无法编辑路径：{error}"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a corner point."
+msgstr "已添加角点。"
+
+#: src/editor/tools/path_edit.rs
+msgid "Added a curve point."
+msgstr "已添加曲线点。"
 
 #: src/editor/tools/path_edit.rs
 msgid "Reshaped the curve."
@@ -4544,6 +4618,14 @@ msgstr[0] "拖移以圆角化这 {n} 个拐角。"
 #: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
 msgid "Converted the point."
 msgstr "已转换锚点。"
+
+#: src/editor/tools/path_edit.rs
+msgid "Removed curve handle."
+msgstr "已移除曲线控制柄。"
+
+#: src/editor/tools/path_edit.rs
+msgid "Converted points."
+msgstr "已转换点。"
 
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
@@ -11921,6 +12003,18 @@ msgstr "吸附到参考线和其他对象"
 #: src/studio/settings.rs
 msgid "Snap to the grid"
 msgstr "吸附到网格"
+
+#: src/studio/settings.rs
+msgid "Node clicks"
+msgstr "节点点击"
+
+#: src/studio/settings.rs
+msgid "Wilcom style (left: corner, right: curve)"
+msgstr "Wilcom 风格（左键角点，右键曲线）"
+
+#: src/studio/settings.rs
+msgid "Applies to Curvature, Direct Selection and Satin Column. Pen keeps Bézier dragging."
+msgstr "适用于曲率、直接选择和缎纹列工具。钢笔工具保留贝塞尔拖动。"
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
