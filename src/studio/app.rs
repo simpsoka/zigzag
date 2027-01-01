@@ -217,6 +217,7 @@ pub struct Studio {
     /// Sending over Wi-Fi to a machine on the network.
     pub wlan: crate::wlan::WlanSend,
     pub(crate) rehearsal: crate::rehearse::Rehearsal,
+    pub(crate) hclass: crate::hclass::HClass,
     /// File › Export › Export Names…, while it's open.
     pub(crate) names_window: Option<crate::personalise::NamesWindow>,
     pub(crate) sizes_window: Option<crate::sizes::SizesWindow>,
@@ -849,6 +850,15 @@ impl Studio {
                     s.machine.open = true;
                     s.machine.connect(true, &cc.egui_ctx);
                 }
+                // (An H|Class's, on a simulated machine.)
+                Ok(w @ ("hclass" | "hclass-sent")) => {
+                    s.choose_machine(Some("viking-hclass-600e"));
+                    s.hclass.open = true;
+                    s.hclass.connect(true, &cc.egui_ctx);
+                    if w == "hclass-sent" {
+                        let _ = s.try_send_hclass(&cc.egui_ctx);
+                    }
+                }
                 _ => {}
             }
         }
@@ -1016,6 +1026,7 @@ impl Studio {
             machine: Default::default(),
             wlan: Default::default(),
             rehearsal: Default::default(),
+            hclass: Default::default(),
             names_window: None,
             sizes_window: None,
             test_region: None,
@@ -3166,6 +3177,7 @@ impl Studio {
         self.sizes_window(&ctx);
         self.test_region_window(&ctx);
         self.machine_window(&ctx);
+        self.hclass_window(&ctx);
         self.rehearsal_window(&ctx);
         self.cleanup_window(&ctx);
         self.merge_error_window(&ctx);
@@ -3511,6 +3523,7 @@ impl Studio {
         use crate::machines::SendTarget;
         match self.send_target() {
             Some(SendTarget::Skitch) => self.toggle_machine_window(),
+            Some(SendTarget::HClass) => self.toggle_hclass(),
             Some(SendTarget::Transfer) => self.toggle_wlan_window(),
             Some(SendTarget::MyPatterns(_)) => self.toggle_rehearsal(),
             Some(SendTarget::PesToUsb | SendTarget::PesToApp) => self.export_dialog("pes"),

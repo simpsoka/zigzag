@@ -755,7 +755,7 @@ msgstr "针点"
 msgid "Jump Stitches"
 msgstr "跳针"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "绣框"
 
@@ -927,19 +927,23 @@ msgstr "Wi-Fi（Brother Wireless LAN）"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "USB 线（Brother、Baby Lock）"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "USB 线（Husqvarna Viking H|Class）"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "需要归位"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "针在下方"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "机器继续之前，针需要先抬起。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "按下针位按钮抬起针。"
 
@@ -947,11 +951,11 @@ msgstr "按下针位按钮抬起针。"
 msgid "Winding the bobbin"
 msgstr "正在绕底线"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "安全错误"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "机器在缝制区域检测到异常。"
 
@@ -979,15 +983,15 @@ msgstr "检查梭芯是否装反。"
 msgid "Busy"
 msgstr "忙碌"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "绕线器安全停止"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "绕线器的安全装置使其停止。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "检查线是否缠绕。"
 
@@ -1023,15 +1027,15 @@ msgstr "如果无法清除，请关闭机器再重新打开。"
 msgid "Ready"
 msgstr "就绪"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "重新启动机器"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "机器内部出了问题。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "关闭机器，然后再打开。"
 
@@ -1039,7 +1043,7 @@ msgstr "关闭机器，然后再打开。"
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "如果反复出现，请记下错误代码并联系 Brother 支持。"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "准备刺绣"
 
@@ -1047,7 +1051,7 @@ msgstr "准备刺绣"
 msgid "Receiving the design"
 msgstr "正在接收图案"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "等待开始试运行"
 
@@ -1087,11 +1091,11 @@ msgstr "将穿针杆推回原位。"
 msgid "Trial run done"
 msgstr "试运行完成"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "正在刺绣"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "已完成"
 
@@ -1099,11 +1103,11 @@ msgstr "已完成"
 msgid "Interrupted"
 msgstr "已中断"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "等待换线"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "已暂停"
 
@@ -1119,11 +1123,11 @@ msgstr "正在移开绣框"
 msgid "Receiving"
 msgstr "正在接收"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "面线"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "面线断了或脱出。"
 
@@ -1135,7 +1139,7 @@ msgstr "重新穿面线。"
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "如果反复出现，请更换刺绣针并重新穿线。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "底线"
 
@@ -1143,7 +1147,7 @@ msgstr "底线"
 msgid "The bobbin is almost empty."
 msgstr "梭芯快用完了。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "绕好梭芯并装入。"
 
@@ -1171,15 +1175,15 @@ msgstr "拨线器"
 msgid "The thread wiper reported a problem."
 msgstr "拨线器报告了问题。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "绣框不对"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "此绣框无法绣这个图案。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "请使用能容纳此图案的绣框。"
 
@@ -1238,6 +1242,78 @@ msgstr "机器拒绝更改针迹位置。"
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "机器暂停后再试一次。"
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "关闭机器。"
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "清除缠绕的线，然后重新打开机器。"
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "扣眼杆"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "扣眼杆处于放下位置。"
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "抬起扣眼杆。"
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "抬起压脚，重新穿面线。"
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "放下压脚，并轻轻捏住线头。"
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "在机器上按“开始”。"
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "底线断了或用完了。"
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "压脚"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "压脚处于抬起位置。"
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "放下压脚。"
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "图案数据"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "机器无法读取其中的图案。"
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "重新发送图案。"
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "剪线器"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "机器无法剪断线。"
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "关闭机器，抬起针，然后重新打开。"
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3751,7 +3827,7 @@ msgstr "系统"
 msgid "Chip"
 msgstr "芯片"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "型号"
 
@@ -5034,7 +5110,7 @@ msgstr "继续"
 msgid "Use Another Email"
 msgstr "使用其他电子邮件"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "再次发送"
 
@@ -9164,9 +9240,157 @@ msgstr "无法下载 {font}"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "此文字使用 {font}，ZigZag 无法下载它（{why}）。在 {font} 可用之前，它以替代字体显示，绣出来也会是替代字体。"
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "重试"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "正在发送…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "已连接"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "试运行…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "正在连接…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "连接已断开"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "未连接"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "未连接到机器。"
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "将刺绣单元装到机器上。"
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "机器正在刺绣：请等它完成，或按机器上的停止键。"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "断开连接"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "连接"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "连接到模拟机器"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "机器需要你时显示此窗口"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "结束任务"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "打开机器。"
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "将它的 USB 线连接到这台电脑。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "使用模拟机器"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "无法连接"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "连接已断开"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "它会继续刺绣；重新连接即可跟进。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "重新连接"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "未找到机器"
+
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "连接 {name}"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "第 {k} 种线，共 {total} 种"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "图案需要 {hoop} 或更大的绣框。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "在机器上按“开始”"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "以开始试运行。"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "针会沿轮廓走一圈但不刺绣，以确认落针位置。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "再次使用同一种线"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "换线"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "剪断并抽出旧线。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "取下绣框，剪掉跳线。"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "再绣一次"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "固件"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "换线：{thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "最小化"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "显示机器窗口"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9239,10 +9463,6 @@ msgstr "加宽"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "移除"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "连接"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10144,10 +10364,6 @@ msgstr "无对象"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "此版本没有蓝牙功能。请用 --features gui,ble 重新构建。"
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "未连接到机器。"
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10286,10 +10502,6 @@ msgstr "未运行"
 msgid "Running"
 msgstr "正在运行"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "已连接"
-
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
 msgstr "无法在端口 {port} 上启动：{error}"
@@ -10391,10 +10603,6 @@ msgstr "隐藏 ZigZag"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "隐藏其他"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "最小化"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11101,18 +11309,6 @@ msgstr "Wi-Fi（实验性）"
 msgid "Copy diagnostics"
 msgstr "复制诊断信息"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "未连接"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "正在发送…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "正在连接…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "正在此网络上查找"
@@ -11128,10 +11324,6 @@ msgstr "在此网络上未找到"
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "选择"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "固件"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11165,10 +11357,6 @@ msgstr "请选择适合此绣花机的绣框。"
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "仅供模拟。不会向绣花机发送任何数据。"
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "试运行…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "模拟"
@@ -11185,25 +11373,9 @@ msgstr "超出绣框。"
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "有一部分在绣框外：把它移进来，或选择“居中”。"
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "断开连接"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "播放速度"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "连接到模拟机器"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "第 {k} 种线，共 {total} 种"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "针会沿轮廓走一圈但不刺绣，以确认落针位置。"
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11212,10 +11384,6 @@ msgstr "拖移进度条移动针，然后点按“继续”。"
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "继续"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "再绣一次"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12213,10 +12381,6 @@ msgid "Looking for the Skitch…"
 msgstr "正在查找 Skitch…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "连接已断开"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "未配对"
 
@@ -12243,10 +12407,6 @@ msgstr "在画布上显示进度"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "发送后试运行"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "机器需要你时显示此窗口"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12333,32 +12493,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "第一次使用？按住它的蓝牙按钮直到发出提示音，然后点按“重试”。"
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "无法连接"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "使用模拟机器"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "连接已断开"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "它会继续刺绣；重新连接即可跟进。"
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "重新连接"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "连接到你的 Skitch"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "打开机器。"
 
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Too big for this machine: it sews up to {size}."
@@ -12401,10 +12537,6 @@ msgid "Press Accept on the machine"
 msgstr "在机器上按“确认”"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "以开始试运行。"
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "检查针是否避开绣框的磁铁、接缝和帽檐。"
 
@@ -12413,28 +12545,8 @@ msgid "Put on the first thread"
 msgstr "穿上第一种线"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "在机器上按“开始”"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "要先退回，请拖移进度条或使用下方的“针”。"
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "再次使用同一种线"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "在机器上按“开始”。"
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "换线"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "剪断并抽出旧线。"
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -12443,10 +12555,6 @@ msgstr "穿上这种线，包括针眼。"
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "在机器上排除问题。"
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "取下绣框，剪掉跳线。"
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -12468,10 +12576,6 @@ msgstr "让机器准备就绪：然后在机器上按“开始”"
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "使用 Skitch 上的“开始/停止”按钮暂停：无法通过蓝牙暂停。"
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "结束任务"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -12560,10 +12664,6 @@ msgstr "自上次保养以来"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "机器详细信息"
-
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "换线：{thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -15875,10 +15975,6 @@ msgstr "测试连接"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "再次询问 {host}"
-
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "连接 {name}"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

@@ -677,7 +677,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "list_machines",
-            "description": "The machines a document can be set up for (set_document's machine): ZigZag's and the user's own. Each has its hoops (width by height in mm), the hoop a new design starts in, the file format it reads if known, the shortest stitch and locks it asks for if any, its link if ZigZag sends designs straight to it (skitch: Bluetooth, brother-wlan: Wi-Fi and cable, brother-wifi: Wi-Fi, both with send_to_machine; the rest take an exported file), whether it has been sewn on from ZigZag, whether it's one of the user's machines (yours: added from ZigZag's or made_by_you), and whether the user made or changed it. Also the document's machine and the one new documents start with.",
+            "description": "The machines a document can be set up for (set_document's machine): ZigZag's and the user's own. Each has its hoops (width by height in mm), the hoop a new design starts in, the file format it reads if known, the shortest stitch and locks it asks for if any, its link if ZigZag sends designs straight to it (skitch: Bluetooth, brother-wlan: Wi-Fi and cable, brother-wifi: Wi-Fi, viking-usb: USB cable, all with send_to_machine; the rest take an exported file), whether it has been sewn on from ZigZag, whether it's one of the user's machines (yours: added from ZigZag's or made_by_you), and whether the user made or changed it. Also the document's machine and the one new documents start with.",
             "inputSchema": { "type": "object", "properties": {} },
             "annotations": { "readOnlyHint": true }
         }),
@@ -1366,7 +1366,7 @@ pub fn tool_specs() -> Value {
     }));
     tools.push(json!({
         "name": "send_to_machine",
-        "description": "Send the design straight to the document's machine, however ZigZag reaches it: a Brother Skitch over Bluetooth (as send_to_skitch); a Brother or Baby Lock machine with Wireless LAN over the network (link brother-wlan or brother-wifi in list_machines), which gets the file in its Wi-Fi pocket; or a Brother or Baby Lock machine plugged into the computer by its USB cable (link brother-usb, and brother-wlan machines too), where it shows up as a drive and gets the file in its format. (A USB stick isn't sent to: use export.) The studio's Send to Machine window finds the machines and drives; pass `host` or `drive` to pick one (machine_status lists them), else the one chosen or the only one there. Check the design and get the person's go-ahead first.",
+        "description": "Send the design straight to the document's machine, however ZigZag reaches it: a Brother Skitch over Bluetooth (as send_to_skitch); a Brother or Baby Lock machine with Wireless LAN over the network (link brother-wlan or brother-wifi in list_machines), which gets the file in its Wi-Fi pocket; or a Brother or Baby Lock machine plugged into the computer by its USB cable (link brother-usb, and brother-wlan machines too), where it shows up as a drive and gets the file in its format; or a Husqvarna Viking H|Class 600E on its USB cable (link viking-usb), which gets the stitches and sews them when the person presses Start on it. (A USB stick isn't sent to: use export.) The studio's Send to Machine window finds the machines and drives; pass `host` or `drive` to pick one (machine_status lists them), else the one chosen or the only one there. Check the design and get the person's go-ahead first.",
         "inputSchema": { "type": "object", "properties": {
             "host": { "type": "string", "description": "A machine on the network: its address, as machine_status lists it." },
             "drive": { "type": "string", "description": "A machine on its USB cable: its drive's name or path, as machine_status lists it." }
@@ -1375,7 +1375,7 @@ pub fn tool_specs() -> Value {
     }));
     tools.push(json!({
         "name": "machine_status",
-        "description": "How the document's machine is doing. For a Skitch: connected or not, what it's doing, any error and what to do about it, which thread is on and which comes next, and how far through the design it is. For a machine sent to over Wi-Fi or by USB: the machines found on the network (address, name, sewing field, free memory), the machines plugged in by USB cable (as drives), the one chosen, and how the last send went.",
+        "description": "How the document's machine is doing. For a Skitch: connected or not, what it's doing, any error and what to do about it, which thread is on and which comes next, and how far through the design it is. For an H|Class 600E the same, and the hoop on it. For a machine sent to over Wi-Fi or by USB: the machines found on the network (address, name, sewing field, free memory), the machines plugged in by USB cable (as drives), the one chosen, and how the last send went.",
         "inputSchema": { "type": "object", "properties": {} },
         "annotations": { "readOnlyHint": true }
     }));
@@ -1760,6 +1760,9 @@ impl Studio {
 
     /// Send to the document's machine, by its link.
     fn tool_send_to_machine(&mut self, args: &Value) -> Result<ToolResult, String> {
+        if self.direct_link() == Some("viking-usb") {
+            return self.tool_send_to_hclass();
+        }
         if !self.sends_by_window() {
             return self.tool_send_to_skitch();
         }
@@ -1903,6 +1906,18 @@ impl Studio {
         self.try_send_design(&ctx)?;
         Ok(ToolResult::text(
             "Sending. The Skitch window now walks the person through tracing the outline and sewing; call machine_status to follow along.",
+        ))
+    }
+
+    fn tool_send_to_hclass(&mut self) -> Result<ToolResult, String> {
+        self.hclass.open = true;
+        if self.hclass.snapshot().link != crate::machine::Link::Connected {
+            return Err("The H|Class isn't connected. Ask the person to plug in its USB cable, turn it on and click Connect in the H|Class window (it's open now), then try again.".into());
+        }
+        let ctx = self.egui_ctx.clone().unwrap_or_default();
+        self.try_send_hclass(&ctx)?;
+        Ok(ToolResult::text(
+            "Sending. The machine doesn't move until the person presses Start on it: the H|Class window walks them through it. Call machine_status to follow along.",
         ))
     }
 
@@ -2525,7 +2540,9 @@ impl Studio {
             "send_to_skitch" => self.tool_send_to_skitch(),
             "send_to_machine" => self.tool_send_to_machine(args),
             "machine_status" => Ok(ToolResult::json(
-                &if self.sends_by_window() {
+                &if self.direct_link() == Some("viking-usb") {
+                    self.hclass_json()
+                } else if self.sends_by_window() {
                     self.wlan_json()
                 } else {
                     self.machine_json()

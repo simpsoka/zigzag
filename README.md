@@ -33,8 +33,9 @@ command-line tool.
   Export a test area to try part of a design first.
 - **Opens** PES, PEC, DST, EXP, JEF, VP3, ZHS, BE and CSE files, and **exports** PES, PEC,
   DST, EXP, JEF and VP3.
-- **Sends to machines:** a Brother Skitch (PP1) over Bluetooth, or a Brother or
-  Baby Lock machine over Wi-Fi or its USB cable.
+- **Sends to machines:** a Brother Skitch (PP1) over Bluetooth, a Brother or
+  Baby Lock machine over Wi-Fi or its USB cable, or a Husqvarna Viking
+  H|Class 600E over its USB cable.
 
 See [every tool and stitch type](https://zigzag.diy/guides/tools/) in action.
 
@@ -206,13 +207,14 @@ Connect. The details are in the [privacy policy](https://zigzag.diy/privacy/).
 
 - Over 2,900 tests of the library, the editor and its MCP server (UI
   interactions via egui_kittest, a full agent workflow, a real HTTP JSON-RPC
-  session, the Skitch and Wi-Fi flows against simulated machines).
+  session, the Skitch, Wi-Fi and H|Class flows against simulated machines).
 - Every writer (PES, DST, EXP, JEF, VP3) reads back through pyembroidery with
   identical stitch positions; our readers read pyembroidery-written files.
 - PEN output checked against hand-computed sequences.
 - Studio run on Mesa OpenGL and driven by an agent over MCP.
-- Tested on a real Brother Skitch (PP1). Sending over Wi-Fi and USB cable hasn't
-  yet been tried from ZigZag on a real machine.
+- Tested on a real Brother Skitch (PP1), and from a Mac on a real Husqvarna
+  Viking H|Class 600E. Sending over Wi-Fi and USB cable to other machines
+  hasn't yet been tried from ZigZag on a real machine.
 
 ## Forks and the ZigZag name
 

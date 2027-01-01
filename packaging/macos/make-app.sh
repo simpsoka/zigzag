@@ -138,8 +138,9 @@ if (( store || dmg || sign || notarize )); then
     bash packaging/letters.sh --share
 fi
 
-# (connect-direct is left out of the Store build below: see Cargo.toml.)
-FEATURES="${FEATURES:-gui,ble,connect-direct}"
+# (connect-direct and usb-link are left out of the Store build below: see
+# Cargo.toml.)
+FEATURES="${FEATURES:-gui,ble,connect-direct,usb-link}"
 BINS="zigzag-studio zigzag zigzag-mcp"
 # To install here and nothing else: Cargo.toml's `local` profile, which only
 # builds again what changed. Anything to share or sign is a full release.

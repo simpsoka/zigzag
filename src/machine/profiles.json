@@ -708,6 +708,17 @@
       "tested": false
     },
     {
+      "id": "viking-hclass-600e",
+      "brand": "Husqvarna Viking",
+      "name": "Husqvarna Viking H|Class 600E",
+      "hoops": ["160x260", "130x180", "100x100"],
+      "default_hoop": "160x260",
+      "spm": 400,
+      "link": "viking-usb",
+      "source": "The fields a 600E itself keeps to (firmware 1.09.02), and the speed ZigZag asks of it. It reads no file: designs go to it over its USB cable.",
+      "tested": true
+    },
+    {
       "id": "viking-jade-35",
       "brand": "Husqvarna Viking",
       "name": "Husqvarna Viking Designer Jade 35",

@@ -161,6 +161,14 @@ enum Cmd {
         #[command(subcommand)]
         cmd: UsbCmd,
     },
+    /// Talk to a Husqvarna Viking H|Class 600E on its USB cable.
+    Hclass {
+        #[command(subcommand)]
+        cmd: HclassCmd,
+        /// A simulated machine in place of a real one.
+        #[arg(long, global = true)]
+        simulate: bool,
+    },
     /// Talk to a Brother Skitch (PP1) over Bluetooth.
     Skitch {
         #[command(subcommand)]
@@ -348,6 +356,40 @@ enum WlanCmd {
         /// network.
         #[arg(long)]
         to: Option<String>,
+    },
+}
+
+#[derive(Subcommand)]
+enum HclassCmd {
+    /// What the machine says of itself, the hoop on it and what it's doing.
+    /// Changes nothing on it.
+    Status {
+        /// Keep saying how it's doing until the design is finished.
+        #[arg(long)]
+        follow: bool,
+    },
+    /// Send a design, in place of the one on the machine: an SVG, or a
+    /// machine file. The machine doesn't move: press Start on it to sew.
+    Send {
+        input: PathBuf,
+        /// Only the way round the outside of the design: the hoop goes
+        /// round it without sewing when you press Start, to check where it
+        /// lands. Send the design after it.
+        #[arg(long)]
+        outline: bool,
+        /// Sew it in the middle of the hoop, rather than where it is in the
+        /// design's.
+        #[arg(long)]
+        centered: bool,
+        /// The fastest it may sew, stitches a minute (250 to 600).
+        #[arg(long, value_name = "SPM", default_value_t = zigzag::machine::hclass::DEFAULT_RPM)]
+        max_speed: u16,
+        /// Say what would be sent, and send nothing.
+        #[arg(long)]
+        dry_run: bool,
+        /// Then say how it's doing until the design is finished.
+        #[arg(long)]
+        follow: bool,
     },
 }
 
@@ -553,6 +595,7 @@ pub fn run() -> Result<()> {
                 println!("{}", machine_lines(p));
             }
         }
+        Cmd::Hclass { cmd, simulate } => hclass(cmd, simulate)?,
         Cmd::Skitch { cmd, name, scan } => skitch(cmd, name, scan)?,
         Cmd::Wlan { cmd } => wlan(cmd)?,
         Cmd::Usb { cmd } => usb(cmd)?,
@@ -1122,6 +1165,66 @@ fn wlan(cmd: WlanCmd) -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn hclass(cmd: HclassCmd, simulate: bool) -> Result<()> {
+    use zigzag::machine::hclass::{session::{Session, State}, sim::Sim, stream};
+    // Convert before connecting so design errors show up immediately.
+    let (job, follow) = match cmd {
+        HclassCmd::Status { follow } => (None, follow),
+        HclassCmd::Send { input, outline, centered, max_speed, dry_run, follow } => {
+            let doc = open_design(&input)?;
+            let d = doc.plan();
+            summary(&d);
+            let o = stream::Options { centered, max_rpm: max_speed, ..Default::default() };
+            let job = stream::encode(&d, &doc.settings.export_options(), &o)?;
+            let (w, h) = job.hoop.size_mm();
+            eprintln!(
+                "fits the {w} × {h} mm hoop, {} stitches with locks, {} parts, about {} min of sewing",
+                job.stitches(),
+                job.parts.len(),
+                (job.seconds() / 60.0).ceil()
+            );
+            if dry_run {
+                return Ok(());
+            }
+            (Some(if outline { job.outline() } else { job }), follow)
+        }
+    };
+    let mut s = Session::open(if simulate { Box::new(Sim::new(Default::default())) } else { hclass_cable()? })?;
+    println!("model:    {}", s.info.model);
+    println!("firmware: {}", s.info.firmware);
+    if let Some(job) = &job {
+        s.send(job, |f| eprint!("\r  {:3.0}%", f * 100.0))?;
+        eprintln!("\nsent");
+    }
+    let mut last = None;
+    loop {
+        let r = s.report()?;
+        let about = (r.state, r.notice, r.fault, r.hoop, r.part, if r.points > 0 { r.point * 20 / r.points } else { 0 });
+        if last != Some(about) {
+            last = Some(about);
+            let hoop = r.hoop.map(|h| format!("{} × {} mm hoop", h.size_mm().0, h.size_mm().1)).unwrap_or_else(|| "no hoop".into());
+            println!("{}: part {}, {} of {} ({hoop})", r.state.name(), r.part + 1, r.point, r.points);
+            if let Some(t) = r.trouble() {
+                println!("{t}");
+            }
+        }
+        if !follow || matches!(r.state, State::Done | State::Empty | State::NoUnit) {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+}
+
+#[cfg(feature = "usb-link")]
+fn hclass_cable() -> Result<Box<dyn zigzag::machine::hclass::session::Link>> {
+    Ok(Box::new(zigzag::machine::hclass::usb::Cable::connect()?))
+}
+
+#[cfg(not(feature = "usb-link"))]
+fn hclass_cable() -> Result<Box<dyn zigzag::machine::hclass::session::Link>> {
+    bail!("this build has no USB support; rebuild with `cargo build --release --features usb-link`, or try it with --simulate")
 }
 
 #[cfg(not(feature = "ble"))]

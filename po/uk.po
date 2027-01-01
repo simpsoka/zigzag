@@ -761,7 +761,7 @@ msgstr "Точки проколів"
 msgid "Jump Stitches"
 msgstr "Протяжки"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "П’яльця"
 
@@ -933,19 +933,23 @@ msgstr "Wi-Fi (Brother Wireless LAN)"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "USB-кабель (Brother, Baby Lock)"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "USB-кабель (Husqvarna Viking H|Class)"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "Потрібне повернення у вихідне положення"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "Голка опущена"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "Для продовження роботи машини голку потрібно підняти."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "Натисніть кнопку позиціонування голки, щоб підняти її."
 
@@ -953,11 +957,11 @@ msgstr "Натисніть кнопку позиціонування голки,
 msgid "Winding the bobbin"
 msgstr "Намотування шпульки"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "Помилка безпеки"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "Машина виявила проблему в зоні вишивання."
 
@@ -985,15 +989,15 @@ msgstr "Перевірте правильність установлення ш�
 msgid "Busy"
 msgstr "Зайнято"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "Захисна зупинка намотувача шпульки"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "Спрацював захист намотувача шпульки."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "Перевірте, чи не заплуталася нитка."
 
@@ -1029,15 +1033,15 @@ msgstr "Якщо помилка не зникає, вимкніть і знов�
 msgid "Ready"
 msgstr "Готово"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "Перезапустіть машину"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "Виникла внутрішня помилка машини."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "Вимкніть і знову ввімкніть машину."
 
@@ -1045,7 +1049,7 @@ msgstr "Вимкніть і знову ввімкніть машину."
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "Якщо проблема повторюється, запишіть код помилки та зверніться до служби підтримки Brother."
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "Готова до вишивання"
 
@@ -1053,7 +1057,7 @@ msgstr "Готова до вишивання"
 msgid "Receiving the design"
 msgstr "Отримання дизайну"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "Очікування початку пробного проходу"
 
@@ -1093,11 +1097,11 @@ msgstr "Підніміть важіль нитковтягувача у вихі
 msgid "Trial run done"
 msgstr "Пробний прохід завершено"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "Вишивання"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "Завершено"
 
@@ -1105,11 +1109,11 @@ msgstr "Завершено"
 msgid "Interrupted"
 msgstr "Перервано"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "Очікування заміни нитки"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "Призупинено"
 
@@ -1125,11 +1129,11 @@ msgstr "Відведення п’ялець"
 msgid "Receiving"
 msgstr "Отримання"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "Верхня нитка"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "Верхня нитка обірвалася або вислизнула."
 
@@ -1141,7 +1145,7 @@ msgstr "Повторно заправте верхню нитку."
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "Якщо проблема повторюється, замініть вишивальну голку та повторно заправте нитку."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "Нижня нитка"
 
@@ -1149,7 +1153,7 @@ msgstr "Нижня нитка"
 msgid "The bobbin is almost empty."
 msgstr "Нитка на шпульці майже закінчилася."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "Намотайте нитку на шпульку та встановіть її."
 
@@ -1177,15 +1181,15 @@ msgstr "Механізм відведення нитки"
 msgid "The thread wiper reported a problem."
 msgstr "Виникла проблема з механізмом відведення нитки."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "Неправильно підібрані п’яльця"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "Ці п’яльця не підходять для вишивання цього дизайну."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "Використайте п’яльця відповідного розміру."
 
@@ -1244,6 +1248,78 @@ msgstr "Машина не дозволила змінити положення �
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "Повторіть спробу після призупинення машини."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "Вимкніть машину."
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "Приберіть заплутану нитку й знову ввімкніть машину."
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "Важіль петель"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "Важіль петель опущено."
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "Підніміть важіль петель."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "Повторно заправте верхню нитку з піднятою лапкою."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "Опустіть лапку й злегка притримайте кінець нитки."
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "Натисніть Start на машині."
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "Нижня нитка обірвалася або закінчилася."
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "Притискна лапка"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "Притискну лапку піднято."
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "Опустіть притискну лапку."
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "Дані дизайну"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "Машина не може прочитати свій дизайн."
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "Надішліть дизайн ще раз."
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "Обрізувач нитки"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "Машина не змогла обрізати нитку."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "Вимкніть машину, підніміть голку й знову ввімкніть машину."
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3779,7 +3855,7 @@ msgstr "Система"
 msgid "Chip"
 msgstr "Чип"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "Модель"
 
@@ -5245,7 +5321,7 @@ msgstr "Продовжити"
 msgid "Use Another Email"
 msgstr "Використати іншу адресу"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "Надіслати повторно"
 
@@ -9624,9 +9700,160 @@ msgstr "Не вдалося завантажити шрифт {font}"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "У тексті використано шрифт {font}, який ZigZag не вдалося завантажити ({why}). Текст відображатиметься й вишиватиметься шрифтом-замінником, доки не буде встановлено {font}."
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "Спробувати ще раз"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "Надсилання…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "Підключено"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "Пробний прохід…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "Підключення…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "З’єднання втрачено"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "Не підключено"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "Немає підключення до машини."
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "Установіть вишивальний блок на машину."
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "Машина вишиває: дочекайтеся завершення або натисніть на ній Stop."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "Від’єднати"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "З’єднати"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "Підключитися до віртуальної машини"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "Показувати це, коли машина потребує вашої участі"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "Завершити завдання"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "Увімкніть машину."
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "Підключіть її USB-кабель до цього комп’ютера."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "Використати віртуальну машину"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "Не вдалося підключитися"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "З’єднання втрачено"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "Машина продовжує вишивати; підключіться знову, щоб стежити за процесом."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "Підключитися знову"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "Машину не знайдено"
+
+#, python-brace-format
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "Підключити {name}"
+
+#, python-brace-format
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "Нитка: {k} / {total}"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "Для дизайну потрібні п’яльця {hoop} або більші."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "Натисніть Start на машині"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "Щоб почати пробний прохід."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "Голка проходить контуром без вишивання, щоб перевірити розташування."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "Та сама нитка знову"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "Змініть нитку"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "Обріжте та витягніть стару нитку."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "Зніміть п’яльця та обріжте протяжки."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "Вишити повторно"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "Прошивка"
+
+#, python-brace-format
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "Змініть нитку: {thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "Згорнути"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "Показати вікно машини"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9701,10 +9928,6 @@ msgstr "Розширити"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "Видалити"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "З’єднати"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10700,10 +10923,6 @@ msgstr "Немає об'єктів"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "Ця збірка не підтримує Bluetooth. Перезберіть її з параметрами --features gui,ble."
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "Немає підключення до машини."
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10847,10 +11066,6 @@ msgstr "Не запущено"
 msgid "Running"
 msgstr "Працює"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "Підключено"
-
 #, python-brace-format
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
@@ -10964,10 +11179,6 @@ msgstr "Сховати ZigZag"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "Сховати інші"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "Згорнути"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11732,18 +11943,6 @@ msgstr "Wi-Fi (експериментально)"
 msgid "Copy diagnostics"
 msgstr "Копіювати діагностику"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "Не підключено"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "Надсилання…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "Підключення…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "Пошук у локальній мережі"
@@ -11759,10 +11958,6 @@ msgstr "Не знайдено в локальній мережі"
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "Вибрати"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "Прошивка"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11796,10 +11991,6 @@ msgstr "Виберіть п’яльця для цієї машини."
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "Лише симуляція. На машину нічого не надсилається."
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "Пробний прохід…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "Симуляція"
@@ -11816,26 +12007,9 @@ msgstr "Завеликий для п’ялець."
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "Дизайн частково виходить за межі п’ялець. Перемістіть його в межі робочого поля або виберіть «По центру»."
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "Від’єднати"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "Швидкість симуляції"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "Підключитися до віртуальної машини"
-
-#, python-brace-format
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "Нитка: {k} / {total}"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "Голка проходить контуром без вишивання, щоб перевірити розташування."
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11844,10 +12018,6 @@ msgstr "Перетягніть повзунок, щоб перемістити �
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "Продовжити"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "Вишити повторно"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12901,10 +13071,6 @@ msgid "Looking for the Skitch…"
 msgstr "Пошук Skitch…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "З’єднання втрачено"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "Не створено пару"
 
@@ -12931,10 +13097,6 @@ msgstr "Показувати хід вишивання на полотні"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "Пробний прохід після надсилання"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "Показувати це, коли машина потребує вашої участі"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -13026,32 +13188,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "Перше підключення? Утримуйте кнопку Bluetooth до звукового сигналу, потім натисніть «Спробувати знову»."
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "Не вдалося підключитися"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "Використати віртуальну машину"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "З’єднання втрачено"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "Машина продовжує вишивати; підключіться знову, щоб стежити за процесом."
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "Підключитися знову"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "Підключення до Skitch"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "Увімкніть машину."
 
 #, python-brace-format
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
@@ -13095,10 +13233,6 @@ msgid "Press Accept on the machine"
 msgstr "Натисніть Accept на машині"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "Щоб почати пробний прохід."
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "Переконайтеся, що голка не зачіпає магніти п’ялець, шви та козирок."
 
@@ -13107,28 +13241,8 @@ msgid "Put on the first thread"
 msgstr "Заправте першу нитку"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "Натисніть Start на машині"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "Щоб повернутися до попередніх стібків, перетягніть повзунок або скористайтеся розділом «Голка» нижче."
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "Та сама нитка знову"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "Натисніть Start на машині."
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "Змініть нитку"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "Обріжте та витягніть стару нитку."
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -13137,10 +13251,6 @@ msgstr "Заправте нову нитку в машину та голку."
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "Усуньте проблему на машині."
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "Зніміть п’яльця та обріжте протяжки."
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -13166,10 +13276,6 @@ msgstr "Підготовка машини до вишивання. Після ц
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "Призупиніть кнопкою Start/Stop на Skitch: через Bluetooth призупинити неможливо."
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "Завершити завдання"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -13258,11 +13364,6 @@ msgstr "Від останнього обслуговування"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "Відомості про машину"
-
-#, python-brace-format
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "Змініть нитку: {thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -16750,11 +16851,6 @@ msgstr "Перевірити з’єднання"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "Повторити запит до {host}"
-
-#, python-brace-format
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "Підключити {name}"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

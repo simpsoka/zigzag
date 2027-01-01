@@ -100,7 +100,7 @@ jobs:
           ZIGZAG_OFFICIAL_BUILD: ${{ github.repository == 'simpsoka/zigzag' && '1' || '' }}
         run: >
           cargo build --locked --release
-          --features gui,ble
+          --features gui,ble,usb-link
           --target x86_64-pc-windows-msvc
           --bin zigzag-studio --bin zigzag --bin zigzag-mcp
 

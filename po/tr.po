@@ -755,7 +755,7 @@ msgstr "İğne Noktaları"
 msgid "Jump Stitches"
 msgstr "Atlama Dikişleri"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "Kasnak"
 
@@ -927,19 +927,23 @@ msgstr "Wi-Fi (Brother Wireless LAN)"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "USB kablosu (Brother, Baby Lock)"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "USB kablosu (Husqvarna Viking H|Class)"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "Başlangıç konumu gerekli"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "İğne aşağıda"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "Makinenin devam edebilmesi için iğnenin yukarıda olması gerekir."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "İğneyi kaldırmak için iğne konumu düğmesine basın."
 
@@ -947,11 +951,11 @@ msgstr "İğneyi kaldırmak için iğne konumu düğmesine basın."
 msgid "Winding the bobbin"
 msgstr "Masura sarılıyor"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "Güvenlik hatası"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "Makine dikiş bölgesinde bir sorun algıladı."
 
@@ -979,15 +983,15 @@ msgstr "Masuranın doğru yönde takıldığını kontrol edin."
 msgid "Busy"
 msgstr "Meşgul"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "Masura sarıcı güvenlik durdurması"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "Masura sarıcının güvenlik düzeneği onu durdurdu."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "İpliğin dolaşıp dolaşmadığını kontrol edin."
 
@@ -1023,15 +1027,15 @@ msgstr "Hata giderilmezse makineyi kapatıp yeniden açın."
 msgid "Ready"
 msgstr "Hazır"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "Makineyi yeniden başlatın"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "Makinenin içinde bir şeyler ters gitti."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "Makineyi kapatın, ardından yeniden açın."
 
@@ -1039,7 +1043,7 @@ msgstr "Makineyi kapatın, ardından yeniden açın."
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "Tekrarlanırsa hata kodunu not edin ve Brother desteğiyle iletişime geçin."
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "Dikişe hazır"
 
@@ -1047,7 +1051,7 @@ msgstr "Dikişe hazır"
 msgid "Receiving the design"
 msgstr "Tasarım alınıyor"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "Deneme çalışmasının başlaması bekleniyor"
 
@@ -1087,11 +1091,11 @@ msgstr "İğne iplik takma kolunu durduğu yere kadar yukarı itin."
 msgid "Trial run done"
 msgstr "Deneme çalışması bitti"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "Dikiliyor"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "Bitti"
 
@@ -1099,11 +1103,11 @@ msgstr "Bitti"
 msgid "Interrupted"
 msgstr "Kesildi"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "İplik değişimi bekleniyor"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "Duraklatıldı"
 
@@ -1119,11 +1123,11 @@ msgstr "Kasnak kenara çekiliyor"
 msgid "Receiving"
 msgstr "Alınıyor"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "Üst iplik"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "Üst iplik koptu veya çıktı."
 
@@ -1135,7 +1139,7 @@ msgstr "Üst ipliği yeniden takın."
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "Tekrarlanırsa nakış iğnesini değiştirin ve ipliği yeniden takın."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "Masura ipliği"
 
@@ -1143,7 +1147,7 @@ msgstr "Masura ipliği"
 msgid "The bobbin is almost empty."
 msgstr "Masura neredeyse boş."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "Bir masura sarın ve yerine takın."
 
@@ -1171,15 +1175,15 @@ msgstr "İplik silici"
 msgid "The thread wiper reported a problem."
 msgstr "İplik silici bir sorun bildirdi."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "Yanlış çerçeve"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "Bu nakış çerçevesi bu tasarımı dikemez."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "Tasarımın sığdığı bir çerçeve kullanın."
 
@@ -1238,6 +1242,78 @@ msgstr "Makine dikiş konumundaki bir değişikliği reddetti."
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "Makine duraklatıldığında yeniden deneyin."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "Makineyi kapatın."
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "Dolaşan ipliği çıkarın, ardından yeniden açın."
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "İlik kolu"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "İlik kolu aşağıda."
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "İlik kolunu kaldırın."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "Baskı ayağı yukarıdayken üst ipliği yeniden takın."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "Baskı ayağını indirin ve ipliğin ucunu hafifçe tutun."
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "Makinede Başlat’a basın."
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "Masura ipliği koptu veya bitti."
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "Baskı ayağı"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "Baskı ayağı yukarıda."
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "Baskı ayağını indirin."
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "Tasarım verileri"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "Makine içindeki tasarımı okuyamıyor."
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "Tasarımı yeniden gönderin."
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "İplik kesici"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "Makine ipliği kesemedi."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "Makineyi kapatın, iğneyi kaldırın, ardından yeniden açın."
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3762,7 +3838,7 @@ msgstr "Sistem"
 msgid "Chip"
 msgstr "Yonga"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "Model"
 
@@ -5084,7 +5160,7 @@ msgstr "Devam"
 msgid "Use Another Email"
 msgstr "Başka E-posta Kullan"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "Yeniden Gönder"
 
@@ -9259,9 +9335,157 @@ msgstr "{font} indirilemedi"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "Bu yazı {font} ile dizilmiş ve ZigZag bu yazı tipini indiremedi ({why}). {font} gelene kadar yerine geçen bir yazı tipiyle gösterilir ve öyle dikilir."
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "Yeniden Dene"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "Gönderiliyor…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "Bağlı"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "Deneme çalışması…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "Bağlanıyor…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "Bağlantı koptu"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "Bağlı değil"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "Makineye bağlı değil."
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "Nakış ünitesini makineye takın."
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "Makine işliyor: bitmesini bekleyin veya makinede Stop’a basın."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "Bağlantıyı Kes"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "Bağla"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "Benzetilmiş Makineye Bağlan"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "Makine size ihtiyaç duyduğunda bunu göster"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "İşi Bitir"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "Makineyi açın."
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "USB kablosunu bu bilgisayara takın."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "Benzetilmiş Makine Kullan"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "Bağlanılamadı"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "Bağlantı koptu"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "Dikmeye devam eder; izlemek için yeniden bağlanın."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "Yeniden Bağlan"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "Makine bulunamadı"
+
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "Bağlan: {name}"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "İplik {k} / {total}"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "Tasarım için {hoop} kasnak veya daha büyüğü gerekiyor."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "Makinede Başlat’a basın"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "Deneme çalışmasını başlatmak için."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "İğne, nereye denk geldiğini kontrol etmek için dikmeden anahattın çevresinde dolaşır."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "Yine aynı iplik"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "İpliği değiştirin"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "Eski ipliği kesip çekip çıkarın."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "Kasnağı çıkarın ve atlama ipliklerini kesin."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "Yeniden Dik"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "Bellenim"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "İpliği değiştir: {thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "Simge Durumuna Küçült"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "Makinenin penceresini göster"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9334,10 +9558,6 @@ msgstr "Genişlet"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "Kaldır"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "Bağla"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10256,10 +10476,6 @@ msgstr "Nesne yok"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "Bu derlemede Bluetooth yok. --features gui,ble ile yeniden derleyin."
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "Makineye bağlı değil."
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10398,10 +10614,6 @@ msgstr "Çalışmıyor"
 msgid "Running"
 msgstr "Çalışıyor"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "Bağlı"
-
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
 msgstr "{port} bağlantı noktasında başlatılamadı: {error}"
@@ -10505,10 +10717,6 @@ msgstr "ZigZag’ı Gizle"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "Diğerlerini Gizle"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "Simge Durumuna Küçült"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11230,18 +11438,6 @@ msgstr "Wi-Fi (deneysel)"
 msgid "Copy diagnostics"
 msgstr "Tanılama bilgilerini kopyala"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "Bağlı değil"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "Gönderiliyor…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "Bağlanıyor…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "Bu ağda aranıyor"
@@ -11257,10 +11453,6 @@ msgstr "Bu ağda bulunamadı"
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "Seç"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "Bellenim"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11294,10 +11486,6 @@ msgstr "Bu makine için bir kasnak seçin."
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "Bu yalnızca bir simülasyondur. Makinenize hiçbir şey gönderilmez."
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "Deneme çalışması…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "Simülasyon"
@@ -11314,25 +11502,9 @@ msgstr "Kasnak için çok büyük."
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "Bir kısmı kasnağın dışında: içeri taşıyın ya da Ortalanmış’ı seçin."
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "Bağlantıyı Kes"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "Oynatma hızı"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "Benzetilmiş Makineye Bağlan"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "İplik {k} / {total}"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "İğne, nereye denk geldiğini kontrol etmek için dikmeden anahattın çevresinde dolaşır."
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11341,10 +11513,6 @@ msgstr "İğneyi taşımak için çubuğu sürükleyin, sonra Sürdür."
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "Sürdür"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "Yeniden Dik"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12351,10 +12519,6 @@ msgid "Looking for the Skitch…"
 msgstr "Skitch aranıyor…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "Bağlantı koptu"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "Eşlenmedi"
 
@@ -12381,10 +12545,6 @@ msgstr "İlerlemeyi tuvalde göster"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "Gönderdikten sonra deneme çalışması"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "Makine size ihtiyaç duyduğunda bunu göster"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12471,32 +12631,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "İlk kez mi? Bluetooth düğmesini bip sesi gelene kadar basılı tutun, sonra Yeniden Dene."
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "Bağlanılamadı"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "Benzetilmiş Makine Kullan"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "Bağlantı koptu"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "Dikmeye devam eder; izlemek için yeniden bağlanın."
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "Yeniden Bağlan"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "Skitch’inize bağlanın"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "Makineyi açın."
 
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Too big for this machine: it sews up to {size}."
@@ -12539,10 +12675,6 @@ msgid "Press Accept on the machine"
 msgstr "Makinede Kabul’e basın"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "Deneme çalışmasını başlatmak için."
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "İğnenin çerçevenin mıknatıslarına, dikişlere ve şapka siperine değmediğini kontrol edin."
 
@@ -12551,28 +12683,8 @@ msgid "Put on the first thread"
 msgstr "İlk ipliği takın"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "Makinede Başlat’a basın"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "Önce geri gitmek için çubuğu sürükleyin ya da aşağıdaki İğne’yi kullanın."
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "Yine aynı iplik"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "Makinede Başlat’a basın."
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "İpliği değiştirin"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "Eski ipliği kesip çekip çıkarın."
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -12581,10 +12693,6 @@ msgstr "Bunu takın, iğneye de."
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "Makinedeki sorunu giderin."
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "Kasnağı çıkarın ve atlama ipliklerini kesin."
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -12607,10 +12715,6 @@ msgstr "Makineyi hazırlar: sonra makinede Başlat’a basın"
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "Skitch’teki Başlat/Durdur düğmesiyle duraklatın: Bluetooth üzerinden duraklatılamaz."
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "İşi Bitir"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -12699,10 +12803,6 @@ msgstr "Bakımdan beri"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "Makine ayrıntıları"
-
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "İpliği değiştir: {thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -16033,10 +16133,6 @@ msgstr "Bağlantıyı test et"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "{host} yeniden sorulsun"
-
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "Bağlan: {name}"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

@@ -1,5 +1,6 @@
 pub mod accessory;
 pub mod capture;
+pub mod hclass;
 pub mod mypatterns;
 pub mod profile;
 pub mod protocol;

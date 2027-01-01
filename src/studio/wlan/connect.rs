@@ -781,7 +781,7 @@ impl Studio {
             .iter()
             .filter_map(|stick| {
                 let profile = self.ws.machines.find(panel.machine_for(stick)?)?;
-                (profile.link != Some("skitch") && profile.format.is_some_and(|ext| ext != "pen"))
+                (!matches!(profile.link, Some("skitch" | "viking-usb")) && profile.format.is_some_and(|ext| ext != "pen"))
                     .then_some((stick.online, profile.id.as_str()))
             })
             .min_by_key(|(online, _)| !*online)
@@ -793,7 +793,7 @@ impl Studio {
     }
 
     pub(crate) fn offers_connect(&self) -> bool {
-        self.direct_link() != Some("skitch")
+        !matches!(self.direct_link(), Some("skitch" | "viking-usb"))
             && (self.connect_format().is_some()
                 || matches!(self.direct_link(), Some("brother-usb" | "brother-wlan"))
                 || self

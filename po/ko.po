@@ -755,7 +755,7 @@ msgstr "바늘 땀"
 msgid "Jump Stitches"
 msgstr "점프 스티치"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "자수틀"
 
@@ -927,19 +927,23 @@ msgstr "Wi-Fi (Brother Wireless LAN)"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "USB 케이블 (Brother, Baby Lock)"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "USB 케이블 (Husqvarna Viking H|Class)"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "원점 복귀 필요"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "바늘이 내려가 있음"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "자수기가 계속하려면 바늘이 올라가 있어야 합니다."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "바늘 위치 버튼을 눌러 바늘을 올리십시오."
 
@@ -947,11 +951,11 @@ msgstr "바늘 위치 버튼을 눌러 바늘을 올리십시오."
 msgid "Winding the bobbin"
 msgstr "밑실 감는 중"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "안전 오류"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "자수기가 바느질 부위에서 이상을 감지했습니다."
 
@@ -979,15 +983,15 @@ msgstr "보빈이 올바른 방향으로 들어 있는지 확인하십시오."
 msgid "Busy"
 msgstr "사용 중"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "밑실 감기 안전 정지"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "밑실 감기 장치의 안전 장치가 작동하여 멈췄습니다."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "실이 엉켰는지 확인하십시오."
 
@@ -1023,15 +1027,15 @@ msgstr "오류가 사라지지 않으면 자수기를 껐다가 다시 켜십시
 msgid "Ready"
 msgstr "준비됨"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "자수기 재시동"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "자수기 내부에 문제가 발생했습니다."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "자수기를 껐다가 다시 켜십시오."
 
@@ -1039,7 +1043,7 @@ msgstr "자수기를 껐다가 다시 켜십시오."
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "계속 발생하면 오류 코드를 적어 두고 Brother 고객 지원에 문의하십시오."
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "자수 준비됨"
 
@@ -1047,7 +1051,7 @@ msgstr "자수 준비됨"
 msgid "Receiving the design"
 msgstr "디자인 받는 중"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "시험 운전 시작 대기 중"
 
@@ -1087,11 +1091,11 @@ msgstr "바늘 실 끼우기 레버를 원래 위치까지 밀어 올리십시�
 msgid "Trial run done"
 msgstr "시험 운전 완료"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "자수 중"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "완료"
 
@@ -1099,11 +1103,11 @@ msgstr "완료"
 msgid "Interrupted"
 msgstr "중단됨"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "실 교체 대기 중"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "일시 정지됨"
 
@@ -1119,11 +1123,11 @@ msgstr "자수틀 이동 중"
 msgid "Receiving"
 msgstr "받는 중"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "윗실"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "윗실이 끊어졌거나 빠졌습니다."
 
@@ -1135,7 +1139,7 @@ msgstr "윗실을 다시 끼우십시오."
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "계속 발생하면 자수 바늘을 교체하고 실을 다시 끼우십시오."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "밑실"
 
@@ -1143,7 +1147,7 @@ msgstr "밑실"
 msgid "The bobbin is almost empty."
 msgstr "밑실이 거의 다 떨어졌습니다."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "밑실을 감아서 넣으십시오."
 
@@ -1171,15 +1175,15 @@ msgstr "실 와이퍼"
 msgid "The thread wiper reported a problem."
 msgstr "실 와이퍼에서 문제를 보고했습니다."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "잘못된 자수틀"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "이 자수틀로는 이 디자인을 수놓을 수 없습니다."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "디자인이 들어가는 자수틀을 사용하십시오."
 
@@ -1238,6 +1242,78 @@ msgstr "자수기가 스티치 위치 변경을 거부했습니다."
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "자수기가 일시 정지된 후 다시 시도하십시오."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "자수기를 끄십시오."
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "엉킨 실을 제거한 다음 다시 켜십시오."
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "단춧구멍 레버"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "단춧구멍 레버가 내려가 있습니다."
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "단춧구멍 레버를 올리십시오."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "노루발을 올린 상태에서 윗실을 다시 끼우십시오."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "노루발을 내리고 실 끝을 가볍게 잡으십시오."
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "자수기의 시작 버튼을 누르십시오."
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "밑실이 끊어졌거나 다 떨어졌습니다."
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "노루발"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "노루발이 올라가 있습니다."
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "노루발을 내리십시오."
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "디자인 데이터"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "자수기가 저장된 디자인을 읽을 수 없습니다."
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "디자인을 다시 보내십시오."
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "실 커터"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "자수기가 실을 자르지 못했습니다."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "자수기를 끄고 바늘을 올린 다음 다시 켜십시오."
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3751,7 +3827,7 @@ msgstr "시스템"
 msgid "Chip"
 msgstr "칩"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "모델"
 
@@ -5034,7 +5110,7 @@ msgstr "계속"
 msgid "Use Another Email"
 msgstr "다른 이메일 사용"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "다시 보내기"
 
@@ -9164,9 +9240,157 @@ msgstr "{font} 다운로드 불가"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "이 레터링은 {font} 서체로 되어 있지만 ZigZag에서 다운로드할 수 없었습니다({why}). {font} 서체가 준비될 때까지 대체 서체로 표시되며 수놓기도 대체 서체로 됩니다."
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "다시 시도"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "보내는 중…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "연결됨"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "시험 운전 중…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "연결 중…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "연결 끊김"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "연결 안 됨"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "자수기에 연결되어 있지 않습니다."
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "자수기에 자수 유닛을 장착하십시오."
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "자수기가 수놓는 중입니다. 끝날 때까지 기다리거나 자수기의 정지 버튼을 누르십시오."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "연결 해제"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "연결"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "시뮬레이션 자수기에 연결"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "자수기에서 조작이 필요할 때 표시"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "작업 종료"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "자수기를 켜십시오."
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "USB 케이블을 이 컴퓨터에 연결하십시오."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "시뮬레이션 자수기 사용"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "연결할 수 없음"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "연결이 끊어짐"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "수놓기는 계속됩니다. 진행을 따라가려면 다시 연결하십시오."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "다시 연결"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "자수기를 찾을 수 없음"
+
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "{name} 연결"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "실 {k}/{total}"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "이 디자인에는 {hoop} 이상의 자수틀이 필요합니다."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "자수기의 시작 버튼을 누르십시오"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "시험 운전을 시작합니다."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "바늘이 수놓지 않고 윤곽선을 따라 움직여 놓일 위치를 확인합니다."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "같은 실 다시"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "실 교체"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "이전 실을 잘라서 빼내십시오."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "자수틀을 빼고 점프 실을 자르십시오."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "다시 수놓기"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "펌웨어"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "실 교체: {thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "최소화"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "자수기 윈도우 보기"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9239,10 +9463,6 @@ msgstr "넓히기"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "제거"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "연결"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10144,10 +10364,6 @@ msgstr "개체 없음"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "이 빌드에는 Bluetooth가 없습니다. --features gui,ble로 다시 빌드하십시오."
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "자수기에 연결되어 있지 않습니다."
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10286,10 +10502,6 @@ msgstr "실행 안 함"
 msgid "Running"
 msgstr "실행 중"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "연결됨"
-
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
 msgstr "포트 {port}에서 시작할 수 없습니다: {error}"
@@ -10391,10 +10603,6 @@ msgstr "ZigZag 가리기"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "기타 가리기"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "최소화"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11101,18 +11309,6 @@ msgstr "Wi-Fi(실험용)"
 msgid "Copy diagnostics"
 msgstr "진단 정보 복사"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "연결 안 됨"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "보내는 중…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "연결 중…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "이 네트워크 검색 중"
@@ -11128,10 +11324,6 @@ msgstr "이 네트워크에서 찾을 수 없음"
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "선택"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "펌웨어"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11165,10 +11357,6 @@ msgstr "이 기기에 맞는 자수틀을 선택하세요."
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "시뮬레이션입니다. 기기로 아무것도 전송되지 않습니다."
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "시험 운전 중…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "시뮬레이션"
@@ -11185,25 +11373,9 @@ msgstr "자수틀에 비해 너무 큽니다."
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "일부가 자수틀 밖에 있습니다. 안으로 옮기거나 가운데를 선택하십시오."
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "연결 해제"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "재생 속도"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "시뮬레이션 자수기에 연결"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "실 {k}/{total}"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "바늘이 수놓지 않고 윤곽선을 따라 움직여 놓일 위치를 확인합니다."
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11212,10 +11384,6 @@ msgstr "막대를 드래그하여 바늘을 이동한 다음 다시 시작하십
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "다시 시작"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "다시 수놓기"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12213,10 +12381,6 @@ msgid "Looking for the Skitch…"
 msgstr "Skitch 찾는 중…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "연결 끊김"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "페어링 안 됨"
 
@@ -12243,10 +12407,6 @@ msgstr "캔버스에 진행 상황 표시"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "보낸 후 시험 운전"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "자수기에서 조작이 필요할 때 표시"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12333,32 +12493,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "처음이신가요? Bluetooth 버튼을 삐 소리가 날 때까지 누른 다음 다시 시도하십시오."
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "연결할 수 없음"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "시뮬레이션 자수기 사용"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "연결이 끊어짐"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "수놓기는 계속됩니다. 진행을 따라가려면 다시 연결하십시오."
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "다시 연결"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "Skitch에 연결"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "자수기를 켜십시오."
 
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Too big for this machine: it sews up to {size}."
@@ -12401,10 +12537,6 @@ msgid "Press Accept on the machine"
 msgstr "자수기의 확인 버튼을 누르십시오"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "시험 운전을 시작합니다."
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "바늘이 자수틀의 자석, 솔기, 챙에 닿지 않는지 확인하십시오."
 
@@ -12413,28 +12545,8 @@ msgid "Put on the first thread"
 msgstr "첫 번째 실 끼우기"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "자수기의 시작 버튼을 누르십시오"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "먼저 되돌아가려면 막대를 드래그하거나 아래의 바늘을 사용하십시오."
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "같은 실 다시"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "자수기의 시작 버튼을 누르십시오."
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "실 교체"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "이전 실을 잘라서 빼내십시오."
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -12443,10 +12555,6 @@ msgstr "이 실을 바늘까지 끼우십시오."
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "자수기의 문제를 해결하십시오."
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "자수틀을 빼고 점프 실을 자르십시오."
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -12468,10 +12576,6 @@ msgstr "자수기를 준비합니다. 그런 다음 자수기의 시작 버튼�
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "Skitch의 시작/정지 버튼으로 일시 정지하십시오. Bluetooth로는 일시 정지할 수 없습니다."
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "작업 종료"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -12560,10 +12664,6 @@ msgstr "점검 이후"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "자수기 정보"
-
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "실 교체: {thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -15875,10 +15975,6 @@ msgstr "연결 테스트"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "{host}에 다시 확인"
-
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "{name} 연결"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

@@ -755,7 +755,7 @@ msgstr "সুইয়ের পয়েন্ট"
 msgid "Jump Stitches"
 msgstr "জাম্প স্টিচ"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "হুপ"
 
@@ -927,19 +927,23 @@ msgstr "ওয়াই-ফাই (Brother Wireless LAN)"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "USB কেবল (Brother, Baby Lock)"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "USB কেবল (Husqvarna Viking H|Class)"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "হোমিং দরকার"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "সুই নিচে আছে"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "মেশিন এগোনোর আগে সুই উপরে তুলতে হবে।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "সুই তুলতে নিডেল পজিশন বাটন চাপুন।"
 
@@ -947,11 +951,11 @@ msgstr "সুই তুলতে নিডেল পজিশন বাটন �
 msgid "Winding the bobbin"
 msgstr "ববিনে সুতা ভরা হচ্ছে"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "সেফটি এরর"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "সেলাইয়ের জায়গায় মেশিন কোনো গোলমাল টের পেয়েছে।"
 
@@ -979,15 +983,15 @@ msgstr "ববিন ঠিক দিকে বসানো আছে কি ন
 msgid "Busy"
 msgstr "ব্যস্ত"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "ববিন ওয়াইন্ডার সেফটি স্টপ"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "ববিন ওয়াইন্ডারের সেফটি ডিভাইস এটি থামিয়েছে।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "সুতা জট পাকিয়েছে কি না দেখুন।"
 
@@ -1023,15 +1027,15 @@ msgstr "এরর না গেলে মেশিন বন্ধ করে আ
 msgid "Ready"
 msgstr "প্রস্তুত"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "মেশিন রিস্টার্ট করুন"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "মেশিনের ভেতরে কিছু গোলমাল হয়েছে।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "মেশিন বন্ধ করে আবার চালু করুন।"
 
@@ -1039,7 +1043,7 @@ msgstr "মেশিন বন্ধ করে আবার চালু কর�
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "বারবার হলে এরর কোড লিখে রেখে Brother সাপোর্টে যোগাযোগ করুন।"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "সেলাইয়ের জন্য প্রস্তুত"
 
@@ -1047,7 +1051,7 @@ msgstr "সেলাইয়ের জন্য প্রস্তুত"
 msgid "Receiving the design"
 msgstr "ডিজাইন নিচ্ছে"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "ট্রায়াল রান শুরুর অপেক্ষায়"
 
@@ -1087,11 +1091,11 @@ msgstr "সুইয়ে সুতা পরানোর লিভার ঠ�
 msgid "Trial run done"
 msgstr "ট্রায়াল রান শেষ"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "সেলাই"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "শেষ"
 
@@ -1099,11 +1103,11 @@ msgstr "শেষ"
 msgid "Interrupted"
 msgstr "মাঝপথে থেমেছে"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "সুতা বদলের অপেক্ষায়"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "বিরতিতে"
 
@@ -1119,11 +1123,11 @@ msgstr "হুপ সরানো হচ্ছে"
 msgid "Receiving"
 msgstr "নিচ্ছে"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "উপরের সুতা"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "উপরের সুতা ছিঁড়েছে বা খুলে গেছে।"
 
@@ -1135,7 +1139,7 @@ msgstr "উপরের সুতা আবার পরান।"
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "বারবার হলে এমব্রয়ডারি সুই বদলে আবার সুতা পরান।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "ববিনের সুতা"
 
@@ -1143,7 +1147,7 @@ msgstr "ববিনের সুতা"
 msgid "The bobbin is almost empty."
 msgstr "ববিনের সুতা প্রায় শেষ।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "ববিনে সুতা ভরে লাগান।"
 
@@ -1171,15 +1175,15 @@ msgstr "থ্রেড ওয়াইপার"
 msgid "The thread wiper reported a problem."
 msgstr "থ্রেড ওয়াইপার একটি সমস্যা জানিয়েছে।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "ভুল ফ্রেম"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "এই এমব্রয়ডারি ফ্রেমে এই ডিজাইন সেলাই করা যাবে না।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "ডিজাইন আঁটে এমন ফ্রেম ব্যবহার করুন।"
 
@@ -1238,6 +1242,78 @@ msgstr "মেশিন স্টিচের অবস্থান বদলা
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "মেশিন বিরতিতে এলে আবার চেষ্টা করুন।"
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "মেশিন বন্ধ করুন।"
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "জট পাকানো সুতা সরিয়ে আবার চালু করুন।"
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "বোতামঘর লিভার"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "বোতামঘর লিভার নিচে আছে।"
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "বোতামঘর লিভার উপরে তুলুন।"
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "প্রেসার ফুট উপরে রেখে উপরের সুতা আবার পরান।"
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "প্রেসার ফুট নামিয়ে সুতার মাথা হালকা করে ধরুন।"
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "মেশিনে Start চাপুন।"
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "ববিনের সুতা ছিঁড়ে গেছে বা শেষ।"
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "প্রেসার ফুট"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "প্রেসার ফুট উপরে আছে।"
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "প্রেসার ফুট নামান।"
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "ডিজাইনের ডেটা"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "মেশিন তার ডিজাইন পড়তে পারছে না।"
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "ডিজাইন আবার পাঠান।"
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "সুতা কাটার"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "মেশিন সুতা কাটতে পারেনি।"
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "মেশিন বন্ধ করুন, সুই উপরে তুলুন, তারপর আবার চালু করুন।"
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3762,7 +3838,7 @@ msgstr "সিস্টেম"
 msgid "Chip"
 msgstr "চিপ"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "মডেল"
 
@@ -5084,7 +5160,7 @@ msgstr "এগিয়ে যান"
 msgid "Use Another Email"
 msgstr "অন্য ইমেইল ব্যবহার"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "আবার পাঠান"
 
@@ -9259,9 +9335,157 @@ msgstr "{font} ডাউনলোড করা যায়নি"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "এই লেটারিং {font} ফন্টে, যা ZigZag ডাউনলোড করতে পারেনি ({why})। {font} না আসা পর্যন্ত বদলি ফন্টে দেখানো হবে, সেলাইও সেভাবেই হবে।"
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "আবার চেষ্টা"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "পাঠানো হচ্ছে…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "যুক্ত"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "ট্রায়াল রান…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "যুক্ত হচ্ছে…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "সংযোগ বিচ্ছিন্ন"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "যুক্ত নয়"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "মেশিনের সঙ্গে যুক্ত নয়।"
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "মেশিনে এমব্রয়ডারি ইউনিট লাগান।"
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "মেশিন সেলাই করছে: শেষ হওয়া পর্যন্ত অপেক্ষা করুন বা মেশিনে Stop চাপুন।"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "বিচ্ছিন্ন করুন"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "জুড়ুন"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "সিমুলেটেড মেশিনে যুক্ত হোন"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "মেশিনে আপনাকে দরকার হলে এটি দেখান"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "কাজ শেষ করুন"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "মেশিন চালু করুন।"
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "এর USB কেবল এই কম্পিউটারে লাগান।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "সিমুলেটেড মেশিন ব্যবহার"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "যুক্ত হওয়া যায়নি"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "সংযোগ কেটে গেছে"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "সেলাই চলছে; দেখতে আবার যুক্ত হোন।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "আবার যুক্ত হোন"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "কোনো মেশিন পাওয়া যায়নি"
+
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "{name} যুক্ত করুন"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "সুতা {k} / {total}"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "ডিজাইনের জন্য {hoop} হুপ বা তার চেয়ে বড় হুপ লাগবে।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "মেশিনে Start চাপুন"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "ট্রায়াল রান শুরু করতে।"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "কোথায় পড়বে দেখতে সুই সেলাই না করে আউটলাইন ঘোরে।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "আবার একই সুতা"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "সুতা বদলান"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "পুরোনো সুতা কেটে টেনে বের করুন।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "হুপ খুলে জাম্পের সুতা ছাঁটুন।"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "আবার সেলাই"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "ফার্মওয়্যার"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "সুতা বদলান: {thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "মিনিমাইজ"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "মেশিনের উইন্ডো দেখান"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9334,10 +9558,6 @@ msgstr "চওড়া করুন"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "বাদ দিন"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "জুড়ুন"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10256,10 +10476,6 @@ msgstr "কোনো অবজেক্ট নেই"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "এই বিল্ডে ব্লুটুথ নেই। --features gui,ble দিয়ে আবার বিল্ড করুন।"
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "মেশিনের সঙ্গে যুক্ত নয়।"
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10398,10 +10614,6 @@ msgstr "চলছে না"
 msgid "Running"
 msgstr "চলছে"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "যুক্ত"
-
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
 msgstr "পোর্ট {port}-এ চালু হতে পারেনি: {error}"
@@ -10505,10 +10717,6 @@ msgstr "ZigZag লুকান"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "অন্যগুলো লুকান"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "মিনিমাইজ"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11230,18 +11438,6 @@ msgstr "ওয়াই-ফাই (পরীক্ষামূলক)"
 msgid "Copy diagnostics"
 msgstr "ডায়াগনস্টিক তথ্য কপি করুন"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "যুক্ত নয়"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "পাঠানো হচ্ছে…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "যুক্ত হচ্ছে…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "এই নেটওয়ার্কে খোঁজা হচ্ছে"
@@ -11257,10 +11453,6 @@ msgstr "এই নেটওয়ার্কে পাওয়া যায়
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "বেছে নিন"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "ফার্মওয়্যার"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11294,10 +11486,6 @@ msgstr "এই মেশিনের জন্য একটি হুপ বে�
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "এটি শুধু সিমুলেশন। আপনার মেশিনে কিছুই পাঠানো হয় না।"
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "ট্রায়াল রান…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "সিমুলেশন"
@@ -11314,25 +11502,9 @@ msgstr "হুপের পক্ষে বেশি বড়।"
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "কিছু অংশ হুপের বাইরে: ভেতরে সরান, বা ‘মাঝখানে’ বাছুন।"
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "বিচ্ছিন্ন করুন"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "চালানোর গতি"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "সিমুলেটেড মেশিনে যুক্ত হোন"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "সুতা {k} / {total}"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "কোথায় পড়বে দেখতে সুই সেলাই না করে আউটলাইন ঘোরে।"
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11341,10 +11513,6 @@ msgstr "সুই সরাতে বার টানুন, তারপর ‘
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "আবার চালান"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "আবার সেলাই"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12351,10 +12519,6 @@ msgid "Looking for the Skitch…"
 msgstr "Skitch খোঁজা হচ্ছে…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "সংযোগ বিচ্ছিন্ন"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "পেয়ার করা নেই"
 
@@ -12381,10 +12545,6 @@ msgstr "ক্যানভাসে অগ্রগতি দেখান"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "পাঠানোর পর ট্রায়াল রান"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "মেশিনে আপনাকে দরকার হলে এটি দেখান"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12471,32 +12631,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "প্রথমবার? বিপ না হওয়া পর্যন্ত ব্লুটুথ বাটন চেপে ধরুন, তারপর ‘আবার চেষ্টা’।"
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "যুক্ত হওয়া যায়নি"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "সিমুলেটেড মেশিন ব্যবহার"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "সংযোগ কেটে গেছে"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "সেলাই চলছে; দেখতে আবার যুক্ত হোন।"
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "আবার যুক্ত হোন"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "আপনার Skitch-এ যুক্ত হোন"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "মেশিন চালু করুন।"
 
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Too big for this machine: it sews up to {size}."
@@ -12539,10 +12675,6 @@ msgid "Press Accept on the machine"
 msgstr "মেশিনে Accept চাপুন"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "ট্রায়াল রান শুরু করতে।"
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "সুই ফ্রেমের ম্যাগনেট, সেলাইয়ের জোড় ও টুপির কিনারায় লাগে না, তা দেখুন।"
 
@@ -12551,28 +12683,8 @@ msgid "Put on the first thread"
 msgstr "প্রথম সুতা পরান"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "মেশিনে Start চাপুন"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "আগে পেছনে যেতে বার টানুন, বা নিচের ‘সুই’ ব্যবহার করুন।"
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "আবার একই সুতা"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "মেশিনে Start চাপুন।"
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "সুতা বদলান"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "পুরোনো সুতা কেটে টেনে বের করুন।"
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -12581,10 +12693,6 @@ msgstr "এই সুতা পরান, সুইয়েও।"
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "মেশিনের সমস্যাটি মেটান।"
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "হুপ খুলে জাম্পের সুতা ছাঁটুন।"
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -12607,10 +12715,6 @@ msgstr "মেশিন প্রস্তুত করে: তারপর ম�
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "Skitch-এর Start/Stop বাটন দিয়ে থামান: ব্লুটুথ দিয়ে থামানো যায় না।"
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "কাজ শেষ করুন"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -12699,10 +12803,6 @@ msgstr "সার্ভিসিংয়ের পর"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "মেশিনের তথ্য"
-
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "সুতা বদলান: {thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -16033,10 +16133,6 @@ msgstr "সংযোগ পরীক্ষা করুন"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "{host}-এ আবার দেখুন"
-
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "{name} যুক্ত করুন"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

@@ -1666,6 +1666,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 - cgl 0.3.2 (https://github.com/servo/cgl-rs)
+- core-foundation 0.10.1 (https://github.com/servo/core-foundation-rs)
 - core-foundation 0.9.4 (https://github.com/servo/core-foundation-rs)
 - core-foundation-sys 0.8.7 (https://github.com/servo/core-foundation-rs)
 - core-graphics 0.23.2 (https://github.com/servo/core-foundation-rs)
@@ -2993,6 +2994,23 @@ SOFTWARE.
 ## MIT License
 
 Used by:
+- io-kit-sys 0.5.0 (https://github.com/jtakakura/io-kit-rs)
+
+```
+Copyright (c) 2017-2018 Junji Takakura
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+---
+
+## MIT License
+
+Used by:
 - digest 0.11.3 (https://github.com/RustCrypto/traits)
 
 ```
@@ -3458,6 +3476,41 @@ Used by:
 
 ```
 Copyright (c) 2019 Fontations Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
+---
+
+## MIT License
+
+Used by:
+- mach2 0.5.0 (https://github.com/JohnTitor/mach2)
+
+```
+Copyright (c) 2019 Nick Fitzgerald, 2021 Yuki Okushi
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -8524,6 +8577,7 @@ Used by:
 - inventory 0.3.25 (https://github.com/dtolnay/inventory)
 - itoa 1.0.18 (https://github.com/dtolnay/itoa)
 - lazy_static 1.5.1 (https://github.com/rust-lang-nursery/lazy-static.rs)
+- nusb 0.2.11 (https://github.com/kevinmehall/nusb)
 - once_cell 1.21.4 (https://github.com/matklad/once_cell)
 - pastey 0.2.3 (https://github.com/as1100k/pastey)
 - pin-project-lite 0.2.17 (https://github.com/taiki-e/pin-project-lite)
@@ -10329,4 +10383,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
 
-<!-- Cargo.lock: 3d3e208b51a5ee40a3465f4f52a36ac8ce809cde58dcdcb6d081dd6b9aede52e -->
+<!-- Cargo.lock: 063c335b27bfd2cf00f10f377996030601675075681c0a9a3e43e9d8c833989c -->

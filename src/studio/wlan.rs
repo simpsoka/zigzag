@@ -2339,7 +2339,11 @@ impl Studio {
             // window, in this one's place.)
             if !self.sends_by_window() && self.sends_direct() {
                 self.wlan.open = false;
-                if !self.machine.open {
+                if self.direct_link() == Some("viking-usb") {
+                    if !self.hclass.open {
+                        self.toggle_hclass();
+                    }
+                } else if !self.machine.open {
                     self.toggle_machine_window();
                 }
             }
