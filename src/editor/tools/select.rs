@@ -241,7 +241,8 @@ impl Workspace {
 
 
 impl Workspace {
-    /// Screen rect of the selection box (with a little margin). A
+    /// Screen rect of the selection box, right on the objects' edges, so
+    /// that it lies on the grid or guide they've snapped to. A
     /// Background has none: it isn't moved or resized by hand.
     pub fn selection_screen_rect(&self, ed: &Editor, rect: Rect) -> Option<Rect> {
         if ed.background_alone() {
@@ -253,20 +254,31 @@ impl Workspace {
         }
         let a = self.view.to_screen(rect, b.min);
         let c = self.view.to_screen(rect, b.max);
-        Some(Rect::from_two_pos(a, c).expand(4.0))
+        // (Shown with the shape's points, just held with the Brush or the
+        // Pencil: a little outside, or its handles would be under them.)
+        let margin = if self.direct_shape_box(ed) { 4.0 } else { 0.0 };
+        Some(Rect::from_two_pos(a, c).expand(margin))
     }
 
     /// The handle under `pos`: a scale handle, or (as in Illustrator) the
     /// rotate zone just outside a corner of the selection box.
     pub fn handle_at(&self, ed: &Editor, rect: Rect, pos: Pos2) -> Option<Handle> {
         let r = self.selection_screen_rect(ed, rect)?;
-        if r.width() < 6.0 && r.height() < 6.0 {
-            return None;
-        }
         let grab = self.grab_radius(7.0);
+        // (Inside the box a handle reaches no further than a quarter of the
+        // way across, which leaves the middle of a small object to move it
+        // by.)
+        let reach = if r.contains(pos) {
+            Vec2::new(grab.min(r.width() / 4.0), grab.min(r.height() / 4.0))
+        } else {
+            Vec2::splat(grab)
+        };
         if let Some(h) = handle_positions(r)
             .into_iter()
-            .find(|(_, p)| p.distance(pos) <= grab)
+            .find(|(_, p)| {
+                let d = (*p - pos).abs();
+                p.distance(pos) <= grab && d.x <= reach.x && d.y <= reach.y
+            })
             .map(|(h, _)| h)
         {
             return Some(h);

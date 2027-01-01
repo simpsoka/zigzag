@@ -2647,6 +2647,181 @@ mod tests {
         assert!(h.state().selection_bounds().center().dist(target) < 0.001);
     }
 
+    /// Drag the selection box's handle `(x, y)` with the mouse till the
+    /// pointer is at `to`.
+    fn drag_handle(h: &mut Harness<'_, Studio>, (x, y): (i8, i8), to: P) {
+        let rect = h.state().ws.canvas_rect;
+        let r = h.state().selection_screen_rect(rect).unwrap();
+        let at = r.center() + Vec2::new(x as f32 * r.width(), y as f32 * r.height()) / 2.0;
+        let to = h.state().ws.view.to_screen(rect, to);
+        drag(h, at, to);
+    }
+
+    #[test]
+    fn resizing_snaps_to_ruler_guides() {
+        use zigzag::document::Guide;
+        let upright = |x: f64| Guide { origin: P::new(x, 0.), angle: 90. };
+        let level = |y: f64| Guide { origin: P::new(0., y), angle: 0. };
+        let mut h = studio();
+        let b = select(&mut h, "sun");
+        let px = 10.0 / h.state().ws.view.scale as f64;
+        let (x, y) = (b.max.x + 40. * px, b.max.y + 40. * px);
+        let mid = b.center().y;
+        let undo = |h: &mut Harness<'_, Studio>| {
+            assert!(h.state_mut().apply_history(crate::app::History::Undo));
+            h.run_steps(2);
+        };
+        let guides = |h: &mut Harness<'_, Studio>, g: Vec<Guide>| {
+            h.state_mut().ed.doc.settings.guides = g;
+            h.run_steps(1);
+        };
+
+        // The right side, to the upright guide, though a level one is
+        // nearer the pointer.
+        guides(&mut h, vec![upright(x), level(mid + px)]);
+        drag_handle(&mut h, (1, 0), P::new(x + 4. * px, mid));
+        let now = h.state().selection_bounds();
+        assert!((now.max.x - x).abs() < 1e-3, "side: {} not {x}", now.max.x);
+        assert!((now.min.x - b.min.x).abs() < 1e-3 && (now.height() - b.height()).abs() < 1e-3);
+        undo(&mut h);
+
+        // A corner, to two guides.
+        guides(&mut h, vec![upright(x), level(y)]);
+        drag_handle(&mut h, (1, 1), P::new(x + 5. * px, y - 5. * px));
+        let now = h.state().selection_bounds();
+        assert!(now.max.dist(P::new(x, y)) < 1e-3, "corner: {:?}", now.max);
+        undo(&mut h);
+
+        // With proportions kept, the corner still lands on the guide.
+        guides(&mut h, vec![upright(x)]);
+        h.state_mut().layout.lock_aspect = true;
+        h.run_steps(1);
+        let k = (x - b.min.x) / b.width();
+        let at = P::new(x, b.min.y + b.height() * k);
+        drag_handle(&mut h, (1, 1), at + P::new(2. * px, 2. * px));
+        let now = h.state().selection_bounds();
+        assert!(now.max.dist(at) < 1e-3, "kept: {:?} not {at:?}", now.max);
+    }
+
+    #[test]
+    fn resizing_snaps_to_the_grid() {
+        let mut h = studio();
+        let b = select(&mut h, "sun");
+        h.state_mut().prefs.smart_guides = false;
+        h.state_mut().ws.view_tools.grid = true;
+        h.run_steps(1);
+        let step = h.state().guides().grid.unwrap();
+        let off = |v: f64| (v / step - (v / step).round()).abs() * step;
+        let to = P::new(
+            ((b.max.x / step).ceil() + 2.3) * step,
+            ((b.max.y / step).ceil() + 1.7) * step,
+        );
+        let undo = |h: &mut Harness<'_, Studio>| {
+            assert!(h.state_mut().apply_history(crate::app::History::Undo));
+            h.run_steps(2);
+        };
+
+        // A corner lands on a crossing of the grid, the other stays put.
+        drag_handle(&mut h, (1, 1), to);
+        let now = h.state().selection_bounds();
+        assert!(now.max.dist(h.state().ws.snap_to_grid(to)) < 1e-3, "{:?}", now.max);
+        assert!(now.min.dist(b.min) < 1e-3);
+        undo(&mut h);
+
+        // A side, on a line of it.
+        drag_handle(&mut h, (0, 1), P::new(b.center().x, to.y));
+        let now = h.state().selection_bounds();
+        assert!(off(now.max.y) < 1e-3 && (now.max.y - to.y).abs() <= step / 2. + 1e-3);
+        assert!((now.width() - b.width()).abs() < 1e-3);
+        undo(&mut h);
+
+        // Proportions kept: one of the two sides is on a line.
+        h.state_mut().layout.lock_aspect = true;
+        h.run_steps(1);
+        drag_handle(&mut h, (1, 1), to);
+        let now = h.state().selection_bounds();
+        assert!(off(now.max.x).min(off(now.max.y)) < 1e-3, "{:?}", now.max);
+        assert!((now.width() / now.height() - b.width() / b.height()).abs() < 1e-3);
+        undo(&mut h);
+        h.state_mut().layout.lock_aspect = false;
+
+        // View › Snap to Grid off: where it's let go.
+        h.state_mut().prefs.snap_to_grid = false;
+        h.run_steps(1);
+        drag_handle(&mut h, (1, 1), to);
+        let now = h.state().selection_bounds();
+        assert!(now.max.dist(to) < step * 0.1, "{:?} not {to:?}", now.max);
+    }
+
+    /// A bar lower than half a square of the grid: the line nearest its
+    /// dragged corner can be past the side that stays put, or all but on it.
+    #[test]
+    fn a_thin_shapes_corner_dragged_sideways_on_the_grid_isnt_turned_over() {
+        let mut h = studio();
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><path d="M30 50h30v2h-30z" fill="#d00"/></svg>"##;
+        h.state_mut().set_document(Document::from_svg(svg, "bar", None).unwrap());
+        h.state_mut().prefs.smart_guides = false;
+        h.state_mut().ws.view_tools.grid = true;
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(4);
+        // (Out to the next coarser grid, where its squares are largest and
+        // the handles of so low a bar are apart.)
+        let finer = crate::view_tools::grid_steps(&h.state().ws.view).0;
+        while crate::view_tools::grid_steps(&h.state().ws.view).0 == finer {
+            h.state_mut().ws.view.scale /= 1.02;
+        }
+        h.run_steps(2);
+        let step = h.state().guides().grid.unwrap();
+        let px = 10.0 / h.state().ws.view.scale as f64;
+        let high = step * 0.4;
+        let b = h.state().selection_bounds();
+        h.state_mut()
+            .structural(|d| d.transform(&[0], zigzag::geom::scale_about(b.min, 1.0, high / b.height())))
+            .unwrap();
+        let off = |v: f64| (v / step - (v / step).round()).abs() * step;
+        let undo = |h: &mut Harness<'_, Studio>| {
+            assert!(h.state_mut().apply_history(crate::app::History::Undo));
+            h.run_steps(2);
+        };
+        for k in 0..10 {
+            // Its top, a tenth of a square further down each time.
+            let b = h.state().selection_bounds();
+            let top = (k as f64 / 10.0 + 0.03) * step;
+            h.state_mut()
+                .structural(|d| d.transform(&[0], zigzag::geom::translation(P::new(0.0, top - b.min.y))))
+                .unwrap();
+            h.run_steps(2);
+            let b = h.state().selection_bounds();
+            assert!((b.height() - high).abs() < 1e-3 && (b.min.y - top).abs() < 1e-3);
+
+            for y in [-1, 1] {
+                let side = if y > 0 { b.max.y } else { b.min.y };
+                let to = P::new(b.max.x + 2.3 * step, side);
+                drag_handle(&mut h, (1, y), to);
+                let now = h.state().selection_bounds();
+                let what = format!("top at {k}, corner {y}: {b:?} to {now:?}");
+                // The other side stays put, and this one is where it was or
+                // on the line nearest it.
+                let (kept, was, moved) = if y > 0 { (now.min.y, b.min.y, now.max.y) } else { (now.max.y, b.max.y, now.min.y) };
+                assert!((kept - was).abs() < 1e-2, "{what}");
+                assert!((moved - side).abs() < px || off(moved) < 1e-2, "{what}");
+                assert!(now.height() > high * 0.5 - px, "{what}");
+                assert!(off(now.max.x) < 1e-3 && (now.max.x - to.x).abs() <= step / 2.0 + 1e-3, "{what}");
+                undo(&mut h);
+            }
+
+            // Pulled to a line, or past its top to one, it lands on it.
+            for line in [(b.max.y / step).ceil() + 1.0, (b.min.y / step).floor() - 1.0] {
+                drag_handle(&mut h, (0, 1), P::new(b.center().x, (line + 0.1) * step));
+                let now = h.state().selection_bounds();
+                let (end, kept) = if line * step > b.min.y { (now.max.y, now.min.y) } else { (now.min.y, now.max.y) };
+                assert!((end - line * step).abs() < 1e-3, "top at {k}: {end} not {}", line * step);
+                assert!((kept - b.min.y).abs() < 1e-3);
+                undo(&mut h);
+            }
+        }
+    }
+
     #[test]
     fn smart_guides_snap_to_the_hoop_and_other_objects() {
         let mut h = studio();
@@ -2696,6 +2871,25 @@ mod tests {
             mods(false, false, false),
         );
         assert!((h.state().selection_bounds().center().x - 7.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn the_selection_box_is_on_the_objects_edges_and_leaves_the_middle_to_move_it() {
+        let mut h = studio();
+        let b = select(&mut h, "sun");
+        let rect = h.state().ws.canvas_rect;
+        let r = h.state().selection_screen_rect(rect).unwrap();
+        let on = |p: P| h.state().ws.view.to_screen(rect, p);
+        assert!(r.min.distance(on(b.min)) < 0.01 && r.max.distance(on(b.max)) < 0.01);
+
+        // Zoomed out till it's 10 points across.
+        let small = h.state().ws.view.scale * 10.0 / r.width();
+        h.state_mut().ws.view.scale = small;
+        let r = h.state().selection_screen_rect(rect).unwrap();
+        assert!((r.width() - 10.0).abs() < 0.1);
+        assert_eq!(h.state().handle_at(rect, r.center()), None, "the middle moves it");
+        assert_eq!(h.state().handle_at(rect, r.right_center()), Some(Handle::Scale(1, 0)));
+        assert_eq!(h.state().handle_at(rect, r.right_bottom()), Some(Handle::Scale(1, 1)));
     }
 
     #[test]

@@ -488,6 +488,7 @@ impl Workspace {
     pub fn update_drag(&mut self, ed: &mut Editor, p: P, mods: DragMods) {
         let lock = self.window().lock_aspect;
         let shapes = self.shows_shapes();
+        let grid = self.guides().grid.filter(|g| g.is_finite() && *g > 0.0);
         let Some(drag) = &mut self.drag else { return };
         let mut guides = Vec::new();
         let rulers = &drag.base.settings.guides;
@@ -578,23 +579,13 @@ impl Workspace {
                     side(*hx, b.min.x, b.max.x, true),
                     side(*hy, b.min.y, b.max.y, true),
                 );
-                let mut q = p;
-                if mods.snap {
-                    if *hx != 0
-                        && let Some((dx, _, _)) = snap_axis([q.x; 3], &drag.targets, true, mods.tol)
-                    {
-                        q.x += dx;
-                    }
-                    if *hy != 0
-                        && let Some((dy, _, _)) =
-                            snap_axis([q.y; 3], &drag.targets, false, mods.tol)
-                    {
-                        q.y += dy;
-                    }
+                let q = ResizeSnap {
+                    rulers: if use_rulers { rulers } else { &[] },
+                    grid,
+                    targets: if mods.snap { &drag.targets } else { &[] },
+                    tol: mods.tol,
                 }
-                if use_rulers && let Some((at, _)) = crate::editor::snap::ruler_snap(rulers, q, mods.tol, None) {
-                    q = at;
-                }
+                .snap(p, (*hx, *hy), anchor, grab, mods.shift || lock);
                 // Dragging past the far side flips, as in Illustrator.
                 let keep = |r: f64| {
                     if r.abs() < 0.02 {
@@ -898,6 +889,119 @@ pub fn snap_axis(
     best
 }
 
+/// What the side or corner being dragged to resize lands on, in the order
+/// a drawn point does: ruler guides, then the grid if it's on, else other
+/// objects and the hoop.
+#[derive(Clone, Copy)]
+struct ResizeSnap<'a> {
+    rulers: &'a [crate::document::Guide],
+    grid: Option<f64>,
+    targets: &'a [Bounds],
+    tol: f64,
+}
+
+impl ResizeSnap<'_> {
+    /// Where the handle goes for the pointer at `p`. `anchor`: the point
+    /// that stays put; `grab`: where the handle was; `keep`: proportions
+    /// are kept.
+    fn snap(&self, p: P, (hx, hy): (i8, i8), anchor: P, grab: P, keep: bool) -> P {
+        use crate::document::Guide;
+        use crate::editor::snap::ruler_snap;
+        // Whether a side going to `v` may land at `at` instead: not past the
+        // side that stays put, nor all but on it, which would turn a thin
+        // shape over or squash it.
+        let fits = |v: f64, at: f64, fixed: f64| {
+            (at - fixed) * (v - fixed).signum() >= (v - fixed).abs() * 0.5
+        };
+        let lands = |q: P, at: P| {
+            (hx == 0 || fits(q.x, at.x, anchor.x)) && (hy == 0 || fits(q.y, at.y, anchor.y))
+        };
+        // The lines a handle going to `q` may land on.
+        let fitting = |lines: &[Guide], q: P, way: Option<Guide>| -> Vec<Guide> {
+            let on = |l: Guide| ruler_snap(&[l], q, f64::INFINITY, way);
+            lines
+                .iter()
+                .copied()
+                .filter(|&l| on(l).is_some_and(|(at, _)| lands(q, at)))
+                .collect()
+        };
+        let across = |x: f64| Guide { origin: P::new(x, 0.0), angle: 90.0 };
+        let down = |y: f64| Guide { origin: P::new(0.0, y), angle: 0.0 };
+
+        // A side goes straight in or out, and a corner with proportions
+        // kept goes along the diagonal: it lands where that crosses a line.
+        let diagonal = grab - anchor;
+        let way = match (hx != 0, hy != 0) {
+            (true, false) => Some(Guide { origin: grab, angle: 0.0 }),
+            (false, true) => Some(Guide { origin: grab, angle: 90.0 }),
+            _ if keep && diagonal.len() > 1e-6 => Some(Guide {
+                origin: anchor,
+                angle: diagonal.y.atan2(diagonal.x).to_degrees(),
+            }),
+            _ => None,
+        };
+        if let Some(way) = way {
+            let d = way.direction();
+            let q = way.origin + d * (p - way.origin).dot(d);
+            let rulers = fitting(self.rulers, q, Some(way));
+            if let Some((at, _)) = ruler_snap(&rulers, q, self.tol, Some(way)) {
+                return at;
+            }
+            let (lines, tol): (Vec<Guide>, f64) = if let Some(g) = self.grid {
+                // (No further off than half a square of its longer side:
+                // a flat diagonal meets the next level line a long way on.)
+                let lines = vec![across((q.x / g).round() * g), down((q.y / g).round() * g)];
+                (lines, g / 2.0 / d.x.abs().max(d.y.abs()) + 1e-6)
+            } else {
+                let lines = self.targets.iter().flat_map(|t| {
+                    let c = t.center();
+                    [t.min.x, c.x, t.max.x]
+                        .map(across)
+                        .into_iter()
+                        .chain([t.min.y, c.y, t.max.y].map(down))
+                });
+                (lines.collect(), self.tol)
+            };
+            let lines = fitting(&lines, q, Some(way));
+            return ruler_snap(&lines, q, tol, Some(way)).map_or(q, |(at, _)| at);
+        }
+
+        // A free corner: onto a guide, or two where they cross. One that's
+        // level or upright leaves the other direction to the grid or the
+        // objects.
+        let mut q = p;
+        let (mut free_x, mut free_y) = (true, true);
+        let rulers = fitting(self.rulers, p, None);
+        // (Again from there: a second guide may be in reach of it. Two that
+        // fit can still cross where the corner can't go.)
+        let on_guides = ruler_snap(&rulers, p, self.tol, None)
+            .map(|(at, _)| ruler_snap(&rulers, at, self.tol, None).map_or(at, |(at, _)| at))
+            .filter(|&at| lands(p, at));
+        if let Some(at) = on_guides {
+            q = at;
+            for g in rulers.iter().filter(|g| g.offset(q).abs() < 1e-6) {
+                let d = g.direction();
+                free_x &= d.x != 0.0 && d.y == 0.0;
+                free_y &= d.y != 0.0 && d.x == 0.0;
+            }
+        }
+        let axis = |v: f64, fixed: f64, x_axis: bool| {
+            let line = match self.grid {
+                Some(g) => Some((v / g).round() * g),
+                None => snap_axis([v; 3], self.targets, x_axis, self.tol).map(|(_, l, _)| l),
+            };
+            line.filter(|&l| fits(v, l, fixed)).unwrap_or(v)
+        };
+        if free_x {
+            q.x = axis(q.x, anchor.x, true);
+        }
+        if free_y {
+            q.y = axis(q.y, anchor.y, false);
+        }
+        q
+    }
+}
+
 /// A guide line through `at` on one axis, spanning `a` and `b`.
 pub fn guide(at: f64, x_axis: bool, a: &Bounds, b: &Bounds) -> (P, P) {
     if x_axis {
@@ -1090,5 +1194,65 @@ mod tests {
         };
         let disc = shape_bounds(&ws.drag.as_ref().unwrap().base.shapes[2]).center();
         assert!(whole(0, disc) > 5, "what's under the disc is whole");
+    }
+
+    /// Wherever a shape is, and however thin, what it's being sized to is
+    /// never turned over, squashed or thrown far off by the line it lands on.
+    #[test]
+    fn no_line_turns_over_or_squashes_what_is_resized() {
+        use crate::document::Guide;
+        let g = 50.0;
+        let rulers = [0.0, 90.0, 30.0].map(|angle| Guide { origin: P::new(60.0, 40.0), angle });
+        let mut object = Bounds::empty();
+        object.add(P::new(60.0, 40.0));
+        object.add(P::new(90.0, 55.0));
+        let objects = [object];
+        let none = ResizeSnap { rulers: &[], grid: None, targets: &[], tol: 5.0 };
+        let kinds = [
+            ("grid", ResizeSnap { grid: Some(g), ..none }),
+            ("guides", ResizeSnap { rulers: &rulers, ..none }),
+            ("objects", ResizeSnap { targets: &objects, ..none }),
+        ];
+        let handles = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)];
+        let sizes = [(300.0, 20.0), (20.0, 300.0), (20.0, 20.0), (8.0, 3.0), (300.0, 120.0)];
+        let moves = [(0.0, 0.0), (33.0, 0.0), (0.0, 33.0), (-7.0, 4.0), (120.0, -130.0), (-290.0, -19.0)];
+        for (kind, snap) in kinds {
+            let (mut landed, mut wrong, mut far) = (0, Vec::new(), Vec::new());
+            for ((w, h), at) in sizes.into_iter().flat_map(|s| (0..100).map(move |k| (s, k as f64))) {
+                let size = P::new(w, h);
+                let c = P::new(at * 1.3, at * 0.7) + size * 0.5;
+                for ((hx, hy), (px, py)) in handles.into_iter().flat_map(|h| moves.map(|m| (h, m))) {
+                    let out = P::new(hx as f64 * w, hy as f64 * h) * 0.5;
+                    let (grab, p) = (c + out, c + out + P::new(px, py));
+                    for (anchor, keep) in [(c, false), (c, true), (c - out, false), (c - out, true)] {
+                        let q = snap.snap(p, (hx, hy), anchor, grab, keep);
+                        // How far from what stays put: as pointed at, and as
+                        // it lands. And how far the grid may take it.
+                        let d = grab - anchor;
+                        let (asked, reach): (Vec<(f64, f64)>, f64) = if keep && hx != 0 && hy != 0 {
+                            let d = d * (1.0 / d.len());
+                            (vec![((p - anchor).dot(d), (q - anchor).dot(d))], g / 2.0 / d.x.abs().max(d.y.abs()))
+                        } else {
+                            let x = (hx != 0).then(|| (p.x - anchor.x, q.x - anchor.x));
+                            let y = (hy != 0).then(|| (p.y - anchor.y, q.y - anchor.y));
+                            (x.into_iter().chain(y).collect(), g / 2.0)
+                        };
+                        for (asked, got) in asked {
+                            let what = || format!("{w} x {h} at {at}, {hx} {hy}, keep {keep}: {asked} to {got}");
+                            if got * asked.signum() < asked.abs() * 0.5 - 1e-6 {
+                                wrong.push(what());
+                            }
+                            if (got - asked).abs() > reach + 1e-6 {
+                                far.push(what());
+                            }
+                            landed += usize::from((got - asked).abs() > 1e-6);
+                        }
+                    }
+                }
+            }
+            assert!(landed > 5_000, "{kind}: it does snap, {landed}");
+            assert!(wrong.is_empty(), "{kind}: {} squashed or over, such as {}", wrong.len(), wrong[0]);
+            assert!(far.is_empty(), "{kind}: {} thrown far off, such as {}", far.len(), far[0]);
+        }
     }
 }

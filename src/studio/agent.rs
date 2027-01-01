@@ -3940,7 +3940,7 @@ impl Studio {
             if b.is_empty() {
                 continue;
             }
-            // (The selection box's own margin: `selection_screen_rect`.)
+            // (A little margin, clear of the selection box.)
             let r = Rect::from_two_pos(
                 self.ws.view.to_screen(canvas, b.min),
                 self.ws.view.to_screen(canvas, b.max),
