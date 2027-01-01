@@ -755,7 +755,7 @@ msgstr "針落ち点"
 msgid "Jump Stitches"
 msgstr "ジャンプ糸"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "刺しゅう枠"
 
@@ -927,19 +927,23 @@ msgstr "Wi-Fi（Brother Wireless LAN）"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "USB ケーブル（Brother、Baby Lock）"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "USB ケーブル（Husqvarna Viking H|Class）"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "初期位置への移動が必要"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "針が下がっています"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "ミシンを続行するには針を上げる必要があります。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "針上下スイッチを押して針を上げてください。"
 
@@ -947,11 +951,11 @@ msgstr "針上下スイッチを押して針を上げてください。"
 msgid "Winding the bobbin"
 msgstr "下糸巻き中"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "安全装置エラー"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "縫製部に異常を検知しました。"
 
@@ -979,15 +983,15 @@ msgstr "ボビンの向きが正しいか確認してください。"
 msgid "Busy"
 msgstr "処理中"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "下糸巻き安全停止"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "下糸巻き装置の安全装置が作動して停止しました。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "糸が絡まっていないか確認してください。"
 
@@ -1023,15 +1027,15 @@ msgstr "解除されない場合は、ミシンの電源を入れ直してくだ
 msgid "Ready"
 msgstr "準備完了"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "ミシンを再起動"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "ミシン内部で問題が発生しました。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "ミシンの電源を切ってから、再び入れてください。"
 
@@ -1039,7 +1043,7 @@ msgstr "ミシンの電源を切ってから、再び入れてください。"
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "繰り返し起こる場合は、エラーコードを控えて Brother サポートに問い合わせてください。"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "縫製準備完了"
 
@@ -1047,7 +1051,7 @@ msgstr "縫製準備完了"
 msgid "Receiving the design"
 msgstr "デザインを受信中"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "試し縫いの開始を待っています"
 
@@ -1087,11 +1091,11 @@ msgstr "糸通しレバーを元の位置まで押し上げてください。"
 msgid "Trial run done"
 msgstr "試し縫い完了"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "縫製中"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "完了"
 
@@ -1099,11 +1103,11 @@ msgstr "完了"
 msgid "Interrupted"
 msgstr "中断"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "糸替え待ち"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "一時停止中"
 
@@ -1119,11 +1123,11 @@ msgstr "枠を退避中"
 msgid "Receiving"
 msgstr "受信中"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "上糸"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "上糸が切れたか、外れました。"
 
@@ -1135,7 +1139,7 @@ msgstr "上糸を通し直してください。"
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "繰り返し起こる場合は、刺しゅう針を交換して糸を通し直してください。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "下糸"
 
@@ -1143,7 +1147,7 @@ msgstr "下糸"
 msgid "The bobbin is almost empty."
 msgstr "下糸がほとんどありません。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "ボビンに下糸を巻いてセットしてください。"
 
@@ -1171,15 +1175,15 @@ msgstr "糸払い"
 msgid "The thread wiper reported a problem."
 msgstr "糸払いが問題を報告しました。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "枠が違います"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "この刺しゅう枠ではこのデザインを縫えません。"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "デザインが収まる枠を使ってください。"
 
@@ -1238,6 +1242,78 @@ msgstr "ミシンが縫い位置の変更を拒否しました。"
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "ミシンが一時停止してから、もう一度試してください。"
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "ミシンの電源を切ってください。"
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "絡まった糸を取り除いてから、電源を入れ直してください。"
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "ボタンホールレバー"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "ボタンホールレバーが下がっています。"
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "ボタンホールレバーを上げてください。"
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "押さえを上げて、上糸を通し直してください。"
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "押さえを下げ、糸端を軽く持ってください。"
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "ミシンのスタートボタンを押してください。"
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "下糸が切れたか、なくなりました。"
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "押さえ"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "押さえが上がっています。"
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "押さえを下げてください。"
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "デザインデータ"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "ミシンが内部のデザインを読み込めません。"
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "デザインをもう一度送信してください。"
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "糸切り"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "ミシンが糸を切れませんでした。"
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "電源を切り、針を上げてから、電源を入れ直してください。"
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3751,7 +3827,7 @@ msgstr "システム"
 msgid "Chip"
 msgstr "チップ"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "モデル"
 
@@ -5034,7 +5110,7 @@ msgstr "続ける"
 msgid "Use Another Email"
 msgstr "別のメールを使用"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "再送信"
 
@@ -9164,9 +9240,157 @@ msgstr "{font} をダウンロードできませんでした"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "この文字は {font} で組まれていますが、ZigZag はダウンロードできませんでした（{why}）。{font} が用意できるまで、代替フォントで表示され、縫う場合も代替フォントになります。"
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "再試行"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "送信中…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "接続済み"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "試し縫い中…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "接続中…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "接続が切れました"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "接続されていません"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "ミシンに接続されていません。"
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "刺しゅうユニットをミシンに取り付けてください。"
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "ミシンが刺しゅう中です。終わるまで待つか、ミシンの停止ボタンを押してください。"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "接続解除"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "つなぐ"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "シミュレーションのミシンに接続"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "ミシンが操作を必要としたときにこれを表示"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "ジョブを終了"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "ミシンの電源を入れてください。"
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "USB ケーブルをこのコンピュータに接続してください。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "シミュレーションのミシンを使う"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "接続できませんでした"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "接続が切れました"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "縫製は続いています。様子を追うには再接続してください。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "再接続"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "ミシンが見つかりません"
+
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "{name} を接続"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "糸 {k} / {total}"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "このデザインには {hoop} 以上の枠が必要です。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "ミシンのスタートボタンを押してください"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "試し縫いを開始します。"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "針が縫わずに輪郭をなぞり、位置を確認します。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "同じ糸をもう一度"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "糸を替えてください"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "古い糸を切って引き抜いてください。"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "枠を外して、ジャンプ糸を切ってください。"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "もう一度縫う"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "ファームウェア"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "糸を替える：{thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "しまう"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "ミシンのウインドウを表示"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9239,10 +9463,6 @@ msgstr "幅を広げる"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "削除"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "つなぐ"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10144,10 +10364,6 @@ msgstr "オブジェクトなし"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "このビルドには Bluetooth がありません。--features gui,ble でビルドし直してください。"
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "ミシンに接続されていません。"
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10286,10 +10502,6 @@ msgstr "停止中"
 msgid "Running"
 msgstr "実行中"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "接続済み"
-
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
 msgstr "ポート {port} で開始できませんでした：{error}"
@@ -10391,10 +10603,6 @@ msgstr "ZigZag を隠す"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "ほかを隠す"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "しまう"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11101,18 +11309,6 @@ msgstr "Wi-Fi（試験機能）"
 msgid "Copy diagnostics"
 msgstr "診断情報をコピー"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "接続されていません"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "送信中…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "接続中…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "このネットワークを検索中"
@@ -11128,10 +11324,6 @@ msgstr "このネットワークで見つかりません"
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "選択"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "ファームウェア"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11165,10 +11357,6 @@ msgstr "このミシンに合う刺しゅう枠を選んでください。"
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "シミュレーションです。ミシンには何も送信されません。"
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "試し縫い中…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "シミュレーション"
@@ -11185,25 +11373,9 @@ msgstr "枠に対して大きすぎます。"
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "一部が枠の外にあります：中に移動するか、「中央」を選んでください。"
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "接続解除"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "再生速度"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "シミュレーションのミシンに接続"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "糸 {k} / {total}"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "針が縫わずに輪郭をなぞり、位置を確認します。"
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11212,10 +11384,6 @@ msgstr "バーをドラッグして針を移動し、「再開」を押してく
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "再開"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "もう一度縫う"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12213,10 +12381,6 @@ msgid "Looking for the Skitch…"
 msgstr "Skitch を探しています…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "接続が切れました"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "ペアリングされていません"
 
@@ -12243,10 +12407,6 @@ msgstr "カンバスに進行状況を表示"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "送信後に試し縫い"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "ミシンが操作を必要としたときにこれを表示"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12333,32 +12493,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "初めてですか？ Bluetooth ボタンを音が鳴るまで押し続けてから、「再試行」をクリックしてください。"
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "接続できませんでした"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "シミュレーションのミシンを使う"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "接続が切れました"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "縫製は続いています。様子を追うには再接続してください。"
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "再接続"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "Skitch に接続"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "ミシンの電源を入れてください。"
 
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Too big for this machine: it sews up to {size}."
@@ -12401,10 +12537,6 @@ msgid "Press Accept on the machine"
 msgstr "ミシンの決定ボタンを押してください"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "試し縫いを開始します。"
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "針が枠の磁石、縫い目、つばに当たらないか確認してください。"
 
@@ -12413,28 +12545,8 @@ msgid "Put on the first thread"
 msgstr "最初の糸をセットしてください"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "ミシンのスタートボタンを押してください"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "先に戻るには、バーをドラッグするか下の「針」を使ってください。"
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "同じ糸をもう一度"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "ミシンのスタートボタンを押してください。"
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "糸を替えてください"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "古い糸を切って引き抜いてください。"
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -12443,10 +12555,6 @@ msgstr "この糸を針まで通してください。"
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "ミシンの問題を解消してください。"
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "枠を外して、ジャンプ糸を切ってください。"
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -12468,10 +12576,6 @@ msgstr "ミシンを準備します：その後、ミシンのスタートボタ
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "一時停止は Skitch のスタート/ストップボタンで行ってください：Bluetooth では一時停止できません。"
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "ジョブを終了"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -12560,10 +12664,6 @@ msgstr "点検以降"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "ミシンの詳細"
-
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "糸を替える：{thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -15875,10 +15975,6 @@ msgstr "接続テスト"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "{host} にもう一度問い合わせる"
-
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "{name} を接続"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

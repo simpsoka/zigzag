@@ -33,6 +33,7 @@ On Ubuntu, install the runtime dependencies if they are missing:
 Also install the portal backend appropriate for your desktop. Most desktop
 installations already include it. Use your normal desktop account to run
 ZigZag; Bluetooth access follows your distribution's BlueZ permissions.
+A Husqvarna Viking H|Class 600E needs a udev rule: see docs/machines.md.
 
 Install and run
 ---------------

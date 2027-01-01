@@ -755,7 +755,7 @@ msgstr "Naaldpunten"
 msgid "Jump Stitches"
 msgstr "Sprongsteken"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "Raam"
 
@@ -927,19 +927,23 @@ msgstr "Wifi (Brother Wireless LAN)"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "USB-kabel (Brother, Baby Lock)"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "USB-kabel (Husqvarna Viking H|Class)"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "Moet naar beginpositie"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "De naald staat omlaag"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "De naald moet omhoog staan voordat de machine verder kan."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "Druk op de naaldstandknop om de naald omhoog te zetten."
 
@@ -947,11 +951,11 @@ msgstr "Druk op de naaldstandknop om de naald omhoog te zetten."
 msgid "Winding the bobbin"
 msgstr "Spoel wordt opgewonden"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "Veiligheidsfout"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "De machine merkt dat er iets mis is bij het borduren."
 
@@ -979,15 +983,15 @@ msgstr "Controleer of de spoel goed om zit."
 msgid "Busy"
 msgstr "Bezig"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "Veiligheidsstop spoelwinder"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "De beveiliging van de spoelwinder heeft hem gestopt."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "Controleer of de draad in de war zit."
 
@@ -1023,15 +1027,15 @@ msgstr "Zet de machine uit en weer aan als de fout niet verdwijnt."
 msgid "Ready"
 msgstr "Gereed"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "Herstart de machine"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "Er is iets misgegaan in de machine."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "Zet de machine uit en weer aan."
 
@@ -1039,7 +1043,7 @@ msgstr "Zet de machine uit en weer aan."
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "Blijft het gebeuren, noteer dan de foutcode en neem contact op met Brother-support."
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "Klaar om te borduren"
 
@@ -1047,7 +1051,7 @@ msgstr "Klaar om te borduren"
 msgid "Receiving the design"
 msgstr "Ontwerp wordt ontvangen"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "Wacht op start van proefloop"
 
@@ -1087,11 +1091,11 @@ msgstr "Duw de draadinsteekhendel terug omhoog naar zijn ruststand."
 msgid "Trial run done"
 msgstr "Proefloop klaar"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "Borduren"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "Klaar"
 
@@ -1099,11 +1103,11 @@ msgstr "Klaar"
 msgid "Interrupted"
 msgstr "Onderbroken"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "Wacht op garenwissel"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "Gepauzeerd"
 
@@ -1119,11 +1123,11 @@ msgstr "Raam wordt vrijgezet"
 msgid "Receiving"
 msgstr "Ontvangen"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "Bovendraad"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "De bovendraad is gebroken of eruit geschoten."
 
@@ -1135,7 +1139,7 @@ msgstr "Rijg de bovendraad opnieuw in."
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "Blijft het gebeuren, vervang dan de borduurnaald en rijg opnieuw in."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "Onderdraad"
 
@@ -1143,7 +1147,7 @@ msgstr "Onderdraad"
 msgid "The bobbin is almost empty."
 msgstr "De spoel is bijna leeg."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "Wind een spoel op en plaats hem."
 
@@ -1171,15 +1175,15 @@ msgstr "Draadwisser"
 msgid "The thread wiper reported a problem."
 msgstr "De draadwisser meldt een probleem."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "Verkeerd raam"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "Met dit borduurraam kan dit ontwerp niet worden geborduurd."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "Gebruik een raam waar het ontwerp in past."
 
@@ -1238,6 +1242,78 @@ msgstr "De machine weigerde een wijziging van de steekpositie."
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "Probeer het opnieuw als de machine gepauzeerd is."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "Zet de machine uit."
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "Verwijder de verwarde draad en zet hem weer aan."
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "Knoopsgathendel"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "De knoopsgathendel staat omlaag."
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "Zet de knoopsgathendel omhoog."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "Rijg de bovendraad opnieuw in, met de persvoet omhoog."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "Zet de persvoet omlaag en houd het draaduiteinde losjes vast."
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "Druk op Start op de machine."
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "De onderdraad is gebroken of op."
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "Persvoet"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "De persvoet staat omhoog."
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "Zet de persvoet omlaag."
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "Ontwerpgegevens"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "De machine kan zijn ontwerp niet lezen."
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "Stuur het ontwerp opnieuw."
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "Draadafsnijder"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "De machine kon de draad niet afsnijden."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "Zet de machine uit, zet de naald omhoog en zet hem weer aan."
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3762,7 +3838,7 @@ msgstr "Systeem"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "Model"
 
@@ -5084,7 +5160,7 @@ msgstr "Ga door"
 msgid "Use Another Email"
 msgstr "Gebruik ander e-mailadres"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "Stuur opnieuw"
 
@@ -9259,9 +9335,157 @@ msgstr "Kan {font} niet downloaden"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "Deze belettering staat in {font}, dat ZigZag niet kon downloaden ({why}). Het wordt getoond, en zou worden geborduurd, in een vervangend lettertype tot {font} er is."
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "Probeer opnieuw"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "Versturen…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "Verbonden"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "Proefloop…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "Verbinden…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "Verbinding verbroken"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "Niet verbonden"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "Niet verbonden met de machine."
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "Plaats de borduureenheid op de machine."
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "De machine borduurt: wacht tot hij klaar is of druk erop op Stop."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "Verbreek verbinding"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "Verbind"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "Verbind met een gesimuleerde machine"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "Toon dit als de machine je nodig heeft"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "Beëindig taak"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "Zet de machine aan."
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "Sluit de USB-kabel aan op deze computer."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "Gebruik een gesimuleerde machine"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "Kan geen verbinding maken"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "Verbinding verbroken"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "Hij blijft borduren; maak opnieuw verbinding om het te volgen."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "Verbind opnieuw"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "Geen machine gevonden"
+
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "Verbind {name}"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "Garen {k} van {total}"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "Het ontwerp heeft raam {hoop} of een groter raam nodig."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "Druk op Start op de machine"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "Om de proefloop te starten."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "De naald gaat zonder te borduren langs de omtrek, om te controleren waar hij uitkomt."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "Weer hetzelfde garen"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "Wissel het garen"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "Knip het oude garen door en trek het eruit."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "Haal het raam eraf en knip de verbindingsdraden af."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "Borduur opnieuw"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "Firmware"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "Wissel garen: {thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "Minimaliseer"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "Toon het machinevenster"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9334,10 +9558,6 @@ msgstr "Verbreden"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "Verwijder"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "Verbind"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10256,10 +10476,6 @@ msgstr "Geen objecten"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "Deze build heeft geen Bluetooth. Bouw opnieuw met --features gui,ble."
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "Niet verbonden met de machine."
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10398,10 +10614,6 @@ msgstr "Draait niet"
 msgid "Running"
 msgstr "Draait"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "Verbonden"
-
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
 msgstr "Kan niet starten op poort {port}: {error}"
@@ -10505,10 +10717,6 @@ msgstr "Verberg ZigZag"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "Verberg andere"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "Minimaliseer"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11230,18 +11438,6 @@ msgstr "Wifi (experimenteel)"
 msgid "Copy diagnostics"
 msgstr "Diagnosegegevens kopiëren"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "Niet verbonden"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "Versturen…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "Verbinden…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "Zoeken op dit netwerk"
@@ -11257,10 +11453,6 @@ msgstr "Niet gevonden op dit netwerk"
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "Selecteren"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "Firmware"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11294,10 +11486,6 @@ msgstr "Kies een borduurraam voor deze machine."
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "Dit is een simulatie. Er wordt niets naar je machine verzonden."
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "Proefloop…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "Simulatie"
@@ -11314,25 +11502,9 @@ msgstr "Te groot voor het raam."
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "Een deel ervan valt buiten het raam: verplaats het naar binnen, of kies Gecentreerd."
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "Verbreek verbinding"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "Afspeelsnelheid"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "Verbind met een gesimuleerde machine"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "Garen {k} van {total}"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "De naald gaat zonder te borduren langs de omtrek, om te controleren waar hij uitkomt."
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11341,10 +11513,6 @@ msgstr "Sleep de balk om de naald te verplaatsen en kies dan Hervat."
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "Hervat"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "Borduur opnieuw"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12351,10 +12519,6 @@ msgid "Looking for the Skitch…"
 msgstr "Skitch wordt gezocht…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "Verbinding verbroken"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "Niet gekoppeld"
 
@@ -12381,10 +12545,6 @@ msgstr "Toon voortgang op het canvas"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "Proefloop na versturen"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "Toon dit als de machine je nodig heeft"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12471,32 +12631,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "De eerste keer? Houd de Bluetooth-knop ingedrukt tot hij piept, en kies dan Probeer opnieuw."
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "Kan geen verbinding maken"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "Gebruik een gesimuleerde machine"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "Verbinding verbroken"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "Hij blijft borduren; maak opnieuw verbinding om het te volgen."
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "Verbind opnieuw"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "Verbind met je Skitch"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "Zet de machine aan."
 
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Too big for this machine: it sews up to {size}."
@@ -12539,10 +12675,6 @@ msgid "Press Accept on the machine"
 msgstr "Druk op Accepteer op de machine"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "Om de proefloop te starten."
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "Controleer of de naald vrij blijft van de magneten van het raam, naden en de klep."
 
@@ -12551,28 +12683,8 @@ msgid "Put on the first thread"
 msgstr "Rijg het eerste garen in"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "Druk op Start op de machine"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "Om eerst terug te gaan, sleep je de balk of gebruik je Naald hieronder."
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "Weer hetzelfde garen"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "Druk op Start op de machine."
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "Wissel het garen"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "Knip het oude garen door en trek het eruit."
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -12581,10 +12693,6 @@ msgstr "Rijg dit garen in, ook de naald."
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "Verhelp het probleem op de machine."
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "Haal het raam eraf en knip de verbindingsdraden af."
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -12607,10 +12715,6 @@ msgstr "Maakt de machine gereed: druk er daarna op Start"
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "Pauzeer met de start/stop-knop op de Skitch: via Bluetooth kan hij niet worden gepauzeerd."
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "Beëindig taak"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -12699,10 +12803,6 @@ msgstr "Sinds onderhoud"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "Machinegegevens"
-
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "Wissel garen: {thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -16033,10 +16133,6 @@ msgstr "Verbinding testen"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "Vraag {host} opnieuw"
-
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "Verbind {name}"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

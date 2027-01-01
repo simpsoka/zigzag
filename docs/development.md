@@ -40,6 +40,7 @@ For release builds, use
 ```sh
 cargo build --release                        # CLI + MCP bridge, no system deps
 cargo build --release --features gui,ble     # + the studio editor and Skitch upload
+cargo build --release --features gui,ble,usb-link   # + the H|Class 600E's USB cable
 cargo install --locked --path .              # Install the CLI and MCP bridge
 ```
 
@@ -105,7 +106,8 @@ zigzag/
                           PES/PEC/DST/EXP/JEF/VP3/ZHS/CSE readers; preview; worksheet;
                           ZigZag's stitch-plan file (plan.rs)
   src/machine/            Skitch Bluetooth protocol (+ btleplug client, `ble` feature),
-                          Brother Wireless LAN send (wlan.rs, over the system's curl)
+                          Brother Wireless LAN send (wlan.rs, over the system's curl),
+                          Husqvarna Viking H|Class 600E (hclass/, its cable with nusb: `usb-link` feature)
   src/studio/             editor (egui on OpenGL via glow) + MCP server (`gui` feature)
   src/mcp_bridge.rs       stdio ↔ HTTP bridge for MCP clients that launch a command
 ```

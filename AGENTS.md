@@ -162,7 +162,7 @@ Each of these comes from a bug we've had, or one caught in review.
 - Plain `cargo test` skips the editor. For code changes, use
   `cargo test --features gui <name>` while you work. Before you finish, run
   `cargo test --features gui` or match [CI](.github/workflows/tests.yml) with
-  `cargo test --locked --features gui,connect-direct --no-fail-fast`.
+  `cargo test --locked --features gui,connect-direct,usb-link --no-fail-fast`.
 - Build with `--profile trial` to try something in the app.
 - A bug fix comes with a test that fails without it. Test the default settings
   too, not only the values that show off the change.

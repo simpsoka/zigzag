@@ -77,7 +77,7 @@ profile_flag=()
 # /ignore:4099 hides warnings about debug files Microsoft leaves out of the CRT.
 RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static -C link-arg=/ignore:4099" \
   cargo xwin build --locked ${profile_flag[@]+"${profile_flag[@]}"} \
-  --features gui,ble --target "$target" \
+  --features gui,ble,usb-link --target "$target" \
   --bin zigzag-studio --bin zigzag --bin zigzag-mcp
 
 bin="target/$target/$profile"

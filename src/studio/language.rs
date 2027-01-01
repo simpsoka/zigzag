@@ -205,6 +205,11 @@ mod tests {
                 }
             }
         }
+        for h in (0..=u8::MAX).filter_map(zigzag::machine::hclass::notice_help) {
+            for s in [h.title, h.description].into_iter().chain(h.steps.iter().copied()) {
+                add(None, s, None, "src/machine/hclass.rs");
+            }
+        }
         for m in ["flat logo", "posterized"] {
             add(None, m, None, "src/trace.rs");
         }

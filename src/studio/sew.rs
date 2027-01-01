@@ -25,6 +25,7 @@ use zigzag::{
 #[derive(Clone, Copy)]
 pub(crate) enum Session<'a> {
     Skitch(&'a Snapshot),
+    HClass(&'a crate::hclass::Snapshot),
     Simulation(&'a str),
     Wifi(&'a str),
 }
@@ -35,7 +36,7 @@ impl Session<'_> {
         use Step::*;
         match self {
             Self::Skitch(_) => &[Connect, Home, Send, Trace, Sew, Done],
-            Self::Simulation(_) => &[Connect, Send, Trace, Sew, Done],
+            Self::Simulation(_) | Self::HClass(_) => &[Connect, Send, Trace, Sew, Done],
             Self::Wifi(_) => &[Connect, Send, Done],
         }
     }
@@ -369,7 +370,7 @@ fn needle_movable(st: Status) -> bool {
 /// How a thread is started, from Brother's manual for the Skitch
 /// ("Embroidering a Pattern"): a loose end isn't always caught by the
 /// bobbin thread, and the machine then stops for a thread that came out.
-fn hold_the_thread() -> &'static str {
+pub(crate) fn hold_the_thread() -> &'static str {
     tr(
         "Hold the thread's end lightly as it starts. After 5 or 6 stitches press Start/Stop, trim the end, and press Start again.",
     )
@@ -472,7 +473,7 @@ impl Studio {
         }
     }
 
-    fn session_threads(design: &Design) -> Vec<([u8; 3], usize)> {
+    pub(crate) fn session_threads(design: &Design) -> Vec<([u8; 3], usize)> {
         design.blocks.iter()
             .map(|b| (b.color, b.runs.iter().map(|r| r.pts.len()).sum()))
             .filter(|b| b.1 > 0)
@@ -531,6 +532,7 @@ impl Studio {
         let screen = ctx.content_rect();
         let (name, id) = match session {
             Session::Skitch(_) => ("Skitch", "skitch-window"),
+            Session::HClass(_) => (crate::hclass::NAME, "hclass-window"),
             Session::Simulation(name) | Session::Wifi(name) => (name, "file-machine"),
         };
         let title_frame = crate::theme::title_frame(ctx);
@@ -618,6 +620,7 @@ impl Studio {
     fn minimize_session(&mut self, session: Session<'_>) {
         match session {
             Session::Skitch(_) => self.machine.open = false,
+            Session::HClass(_) => self.hclass.open = false,
             _ => self.rehearsal.open = false,
         }
     }
@@ -645,6 +648,7 @@ impl Studio {
                     step(s, self.machine.ours(s).is_some()),
                 )
             }
+            Session::HClass(s) => self.hclass_header(s, p),
             Session::Simulation(_) | Session::Wifi(_) => {
                 let (status, step, busy) = self.rehearsal.session_status();
                 let dot = if self.rehearsal.needs_attention() {
@@ -687,6 +691,9 @@ impl Studio {
         }
         egui::Popup::menu(&more).show(|ui| {
             ui.set_min_width(220.0);
+            if let Session::HClass(s) = session {
+                return self.hclass_menu(ui, s);
+            }
             let Session::Skitch(s) = session else {
                 self.file_session_menu(ui, session);
                 return;
@@ -744,6 +751,7 @@ impl Studio {
     fn preview_column(&mut self, ui: &mut egui::Ui, session: Session<'_>) {
         let (preview, sent) = match session {
             Session::Simulation(_) | Session::Wifi(_) => (self.rehearsal_preview(), None),
+            Session::HClass(s) => (self.hclass_preview(s), None),
             Session::Skitch(s) => {
                 let sent = self.machine.ours(s).cloned();
                 let hoop = s
@@ -910,6 +918,9 @@ impl Studio {
                 stats(ui, &sending_percent(f), "", "");
             }
             (Session::Skitch(s), None, Some(sent)) => self.timeline(ui, s, sent),
+            (Session::HClass(s), None, _) if s.ours && !s.tracing => {
+                self.hclass_timeline(ui, s);
+            }
             (Session::Simulation(_), None, _) if self.rehearsal.has_job() => {
                 self.rehearsal_timeline(ui)
             }
@@ -1044,6 +1055,7 @@ impl Studio {
         // and folded details always follow it in the same order.
         match session {
             Session::Skitch(s) => self.skitch_action(ui, s),
+            Session::HClass(s) => self.hclass_action(ui, s),
             Session::Simulation(_) => self.simulation_action(ui),
             Session::Wifi(_) => self.wifi_action(ui),
         }
@@ -1060,6 +1072,7 @@ impl Studio {
                 let check = matches!(at, Step::Send | Step::Trace) || (at == Step::Sew && !started);
                 (self.job_threads(s), progress, check)
             }
+            Session::HClass(s) => self.hclass_threads(s),
             _ => (
                 Self::session_threads(self.rehearsal_preview().design),
                 self.rehearsal.thread_progress(),
@@ -1071,15 +1084,16 @@ impl Studio {
             let first = threads.first()
                 .map(|t| tr!("Threaded with {thread}", thread = self.thread(t.0).name))
                 .unwrap_or_else(|| tr("Threaded with the first color").into());
-            let checked = if matches!(session, Session::Skitch(_)) {
-                &mut self.machine.checked
-            } else {
-                &mut self.rehearsal.checked
+            let checked = match session {
+                Session::Skitch(_) => &mut self.machine.checked,
+                Session::HClass(_) => &mut self.hclass.checked,
+                _ => &mut self.rehearsal.checked,
             };
             Self::before_sewing(ui, &mut self.prefs, checked, first);
         }
         match session {
             Session::Skitch(s) if s.link == Link::Connected => self.details(ui, s),
+            Session::HClass(s) if s.link == Link::Connected => self.hclass_details(ui, s),
             Session::Wifi(_) => {
                 self.wifi_details(ui);
                 if ui.link(tr("Use ZigZag Connect")).clicked() {
@@ -1100,7 +1114,7 @@ impl Studio {
             && let Some(help) = protocol::error_help(s.error)
             && !help.informational
         {
-            error_card(ui, s.error, &help);
+            error_card(ui, &format!("0x{:02X}", s.error), &help);
         }
         match at {
             Step::Connect => self.connect_card(ui, s),
@@ -1219,6 +1233,13 @@ impl Studio {
     /// Check the actual stitch bounds, even if a hoop warning was
     /// ignored. The card and every send path use the same placement.
     fn send_problem(&self, s: &Snapshot) -> Option<String> {
+        let machine = s.info.as_ref().map(|i| (i.max_width as f64, i.max_height as f64));
+        self.placement_problem(machine, self.machine.centered)
+    }
+
+    /// [`Studio::send_problem`] for a machine that sews up to `machine`
+    /// (units), if it says.
+    pub(crate) fn placement_problem(&self, machine: Option<(f64, f64)>, centered: bool) -> Option<String> {
         // (A plan only on its way isn't a problem: sending waits for it.)
         if self.ed.planner.failed
             && let Some(reason) = self.plan_problem()
@@ -1229,7 +1250,6 @@ impl Studio {
         if b.is_empty() || self.ed.design.stitch_count() == 0 {
             return Some(tr("There's nothing to sew yet.").into());
         }
-        let machine = s.info.as_ref().map(|i| (i.max_width as f64, i.max_height as f64));
         if let Some((w, h)) = machine
             && (b.width() > w || b.height() > h)
         {
@@ -1246,13 +1266,13 @@ impl Studio {
         // Centering can push an asymmetric design out of a curved field.
         // Only require the centered placement when it will actually be used.
         let outside_hoop = hoop.room_over(&pts) < -zigzag::hoop::SLACK;
-        if (self.machine.centered || outside_hoop) && !hoop.holds(&pts, 0.0, false) {
+        if (centered || outside_hoop) && !hoop.holds(&pts, 0.0, false) {
             return Some(tr("Too big for the hoop.").into());
         }
         let outside = |(w, h): (f64, f64)| {
             b.min.x < -w / 2.0 || b.max.x > w / 2.0 || b.min.y < -h / 2.0 || b.max.y > h / 2.0
         };
-        if !self.machine.centered
+        if !centered
             && (outside_hoop || machine.is_some_and(outside))
         {
             return Some(tr("Part of it is outside the hoop: move it in, or choose Centered.").into());
@@ -1807,6 +1827,9 @@ impl Studio {
         if self.rehearsal_profile().is_some() {
             return self.rehearsal_chip(ui);
         }
+        if self.direct_link() == Some("viking-usb") {
+            return self.hclass_chip(ui);
+        }
         // A USB stick takes a machine file even when the machine has no
         // direct cable protocol. Skitch keeps its own live controls.
         if self.direct_link() != Some("skitch") {
@@ -2156,7 +2179,7 @@ fn home_card(ui: &mut egui::Ui) {
     });
 }
 
-fn error_card(ui: &mut egui::Ui, code: u8, help: &protocol::ErrorHelp) {
+pub(crate) fn error_card(ui: &mut egui::Ui, code: &str, help: &protocol::ErrorHelp) {
     let p = pal_ui(ui);
     card(ui, Some(p.error), |ui| {
         ui.horizontal(|ui| {
@@ -2169,7 +2192,7 @@ fn error_card(ui: &mut egui::Ui, code: u8, help: &protocol::ErrorHelp) {
             tr!(
                 "{description} (error {code})",
                 description = tr(help.description),
-                code = format!("0x{code:02X}")
+                code = code
             ),
         );
         numbered(ui, &help.steps.iter().map(|s| tr(s)).collect::<Vec<_>>());

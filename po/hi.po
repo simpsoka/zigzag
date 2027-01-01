@@ -755,7 +755,7 @@ msgstr "नीडल पॉइंट"
 msgid "Jump Stitches"
 msgstr "जंप स्टिच"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "हूप"
 
@@ -927,19 +927,23 @@ msgstr "वाई-फ़ाई (Brother Wireless LAN)"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "USB केबल (Brother, Baby Lock)"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "USB केबल (Husqvarna Viking H|Class)"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "होमिंग ज़रूरी है"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "सुई नीचे है"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "मशीन के आगे बढ़ने के लिए सुई का ऊपर होना ज़रूरी है।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "सुई ऊपर करने के लिए नीडल पोज़िशन बटन दबाएँ।"
 
@@ -947,11 +951,11 @@ msgstr "सुई ऊपर करने के लिए नीडल पोज
 msgid "Winding the bobbin"
 msgstr "बॉबिन भर रही है"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "सेफ़्टी एरर"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "मशीन को सिलाई की जगह पर कुछ गड़बड़ मिली।"
 
@@ -979,15 +983,15 @@ msgstr "देखें कि बॉबिन सही दिशा में 
 msgid "Busy"
 msgstr "व्यस्त"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "बॉबिन वाइंडर सेफ़्टी स्टॉप"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "बॉबिन वाइंडर के सेफ़्टी डिवाइस ने उसे रोक दिया।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "देखें कि धागा उलझा तो नहीं है।"
 
@@ -1023,15 +1027,15 @@ msgstr "ठीक न हो तो मशीन को बंद करके �
 msgid "Ready"
 msgstr "तैयार"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "मशीन रीस्टार्ट करें"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "मशीन के अंदर कुछ गड़बड़ हुई।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "मशीन को बंद करें, फिर चालू करें।"
 
@@ -1039,7 +1043,7 @@ msgstr "मशीन को बंद करें, फिर चालू क�
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "बार-बार ऐसा हो तो एरर कोड नोट करें और Brother सपोर्ट से संपर्क करें।"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "सिलाई के लिए तैयार"
 
@@ -1047,7 +1051,7 @@ msgstr "सिलाई के लिए तैयार"
 msgid "Receiving the design"
 msgstr "डिज़ाइन आ रहा है"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "ट्रायल रन शुरू होने का इंतज़ार"
 
@@ -1087,11 +1091,11 @@ msgstr "सुई में धागा डालने वाले लीव�
 msgid "Trial run done"
 msgstr "ट्रायल रन पूरा"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "सिलाई"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "पूरा हुआ"
 
@@ -1099,11 +1103,11 @@ msgstr "पूरा हुआ"
 msgid "Interrupted"
 msgstr "बीच में रुका"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "धागा बदलने का इंतज़ार"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "रोका गया"
 
@@ -1119,11 +1123,11 @@ msgstr "हूप हटाया जा रहा है"
 msgid "Receiving"
 msgstr "आ रहा है"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "ऊपर का धागा"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "ऊपर का धागा टूट गया या निकल गया।"
 
@@ -1135,7 +1139,7 @@ msgstr "ऊपर का धागा फिर से डालें।"
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "बार-बार ऐसा हो तो एम्ब्रॉयडरी सुई बदलें और धागा फिर से डालें।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "बॉबिन का धागा"
 
@@ -1143,7 +1147,7 @@ msgstr "बॉबिन का धागा"
 msgid "The bobbin is almost empty."
 msgstr "बॉबिन लगभग खाली है।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "बॉबिन भरकर लगाएँ।"
 
@@ -1171,15 +1175,15 @@ msgstr "थ्रेड वाइपर"
 msgid "The thread wiper reported a problem."
 msgstr "थ्रेड वाइपर ने समस्या बताई है।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "गलत फ़्रेम"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "इस एम्ब्रॉयडरी फ़्रेम में यह डिज़ाइन नहीं सिल सकता।"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "ऐसा फ़्रेम लगाएँ जिसमें डिज़ाइन आ जाए।"
 
@@ -1238,6 +1242,78 @@ msgstr "मशीन ने स्टिच की पोज़िशन बद�
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "मशीन रुकने पर फिर कोशिश करें।"
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "मशीन को बंद करें।"
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "उलझा धागा निकालें, फिर उसे चालू करें।"
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "काज लीवर"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "काज लीवर नीचे है।"
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "काज लीवर ऊपर करें।"
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "प्रेसर फ़ुट ऊपर रखकर ऊपर का धागा फिर से डालें।"
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "प्रेसर फ़ुट नीचे करें और धागे का सिरा हल्के से पकड़ें।"
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "मशीन पर Start दबाएँ।"
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "बॉबिन का धागा टूट गया या ख़त्म हो गया।"
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "प्रेसर फ़ुट"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "प्रेसर फ़ुट ऊपर है।"
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "प्रेसर फ़ुट नीचे करें।"
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "डिज़ाइन डेटा"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "मशीन अपना डिज़ाइन पढ़ नहीं पा रही।"
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "डिज़ाइन फिर से भेजें।"
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "धागा कटर"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "मशीन धागा नहीं काट पाई।"
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "मशीन बंद करें, सुई ऊपर करें, फिर चालू करें।"
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3762,7 +3838,7 @@ msgstr "सिस्टम"
 msgid "Chip"
 msgstr "चिप"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "मॉडल"
 
@@ -5084,7 +5160,7 @@ msgstr "जारी रखें"
 msgid "Use Another Email"
 msgstr "दूसरा ईमेल इस्तेमाल करें"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "फिर से भेजें"
 
@@ -9259,9 +9335,157 @@ msgstr "{font} डाउनलोड नहीं हो सका"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "यह लेटरिंग {font} में है, जिसे ZigZag डाउनलोड नहीं कर सका ({why})। {font} के आने तक यह दूसरे फ़ॉन्ट में दिखती है और उसी में सिलेगी।"
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "फिर कोशिश करें"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "भेजा जा रहा है…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "कनेक्टेड"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "ट्रायल रन…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "कनेक्ट हो रहा है…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "कनेक्शन टूट गया"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "कनेक्ट नहीं है"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "मशीन से कनेक्ट नहीं है।"
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "मशीन पर एम्ब्रॉयडरी यूनिट लगाएँ।"
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "मशीन कढ़ाई कर रही है: पूरा होने तक रुकें या उस पर Stop दबाएँ।"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "डिसकनेक्ट करें"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "कनेक्ट करें"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "सिम्युलेटेड मशीन से कनेक्ट करें"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "मशीन को आपकी ज़रूरत हो तब यह दिखाएँ"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "काम खत्म करें"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "मशीन चालू करें।"
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "उसकी USB केबल इस कंप्यूटर में लगाएँ।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "सिम्युलेटेड मशीन इस्तेमाल करें"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "कनेक्ट नहीं हो सका"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "कनेक्शन टूट गया"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "सिलाई चलती रहती है; उसे देखने के लिए फिर से कनेक्ट करें।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "फिर से कनेक्ट करें"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "कोई मशीन नहीं मिली"
+
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "{name} कनेक्ट करें"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "{total} में से धागा {k}"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "डिज़ाइन के लिए {hoop} हूप या उससे बड़ा चाहिए।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "मशीन पर Start दबाएँ"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "ट्रायल रन शुरू करने के लिए।"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "सुई बिना सिले आउटलाइन पर घूमती है, ताकि पता चले डिज़ाइन कहाँ आएगा।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "फिर वही धागा"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "धागा बदलें"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "पुराना धागा काटकर निकालें।"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "हूप निकालें और जंप के धागे काटें।"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "फिर से सिलें"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "फ़र्मवेयर"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "धागा बदलें: {thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "मिनिमाइज़ करें"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "मशीन की विंडो दिखाएँ"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9334,10 +9558,6 @@ msgstr "चौड़ा करें"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "हटाएँ"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "कनेक्ट करें"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10256,10 +10476,6 @@ msgstr "कोई ऑब्जेक्ट नहीं"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "इस बिल्ड में Bluetooth नहीं है। --features gui,ble के साथ फिर से बिल्ड करें।"
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "मशीन से कनेक्ट नहीं है।"
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10398,10 +10614,6 @@ msgstr "नहीं चल रहा"
 msgid "Running"
 msgstr "चल रहा है"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "कनेक्टेड"
-
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
 msgstr "पोर्ट {port} पर शुरू नहीं हो सका: {error}"
@@ -10505,10 +10717,6 @@ msgstr "ZigZag छिपाएँ"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "बाकी छिपाएँ"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "मिनिमाइज़ करें"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11230,18 +11438,6 @@ msgstr "वाई-फ़ाई (प्रायोगिक)"
 msgid "Copy diagnostics"
 msgstr "जाँच की जानकारी कॉपी करें"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "कनेक्ट नहीं है"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "भेजा जा रहा है…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "कनेक्ट हो रहा है…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "इस नेटवर्क पर ढूँढा जा रहा है"
@@ -11257,10 +11453,6 @@ msgstr "इस नेटवर्क पर नहीं मिली"
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "चुनें"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "फ़र्मवेयर"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11294,10 +11486,6 @@ msgstr "इस मशीन के लिए हूप चुनें।"
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "यह केवल सिमुलेशन है। आपकी मशीन को कुछ भी नहीं भेजा जाता है।"
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "ट्रायल रन…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "सिमुलेशन"
@@ -11314,25 +11502,9 @@ msgstr "हूप के लिए बहुत बड़ा है।"
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "इसका कुछ हिस्सा हूप से बाहर है: उसे अंदर खिसकाएँ, या “बीच में” चुनें।"
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "डिसकनेक्ट करें"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "चलाने की स्पीड"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "सिम्युलेटेड मशीन से कनेक्ट करें"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "{total} में से धागा {k}"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "सुई बिना सिले आउटलाइन पर घूमती है, ताकि पता चले डिज़ाइन कहाँ आएगा।"
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11341,10 +11513,6 @@ msgstr "सुई खिसकाने के लिए बार ड्रै�
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "जारी रखें"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "फिर से सिलें"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12351,10 +12519,6 @@ msgid "Looking for the Skitch…"
 msgstr "Skitch ढूँढा जा रहा है…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "कनेक्शन टूट गया"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "पेयर नहीं है"
 
@@ -12381,10 +12545,6 @@ msgstr "कैनवस पर प्रोग्रेस दिखाएँ"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "भेजने के बाद ट्रायल रन"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "मशीन को आपकी ज़रूरत हो तब यह दिखाएँ"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12471,32 +12631,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "पहली बार है? इसका Bluetooth बटन बीप आने तक दबाए रखें, फिर “फिर कोशिश करें” पर क्लिक करें।"
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "कनेक्ट नहीं हो सका"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "सिम्युलेटेड मशीन इस्तेमाल करें"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "कनेक्शन टूट गया"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "सिलाई चलती रहती है; उसे देखने के लिए फिर से कनेक्ट करें।"
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "फिर से कनेक्ट करें"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "अपने Skitch से कनेक्ट करें"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "मशीन चालू करें।"
 
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Too big for this machine: it sews up to {size}."
@@ -12539,10 +12675,6 @@ msgid "Press Accept on the machine"
 msgstr "मशीन पर Accept दबाएँ"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "ट्रायल रन शुरू करने के लिए।"
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "देखें कि सुई फ़्रेम के मैग्नेट, सिलाई के जोड़ और कैप के किनारे से न टकराए।"
 
@@ -12551,28 +12683,8 @@ msgid "Put on the first thread"
 msgstr "पहला धागा लगाएँ"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "मशीन पर Start दबाएँ"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "पहले पीछे जाना हो तो बार ड्रैग करें या नीचे “सुई” इस्तेमाल करें।"
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "फिर वही धागा"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "मशीन पर Start दबाएँ।"
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "धागा बदलें"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "पुराना धागा काटकर निकालें।"
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -12581,10 +12693,6 @@ msgstr "यह धागा लगाएँ, सुई में भी डा�
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "मशीन पर समस्या ठीक करें।"
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "हूप निकालें और जंप के धागे काटें।"
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -12607,10 +12715,6 @@ msgstr "मशीन को तैयार करता है: फिर म�
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "Skitch के Start/Stop बटन से रोकें: Bluetooth से इसे नहीं रोका जा सकता।"
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "काम खत्म करें"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -12699,10 +12803,6 @@ msgstr "सर्विस के बाद से"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "मशीन की जानकारी"
-
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "धागा बदलें: {thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -16033,10 +16133,6 @@ msgstr "कनेक्शन जाँचें"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "{host} से फिर पूछें"
-
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "{name} कनेक्ट करें"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

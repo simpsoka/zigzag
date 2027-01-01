@@ -147,6 +147,7 @@ pub(crate) fn window_link(link: Option<&str>) -> bool {
 /// live connection to agents or to the USB cable and Wi-Fi window.
 pub(crate) enum SendTarget<'a> {
     Skitch,
+    HClass,
     Transfer,
     MyPatterns(&'a Profile),
     PesToUsb,
@@ -171,6 +172,7 @@ impl Studio {
         // Keep a Skitch job accessible even if the document changes.
         match self.direct_link() {
             Some("skitch") => return Some(SendTarget::Skitch),
+            Some("viking-usb") => return Some(SendTarget::HClass),
             link if window_link(link) => return Some(SendTarget::Transfer),
             Some(_) => return None,
             None => {}
@@ -214,12 +216,15 @@ impl Studio {
     /// goes by the one new documents start on; with none chosen there
     /// either, there's none to send to (no Send, no machine in the status
     /// bar) until one is chosen.
-    /// And the Skitch's while its window is open or a job is on it: there's
+    /// And the Skitch's (or an H|Class's) while its window is open or a job is on it: there's
     /// a job to see through. (Sending over Wi-Fi has no job to follow, so
     /// it goes only by the machine: see [`Studio::wlan_window`].)
     pub(crate) fn direct_link(&self) -> Option<&'static str> {
         if self.machine.open || self.machine.sent.is_some() {
             return Some("skitch");
+        }
+        if self.hclass.open || self.hclass.sent.is_some() {
+            return Some("viking-usb");
         }
         self.send_profile()?.link
     }

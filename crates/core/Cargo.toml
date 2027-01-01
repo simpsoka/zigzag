@@ -36,6 +36,10 @@ futures = { version = "0.3", optional = true }
 tokio = { workspace = true, optional = true }
 uuid = { version = "1", optional = true, features = ["v4"] }
 
+# The USB cable of a Husqvarna Viking H|Class, which isn't a drive. All
+# Rust, with no library to install. Optional for the same reason.
+nusb = { version = "0.2.11", optional = true }
+
 # On Linux, btleplug talks to BlueZ over D-Bus; vendoring libdbus avoids
 # needing libdbus-1-dev installed to build.
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -51,4 +55,5 @@ cse = []
 editor = []
 # Save and restore trace options in the studio.
 gui-gl = ["dep:serde"]
+usb-link = ["dep:nusb"]
 ble = ["dep:btleplug", "dep:futures", "dep:tokio", "dep:uuid", "dep:libdbus-sys"]

@@ -13,6 +13,18 @@
   from zigzag.diy are still in English. **Sign Out** appears once your account
   has loaded.
 
+### Husqvarna Viking H|Class 600E
+
+- ZigZag sends to a **Husqvarna Viking H|Class 600E** over its USB cable.
+  Choose it as the document's machine, and **Send** opens a window that sends
+  the outline for a trial run, then the design, and follows the sewing: the
+  thread to put on, how far it is, and what an error means. You press Start
+  and Stop on the machine. Tested from a Mac on a real 600E. Linux and
+  Windows haven't been tried with one, and need a step of setup: see
+  [Sending to a machine](docs/machines.md).
+- On the command line, `zigzag hclass status` and `zigzag hclass send`.
+- Agents: `send_to_machine` and `machine_status` work with it.
+
 ### Pattern Fill
 
 - **Pattern Fill** in **Texture** mode can be one stamp: choose **Single** in

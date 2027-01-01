@@ -58,7 +58,7 @@ $env:ZIGZAG_SERVER = 'http://127.0.0.1:1'
 $env:ZIGZAG_MCP_PORT = '0'
 $env:ZIGZAG_RENDERER = 'wgpu'
 # Use the same target and features as the signed release, reusing dependencies.
-cargo test --locked --release --features gui,ble --target x86_64-pc-windows-msvc --bin zigzag-studio update::windows::tests::release_upgrade -- --ignored --exact --nocapture
+cargo test --locked --release --features gui,ble,usb-link --target x86_64-pc-windows-msvc --bin zigzag-studio update::windows::tests::release_upgrade -- --ignored --exact --nocapture
 if ($LASTEXITCODE -ne 0 -or (Get-Content -Raw $checked) -ne "$Version") {
     throw 'Updater test failed or did not run.'
 }

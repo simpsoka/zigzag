@@ -755,7 +755,7 @@ msgstr "Điểm kim"
 msgid "Jump Stitches"
 msgstr "Mũi nhảy"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/hclass.rs src/studio/layout.rs src/studio/rehearse.rs
 msgid "Hoop"
 msgstr "Khung"
 
@@ -927,19 +927,23 @@ msgstr "Wi-Fi (Brother Wireless LAN)"
 msgid "USB cable (Brother, Baby Lock)"
 msgstr "Cáp USB (Brother, Baby Lock)"
 
+#: src/machine/profile.rs
+msgid "USB cable (Husqvarna Viking H|Class)"
+msgstr "Cáp USB (Husqvarna Viking H|Class)"
+
 #: src/machine/protocol.rs
 msgid "Needs homing"
 msgstr "Cần về gốc"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle is down"
 msgstr "Kim đang hạ"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The needle needs to be up before the machine can go on."
 msgstr "Phải nâng kim lên thì máy mới chạy tiếp được."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Press the needle position button to raise the needle."
 msgstr "Nhấn nút vị trí kim để nâng kim."
 
@@ -947,11 +951,11 @@ msgstr "Nhấn nút vị trí kim để nâng kim."
 msgid "Winding the bobbin"
 msgstr "Đang đánh suốt"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Safety error"
 msgstr "Lỗi an toàn"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The machine sensed something wrong where it sews."
 msgstr "Máy phát hiện có gì đó không ổn ở chỗ đang thêu."
 
@@ -979,15 +983,15 @@ msgstr "Kiểm tra suốt chỉ đã lắp đúng chiều chưa."
 msgid "Busy"
 msgstr "Đang bận"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin winder safety stop"
 msgstr "Dừng an toàn bộ đánh suốt"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The bobbin winder's safety device stopped it."
 msgstr "Cơ cấu an toàn của bộ đánh suốt đã dừng máy."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
 msgstr "Kiểm tra xem chỉ có bị rối không."
 
@@ -1023,15 +1027,15 @@ msgstr "Nếu vẫn không hết, hãy tắt máy rồi bật lại."
 msgid "Ready"
 msgstr "Sẵn sàng"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Restart the machine"
 msgstr "Khởi động lại máy"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Something went wrong inside the machine."
 msgstr "Có trục trặc bên trong máy."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Turn the machine off, then on again."
 msgstr "Tắt máy rồi bật lại."
 
@@ -1039,7 +1043,7 @@ msgstr "Tắt máy rồi bật lại."
 msgid "If it keeps happening, note the error code and contact Brother support."
 msgstr "Nếu vẫn lặp lại, hãy ghi mã lỗi và liên hệ bộ phận hỗ trợ của Brother."
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Ready to sew"
 msgstr "Sẵn sàng thêu"
 
@@ -1047,7 +1051,7 @@ msgstr "Sẵn sàng thêu"
 msgid "Receiving the design"
 msgstr "Đang nhận mẫu"
 
-#: src/machine/protocol.rs
+#: src/machine/protocol.rs src/studio/hclass.rs
 msgid "Waiting to start the trial run"
 msgstr "Đang chờ chạy thử"
 
@@ -1087,11 +1091,11 @@ msgstr "Đẩy cần xỏ chỉ lên lại vị trí nghỉ."
 msgid "Trial run done"
 msgstr "Đã chạy thử xong"
 
-#: src/machine/protocol.rs src/studio/dock.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/dock.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Sewing"
 msgstr "Thêu"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Finished"
 msgstr "Xong"
 
@@ -1099,11 +1103,11 @@ msgstr "Xong"
 msgid "Interrupted"
 msgstr "Bị gián đoạn"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs
 msgid "Waiting for a thread change"
 msgstr "Đang chờ thay chỉ"
 
-#: src/machine/protocol.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/machine/protocol.rs src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Paused"
 msgstr "Tạm dừng"
 
@@ -1119,11 +1123,11 @@ msgstr "Đang đưa khung ra"
 msgid "Receiving"
 msgstr "Đang nhận"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Upper thread"
 msgstr "Chỉ trên"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "The top thread broke or came out."
 msgstr "Chỉ trên bị đứt hoặc tuột."
 
@@ -1135,7 +1139,7 @@ msgstr "Xỏ lại chỉ trên."
 msgid "If it keeps happening, change the embroidery needle and rethread."
 msgstr "Nếu vẫn lặp lại, hãy thay kim thêu và xỏ lại chỉ."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Bobbin thread"
 msgstr "Chỉ dưới"
 
@@ -1143,7 +1147,7 @@ msgstr "Chỉ dưới"
 msgid "The bobbin is almost empty."
 msgstr "Suốt chỉ sắp hết."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wind a bobbin and put it in."
 msgstr "Đánh một suốt mới và lắp vào."
 
@@ -1171,15 +1175,15 @@ msgstr "Cần gạt chỉ"
 msgid "The thread wiper reported a problem."
 msgstr "Cần gạt chỉ báo có sự cố."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Wrong frame"
 msgstr "Sai khung"
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
 msgstr "Khung thêu này không thêu được mẫu này."
 
-#: src/machine/protocol.rs
+#: src/machine/hclass.rs src/machine/protocol.rs
 msgid "Use a frame the design fits in."
 msgstr "Dùng khung vừa với mẫu."
 
@@ -1238,6 +1242,78 @@ msgstr "Máy từ chối thay đổi vị trí mũi."
 #: src/machine/protocol.rs
 msgid "Try again once the machine is paused."
 msgstr "Thử lại khi máy đã tạm dừng."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off."
+msgstr "Tắt máy."
+
+#: src/machine/hclass.rs
+msgid "Remove the tangled thread, then turn it on again."
+msgstr "Gỡ chỉ rối rồi bật lại máy."
+
+#: src/machine/hclass.rs
+msgid "Buttonhole lever"
+msgstr "Cần khuyết áo"
+
+#: src/machine/hclass.rs
+msgid "The buttonhole lever is down."
+msgstr "Cần khuyết áo đang hạ."
+
+#: src/machine/hclass.rs
+msgid "Raise the buttonhole lever."
+msgstr "Nâng cần khuyết áo lên."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Rethread the top thread, with the presser foot up."
+msgstr "Xỏ lại chỉ trên khi chân vịt đang nâng."
+
+#: src/machine/hclass.rs src/studio/hclass.rs
+msgid "Lower the presser foot, and hold the thread's end lightly."
+msgstr "Hạ chân vịt và giữ nhẹ đầu chỉ."
+
+#: src/machine/hclass.rs src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine."
+msgstr "Nhấn Start trên máy."
+
+#: src/machine/hclass.rs
+msgid "The bobbin thread broke or ran out."
+msgstr "Chỉ dưới bị đứt hoặc đã hết."
+
+#: src/machine/hclass.rs
+msgid "Presser foot"
+msgstr "Chân vịt"
+
+#: src/machine/hclass.rs
+msgid "The presser foot is up."
+msgstr "Chân vịt đang nâng."
+
+#: src/machine/hclass.rs
+msgid "Lower the presser foot."
+msgstr "Hạ chân vịt xuống."
+
+#: src/machine/hclass.rs
+msgid "Design data"
+msgstr "Dữ liệu mẫu"
+
+#: src/machine/hclass.rs
+msgid "The machine can't read the design it has."
+msgstr "Máy không đọc được mẫu đang có."
+
+#: src/machine/hclass.rs
+msgid "Send the design again."
+msgstr "Gửi lại mẫu."
+
+#: src/machine/hclass.rs
+msgid "Thread cutter"
+msgstr "Dao cắt chỉ"
+
+#: src/machine/hclass.rs
+msgid "The machine couldn't cut the thread."
+msgstr "Máy không cắt được chỉ."
+
+#: src/machine/hclass.rs
+msgid "Turn the machine off, raise the needle, then turn it on again."
+msgstr "Tắt máy, nâng kim lên rồi bật lại."
 
 #: src/trace.rs
 msgid "flat logo"
@@ -3751,7 +3827,7 @@ msgstr "Hệ thống"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/settings.rs src/studio/sew.rs src/studio/support.rs src/studio/trace_ui/models.rs
 msgid "Model"
 msgstr "Model"
 
@@ -5034,7 +5110,7 @@ msgstr "Tiếp tục"
 msgid "Use Another Email"
 msgstr "Dùng email khác"
 
-#: src/studio/account.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/account.rs src/studio/hclass.rs src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Again"
 msgstr "Gửi lại"
 
@@ -9164,9 +9240,157 @@ msgstr "Không tải được {font}"
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
 msgstr "Chữ này dùng {font}, phông mà ZigZag không tải được ({why}). Chữ đang hiện, và sẽ thêu, bằng phông thay thế cho đến khi có {font}."
 
-#: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
+#: src/studio/fonts.rs src/studio/hclass.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
 msgstr "Thử lại"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
+msgid "Sending…"
+msgstr "Đang gửi…"
+
+#: src/studio/hclass.rs src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
+msgid "Connected"
+msgstr "Đã kết nối"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Trial run…"
+msgstr "Chạy thử…"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+msgid "Connecting…"
+msgstr "Đang kết nối…"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Connection lost"
+msgstr "Mất kết nối"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
+msgid "Not connected"
+msgstr "Chưa kết nối"
+
+#: src/studio/hclass.rs src/studio/machine.rs src/studio/wlan/connect/transfer.rs
+msgid "Not connected to the machine."
+msgstr "Chưa kết nối với máy."
+
+#: src/studio/hclass.rs
+msgid "Put the embroidery unit on the machine."
+msgstr "Lắp bộ thêu vào máy."
+
+#: src/studio/hclass.rs
+msgid "The machine is sewing: wait until it's done, or press Stop on it."
+msgstr "Máy đang thêu: chờ máy thêu xong hoặc nhấn Stop trên máy."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
+msgid "Disconnect"
+msgstr "Ngắt kết nối"
+
+#: src/studio/hclass.rs src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
+msgid "Connect"
+msgstr "Kết nối"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Connect to a Simulated Machine"
+msgstr "Kết nối máy mô phỏng"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Show this when the machine needs you"
+msgstr "Hiện cửa sổ này khi máy cần bạn"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "End Job"
+msgstr "Kết thúc"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Turn the machine on."
+msgstr "Bật máy lên."
+
+#: src/studio/hclass.rs
+msgid "Plug its USB cable into this computer."
+msgstr "Cắm cáp USB của máy vào máy tính này."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Use a Simulated Machine"
+msgstr "Dùng máy mô phỏng"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Couldn't connect"
+msgstr "Không kết nối được"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Lost the connection"
+msgstr "Đã mất kết nối"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "It keeps sewing; reconnect to follow it."
+msgstr "Máy vẫn thêu tiếp; kết nối lại để theo dõi."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Reconnect"
+msgstr "Kết nối lại"
+
+#: src/studio/hclass.rs
+msgid "No machine found"
+msgstr "Không tìm thấy máy"
+
+#: src/studio/hclass.rs src/studio/wlan.rs
+msgid "Connect {name}"
+msgstr "Kết nối {name}"
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Thread {k} of {total}"
+msgstr "Chỉ {k} trong {total}"
+
+#: src/studio/hclass.rs
+msgid "The design needs the {hoop} hoop, or a larger one."
+msgstr "Mẫu cần khung {hoop} hoặc lớn hơn."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Press Start on the machine"
+msgstr "Nhấn Start trên máy"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "To start the trial run."
+msgstr "Để bắt đầu chạy thử."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "The needle goes around the outline without sewing, to check where it lands."
+msgstr "Kim đi quanh viền mà không thêu, để kiểm tra mẫu rơi vào đâu."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Same thread again"
+msgstr "Lại dùng chỉ này"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change the thread"
+msgstr "Thay chỉ"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Cut and pull out the old thread."
+msgstr "Cắt và rút chỉ cũ ra."
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Take the hoop off and trim the jump threads."
+msgstr "Tháo khung ra và cắt các chỉ nhảy."
+
+#: src/studio/hclass.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Sew Again"
+msgstr "Thêu lại"
+
+#: src/studio/hclass.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+msgid "Firmware"
+msgstr "Firmware"
+
+#: src/studio/hclass.rs src/studio/sew.rs
+msgid "Change thread: {thread}"
+msgstr "Thay chỉ: {thread}"
+
+#: src/studio/hclass.rs src/studio/native_menu.rs src/studio/sew.rs
+msgid "Minimize"
+msgstr "Thu nhỏ"
+
+#: src/studio/hclass.rs
+msgid "Show the machine's window"
+msgstr "Hiện cửa sổ của máy"
 
 #: src/studio/history.rs
 msgid "The agent is working: open an earlier chat once it's done."
@@ -9239,10 +9463,6 @@ msgstr "Nới rộng"
 #: src/studio/issue_spot.rs src/studio/patterns.rs src/studio/settings.rs src/studio/wlan.rs
 msgid "Remove"
 msgstr "Bỏ"
-
-#: src/studio/issue_spot.rs src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/simplify.rs src/studio/wlan.rs
-msgid "Connect"
-msgstr "Kết nối"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
@@ -10144,10 +10364,6 @@ msgstr "Không có đối tượng"
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."
 msgstr "Bản dựng này không có Bluetooth. Dựng lại với --features gui,ble."
 
-#: src/studio/machine.rs src/studio/wlan/connect/transfer.rs
-msgid "Not connected to the machine."
-msgstr "Chưa kết nối với máy."
-
 #: src/studio/machine.rs
 msgctxt "task"
 msgid "Sending"
@@ -10286,10 +10502,6 @@ msgstr "Không chạy"
 msgid "Running"
 msgstr "Đang chạy"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Connected"
-msgstr "Đã kết nối"
-
 #: src/studio/mcp_chip.rs
 msgid "Couldn't start on port {port}: {error}"
 msgstr "Không khởi động được trên cổng {port}: {error}"
@@ -10391,10 +10603,6 @@ msgstr "Ẩn ZigZag"
 #: src/studio/native_menu.rs
 msgid "Hide Others"
 msgstr "Ẩn ứng dụng khác"
-
-#: src/studio/native_menu.rs src/studio/sew.rs
-msgid "Minimize"
-msgstr "Thu nhỏ"
 
 #: src/studio/native_menu.rs src/studio/settings.rs
 msgid "Zoom"
@@ -11101,18 +11309,6 @@ msgstr "Wi-Fi (thử nghiệm)"
 msgid "Copy diagnostics"
 msgstr "Sao chép thông tin chẩn đoán"
 
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect.rs
-msgid "Not connected"
-msgstr "Chưa kết nối"
-
-#: src/studio/rehearse.rs src/studio/rehearse/live.rs src/studio/sew.rs src/studio/support.rs src/studio/wlan.rs
-msgid "Sending…"
-msgstr "Đang gửi…"
-
-#: src/studio/rehearse/live.rs src/studio/remote.rs src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
-msgid "Connecting…"
-msgstr "Đang kết nối…"
-
 #: src/studio/rehearse/live.rs src/studio/wlan.rs
 msgid "Looking on this network"
 msgstr "Đang tìm trên mạng này"
@@ -11128,10 +11324,6 @@ msgstr "Không tìm thấy trên mạng này"
 #: src/studio/rehearse/live.rs
 msgid "Select"
 msgstr "Chọn"
-
-#: src/studio/rehearse/live.rs src/studio/sew.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
-msgid "Firmware"
-msgstr "Firmware"
 
 #: src/studio/rehearse/live.rs src/studio/sew.rs
 msgid "Hoop on the machine"
@@ -11165,10 +11357,6 @@ msgstr "Chọn khung thêu cho máy này."
 msgid "Simulation only. Nothing is sent to your machine."
 msgstr "Đây chỉ là mô phỏng. Không có dữ liệu nào được gửi đến máy của bạn."
 
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Trial run…"
-msgstr "Chạy thử…"
-
 #: src/studio/rehearse.rs
 msgid "Simulation"
 msgstr "Mô phỏng"
@@ -11185,25 +11373,9 @@ msgstr "Quá lớn so với khung."
 msgid "Part of it is outside the hoop: move it in, or choose Centered."
 msgstr "Một phần nằm ngoài khung: dời vào trong, hoặc chọn Căn giữa."
 
-#: src/studio/rehearse.rs src/studio/remote.rs src/studio/sew.rs
-msgid "Disconnect"
-msgstr "Ngắt kết nối"
-
 #: src/studio/rehearse.rs
 msgid "Playback speed"
 msgstr "Tốc độ phát"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Connect to a Simulated Machine"
-msgstr "Kết nối máy mô phỏng"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Thread {k} of {total}"
-msgstr "Chỉ {k} trong {total}"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "Kim đi quanh viền mà không thêu, để kiểm tra mẫu rơi vào đâu."
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
@@ -11212,10 +11384,6 @@ msgstr "Kéo thanh để di chuyển kim, rồi nhấp Thêu tiếp."
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
 msgstr "Thêu tiếp"
-
-#: src/studio/rehearse.rs src/studio/sew.rs
-msgid "Sew Again"
-msgstr "Thêu lại"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
@@ -12213,10 +12381,6 @@ msgid "Looking for the Skitch…"
 msgstr "Đang tìm Skitch…"
 
 #: src/studio/sew.rs
-msgid "Connection lost"
-msgstr "Mất kết nối"
-
-#: src/studio/sew.rs
 msgid "Not paired"
 msgstr "Chưa ghép đôi"
 
@@ -12243,10 +12407,6 @@ msgstr "Hiện tiến độ trên vùng vẽ"
 #: src/studio/sew.rs
 msgid "Trial run after sending"
 msgstr "Chạy thử sau khi gửi"
-
-#: src/studio/sew.rs
-msgid "Show this when the machine needs you"
-msgstr "Hiện cửa sổ này khi máy cần bạn"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12333,32 +12493,8 @@ msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
 msgstr "Lần đầu dùng? Giữ nút Bluetooth trên máy đến khi có tiếng bíp, rồi nhấp Thử lại."
 
 #: src/studio/sew.rs
-msgid "Couldn't connect"
-msgstr "Không kết nối được"
-
-#: src/studio/sew.rs
-msgid "Use a Simulated Machine"
-msgstr "Dùng máy mô phỏng"
-
-#: src/studio/sew.rs
-msgid "Lost the connection"
-msgstr "Đã mất kết nối"
-
-#: src/studio/sew.rs
-msgid "It keeps sewing; reconnect to follow it."
-msgstr "Máy vẫn thêu tiếp; kết nối lại để theo dõi."
-
-#: src/studio/sew.rs
-msgid "Reconnect"
-msgstr "Kết nối lại"
-
-#: src/studio/sew.rs
 msgid "Connect to your Skitch"
 msgstr "Kết nối với Skitch của bạn"
-
-#: src/studio/sew.rs
-msgid "Turn the machine on."
-msgstr "Bật máy lên."
 
 #: src/studio/sew.rs src/studio/wlan.rs src/studio/wlan/queue.rs
 msgid "Too big for this machine: it sews up to {size}."
@@ -12401,10 +12537,6 @@ msgid "Press Accept on the machine"
 msgstr "Nhấn Accept trên máy"
 
 #: src/studio/sew.rs
-msgid "To start the trial run."
-msgstr "Để bắt đầu chạy thử."
-
-#: src/studio/sew.rs
 msgid "Check the needle clears the frame's magnets, seams and the brim."
 msgstr "Kiểm tra kim không chạm nam châm của khung, đường may và vành mũ."
 
@@ -12413,28 +12545,8 @@ msgid "Put on the first thread"
 msgstr "Lắp chỉ đầu tiên"
 
 #: src/studio/sew.rs
-msgid "Press Start on the machine"
-msgstr "Nhấn Start trên máy"
-
-#: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
 msgstr "Muốn lùi lại trước, kéo thanh hoặc dùng mục Kim bên dưới."
-
-#: src/studio/sew.rs
-msgid "Same thread again"
-msgstr "Lại dùng chỉ này"
-
-#: src/studio/sew.rs
-msgid "Press Start on the machine."
-msgstr "Nhấn Start trên máy."
-
-#: src/studio/sew.rs
-msgid "Change the thread"
-msgstr "Thay chỉ"
-
-#: src/studio/sew.rs
-msgid "Cut and pull out the old thread."
-msgstr "Cắt và rút chỉ cũ ra."
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
@@ -12443,10 +12555,6 @@ msgstr "Xỏ chỉ này, cả qua kim."
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
 msgstr "Xử lý sự cố trên máy."
-
-#: src/studio/sew.rs
-msgid "Take the hoop off and trim the jump threads."
-msgstr "Tháo khung ra và cắt các chỉ nhảy."
 
 #: src/studio/sew.rs
 msgid "Press Accept on the machine."
@@ -12468,10 +12576,6 @@ msgstr "Chuẩn bị máy: sau đó nhấn Start trên máy"
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
 msgstr "Tạm dừng bằng nút Start/Stop trên Skitch: không tạm dừng qua Bluetooth được."
-
-#: src/studio/sew.rs
-msgid "End Job"
-msgstr "Kết thúc"
 
 #: src/studio/sew.rs
 msgid "End the job: the design comes off the machine"
@@ -12560,10 +12664,6 @@ msgstr "Từ lần bảo dưỡng"
 #: src/studio/sew.rs
 msgid "Machine details"
 msgstr "Thông tin máy"
-
-#: src/studio/sew.rs
-msgid "Change thread: {thread}"
-msgstr "Thay chỉ: {thread}"
 
 #: src/studio/sew.rs
 msgid "Skitch status"
@@ -15875,10 +15975,6 @@ msgstr "Kiểm tra kết nối"
 #: src/studio/wlan.rs
 msgid "Ask {host} again"
 msgstr "Hỏi lại {host}"
-
-#: src/studio/wlan.rs
-msgid "Connect {name}"
-msgstr "Kết nối {name}"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"

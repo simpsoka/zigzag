@@ -28,6 +28,10 @@ zigzag wlan find --wait 600              # keep looking up to 10 minutes: one ju
 zigzag wlan send logo.svg --to 192.168.1.50   # as PES (or send a .pes/.dst as it is)
 zigzag usb list                          # Brother / Baby Lock machines plugged in by USB cable
 zigzag usb send logo.svg --eject         # in its machine's format, to the one machine plugged in
+zigzag hclass status --follow            # a Husqvarna Viking H|Class 600E on its USB cable; needs --features usb-link
+zigzag hclass send logo.svg --outline    # the hoop goes round the design without sewing when you press Start on the machine
+zigzag hclass send logo.svg --follow     # then the design itself, saying how it's doing until it's finished
+zigzag hclass --simulate send logo.svg --follow   # the same on a simulated machine
 ```
 
 ## Illustrator workflow

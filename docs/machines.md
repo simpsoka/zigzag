@@ -14,11 +14,15 @@ Machines says how:
   into the computer by its USB cable, where it shows up as a drive (the
   PE545/SE600 class, NQ1700E, PR machines).
 
-Give a machine of your own one of these links to send to it the same way.
-Other makers' machines connect by USB only through their own programs, so
-they take a file: Export it to a USB stick.
+- **USB cable (Husqvarna Viking H|Class):** the H|Class 600E, which has no
+  drive to show and reads no file: the H|Class window below sends it the
+  stitches and follows the job.
 
-Both go through the **Send to Machine** window: the design with its
+Give a machine of your own one of these links to send to it the same way.
+Most other makers' machines connect by USB only through their own programs,
+so they take a file: Export it to a USB stick.
+
+The two for Brother and Baby Lock go through the **Send to Machine** window: the design with its
 picture, where to send it (the machines found on the network and those
 plugged in by USB, each with its icon: green and "Connected" when
 picked, the outline traced in green while connecting, yellow when there's
@@ -167,6 +171,77 @@ on the left, what to do on the right, and the steps across the top
 
 Agents can `send_to_skitch` and follow along with `machine_status`. The
 protocol was reverse-engineered (see NOTICE), so avoid firmware updates.
+
+## Husqvarna Viking H|Class 600E over USB
+
+The 600E takes designs from a computer and nowhere else, and the maker's own
+program for it is for old versions of Windows. Choose **Husqvarna Viking
+H|Class 600E** as the document's machine, and the toolbar's **Send** button
+opens the **H|Class window**, which works as the Skitch's does: the design on
+the left, what to do on the right, and a timeline of the threads.
+
+- **Connect.** Turn the machine on, plug its USB cable into the computer, put
+  the embroidery unit on, then click Connect. Close any other program that
+  talks to the machine.
+- **Send:** the hoop with the design where it will sew (**As Placed** or
+  **Centered**), the threads in sewing order, a checklist, and Send Design.
+  It takes the place of the design on the machine. Sending never moves the
+  machine.
+- **Trial run** (on at first): the outline goes first. Press Start on the
+  machine and the hoop goes round it without sewing. Once it's been round,
+  ZigZag sends the design itself.
+- **Sew:** press Start on the machine. At the end of a color it cuts the
+  thread and stops: change to the thread the window names and press Start
+  again. The picture and the timeline follow the needle.
+- **Start and Stop are the machine's own buttons.** It can't be started,
+  paused or moved over its cable. Once sent, it sews without the computer:
+  close ZigZag and it carries on.
+- **Errors** say what they are and what to do. After a thread break, rethread
+  and press Start again.
+- The ≡ menu can **connect to a simulated machine**, to try it all without one.
+
+What the machine can sew, which ZigZag keeps to:
+
+- Hoops of 100 × 100, 130 × 180 and 160 × 260 mm. It knows which is on it,
+  and the design needs that one or a smaller one. They share a center.
+- Stitches land on a grid of 0.2 mm, each up to 7 mm; longer ones are divided.
+- It cuts the thread only at the end of a color. A jump inside one stays as a
+  loose thread to trim by hand.
+- A color of over 8,000 stitches is sent in parts. Between them the machine
+  cuts and stops, and the window says the same thread goes on.
+- Up to 600 stitches a minute. ZigZag sends 400 unless the machine's profile
+  says otherwise, and slows for short stitches and corners.
+
+**On Linux**, let your account use the machine: put this line in
+`/etc/udev/rules.d/70-viking-hclass.rules`, run
+`sudo udevadm control --reload`, and plug the machine in again.
+
+```
+SUBSYSTEM=="usb", ATTR{idVendor}=="1320", ATTR{idProduct}=="0001", TAG+="uaccess"
+```
+
+**On Windows** the machine needs Microsoft's WinUSB driver, which a tool such
+as [Zadig](https://zadig.akeo.ie) can give it (device `1320:0001`). The
+maker's program then can't reach the machine until its own driver is put
+back. A Mac needs nothing.
+
+On the command line: `zigzag hclass status [--follow]` and
+`zigzag hclass send design.svg [--outline] [--centered] [--max-speed SPM]
+[--dry-run] [--follow]`; `zigzag hclass --simulate …` uses the simulated
+machine. Agents use `send_to_machine` and `machine_status`.
+
+How far it's tested: ZigZag on a Mac has sewn a design of several colors on
+one real 600E (firmware 1.09.02), thread changes included, and showed the
+machine's error and its number when a needle broke. **Linux and Windows
+haven't been tried with a real machine**, nor have the medium hoop, colors
+of over 8,000 stitches and speeds over 400. Do the trial run, and sew on a
+scrap first.
+
+The protocol isn't documented by the maker; it was worked out from its
+software and the machine. ZigZag sends only the handful of requests it needs,
+and never the ones that move the machine or write its firmware. The
+Singer Futura CE-200 speaks something close to it, but ZigZag doesn't
+connect to it.
 
 ## Necchi and VERITAS machines
 

@@ -752,6 +752,9 @@ impl Studio {
             Some(SendTarget::Skitch) => {
                 (tr("Send to Skitch"), tr("Sew it on your Skitch"), self.machine.open)
             }
+            Some(SendTarget::HClass) => {
+                (tr("Send to Machine…"), tr("Send to Machine…"), self.hclass.open)
+            }
             Some(SendTarget::Transfer) => (
                 tr("Send to Machine"),
                 tr("Send it to your machine: over the network, or by its USB cable"),

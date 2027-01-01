@@ -19,4 +19,5 @@ tokio = { workspace = true, optional = true }
 [features]
 default = ["cse"]
 cse = ["zigzag/cse"]
+usb-link = ["zigzag/usb-link"]
 ble = ["zigzag/ble", "dep:tokio"]
