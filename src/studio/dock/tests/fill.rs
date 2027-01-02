@@ -548,3 +548,32 @@ fn a_contours_rows_are_what_the_panel_says() {
     // (Three rows of four, with the Stitch panel wide enough for four.)
     assert_eq!(crate::widgets::ALL_KINDS.iter().filter(|&&k| k != Kind::Skip).count(), 12);
 }
+
+/// Where a spiral or a couched fill starts is a place ("Début"), not a
+/// command to begin ("Démarrer").
+#[test]
+fn where_a_fill_starts_is_a_noun_in_french() {
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="70mm" height="40mm" viewBox="0 0 70 40"><rect id="a_contour_spiral" x="5" y="5" width="25" height="25" fill="#00d66c"/><rect id="b" x="35" y="5" width="25" height="25" fill="#00d66c"/></svg>"##;
+    let mut doc = zigzag::document::Document::from_svg(svg, "start", None).unwrap();
+    doc.shapes[1].params.kind = Some(Kind::Couching);
+    doc.shapes[1].params.border = Some(false);
+    let mut h = Harness::builder()
+        .with_size(Vec2::new(1400.0, 1000.0))
+        .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+    h.state_mut().set_document(doc);
+    h.state_mut().prefs.advanced = true;
+    for i in [0, 1] {
+        h.state_mut().select_index(Some(i));
+        h.run_steps(4);
+        if i == 0 {
+            h.get_by_label("Options").click();
+            h.run_steps(3);
+        }
+        zigzag::i18n::set_thread_language(Some("fr"));
+        h.run_steps(4);
+        let [noun, verb] = ["Début", "Démarrer"].map(|l| h.query_all_by_label(l).count());
+        zigzag::i18n::set_thread_language(None);
+        h.run_steps(2);
+        assert!(noun > 0 && verb == 0, "object {i}: {noun} Début, {verb} Démarrer");
+    }
+}

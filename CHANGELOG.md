@@ -9,6 +9,9 @@
   standard hoops and other makers' hoops from a list alongside custom sizes.
 - You can choose the optional 100 × 40 mm RE10b hoop on the Janome Memory Craft
   400E, 500E and 550E.
+- In French and most other languages, **Start** on a spiral contour or a couched
+  fill is named for where it starts ("Début" in French), not as a command to
+  begin ("Démarrer").
 - **Add Shape Around**, **Add Appliqué Around**, **Use as Shape Around** and
   the **Background** treat a ripple between two lines as one solid object:
   they go around the whole rippled area instead of around each line.

@@ -8456,9 +8456,10 @@ msgstr "Il filato gira tutto intorno seguendo il contorno"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "Il filato va avanti e indietro in file dritte"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/studio/dock.rs
+msgctxt "marker"
 msgid "Start"
-msgstr "Avvia"
+msgstr "Inizio"
 
 #: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
@@ -8667,11 +8668,6 @@ msgstr "Fai clic sul contorno dell’oggetto dove unire i suoi anelli. Esc annul
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
 msgstr "Torna ai valori predefiniti del tessuto per questo tipo di punto"
-
-#: src/studio/dock.rs
-msgctxt "marker"
-msgid "Start"
-msgstr "Inizio"
 
 #: src/studio/dock.rs src/studio/taskbar.rs
 msgid "Mixed"
@@ -11461,6 +11457,10 @@ msgstr "Riprendi"
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Ricama di nuovo"
+
+#: src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Avvia"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"

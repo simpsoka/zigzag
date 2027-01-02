@@ -8365,9 +8365,10 @@ msgstr "糸が輪郭に沿ってぐるぐる回ります"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "糸がまっすぐな列で行き来します"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/studio/dock.rs
+msgctxt "marker"
 msgid "Start"
-msgstr "スタート"
+msgstr "始点"
 
 #: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
@@ -8576,11 +8577,6 @@ msgstr "オブジェクトの輪郭で、リングをつなぐ位置をクリッ
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
 msgstr "このステッチの種類を生地のデフォルトに戻します"
-
-#: src/studio/dock.rs
-msgctxt "marker"
-msgid "Start"
-msgstr "始点"
 
 #: src/studio/dock.rs src/studio/taskbar.rs
 msgid "Mixed"
@@ -11332,6 +11328,10 @@ msgstr "再開"
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Sew Again"
 msgstr "もう一度縫う"
+
+#: src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "スタート"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"

@@ -8792,9 +8792,10 @@ msgstr "Пряжа йде по колу, слідуючи контуру"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "Пряжа йде вперед і назад прямими рядами"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/studio/dock.rs
+msgctxt "marker"
 msgid "Start"
-msgstr "Почати"
+msgstr "Початок"
 
 #: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
@@ -9003,11 +9004,6 @@ msgstr "Клацніть контур об’єкта там, де його кі
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
 msgstr "Повернути типові параметри цього типу стібків для тканини"
-
-#: src/studio/dock.rs
-msgctxt "marker"
-msgid "Start"
-msgstr "Початок"
 
 #: src/studio/dock.rs src/studio/taskbar.rs
 msgid "Mixed"
@@ -11964,6 +11960,10 @@ msgstr "Продовжити"
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Вишити повторно"
+
+#: src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Почати"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"

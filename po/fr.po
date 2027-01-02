@@ -8456,9 +8456,10 @@ msgstr "La laine s’enroule en suivant le contour"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "La laine va et vient en rangs droits"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/studio/dock.rs
+msgctxt "marker"
 msgid "Start"
-msgstr "Démarrer"
+msgstr "Début"
 
 #: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
@@ -8667,11 +8668,6 @@ msgstr "Cliquez sur le contour de l’objet là où ses anneaux doivent être re
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
 msgstr "Revenir aux valeurs par défaut du tissu pour ce type de point"
-
-#: src/studio/dock.rs
-msgctxt "marker"
-msgid "Start"
-msgstr "Début"
 
 #: src/studio/dock.rs src/studio/taskbar.rs
 msgid "Mixed"
@@ -11461,6 +11457,10 @@ msgstr "Reprendre"
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Rebroder"
+
+#: src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Démarrer"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"

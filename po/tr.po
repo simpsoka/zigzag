@@ -8456,9 +8456,10 @@ msgstr "İplik dış hattı izleyerek döne döne gider"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "İplik düz sıralarla gidip gelir"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/studio/dock.rs
+msgctxt "marker"
 msgid "Start"
-msgstr "Başlat"
+msgstr "Başlangıç"
 
 #: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
@@ -8667,11 +8668,6 @@ msgstr "Nesnenin dış hattında halkaların birleşeceği yere tıklayın. Esc 
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
 msgstr "Bu dikiş türü için kumaşın varsayılanlarına dön"
-
-#: src/studio/dock.rs
-msgctxt "marker"
-msgid "Start"
-msgstr "Başlangıç"
 
 #: src/studio/dock.rs src/studio/taskbar.rs
 msgid "Mixed"
@@ -11461,6 +11457,10 @@ msgstr "Sürdür"
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Sew Again"
 msgstr "Yeniden Dik"
+
+#: src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Başlat"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"
