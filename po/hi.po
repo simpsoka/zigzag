@@ -8456,9 +8456,10 @@ msgstr "धागा आउटलाइन के साथ गोल-गोल 
 msgid "The yarn goes back and forth in straight rows"
 msgstr "धागा सीधी पंक्तियों में आगे-पीछे चलता है"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+#: src/studio/dock.rs
+msgctxt "marker"
 msgid "Start"
-msgstr "शुरू करें"
+msgstr "शुरू"
 
 #: src/studio/dock.rs
 msgid "Starts at the outline and winds inward"
@@ -8667,11 +8668,6 @@ msgstr "वस्तु की रूपरेखा पर वहाँ क्�
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
 msgstr "इस स्टिच टाइप के लिए कपड़े के डिफ़ॉल्ट पर लौटाएँ"
-
-#: src/studio/dock.rs
-msgctxt "marker"
-msgid "Start"
-msgstr "शुरू"
 
 #: src/studio/dock.rs src/studio/taskbar.rs
 msgid "Mixed"
@@ -11461,6 +11457,10 @@ msgstr "जारी रखें"
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Sew Again"
 msgstr "फिर से सिलें"
+
+#: src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "शुरू करें"
 
 #: src/studio/remote.rs
 msgid "Off while the AI features are off"

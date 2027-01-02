@@ -9,21 +9,33 @@
   standard hoops and other makers' hoops from a list alongside custom sizes.
 - You can choose the optional 100 × 40 mm RE10b hoop on the Janome Memory Craft
   400E, 500E and 550E.
+- In French and most other languages, **Start** on a spiral contour or a couched
+  fill is named for where it starts ("Début" in French), not as a command to
+  begin ("Démarrer").
+- When **Paint Bucket** finds nothing to fill, it says why on the canvas, in
+  full. The status bar could cut the advice short.
 - In **Issues**, a thread route you drew no longer says that more of it shows
   on bare cloth than shows altogether.
 - **Add Shape Around**, **Add Appliqué Around**, **Use as Shape Around** and
   the **Background** treat a ripple between two lines as one solid object:
   they go around the whole rippled area instead of around each line.
+- In French, the names of blanket stitch and of some of its settings and
+  appliqué's are short enough to read in full in the compact panel.
 - In French, jump stitches are "points de saut". "Points sautés" means
   skipped stitches, a sewing fault.
 - In French, the tips and messages of **Paint Bucket**, **Satin Column**,
-  **Simplify Design**, **Send to Machine**, **Settings**, **Issues** and a few
-  others say more plainly what each control does and what to do next.
+  **Simplify Design**, **Send to Machine**, **Settings**, **Issues**, the
+  drawing tools and many others say more plainly what each control does and
+  what to do next.
+- On a MacBook Pro with a Touch Bar, ZigZag no longer crashes as its window
+  closes.
 - **Settings › Account** says how much a free account holds and that your first
   sign-in makes it. Its messages line up under the fields. "Signed out.",
   "Saved.", a wrong code and file sizes are in your language; other errors
   from zigzag.diy are still in English. **Sign Out** appears once your account
   has loaded.
+- **Font Explorer** opens with your font in its place and keeps it there while
+  the other fonts are read. The list could shift a little as it filled.
 
 ### Running stitch
 
