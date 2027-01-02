@@ -962,6 +962,8 @@ pub struct TravelSeen {
     /// the thread stands out against what it lies on ([`crate::design::contrast`]:
     /// 0 for a thread on its own color, 1 for another color altogether).
     pub seen_mm: f64,
+    /// How much of what shows lies on bare cloth, counted the same way.
+    pub cloth_seen_mm: f64,
     /// The travel in short pieces (from, to, how much each shows, 0 to 1;
     /// a negative number for a piece that's hidden), for drawing it.
     pub pieces: Vec<(P, P, f64)>,
@@ -1045,6 +1047,7 @@ fn travel_seen_of(
             across_mm: 0.0,
             along_mm: 0.0,
             seen_mm: 0.0,
+            cloth_seen_mm: 0.0,
             pieces: Vec::new(),
         };
         for w in pts[from..=to].windows(2) {
@@ -1092,8 +1095,10 @@ fn travel_seen_of(
                         crate::design::contrast(block.color, color)
                     }
                     None => {
+                        let shows = crate::design::contrast(block.color, cloth);
                         seen.cloth_mm += mm;
-                        crate::design::contrast(block.color, cloth)
+                        seen.cloth_seen_mm += mm * shows;
+                        shows
                     }
                 };
                 seen.seen_mm += mm * shows;
@@ -2450,8 +2455,8 @@ fn object_issues(
             .max_by(|a, b| a.2.total_cmp(&b.2))
             .map(|&(a, b, _)| (a + b) * 0.5);
         let (seen, all) = (dp(t.seen_mm, 0), dp(t.mm, 0));
-        let message = if t.cloth_mm >= TRAVEL_SEEN_MM {
-            say!(ROUTE_BARE, seen = seen, all = all, bare = dp(t.cloth_mm, 0))
+        let message = if t.cloth_seen_mm >= TRAVEL_SEEN_MM {
+            say!(ROUTE_BARE, seen = seen, all = all, bare = dp(t.cloth_seen_mm, 0))
         } else {
             say!(ROUTE, seen = seen, all = all)
         };
@@ -4196,8 +4201,34 @@ mod tests {
         let seen = route_seen(&d, [255, 255, 255]);
         assert_eq!(seen.len(), 1);
         assert!(seen[0].seen_mm >= 5.0 && seen[0].cloth_mm >= 5.0, "{seen:?}");
+        // On cloth nearer its color, less of it stands out, and no more of
+        // it on the cloth than altogether.
+        let pink = [230, 110, 110];
+        let near = said(pink);
+        assert_eq!(near.len(), 1, "{near:?}");
+        let seen = &route_seen(&d, pink)[0];
+        assert!(seen.cloth_mm > seen.seen_mm + 1.0, "{seen:?}");
+        let said_mm: Vec<f64> = near[0].message.split(' ').filter_map(|w| w.parse().ok()).collect();
+        let &[stands_out, _, bare] = &said_mm[..] else {
+            panic!("{}", near[0].message);
+        };
+        assert!(bare <= stands_out, "{}", near[0].message);
         // On red cloth, red thread: nothing to say.
         assert!(said([200, 0, 0]).is_empty());
+        // Over a black patch on that cloth, it shows on the patch alone: the
+        // cloth it also lies on isn't named.
+        let mut patch = red(rect(40.0, 80.0, 60.0, 40.0), None);
+        patch.color = [0, 0, 0];
+        let three = [patch, two[0].clone(), two[1].clone()];
+        let over = plan("t", &three, &opt);
+        let seen = &route_seen(&over, [200, 0, 0])[0];
+        assert!(seen.seen_mm >= ROUTE_SHOWS_MM && seen.cloth_mm >= TRAVEL_SEEN_MM, "{seen:?}");
+        let on_patch: Vec<_> = check(&three, &over, &opt, None, [200, 0, 0])
+            .into_iter()
+            .filter(|i| i.message.starts_with("Drawn thread route shows"))
+            .collect();
+        assert_eq!(on_patch.len(), 1, "{on_patch:?}");
+        assert!(!on_patch[0].message.contains("bare cloth"), "{}", on_patch[0].message);
         // And nothing measured where nothing's drawn.
         let plain = plan("t", &[two[0].clone(), red(rect(100.0, 0.0, 40.0, 40.0), None)], &opt);
         assert!(route_seen(&plain, [255, 255, 255]).is_empty());

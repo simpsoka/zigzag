@@ -14,6 +14,8 @@
   begin ("Démarrer").
 - When **Paint Bucket** finds nothing to fill, it says why on the canvas, in
   full. The status bar could cut the advice short.
+- In **Issues**, a thread route you drew no longer says that more of it shows
+  on bare cloth than shows altogether.
 - **Add Shape Around**, **Add Appliqué Around**, **Use as Shape Around** and
   the **Background** treat a ripple between two lines as one solid object:
   they go around the whole rippled area instead of around each line.
