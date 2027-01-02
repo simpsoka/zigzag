@@ -15,8 +15,9 @@
 - In French, jump stitches are "points de saut". "Points sautés" means
   skipped stitches, a sewing fault.
 - In French, the tips and messages of **Paint Bucket**, **Satin Column**,
-  **Simplify Design**, **Send to Machine**, **Settings**, **Issues** and a few
-  others say more plainly what each control does and what to do next.
+  **Simplify Design**, **Send to Machine**, **Settings**, **Issues**, the
+  drawing tools and many others say more plainly what each control does and
+  what to do next.
 - On a MacBook Pro with a Touch Bar, ZigZag no longer crashes as its window
   closes.
 - **Settings › Account** says how much a free account holds and that your first
