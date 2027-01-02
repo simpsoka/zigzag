@@ -15,6 +15,8 @@
 - **Add Shape Around**, **Add Appliqué Around**, **Use as Shape Around** and
   the **Background** treat a ripple between two lines as one solid object:
   they go around the whole rippled area instead of around each line.
+- In French, the names of blanket stitch and of some of its settings and
+  appliqué's are short enough to read in full in the compact panel.
 - In French, jump stitches are "points de saut". "Points sautés" means
   skipped stitches, a sewing fault.
 - In French, the tips and messages of **Paint Bucket**, **Satin Column**,

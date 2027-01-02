@@ -529,7 +529,7 @@ msgstr "Remplissage contour"
 
 #: src/studio/commands.rs src/studio/widgets.rs
 msgid "Blanket"
-msgstr "Point de feston"
+msgstr "Feston"
 
 #: src/studio/commands.rs src/studio/widgets.rs
 msgid "Appliqué"
@@ -8382,7 +8382,7 @@ msgstr "Longueur des dents"
 
 #: src/studio/dock.rs
 msgid "Prong side"
-msgstr "Côté des dents"
+msgstr "Côté"
 
 #: src/studio/dock.rs
 msgid "Normal"
@@ -8575,11 +8575,11 @@ msgstr "Couture qui tient la pièce de tissu. La machine s’arrête ensuite pou
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Placement line"
-msgstr "Ligne de placement"
+msgstr "Placement"
 
 #: src/studio/dock.rs
 msgid "Sew twice"
-msgstr "Broder deux fois"
+msgstr "Deux fois"
 
 #: src/studio/dock.rs
 msgid "Sews the placement line there and back, so it's easier to see."
@@ -8587,11 +8587,11 @@ msgstr "Brode la ligne de placement aller et retour, pour mieux la voir."
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cutting guide"
-msgstr "Guide de découpe"
+msgstr "Découpe"
 
 #: src/studio/dock.rs
 msgid "Sew on the appliqué fabric first"
-msgstr "D’abord sur le tissu d’appliqué"
+msgstr "Sur l’appliqué"
 
 #: src/studio/dock.rs
 msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
