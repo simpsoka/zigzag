@@ -22,6 +22,8 @@
   "Saved.", a wrong code and file sizes are in your language; other errors
   from zigzag.diy are still in English. **Sign Out** appears once your account
   has loaded.
+- **Settings** keeps its width whichever section is open, in every language. A
+  label too long for its row ends in "…".
 
 ### Running stitch
 

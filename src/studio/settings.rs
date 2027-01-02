@@ -1304,6 +1304,9 @@ pub(crate) fn row<R>(
         ui.horizontal(|ui| {
             ui.set_min_height(ROW_H);
             ui.spacing_mut().item_spacing.x = space::S;
+            // (What doesn't fit is cut short with "…": it would make the
+            // window wider.)
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
             add(ui, l.id)
         })
         .inner

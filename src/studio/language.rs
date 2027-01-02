@@ -1601,6 +1601,36 @@ mod fits {
         assert!(found.iter().any(|p| p.contains("on top of each other")), "{found:?}");
     }
 
+    /// Settings stays as wide as it is, whichever section is open, however
+    /// long its words are: Done is always in the same place.
+    #[test]
+    fn settings_keeps_its_width_in_every_section() {
+        use zigzag::i18n::tr;
+        let sections: [(&str, fn(&mut Studio)); 6] = [
+            ("Machines", |s| s.open_settings(Section::Machines)),
+            ("Connect", |s| s.open_settings(Section::Connect)),
+            ("General", |s| s.open_settings(Section::General)),
+            ("Checks", |s| s.open_settings(Section::Checks)),
+            ("Agent", |s| s.open_settings(Section::Agent)),
+            ("Account", |s| s.open_settings(Section::Account)),
+        ];
+        let edge = |code, look, show| scene(code, look, show).get_by_label(tr("Done")).rect().right();
+        let mut moved = Vec::new();
+        for (on, look) in LOOKS {
+            let home = edge(None, *look, |s| s.open_settings(Section::General));
+            for code in std::iter::once(None).chain(i18n::LANGUAGES.iter().map(|l| Some(l.code))) {
+                for (name, show) in sections {
+                    let by = edge(code, *look, show) - home;
+                    if by.abs() > 0.5 {
+                        moved.push(format!("{}{on}, {name}: {by:.1}", code.unwrap_or("en")));
+                    }
+                }
+            }
+        }
+        i18n::set_thread_language(None);
+        assert!(moved.is_empty(), "{moved:#?}");
+    }
+
     /// The pattern dialogs have three buttons in a row: each keeps clear of
     /// the next, however long its name is.
     #[test]
