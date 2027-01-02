@@ -899,4 +899,39 @@ mod tests {
         assert!(h.state().ws.status.starts_with("Nothing encloses"), "{}", h.state().ws.status);
         assert_eq!(h.state().ed.doc.shapes.len(), n + 1);
     }
+
+    /// A click that fills nothing says why on the canvas, in place of how
+    /// to use the tool: the status bar may cut it short.
+    #[test]
+    fn the_paint_bucket_says_on_the_canvas_why_nothing_was_filled() {
+        fn said(s: &egui::Shape, start: &str) -> usize {
+            match s {
+                egui::Shape::Text(t) => usize::from(t.galley.text().starts_with(start)),
+                egui::Shape::Vec(v) => v.iter().map(|s| said(s, start)).sum(),
+                _ => 0,
+            }
+        }
+        let count = |h: &Harness<'_, Studio>, start: &str| h.output().shapes.iter().map(|c| said(&c.shape, start)).sum::<usize>();
+        // A frame with a 4 mm break in its top.
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 60 40"><path d="M28 5H10V35H50V5H32" fill="none" stroke="#000"/></svg>"##;
+        let mut h = studio(&[]);
+        h.state_mut().set_document(zigzag::document::Document::from_svg(svg, "gap", None).unwrap());
+        h.run_steps(4);
+        h.state_mut().set_tool(Tool::PaintBucket);
+        h.run_steps(2);
+        let (how, why) = ("Click inside an area", "Nothing encloses that spot");
+        assert_eq!((count(&h, how), count(&h, why)), (1, 0));
+        let b = shape_bounds(&h.state().ed.doc.shapes[0]);
+        let mid = b.min.lerp(b.max, 0.5);
+        pour(&mut h, mid);
+        h.run_steps(2);
+        // (On the canvas and in the status bar.)
+        assert_eq!((count(&h, how), count(&h, why)), (0, 2));
+        // With the gap closed, it fills, and the canvas says how again.
+        h.state_mut().ws.view_tools.build.bucket_gap_mm = 5.0;
+        pour(&mut h, mid);
+        h.run_steps(2);
+        assert_eq!(h.state().ed.doc.shapes.len(), 2);
+        assert_eq!((count(&h, how), count(&h, why)), (1, 0));
+    }
 }

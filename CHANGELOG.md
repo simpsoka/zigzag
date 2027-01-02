@@ -12,6 +12,8 @@
 - In French and most other languages, **Start** on a spiral contour or a couched
   fill is named for where it starts ("Début" in French), not as a command to
   begin ("Démarrer").
+- When **Paint Bucket** finds nothing to fill, it says why on the canvas, in
+  full. The status bar could cut the advice short.
 - **Add Shape Around**, **Add Appliqué Around**, **Use as Shape Around** and
   the **Background** treat a ripple between two lines as one solid object:
   they go around the whole rippled area instead of around each line.

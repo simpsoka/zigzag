@@ -1054,7 +1054,13 @@ impl Workspace {
         rect: Rect,
     ) {
         self.want_cursor(Glyph::Cross(Some(Icon::PaintBucket)));
-        self.hint(tr("Click inside an area that shapes or lines enclose to make a filled shape of it"));
+        // (Why a click filled nothing is said here too, where the person is
+        // looking: the status bar may have room for only its beginning.)
+        self.hint(if self.status == Self::nothing_encloses() {
+            Self::nothing_encloses()
+        } else {
+            tr("Click inside an area that shapes or lines enclose to make a filled shape of it")
+        });
         let among = self.bucket_among(ed);
         let click = input
             .clicked()
@@ -1125,8 +1131,13 @@ impl Workspace {
             ed.set_selection(&[idx]);
             self.status = tr("Filled the enclosed area with a new shape.").into();
         } else {
-            self.status = tr("Nothing encloses that spot: click inside an outline, or close more of its gaps.").into();
+            self.status = Self::nothing_encloses().into();
         }
+    }
+
+    /// What the Paint Bucket says of a click that filled nothing.
+    fn nothing_encloses() -> &'static str {
+        tr("Nothing encloses that spot: click inside an outline, or close more of its gaps.")
     }
 
     /// The Paint Bucket's bar: the gaps it closes, and how far the fill
