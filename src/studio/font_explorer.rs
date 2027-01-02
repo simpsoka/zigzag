@@ -733,6 +733,22 @@ impl Explorer {
     }
 
     fn filtered(&self) -> Vec<usize> {
+        self.matching(|i| self.supported.get(i) == Some(&Some(true)))
+    }
+
+    /// How many fonts still being read may yet come into the list below the
+    /// row at its top.
+    fn coming_below(&self) -> usize {
+        if self.checking.is_none() {
+            return 0;
+        }
+        let unread = self.matching(|i| self.supported.get(i) == Some(&None));
+        unread.len() - unread.partition_point(|&i| i < self.anchor.0)
+    }
+
+    /// The fonts that fit the search and the category, and have the letters
+    /// as `supported` tells (unless every font is shown).
+    fn matching(&self, supported: impl Fn(usize) -> bool) -> Vec<usize> {
         let search = self.search.trim().to_lowercase();
         let all = self.show_incompatible || self.word.trim().is_empty();
         self.rows
@@ -745,7 +761,7 @@ impl Explorer {
                     c => r.category == Some(c),
                 };
                 (category
-                    && (all || self.supported.get(i) == Some(&Some(true)))
+                    && (all || supported(i))
                     && r.search.contains(&search))
                 .then_some(i)
             })
@@ -1109,6 +1125,9 @@ impl Explorer {
         // Searched, it starts at the top. Otherwise the row at the top is
         // left there, however many come and go above it.
         let moved = reset || self.listed != listed;
+        // (While fonts are still being read, there's room for those to come:
+        // a list too short to scroll that far would jump as they do.)
+        let most = if listed.is_empty() { 0 } else { listed.len() + self.coming_below() };
         if moved {
             let offset = if reset {
                 0.
@@ -1116,10 +1135,12 @@ impl Explorer {
                 let (row, past) = self.anchor;
                 listed.partition_point(|&i| i < row) as f32 * ROW + past
             };
-            self.scroll = offset.clamp(0., (listed.len() as f32 * ROW - height).max(0.));
+            self.scroll = offset.clamp(0., (most as f32 * ROW - height).max(0.));
             self.listed = listed.to_vec();
             list = list.vertical_scroll_offset(self.scroll);
         }
+        let filled = ((self.scroll + height) / ROW).ceil() as usize;
+        let rows = listed.len().max(filled.min(most)).max(1);
         let area = Rect::from_min_size(ui.cursor().min, vec2(width, height));
         let view = View {
             scale: 42. / self.base.size_mm as f32,
@@ -1135,7 +1156,7 @@ impl Explorer {
                 // (It would spring back from what was the end until now.)
                 ui.spacing_mut().scroll.kinetic.rubber_band = false;
             }
-            let out = list.show_rows(ui, ROW, listed.len().max(1), |ui, range| {
+            let out = list.show_rows(ui, ROW, rows, |ui, range| {
                 if listed.is_empty() {
                     if !self.show_incompatible
                         && !self.word.trim().is_empty()
@@ -1161,6 +1182,7 @@ impl Explorer {
                     );
                     return;
                 }
+                let range = range.start.min(listed.len())..range.end.min(listed.len());
                 // At speed the next paint may be a whole page away. Warm just
                 // the incoming rows, bounded by one screen. On a stop, turn
                 // or filter change the worker drops the old predictions.
@@ -1641,6 +1663,52 @@ mod tests {
         let e = h.state().lettering.explorer.as_ref().unwrap();
         assert!(e.other.is_some_and(|o| o != e.chosen));
         assert_eq!(e.filtered(), before);
+    }
+
+    /// The font it opens at stays where it is as the others are read, even
+    /// when few of those around it have the letters.
+    #[test]
+    fn font_explorer_list_stays_put_while_fonts_are_read() {
+        for last in [false, true] {
+            let mut s = Studio::with_file(None, None);
+            s.lettering.new = Some(lettering());
+            s.open_font_explorer();
+            only_bundled(&mut s);
+            let e = s.lettering.explorer.as_mut().unwrap();
+            let count = e.rows.len();
+            assert!(count > 12, "{count}");
+            let at = if last { count - 1 } else { count / 2 };
+            (e.chosen, e.anchor) = (at, (at, -ROW));
+            // Read so far: the font and the nearest to it. (At the end of the
+            // list, a screenful: those to come are all above.)
+            let near = if last { 6 } else { 2 };
+            e.supported = (0..count).map(|i| (i.abs_diff(at) < near).then_some(true)).collect();
+            let (tx, rx) = mpsc::channel();
+            e.checking = Some(rx);
+            let name = e.rows[at].font.name.clone();
+            let mut h = Harness::builder()
+                .with_size(vec2(1360., 860.))
+                .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+            let place = |h: &Harness<'_, Studio>| {
+                let top = h.get_by_label("Preview height").rect().bottom();
+                h.query_all_by_label(&name).map(|n| n.rect().top() - top).max_by(f32::total_cmp).unwrap()
+            };
+            h.run_steps(4);
+            let start = place(&h);
+            // The nearest next, then the rest.
+            for reach in [4, 8, count] {
+                for i in (0..count).filter(|i| i.abs_diff(at) < reach) {
+                    tx.send((i, true)).unwrap();
+                }
+                h.run_steps(3);
+                assert_eq!(place(&h), start, "{name}, {reach}");
+            }
+            drop(tx);
+            h.run_steps(3);
+            let e = h.state().lettering.explorer.as_ref().unwrap();
+            assert!(e.checking.is_none() && e.listed.len() == count);
+            assert_eq!(place(&h), start, "{name}");
+        }
     }
 
     #[test]

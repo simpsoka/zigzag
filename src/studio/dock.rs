@@ -7933,7 +7933,7 @@ impl Studio {
                             pr.sequence = Some(q);
                         }
                     });
-                    fm.row(tr("Start"), |ui, _| match o.sequence {
+                    fm.row(trc("marker", "Start"), |ui, _| match o.sequence {
                         Sequence::Spiral => {
                             let mut center = o.start.spiral_from_center();
                             if mixed_choice(&mixed, Setting::From, |many| theme::segmented_tips_of(
@@ -10113,7 +10113,7 @@ fn contour_start_row(fm: &mut Form, pr: &mut Params, mixed: &Mixed) {
     use zigzag::stitch::contour::Follow;
     use zigzag::stitch::couching::Start;
     let echo = pr.contour_follow() == Follow::Echo;
-    fm.row(tr("Start"), |ui, _| {
+    fm.row(trc("marker", "Start"), |ui, _| {
         let mut center = pr.contour_from_center();
         if mixed_choice(mixed, Setting::From, |many| theme::segmented_tips_of(
             ui,
