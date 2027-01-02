@@ -30,6 +30,8 @@
   "Saved.", a wrong code and file sizes are in your language; other errors
   from zigzag.diy are still in English. **Sign Out** appears once your account
   has loaded.
+- **Font Explorer** opens with your font in its place and keeps it there while
+  the other fonts are read. The list could shift a little as it filled.
 
 ### Running stitch
 
